@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.19.V41";
+    window.APP_BUILD_ID = "2026.12.19.V42";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -38,7 +38,7 @@
       font-family: system-ui, -apple-system, sans-serif;
       font-size: 14px;
       background: var(--geo-bg, #121212);
-      color: var(--geo-texto, #f4f4f5);
+      color: var(--geo-texto, #ffffff);
       margin: 0;
       padding: 0 0 50px 0;
     }
@@ -54,14 +54,20 @@
       top: 0;
       z-index: 500;
     }
-    .header-movil h1 { margin: 0; font-size: 14px; color: var(--geo-acento, #e4e4e7); font-weight: 800; }
+    .header-movil h1 {
+      margin: 0;
+      font-size: 14px;
+      color: var(--geo-acento, #e4e4e7);
+      text-shadow: var(--geo-acento-sombra, none);
+      font-weight: 800;
+    }
     .badge-autor {
       background: transparent;
       border: none;
-      color: var(--geo-texto, #f4f4f5);
+      color: var(--geo-texto, #ffffff);
       padding: 2px 4px;
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 400;
       white-space: nowrap;
     }
     .zona-reproductor-fija { padding: 6px 10px 0 10px; }
@@ -79,7 +85,7 @@
       padding: 7px 6px;
       font-size: 14px;
       font-weight: 800;
-      color: var(--geo-texto-btn, #f4f4f5);
+      color: var(--geo-texto-btn, #ffffff);
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -90,31 +96,34 @@
     }
     .btn-m:active:not(:disabled) { transform: scale(0.94); }
     .btn-m:disabled { opacity: 0.48; }
-    .btn-m svg, .btn-modo-fila svg, .btn-modo-cab svg, .btn-mini-m svg {
-      fill: currentColor;
-      display: block;
-      filter: drop-shadow(0 1px 1.2px var(--geo-ico-sombra, rgba(0, 0, 0, 0.85)));
+    .btn-m svg, .btn-modo-fila svg, .btn-modo-cab svg, .btn-mini-m svg,
+    .btn-mini-m, .nav-btn-m .ico, .btn-flotante-tab {
+      filter: drop-shadow(1px 0 0 var(--geo-ico-sombra, rgba(0, 0, 0, 0.9)))
+              drop-shadow(-1px 0 0 var(--geo-ico-sombra, rgba(0, 0, 0, 0.9)))
+              drop-shadow(0 1px 0 var(--geo-ico-sombra, rgba(0, 0, 0, 0.9)))
+              drop-shadow(0 -1px 0 var(--geo-ico-sombra, rgba(0, 0, 0, 0.9)));
     }
+    .btn-m svg, .btn-modo-fila svg, .btn-modo-cab svg, .btn-mini-m svg { fill: currentColor; display: block; }
     .btn-m svg { width: 20px; height: 20px; }
     .btn-salto-m {
       background: var(--geo-btn, #27272a);
       border: 1px solid var(--geo-borde-btn, #52525b);
-      color: var(--geo-texto-btn, #f4f4f5);
+      color: var(--geo-texto-btn, #ffffff);
     }
     .btn-play-m, .btn-pausa-m {
       background: var(--geo-btn-play, #27272a);
       border: 1px solid var(--geo-borde-btn, #52525b);
-      color: var(--geo-texto-play, #f4f4f5);
+      color: var(--geo-texto-play, #ffffff);
     }
     .btn-stop-m {
       background: var(--geo-btn-stop, #27272a);
       border: 1px solid var(--geo-borde-btn, #52525b);
-      color: var(--geo-texto-stop, #f4f4f5);
+      color: var(--geo-texto-stop, #ffffff);
     }
     .btn-modo-fila {
       background: var(--geo-btn, #27272a);
       border: 1px solid var(--geo-borde-btn, #52525b);
-      color: var(--geo-texto-btn, #f4f4f5);
+      color: var(--geo-texto-btn, #ffffff);
       border-radius: 9px;
       padding: 4px 2px;
       min-height: 38px;
@@ -129,17 +138,13 @@
     .btn-modo-fila svg { width: 16px; height: 16px; }
     .btn-modo-fila.activo, .btn-modo-fila.activo-uno {
       border: 2px solid var(--geo-acento, #e4e4e7);
-      color: var(--geo-texto-btn, #f4f4f5);
+      color: var(--geo-texto-btn, #ffffff);
     }
-    .grupo-bucle-cab {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
+    .grupo-bucle-cab { display: inline-flex; align-items: center; gap: 4px; }
     .btn-modo-cab {
       background: var(--geo-btn, #27272a);
       border: 1px solid var(--geo-borde-btn, #52525b);
-      color: var(--geo-texto-btn, #f4f4f5);
+      color: var(--geo-texto-btn, #ffffff);
       border-radius: 7px;
       padding: 4px 7px;
       display: inline-flex;
@@ -153,7 +158,7 @@
     .btn-modo-cab svg { width: 15px; height: 15px; }
     .btn-modo-cab.activo {
       border: 2px solid var(--geo-acento, #e4e4e7);
-      color: var(--geo-texto-btn, #f4f4f5);
+      color: var(--geo-texto-btn, #ffffff);
     }
 /* ========== FIN BLOQUE M1 ========== */
 
@@ -161,15 +166,22 @@
     :root {
       --geo-bg: #121212;
       --geo-acento: #e4e4e7;
+      --geo-acento-sombra: none;
       --geo-btn: #27272a;
+      --geo-btn-play: #27272a;
+      --geo-btn-stop: #27272a;
       --geo-borde-btn: #52525b;
       --geo-card: #1e1e1e;
       --geo-borde-card: #52525b;
       --geo-borde-sutil: #3f3f46;
+      --geo-rep-inner: #27272a;
       --geo-celda: #27272a;
-      --geo-texto: #f4f4f5;
-      --geo-texto-sub: #a1a1aa;
-      --geo-texto-btn: #f4f4f5;
+      --geo-texto: #ffffff;
+      --geo-texto-sub: #ffffff;
+      --geo-texto-btn: #ffffff;
+      --geo-texto-play: #ffffff;
+      --geo-texto-stop: #ffffff;
+      --geo-ico-sombra: rgba(0, 0, 0, 0.9);
       --geo-fs-lista: 14px;
     }
     body.modo-pantalla-fija {
@@ -185,6 +197,7 @@
       gap: 6px;
       margin-top: 6px;
       font-size: 14px;
+      color: var(--geo-texto);
     }
     .fila-master-m input[type="range"] { flex: 1; accent-color: var(--geo-acento); height: 22px; }
     .btn-mini-m {
@@ -245,6 +258,7 @@
       font-weight: 800;
       text-transform: uppercase;
       color: var(--geo-acento);
+      text-shadow: var(--geo-acento-sombra, none);
       margin-bottom: 5px;
       display: flex;
       justify-content: space-between;
@@ -252,11 +266,12 @@
       gap: 6px;
     }
     .pista-card-m {
-      background: var(--geo-celda);
+      background: var(--geo-rep-inner);
       border: 1px solid var(--geo-borde-sutil);
       border-radius: 8px;
       padding: 6px 8px;
       margin-bottom: 4px;
+      color: var(--geo-texto);
     }
     .pista-top-m {
       display: flex;
@@ -265,7 +280,7 @@
       gap: 6px;
       margin-bottom: 4px;
     }
-    .pista-nombre-m { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+    .pista-nombre-m { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 6px; color: var(--geo-texto); }
 /* ========== FIN BLOQUE M2A ========== */
 
 /* ========== INICIO BLOQUE M2B ========== */
@@ -280,7 +295,7 @@
       touch-action: none;
     }
     .onda-box-m canvas { width: 100%; height: 100%; display: block; }
-    .pista-vol-m { display: flex; align-items: center; gap: 7px; font-size: 14px; }
+    .pista-vol-m { display: flex; align-items: center; gap: 7px; font-size: 14px; color: var(--geo-texto); }
     .pista-vol-m input[type="range"] { flex: 1; height: 20px; accent-color: var(--geo-acento); }
     .grid-2-m { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .grid-3-m { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
@@ -294,6 +309,28 @@
       font-size: 14px;
       font-weight: 700;
     }
+    .input-m::placeholder { color: var(--geo-texto); opacity: 0.78; font-weight: 400; }
+    .check-box-m {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--geo-celda);
+      color: var(--geo-texto);
+      border: 1px solid var(--geo-borde-btn);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 14px;
+      font-weight: 400;
+      cursor: pointer;
+    }
+    .check-box-m input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--geo-acento);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
     .chip-m {
       background: var(--geo-celda);
       border: 1px solid var(--geo-borde-sutil);
@@ -301,7 +338,7 @@
       padding: 5px 6px;
       text-align: center;
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 400;
       color: var(--geo-texto);
     }
     .chip-m span { color: var(--geo-texto); font-size: 14px; font-weight: 800; display: block; margin-top: 1px; }
@@ -321,7 +358,7 @@
       background: transparent;
       border: none;
       border-right: 1px solid var(--geo-borde-btn);
-      color: var(--geo-texto-sub);
+      color: var(--geo-texto);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -342,6 +379,7 @@
       font-size: 14px;
       font-weight: 700;
       color: var(--geo-acento);
+      text-shadow: var(--geo-acento-sombra, none);
       display: none;
       align-items: center;
       gap: 8px;
@@ -357,6 +395,7 @@
       font-size: 14px;
       font-weight: 800;
       color: var(--geo-acento);
+      text-shadow: var(--geo-acento-sombra, none);
       display: none;
       align-items: center;
       justify-content: space-between;
@@ -454,10 +493,7 @@
       font-style: italic;
       cursor: pointer;
     }
-    .btn-din-gp.activo {
-      border-color: var(--geo-acento);
-      color: var(--geo-acento);
-    }
+    .btn-din-gp.activo { border: 2px solid var(--geo-acento); }
     .grid-compases-tab {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
@@ -533,9 +569,9 @@
   </div>
 
   <div class="header-movil">
-    <h1 style="color:var(--geo-acento);">🎧 GeoStudio</h1>
+    <h1>🎧 GeoStudio</h1>
     <div style="display:flex; align-items:center; gap:6px;">
-      <span class="badge-autor">🎸 <strong style="color:var(--geo-acento);">GeoRockero</strong></span>
+      <span class="badge-autor">🎸 <strong style="color:var(--geo-acento); text-shadow:var(--geo-acento-sombra, none);">GeoRockero</strong></span>
       <button type="button" class="btn-mini-m" onclick="abrirModalAjustesSkin()" title="Temas y Ajustes" aria-label="Menú" style="font-size:14px; padding:4px 8px;">☰</button>
     </div>
   </div>
@@ -544,7 +580,7 @@
   <div class="zona-reproductor-fija" id="zonaReproductorFija">
     <div class="card-m card-reproductor-fija" id="cardReproductorPrincipal">
       <div class="card-titulo-m">
-        <span id="labelModoReproduccion" style="font-size:14px; color:var(--geo-acento);">Detenido</span>
+        <span id="labelModoReproduccion" style="font-size:14px; color:var(--geo-acento); text-shadow:var(--geo-acento-sombra, none);">Detenido</span>
 
         <!-- 3 BOTONES INDEPENDIENTES: BUCLE A-B -->
         <div class="grupo-bucle-cab" title="Bucle A-B">
@@ -566,7 +602,7 @@
       <div id="contenedorListaPistas">
         <div class="pista-card-m" id="fila_local_full">
           <div class="pista-top-m">
-            <span class="pista-nombre-m" id="tituloPistaRep" style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--geo-texto-sub);">Sin pista cargada</span>
+            <span class="pista-nombre-m" id="tituloPistaRep" style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:400; color:var(--geo-texto);">Sin pista cargada</span>
             <span id="bloqueTiemposRep" style="font-size:14px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--geo-texto); flex-shrink:0;"><span id="tiempoActual">00:00</span> / <span id="tiempoTotal">00:00</span></span>
           </div>
           <div class="onda-box-m" id="boxOndaRep"><canvas class="canvas-onda" id="canvasOnda_local_full"></canvas></div>
@@ -690,7 +726,7 @@
   <!-- MODAL PROPIO PARA CREAR NUEVA LISTA -->
   <div id="modalNuevaLista" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.82); z-index:980; align-items:center; justify-content:center; padding:14px;">
     <div style="background:var(--geo-card); border:1px solid var(--geo-borde-card); border-radius:14px; width:100%; max-width:380px; padding:14px;">
-      <div style="font-size:14px; font-weight:800; color:var(--geo-acento); margin-bottom:8px;">📁 Nueva Lista de Reproducción</div>
+      <div style="font-size:14px; font-weight:800; color:var(--geo-acento); text-shadow:var(--geo-acento-sombra, none); margin-bottom:8px;">📁 Nueva Lista de Reproducción</div>
       <input type="text" id="inputNombreNuevaLista" class="input-m" maxlength="32" placeholder="Ej. Rock, Baladas, Ensayo..." autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmarNuevaListaModal();}" style="margin-bottom:12px;" />
       <div class="grid-2-m">
         <button type="button" class="btn-m" onclick="cerrarModalNuevaLista()">Cancelar</button>
@@ -702,8 +738,8 @@
   <!-- MODAL SELECTOR DE SUBCARPETAS -->
   <div id="modalSubcarpetas" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.82); z-index:950; align-items:center; justify-content:center; padding:14px;">
     <div style="background:var(--geo-card); border:1px solid var(--geo-borde-card); border-radius:14px; width:100%; max-width:420px; max-height:80vh; display:flex; flex-direction:column; padding:14px;">
-      <div style="font-size:14px; font-weight:800; color:var(--geo-acento); margin-bottom:6px;">📁 Elegir Subcarpetas a Incluir</div>
-      <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:10px;">Marca las carpetas que deseas agregar a tu lista:</div>
+      <div style="font-size:14px; font-weight:800; color:var(--geo-acento); text-shadow:var(--geo-acento-sombra, none); margin-bottom:6px;">📁 Elegir Subcarpetas a Incluir</div>
+      <div style="font-size:14px; color:var(--geo-texto); margin-bottom:10px;">Marca las carpetas que deseas agregar a tu lista:</div>
       <div id="listaCheckSubcarpetas" style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:6px; margin-bottom:12px;"></div>
       <div class="grid-2-m">
         <button type="button" class="btn-m" onclick="cerrarModalSubcarpetas()">Cancelar</button>
@@ -715,8 +751,8 @@
   <!-- MODAL CONFIRMACIÓN SALIR (BOTÓN ATRÁS) -->
   <div id="modalConfirmarSalida" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.84); z-index:990; align-items:center; justify-content:center; padding:14px;">
     <div style="background:var(--geo-card); border:1px solid var(--geo-borde-card); border-radius:14px; width:100%; max-width:340px; padding:16px; text-align:center;">
-      <div style="font-size:14px; font-weight:800; color:var(--geo-acento); margin-bottom:6px;">⚠️ ¿Deseas salir del reproductor?</div>
-      <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:14px;">Si sales ahora se detendrá la reproducción actual.</div>
+      <div style="font-size:14px; font-weight:800; color:var(--geo-acento); text-shadow:var(--geo-acento-sombra, none); margin-bottom:6px;">⚠️ ¿Deseas salir del reproductor?</div>
+      <div style="font-size:14px; color:var(--geo-texto); margin-bottom:14px;">Si sales ahora se detendrá la reproducción actual.</div>
       <div class="grid-2-m">
         <button type="button" class="btn-m" onclick="cancelarSalidaApp()">Cancelar</button>
         <button type="button" class="btn-m" onclick="confirmarSalidaApp()">Salir</button>
@@ -728,7 +764,7 @@
   <div id="modalAjustesSkin" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.84); z-index:985; align-items:center; justify-content:center; padding:10px;">
     <div style="background:var(--geo-card); border:1px solid var(--geo-borde-card); border-radius:14px; width:100%; max-width:420px; max-height:90vh; overflow-y:auto; padding:12px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">🎨 Personalizar Tema y Ajustes</span>
+        <span style="font-size:14px; font-weight:800; color:var(--geo-acento); text-shadow:var(--geo-acento-sombra, none);">🎨 Personalizar Tema y Ajustes</span>
         <button type="button" class="btn-mini-m" onclick="cerrarModalAjustesSkin()">✕</button>
       </div>
 
@@ -737,14 +773,24 @@
         <button type="button" id="btnModoDiaBase" class="btn-m" style="min-height:36px;" onclick="aplicarBaseDiaNoche('dia')">☀️ Base Día</button>
       </div>
 
-      <div style="font-size:14px; color:var(--geo-texto); margin-bottom:4px; font-weight:700;">1. Toca qué parte quieres pintar:</div>
+      <div style="font-size:14px; color:var(--geo-texto); margin-bottom:4px; font-weight:400;">1. Toca qué parte quieres pintar:</div>
       <div id="gridObjetivosTema" style="display:grid; grid-template-columns:repeat(2, 1fr); gap:5px; margin-bottom:8px;"></div>
 
       <div id="contenedorPaletasFijasSkin" style="background:var(--geo-bg); border:1px solid var(--geo-borde-sutil); border-radius:9px; padding:8px; margin-bottom:8px;"></div>
 
       <div class="grid-2-m" style="margin-bottom:8px;">
         <button type="button" class="btn-m" style="min-height:38px;" onclick="restaurarBaseActualSkin()">↺ Limpiar Colores</button>
-        <button type="button" class="btn-m" style="min-height:38px;" onclick="guardarNuevoTemaConNombre()">💾 Guardar Tema</button>
+        <button type="button" class="btn-m" style="min-height:38px;" onclick="abrirCajaGuardarTemaNombre()">💾 Guardar Tema</button>
+      </div>
+
+      <!-- CAJA COMPACTA PARA ESCRIBIR EL NOMBRE DEL TEMA Y CONTRAERSE AUTOMÁTICAMENTE -->
+      <div id="cajaGuardarTemaNombre" style="display:none; background:var(--geo-bg); border:1px solid var(--geo-acento); border-radius:9px; padding:8px; margin-bottom:8px;">
+        <div style="font-size:14px; color:var(--geo-texto); margin-bottom:5px;">Nombre del tema:</div>
+        <div style="display:flex; gap:5px;">
+          <input type="text" id="inputNombreTemaGuardar" class="input-m" maxlength="32" placeholder="Ej. Tema Amarillo..." autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmarGuardarTemaNombre();}" style="flex:1;" />
+          <button type="button" class="btn-m" style="min-width:44px; padding:0 10px;" onclick="confirmarGuardarTemaNombre()" title="Confirmar">✅</button>
+          <button type="button" class="btn-mini-m" onclick="cerrarCajaGuardarTemaNombre()" title="Cancelar">✕</button>
+        </div>
       </div>
 
       <div id="bloqueTemasGuardadosSkin" style="background:var(--geo-bg); border:1px solid var(--geo-borde-sutil); border-radius:9px; padding:8px; margin-bottom:8px;">
@@ -754,14 +800,14 @@
 
       <div class="grid-2-m">
         <div>
-          <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:2px;">Letra de listas:</div>
+          <div style="font-size:14px; color:var(--geo-texto); margin-bottom:2px;">Letra de listas:</div>
           <select id="selectTamanoLetraSkin" class="select-m" style="padding:7px;" onchange="cambiarTamanoLetraSkin(this.value)">
             <option value="14px" selected>Normal (14px)</option>
             <option value="18px">Grande Atril (18px)</option>
           </select>
         </div>
         <div>
-          <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:2px;">Pantalla encendida:</div>
+          <div style="font-size:14px; color:var(--geo-texto); margin-bottom:2px;">Pantalla encendida:</div>
           <select id="selectWakeLockSkin" class="select-m" style="padding:7px;" onchange="cambiarModoPantallaSkin(this.value)">
             <option value="solo_tabs" selected>Solo en Tabs</option>
             <option value="siempre">Siempre encendida</option>
@@ -773,7 +819,7 @@
 <!-- ========== FIN BLOQUE M4B ========== -->
 
 <!-- ========== INICIO BLOQUE M4C ========== -->
-  <!-- PESTAÑA 2: ENSAYO (METRÓNOMO, COUNT-IN, SALIDA PANORÁMICA, TONO Y VELOCIDAD) -->
+  <!-- PESTAÑA 2: ENSAYO (METRÓNOMO, CUENTA REGRESIVA, SALIDA, TONO Y VELOCIDAD) -->
   <div class="panel-tab" id="tabTempo">
     <div class="card-m">
       <div class="card-titulo-m"><span>🥁 Metrónomo y Cuenta Previa</span></div>
@@ -788,23 +834,19 @@
         </button>
         <button type="button" class="btn-m" id="btnTapTempo" onclick="registrarTapTempo()">👆 TAP TEMPO</button>
       </div>
-      <div class="grid-2-m" style="margin-bottom:7px;">
-        <select id="selectArranqueMetroPlay" class="select-m">
-          <option value="manual" selected>🚀 Play: Solo Pista</option>
-          <option value="juntos">🚀 Play: Pista + Metro</option>
-        </select>
-        <select id="selectCountInEnsayo" class="select-m" title="Cuenta previa antes de arrancar">
-          <option value="0" selected>⏳ Entrada: Directa</option>
-          <option value="4">⏳ Cuenta: 4 golpes</option>
-        </select>
+      <div style="margin-bottom:7px;">
+        <label class="check-box-m">
+          <input type="checkbox" id="chkCountInEnsayo" />
+          <span>⏳ Cuenta regresiva</span>
+        </label>
       </div>
       <div class="grid-3-m" style="margin-bottom:7px;">
         <div>
-          <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:2px;">BPM:</div>
+          <div style="font-size:14px; color:var(--geo-texto); margin-bottom:2px;">BPM:</div>
           <input type="number" id="inputBpmMetro" class="input-m" min="40" max="245" value="120" autocomplete="off" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onchange="cambiarBpmManualMetro()" oninput="cambiarBpmManualMetro()" />
         </div>
         <div>
-          <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:2px;">Compás:</div>
+          <div style="font-size:14px; color:var(--geo-texto); margin-bottom:2px;">Compás:</div>
           <select id="selectCompasMetro" class="select-m" onchange="actualizarConfigCompasMetro()">
             <option value="1">1/4</option><option value="2">2/4</option><option value="3">3/4</option>
             <option value="4" selected>4/4</option><option value="5">5/4</option><option value="6_4">6/4</option>
@@ -812,7 +854,7 @@
           </select>
         </div>
         <div>
-          <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:2px;">Seguir:</div>
+          <div style="font-size:14px; color:var(--geo-texto); margin-bottom:2px;">Seguir:</div>
           <select id="selectFuenteMetro" class="select-m" onchange="cambiarFuenteMetronomo(this.value)">
             <option value="envivo">En vivo</option>
             <option value="base">Base</option>
@@ -821,10 +863,10 @@
         </div>
       </div>
       <div class="grid-2-m" style="margin-bottom:7px;">
-        <select id="selectAcentoMetro" class="select-m" onchange="actualizarConfigCompasMetro()">
-          <option value="no" selected>Sin acento 1er tiempo</option>
-          <option value="si">Con acento 1er tiempo</option>
-        </select>
+        <label class="check-box-m">
+          <input type="checkbox" id="chkAcentoMetro" onchange="actualizarConfigCompasMetro()" />
+          <span>🔔 Acentuar 1er tiempo</span>
+        </label>
         <select id="selectCadaCompasesMetro" class="select-m" onchange="actualizarConfigCompasMetro()" disabled>
           <option value="1" selected>Cada 1 compás</option><option value="2">Cada 2 compases</option>
           <option value="3">Cada 3 compases</option><option value="4">Cada 4 compases</option>
@@ -840,11 +882,11 @@
     </div>
 
     <div class="card-m">
-      <div class="card-titulo-m"><span>🎸 Tono, Velocidad y Salida</span></div>
+      <div class="card-titulo-m"><span>🎸 Tono y Velocidad</span></div>
       <div class="grid-2-m" style="margin-bottom:7px;">
         <div class="chip-m">🎹 Tonalidad <span id="valorTonalidadActual">--</span></div>
         <div>
-          <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:2px;">🎧 Canal (NUX):</div>
+          <div style="font-size:14px; color:var(--geo-texto); margin-bottom:2px;">🎧 Salida:</div>
           <select id="selectCanalSalida" class="select-m" onchange="cambiarCanalSalidaAudio(this.value)">
             <option value="stereo" selected>Estéreo (Normal)</option>
             <option value="left">Solo Izq (L)</option>
@@ -856,7 +898,7 @@
       <div class="grid-3-m" style="margin-bottom:7px;">
         <button type="button" class="btn-m" onclick="cambiarTono(-1)">-1 st</button>
         <button type="button" class="btn-m" onclick="reiniciarTono()" title="Toca para restaurar tono a 0 st" style="flex-direction:column; gap:1px; padding:4px;">
-          <span style="font-size:14px; font-weight:700;">Tono ↺</span>
+          <span style="font-size:14px; font-weight:400;">Tono ↺</span>
           <span id="textoSemitonos" style="font-size:14px; font-weight:800;">0 st</span>
         </button>
         <button type="button" class="btn-m" onclick="cambiarTono(1)">+1 st</button>
@@ -864,7 +906,7 @@
       <div class="grid-3-m" style="margin-bottom:8px;">
         <button type="button" class="btn-m" onclick="cambiarVelocidad(-5)">-5%</button>
         <button type="button" class="btn-m" onclick="reiniciarVelocidad()" title="Toca para restaurar velocidad a 100%" style="flex-direction:column; gap:1px; padding:4px;">
-          <span style="font-size:14px; font-weight:700;">Velocidad ↺</span>
+          <span style="font-size:14px; font-weight:400;">Velocidad ↺</span>
           <span id="textoVelocidad" style="font-size:14px; font-weight:800;">100%</span>
         </button>
         <button type="button" class="btn-m" onclick="cambiarVelocidad(5)">+5%</button>
@@ -1436,7 +1478,7 @@
     function actualizarConfigCompasMetro() {
       const valCompas = String(document.getElementById("selectCompasMetro")?.value || "4");
       tiemposPorCompasMetro = Math.max(1, parseInt(valCompas, 10) || 4);
-      acentoPrimerTiempoActivo = (document.getElementById("selectAcentoMetro")?.value === "si");
+      acentoPrimerTiempoActivo = Boolean(document.getElementById("chkAcentoMetro")?.checked);
       cadaCuantosCompasesAcento = Math.max(1, Number(document.getElementById("selectCadaCompasesMetro")?.value || 1));
       const selCada = document.getElementById("selectCadaCompasesMetro");
       if (selCada) selCada.disabled = !acentoPrimerTiempoActivo;
@@ -2451,13 +2493,6 @@
 
 // ========== INICIO BLOQUE M7C2 ==========
     function arrancarAudioPistaDirecto() {
-      const arrJuntos = document.getElementById("selectArranqueMetroPlay")?.value === "juntos";
-      if (arrJuntos && !metronomoActivo) {
-        metronomoActivo = true;
-        const bMet = document.getElementById("btnMetronomo");
-        if (bMet) bMet.style.border = "2px solid var(--geo-acento)";
-        document.getElementById("textoMetro").innerText = "Metro: ON";
-      }
       dispararPistaUnica(modoReproduccion !== "ninguno" ? obtenerTiempoActualReproduccion() : 0);
       modoReproduccion = "mix";
       contadorGolpesCompas = 0;
@@ -2486,19 +2521,19 @@
       detenerMetronomoIndependiente();
       cancelarCountInActivo();
 
-      const golpesPrevios = Number(document.getElementById("selectCountInEnsayo")?.value || 0);
-      if (golpesPrevios > 0 && modoReproduccion === "ninguno") {
+      const usarCuentaRegresiva = Boolean(document.getElementById("chkCountInEnsayo")?.checked);
+      if (usarCuentaRegresiva && modoReproduccion === "ninguno") {
         const velF = velocidadPorcentaje / 100;
         const bpmActual = Math.max(40, Math.min(245, bpmBaseDetectado * velF));
         const pasoSeg = 60 / bpmActual;
         document.getElementById("labelModoReproduccion").innerText = "Cuenta 1-2-3-4...";
-        for (let i = 0; i < golpesPrevios; i++) {
+        for (let i = 0; i < 4; i++) {
           programarClicMetronomoEnTiempo(i * pasoSeg, i);
         }
         timerCountIn = setTimeout(() => {
           timerCountIn = null;
           arrancarAudioPistaDirecto();
-        }, Math.round(golpesPrevios * pasoSeg * 1000));
+        }, Math.round(4 * pasoSeg * 1000));
         return;
       }
 
@@ -3917,12 +3952,12 @@
       noche: {
         modo: "noche", bg: "#121212", acento: "#e4e4e7", btn: "#27272a",
         btnPlay: "#27272a", btnStop: "#27272a",
-        bordeBtn: "#52525b", card: "#1e1e1e", bordeCard: "#52525b", celda: "#27272a", textoCustom: ""
+        bordeBtn: "#52525b", bordeCard: "#52525b", celda: "#27272a", textoCustom: ""
       },
       dia: {
         modo: "dia", bg: "#f8fafc", acento: "#0f172a", btn: "#e2e8f0",
         btnPlay: "#e2e8f0", btnStop: "#e2e8f0",
-        bordeBtn: "#64748b", card: "#ffffff", bordeCard: "#64748b", celda: "#f1f5f9", textoCustom: ""
+        bordeBtn: "#64748b", bordeCard: "#64748b", celda: "#f1f5f9", textoCustom: ""
       }
     };
 
@@ -3932,7 +3967,6 @@
       { id: "btnPlay", label: "▶ Play / Pausa" },
       { id: "btnStop", label: "⏹️ Stop" },
       { id: "bordeBtn", label: "🔲 Borde Bot." },
-      { id: "card", label: "🗂️ Recuadros" },
       { id: "bordeCard", label: "🖼️ Marco Rec." },
       { id: "celda", label: "📋 Celdas" },
       { id: "textoCustom", label: "🔤 Letra" }
@@ -3951,45 +3985,59 @@
     let objetivoSkinActivo = "bordeCard";
     let wakeLockActivadoUsuario = false;
 
-    function calcularContrasteTextoHex(hex) {
+    function obtenerLuminanciaHex(hex) {
       const limpio = String(hex || "#1e1e1e").replace("#", "");
-      if (limpio.length !== 6) return "#f4f4f5";
+      if (limpio.length !== 6) return 0.1;
       const r = parseInt(limpio.slice(0, 2), 16);
       const g = parseInt(limpio.slice(2, 4), 16);
       const b = parseInt(limpio.slice(4, 6), 16);
-      const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-      return lum > 0.56 ? "#0f172a" : "#ffffff";
+      return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    }
+
+    function calcularContrasteTextoHex(hex) {
+      return obtenerLuminanciaHex(hex) > 0.56 ? "#0f172a" : "#ffffff";
     }
 
     function aplicarVariablesSkin(cfg) {
-      const baseRef = cfg && cfg.modo === "dia" ? BASES_TEMA_SKIN.dia : BASES_TEMA_SKIN.noche;
+      const esDia = cfg && cfg.modo === "dia";
+      const baseRef = esDia ? BASES_TEMA_SKIN.dia : BASES_TEMA_SKIN.noche;
       temaSkinActual = { ...baseRef, ...cfg };
       if (!cfg || !cfg.btnPlay) temaSkinActual.btnPlay = temaSkinActual.btn;
       if (!cfg || !cfg.btnStop) temaSkinActual.btnStop = temaSkinActual.btn;
 
-      const r = document.documentElement.style;
-      const esCardClaro = calcularContrasteTextoHex(temaSkinActual.card) === "#0f172a";
-      const textoAuto = esCardClaro ? "#0f172a" : "#f4f4f5";
+      const cardFijo = esDia ? "#ffffff" : "#1e1e1e";
+      const repInnerFijo = esDia ? "#f1f5f9" : "#27272a";
+      const bordeSutil = esDia ? "#cbd5e1" : "#3f3f46";
+      const textoAuto = esDia ? "#0f172a" : "#ffffff";
       const textoFinal = temaSkinActual.textoCustom || textoAuto;
-      const textoSub = esCardClaro ? "#475569" : "#a1a1aa";
       const textoBtn = calcularContrasteTextoHex(temaSkinActual.btn);
       const textoPlay = calcularContrasteTextoHex(temaSkinActual.btnPlay);
       const textoStop = calcularContrasteTextoHex(temaSkinActual.btnStop);
-      const bordeSutil = esCardClaro ? "#cbd5e1" : "#3f3f46";
-      const icoSombra = textoBtn === "#0f172a" ? "rgba(255, 255, 255, 0.85)" : "rgba(0, 0, 0, 0.85)";
+      const icoSombra = textoBtn === "#0f172a" ? "rgba(255, 255, 255, 0.9)" : "rgba(0, 0, 0, 0.9)";
 
+      const lumAcento = obtenerLuminanciaHex(temaSkinActual.acento);
+      let acentoSombra = "none";
+      if (!esDia && lumAcento < 0.45) {
+        acentoSombra = "0 0 2px rgba(255,255,255,0.85), 0 1px 1px rgba(255,255,255,0.6)";
+      } else if (esDia && lumAcento > 0.62) {
+        acentoSombra = "0 0 2px rgba(15,23,42,0.85), 0 1px 1px rgba(15,23,42,0.6)";
+      }
+
+      const r = document.documentElement.style;
       r.setProperty("--geo-bg", temaSkinActual.bg);
       r.setProperty("--geo-acento", temaSkinActual.acento);
+      r.setProperty("--geo-acento-sombra", acentoSombra);
       r.setProperty("--geo-btn", temaSkinActual.btn);
       r.setProperty("--geo-btn-play", temaSkinActual.btnPlay);
       r.setProperty("--geo-btn-stop", temaSkinActual.btnStop);
       r.setProperty("--geo-borde-btn", temaSkinActual.bordeBtn);
-      r.setProperty("--geo-card", temaSkinActual.card);
+      r.setProperty("--geo-card", cardFijo);
       r.setProperty("--geo-borde-card", temaSkinActual.bordeCard);
       r.setProperty("--geo-borde-sutil", bordeSutil);
+      r.setProperty("--geo-rep-inner", repInnerFijo);
       r.setProperty("--geo-celda", temaSkinActual.celda);
       r.setProperty("--geo-texto", textoFinal);
-      r.setProperty("--geo-texto-sub", textoSub);
+      r.setProperty("--geo-texto-sub", textoFinal);
       r.setProperty("--geo-texto-btn", textoBtn);
       r.setProperty("--geo-texto-play", textoPlay);
       r.setProperty("--geo-texto-stop", textoStop);
@@ -3997,8 +4045,8 @@
 
       const bN = document.getElementById("btnModoNocheBase");
       const bD = document.getElementById("btnModoDiaBase");
-      if (bN) bN.style.border = temaSkinActual.modo === "noche" ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)";
-      if (bD) bD.style.border = temaSkinActual.modo === "dia" ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)";
+      if (bN) bN.style.border = !esDia ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)";
+      if (bD) bD.style.border = esDia ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)";
     }
 
     function aplicarBaseDiaNoche(modo) {
@@ -4050,9 +4098,9 @@
 
       contPal.innerHTML = `
         ${btnAutoLetra}
-        <div style="font-size:14px; font-weight:800; color:var(--geo-texto-sub); margin-bottom:5px;">Colores vivos (Botones, Acento y Bordes):</div>
+        <div style="font-size:14px; font-weight:400; color:var(--geo-texto); margin-bottom:5px;">Colores vivos:</div>
         <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:5px; margin-bottom:9px;">${crearSwatches(COLORES_VIVOS_FIJOS)}</div>
-        <div style="font-size:14px; font-weight:800; color:var(--geo-texto-sub); margin-bottom:5px;">Colores neutros (Recuadros, Fondos y Bordes):</div>
+        <div style="font-size:14px; font-weight:400; color:var(--geo-texto); margin-bottom:5px;">Colores neutros:</div>
         <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:5px;">${crearSwatches(COLORES_NEUTROS_FIJOS)}</div>
       `;
     }
@@ -4093,7 +4141,7 @@
     }
 
     async function copiarResumenTemaAlPortapapeles(nom, cfg) {
-      const resumen = `TEMA GEOSTUDIO (${nom || "Personalizado"}) | Modo: ${cfg.modo} | Fondo: ${cfg.bg} | Acento: ${cfg.acento} | Botones: ${cfg.btn} | Play: ${cfg.btnPlay || cfg.btn} | Stop: ${cfg.btnStop || cfg.btn} | BordeBotones: ${cfg.bordeBtn} | Recuadros: ${cfg.card} | MarcoRecuadros: ${cfg.bordeCard} | Celdas: ${cfg.celda} | Letra: ${cfg.textoCustom || "Auto"}`;
+      const resumen = `TEMA GEOSTUDIO (${nom || "Personalizado"}) | Modo: ${cfg.modo} | Fondo: ${cfg.bg} | Acento: ${cfg.acento} | Botones: ${cfg.btn} | Play: ${cfg.btnPlay || cfg.btn} | Stop: ${cfg.btnStop || cfg.btn} | BordeBotones: ${cfg.bordeBtn} | MarcoRecuadros: ${cfg.bordeCard} | Celdas: ${cfg.celda} | Letra: ${cfg.textoCustom || "Auto"}`;
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(resumen);
@@ -4106,7 +4154,7 @@
       if (!cont) return;
       cont.innerHTML = "";
       if (!listaTemasGuardadosUsuario.length) {
-        cont.innerHTML = `<div style="font-size:14px; color:var(--geo-texto-sub); text-align:center; padding:6px;">Aún no has guardado temas.</div>`;
+        cont.innerHTML = `<div style="font-size:14px; color:var(--geo-texto); text-align:center; padding:6px;">Aún no has guardado temas.</div>`;
         return;
       }
 
@@ -4157,13 +4205,31 @@
       });
     }
 
-    async function guardarNuevoTemaConNombre() {
-      const sugerido = nombreTemaGuardadoActivo || "";
-      const raw = prompt("Escribe un nombre para este tema (Ej. Tema Amarillo, Ensayo Noche):", sugerido);
-      if (!raw || !raw.trim()) return;
-      const nom = raw.trim().slice(0, 32);
-      const copiaCfg = { ...temaSkinActual };
+    function abrirCajaGuardarTemaNombre() {
+      const box = document.getElementById("cajaGuardarTemaNombre");
+      const inp = document.getElementById("inputNombreTemaGuardar");
+      if (!box || !inp) return;
+      if (box.style.display === "block") { cerrarCajaGuardarTemaNombre(); return; }
+      inp.value = nombreTemaGuardadoActivo || "";
+      box.style.display = "block";
+      setTimeout(() => inp.focus(), 50);
+    }
 
+    function cerrarCajaGuardarTemaNombre() {
+      const box = document.getElementById("cajaGuardarTemaNombre");
+      const inp = document.getElementById("inputNombreTemaGuardar");
+      if (inp) inp.blur();
+      if (box) box.style.display = "none";
+    }
+
+    async function confirmarGuardarTemaNombre() {
+      const inp = document.getElementById("inputNombreTemaGuardar");
+      const raw = inp ? inp.value : "";
+      const nom = raw.trim().slice(0, 32);
+      cerrarCajaGuardarTemaNombre();
+      if (!nom) return;
+
+      const copiaCfg = { ...temaSkinActual };
       const idxExist = listaTemasGuardadosUsuario.findIndex(t => t.nombre.toLowerCase() === nom.toLowerCase());
       if (idxExist >= 0) listaTemasGuardadosUsuario[idxExist] = { nombre: nom, cfg: copiaCfg };
       else listaTemasGuardadosUsuario.unshift({ nombre: nom, cfg: copiaCfg });
@@ -4195,12 +4261,14 @@
     }
 
     function abrirModalAjustesSkin() {
+      cerrarCajaGuardarTemaNombre();
       renderizarEditorPaletaSkin();
       renderizarListaTemasGuardados();
       const m = document.getElementById("modalAjustesSkin");
       if (m) m.style.display = "flex";
     }
     function cerrarModalAjustesSkin() {
+      cerrarCajaGuardarTemaNombre();
       const m = document.getElementById("modalAjustesSkin");
       if (m) m.style.display = "none";
     }
