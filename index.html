@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.19.V48";
+    window.APP_BUILD_ID = "2026.12.19.V49";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -1113,6 +1113,7 @@
             <button type="button" class="btn-mini-m" onclick="cambiarTransposicionTab(1)">+1</button>
             <button type="button" class="btn-mini-m" id="btnCountInTab" onclick="alternarCountInTab()">⏳ 1-2-3-4: OFF</button>
             <button type="button" class="btn-mini-m" id="btnMetroTab" onclick="alternarMetroOficialTab()">🥁 Metro: OFF</button>
+            <button type="button" class="btn-mini-m" id="btnExprGuitarraTab" onclick="alternarExpresionesGuitarraTab()">🎸 Expr: ON</button>
           </div>
 
           <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:4px; margin-bottom:6px;">
@@ -5020,6 +5021,15 @@
 // ========== INICIO BLOQUE M12C1C ==========
     let bufferRuidoBateria = null;
     let tabNodosSonandoActivos = [];
+    let tabExpresionesGuitarraActivas = (localStorage.getItem("geostudio_tab_expr_v1") !== "0");
+
+    function alternarExpresionesGuitarraTab() {
+      tabExpresionesGuitarraActivas = !tabExpresionesGuitarraActivas;
+      try { localStorage.setItem("geostudio_tab_expr_v1", tabExpresionesGuitarraActivas ? "1" : "0"); } catch (e) {}
+      const btn = document.getElementById("btnExprGuitarraTab");
+      if (btn) btn.innerText = tabExpresionesGuitarraActivas ? "🎸 Expr: ON" : "🎸 Expr: OFF";
+      elEstado.innerText = tabExpresionesGuitarraActivas ? "🎸 Expresiones de guitarra: ON" : "🎸 Expresiones de guitarra: OFF";
+    }
 
     function silenciarTodasLasNotasTabAhora() {
       if (!tabNodosSonandoActivos.length) return;
@@ -5102,6 +5112,38 @@
       registrarNodoSonandoTab(noise);
     }
 
+    function aplicarExpresionesNodoMelodico(nodo, n, t0, dur) {
+      if (!tabExpresionesGuitarraActivas || !nodo || !n) return;
+      const paramDetune = nodo.detune || (nodo.source && nodo.source.detune);
+      if (!paramDetune || typeof paramDetune.setValueAtTime !== "function") return;
+      try {
+        paramDetune.setValueAtTime(0, t0);
+        let centsActual = 0;
+        const pts = n.bendPoints || (n.bend && n.bend.points);
+        if (Array.isArray(pts) && pts.length > 0) {
+          pts.forEach(pt => {
+            const off = Math.max(0, Math.min(60, Number(pt.offset) || 0));
+            const val = Number(pt.value) || 0;
+            centsActual = Math.max(-1200, Math.min(1200, val * 50));
+            paramDetune.linearRampToValueAtTime(centsActual, t0 + (off / 60) * dur);
+          });
+        } else if (n.hasBend) {
+          centsActual = 200;
+          paramDetune.linearRampToValueAtTime(200, t0 + dur * 0.45);
+        }
+        if (Number(n.slideOutType) > 0) {
+          const dir = (n.slideOutType === 2) ? 200 : -200;
+          paramDetune.linearRampToValueAtTime(Math.max(-1200, Math.min(1200, centsActual + dir)), t0 + dur);
+        } else if (Number(n.vibrato) > 0 && dur > 0.25) {
+          const pasos = Math.min(14, Math.max(4, Math.floor(dur * 10)));
+          for (let i = 1; i <= pasos; i++) {
+            const oscCents = (i === pasos) ? 0 : ((i % 2 === 1) ? 18 : -18);
+            paramDetune.linearRampToValueAtTime(centsActual + oscCents, t0 + (dur * (i / pasos)));
+          }
+        }
+      } catch (e) {}
+    }
+
     function tocarNotaSintetizadaTab(ev, tiempoExactoCtx) {
       const cfg = tabMezclaTracks[ev.trackIdx];
       if (!cfg) return;
@@ -5111,7 +5153,7 @@
       if (volBase <= 0.001) return;
 
       const factorDinamica = Math.max(0.08, Math.min(1.2, (ev.velMidi || 95) / 95));
-      const volFinal = volBase * factorDinamica;
+      let volFinal = volBase * factorDinamica;
       const t0 = Math.max(audioCtx.currentTime + 0.005, tiempoExactoCtx);
 
       if (ev.esPerc) {
@@ -5120,11 +5162,20 @@
       }
 
       const notaFinal = Math.max(21, Math.min(108, ev.midi + tabTonoActual));
-      const dur = Math.min(2.6, Math.max(0.11, (ev.dur / tabVelocidad) * 0.96));
+      let dur = Math.min(2.6, Math.max(0.11, (ev.dur / tabVelocidad) * 0.96));
+      const nRef = ev.notaRef;
+
+      if (tabExpresionesGuitarraActivas && nRef) {
+        if (nRef.isPalmMute) dur = Math.max(0.075, dur * 0.38);
+        else if (nRef.isLetRing) dur = Math.min(2.6, Math.max(dur, 1.8));
+        if (nRef.isGhost) volFinal *= 0.45;
+      }
+
       const instGM = cfg.nombreGM ? tabInstrumentosCargados[cfg.nombreGM] : null;
       if (instGM && typeof instGM.play === "function") {
         try {
           const nodoNota = instGM.play(notaFinal, t0, { duration: dur, gain: volFinal * 0.72 });
+          aplicarExpresionesNodoMelodico(nodoNota, nRef, t0, dur);
           registrarNodoSonandoTab(nodoNota);
           return;
         } catch (e) {}
