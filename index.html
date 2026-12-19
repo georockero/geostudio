@@ -5290,9 +5290,13 @@
       if (!beatBounds && Array.isArray(mbBounds.bars)) {
         for (let i = 0; i < mbBounds.bars.length; i++) {
           const beats = mbBounds.bars[i].beats || [];
+          if (!beats.length) continue;
+          const tickIniBar = (beats[0].beat && typeof beats[0].beat.start === "number") ? beats[0].beat.start : 0;
           for (let j = 0; j < beats.length; j++) {
             const bt = beats[j].beat;
-            if (bt && (Number(bt.start) || 0) <= tickRel + 15) beatBounds = beats[j];
+            const relBt = bt ? (Number(bt.start) - tickIniBar) : 0;
+            if (relBt <= tickRel + 20) beatBounds = beats[j];
+            else break;
           }
           if (beatBounds) break;
         }
