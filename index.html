@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.19.V44";
+    window.APP_BUILD_ID = "2026.12.19.V45";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -293,7 +293,7 @@
     .pista-nombre-m { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 6px; color: var(--geo-texto); }
 /* ========== FIN BLOQUE M2A ========== */
 
-/* ========== INICIO BLOQUE M2B ========== */
+/* ========== INICIO BLOQUE M2B1 ========== */
     .onda-box-m {
       width: 100%;
       height: 40px;
@@ -425,20 +425,74 @@
       pointer-events: none !important;
       filter: grayscale(1);
     }
-    #tabTabs.activo { padding: 0; width: 100%; }
+/* ========== FIN BLOQUE M2B1 ========== */
+
+/* ========== INICIO BLOQUE M2B2 ========== */
+    #tabTabs.activo {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      width: 100%;
+      overflow: hidden;
+    }
     .barra-fija-tabs {
-      position: sticky;
-      top: 35px;
-      z-index: 450;
+      position: relative;
+      z-index: 700;
+      flex-shrink: 0;
       background: var(--geo-card);
       border-bottom: 1px solid var(--geo-borde-card);
       padding: 6px 8px;
     }
+    .tabs-filas-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      width: 100%;
+    }
+    .tabs-fila-1, .tabs-fila-2 {
+      display: flex;
+      align-items: stretch;
+      gap: 5px;
+      width: 100%;
+    }
+    .tabs-fila-1 > *, .tabs-fila-2 > * { flex: 1; min-width: 0; }
+    .tabs-grupo-inline {
+      display: flex;
+      align-items: center;
+      background: var(--geo-celda);
+      border: 1px solid var(--geo-borde-btn);
+      border-radius: 7px;
+      padding: 2px 3px;
+      gap: 3px;
+    }
+    .tabs-grupo-inline > button { flex: 1; min-width: 0; }
+    .tabs-fila-3 { width: 100%; }
+    .tabs-ico-pista-land { display: none; }
+    .panel-flotante-tab-drop {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 8px;
+      right: 8px;
+      z-index: 730;
+      background: var(--geo-bg);
+      border: 1px solid var(--geo-borde-card);
+      border-radius: 10px;
+      padding: 7px;
+      margin-top: 3px;
+      max-height: 52vh;
+      overflow-y: auto;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.72);
+    }
     .visor-tab-box {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      min-height: 0;
       display: block;
       width: 100%;
-      min-height: 62vh;
-      height: calc(100vh - 165px);
       overflow: auto;
       background: #ffffff;
       color: #111827;
@@ -446,6 +500,31 @@
     }
     .visor-tab-box.modo-noche-tab { filter: invert(0.92) hue-rotate(180deg); background: #121212; }
     .visor-tab-box.ocultar-acordes .at-chord-diagram { display: none !important; }
+    @media (orientation: landscape) and (max-height: 520px) {
+      body.modo-tab-horizontal .header-movil,
+      body.modo-tab-horizontal .nav-bottom-m { display: none !important; }
+      body.modo-tab-horizontal { padding-bottom: 0 !important; }
+      body.modo-tab-horizontal .barra-fija-tabs { padding: 4px 6px; }
+      body.modo-tab-horizontal .tabs-filas-wrap {
+        flex-direction: row;
+        align-items: stretch;
+        gap: 4px;
+      }
+      body.modo-tab-horizontal .tabs-fila-1 { flex: 1.05; gap: 4px; }
+      body.modo-tab-horizontal .tabs-fila-2 { flex: 1.35; gap: 4px; }
+      body.modo-tab-horizontal .tabs-fila-3 { width: auto; flex: 0.35; display: flex; }
+      body.modo-tab-horizontal #btnDesplegablePistasTab {
+        width: 100% !important;
+        padding: 4px 6px !important;
+        justify-content: center !important;
+      }
+      body.modo-tab-horizontal #textoPistaActivaTab { display: none !important; }
+      body.modo-tab-horizontal .tabs-ico-pista-land { display: inline !important; }
+      body.modo-tab-horizontal .flotante-tab-bar { bottom: 10px; }
+    }
+/* ========== FIN BLOQUE M2B2 ========== */
+
+/* ========== INICIO BLOQUE M2B3 ========== */
     .flotante-tab-bar {
       position: fixed;
       right: 10px;
@@ -473,10 +552,10 @@
     body.tabs-fullscreen .barra-fija-tabs,
     body.tabs-fullscreen .nav-bottom-m { display: none !important; }
     body.tabs-fullscreen { padding-bottom: 0 !important; }
-    body.tabs-fullscreen .visor-tab-box { height: 100vh !important; }
+    body.tabs-fullscreen .visor-tab-box { height: 100dvh !important; }
     body.tabs-fullscreen .flotante-tab-bar { bottom: 12px; }
-    .at-cursor-bar { background: rgba(56, 189, 248, 0.24); }
-    .at-cursor-beat { background: #16a34a; width: 3px; }
+    .at-cursor-bar { background: rgba(56, 189, 248, 0.24); z-index: 4 !important; }
+    .at-cursor-beat { background: #16a34a; width: 3px; z-index: 5 !important; }
     .modal-tab-overlay {
       display: none;
       position: fixed;
@@ -564,7 +643,7 @@
       font-weight: 900;
       border-radius: 50%;
     }
-/* ========== FIN BLOQUE M2B ========== */
+/* ========== FIN BLOQUE M2B3 ========== */
   </style>
 </head>
 
@@ -970,104 +1049,107 @@
   <!-- PESTAÑA 4: TABS (ALPHATAB + REPRODUCTOR LIMPIO DE ARCHIVOS .MID / .MIDI) -->
   <div class="panel-tab" id="tabTabs">
     <div class="barra-fija-tabs" id="barraFijaTabs">
-      <!-- FILA 1: ABRIR + RECIENTES + CONTROL BPM + HERRAMIENTAS AL FINAL DERECHO -->
-      <div style="display:flex; align-items:center; gap:5px; margin-bottom:5px;">
-        <input type="file" id="archivoGuitarPro" accept=".gp,.gp3,.gp4,.gp5,.gpx,.xml,.musicxml,.mid,.midi" style="display:none;" onchange="cargarArchivoTablatura(this)" />
-        <button type="button" class="btn-mini-m" onclick="document.getElementById('archivoGuitarPro').click()" style="padding:6px 9px;" title="Abrir .GP o .MID">📂 .GP</button>
-        <button type="button" class="btn-mini-m" onclick="alternarPanelRecientesTab()" style="padding:6px 8px;" title="Archivos Recientes">🕒</button>
+      <div class="tabs-filas-wrap">
+        <!-- FILA 1: ABRIR + RECIENTES + CONTROL BPM + HERRAMIENTAS AL FINAL DERECHO -->
+        <div class="tabs-fila-1">
+          <input type="file" id="archivoGuitarPro" accept=".gp,.gp3,.gp4,.gp5,.gpx,.xml,.musicxml,.mid,.midi" style="display:none;" onchange="cargarArchivoTablatura(this)" />
+          <button type="button" class="btn-mini-m" onclick="document.getElementById('archivoGuitarPro').click()" style="padding:6px 8px;" title="Abrir .GP o .MID">📂 .GP</button>
+          <button type="button" class="btn-mini-m" onclick="alternarPanelRecientesTab()" style="padding:6px 8px;" title="Archivos Recientes">🕒</button>
 
-        <div style="display:inline-flex; align-items:center; background:var(--geo-celda); border:1px solid var(--geo-borde-btn); border-radius:7px; padding:2px 4px; gap:3px; margin:0 auto;">
-          <button type="button" class="btn-mini-m" onclick="ajustarBpmTabDelta(-5)" style="padding:3px 6px;">-5</button>
-          <button type="button" id="btnResetBpmTab" class="btn-mini-m" onclick="resetearBpmTab()" title="Toca para restaurar BPM original" style="padding:3px 8px; font-weight:800;"><span id="lblBpmTabValor">120</span>&nbsp;BPM</button>
-          <button type="button" class="btn-mini-m" onclick="ajustarBpmTabDelta(5)" style="padding:3px 6px;">+5</button>
+          <div class="tabs-grupo-inline" style="flex:2.2;">
+            <button type="button" class="btn-mini-m" onclick="ajustarBpmTabDelta(-5)" style="padding:3px 5px;">-5</button>
+            <button type="button" id="btnResetBpmTab" class="btn-mini-m" onclick="resetearBpmTab()" title="Toca para restaurar BPM original" style="flex:1.6; padding:3px 6px; font-weight:800;"><span id="lblBpmTabValor">120</span>&nbsp;BPM</button>
+            <button type="button" class="btn-mini-m" onclick="ajustarBpmTabDelta(5)" style="padding:3px 5px;">+5</button>
+          </div>
+
+          <button type="button" class="btn-mini-m" onclick="alternarPanelHerramientasTab()" style="padding:6px 8px;" title="Herramientas">🛠️</button>
         </div>
 
-        <button type="button" class="btn-mini-m" onclick="alternarPanelHerramientasTab()" style="padding:6px 8px; margin-left:auto;" title="Herramientas">🛠️</button>
-      </div>
-
-      <!-- DESPLEGABLE ARCHIVOS RECIENTES -->
-      <div id="panelRecientesTab" style="display:none; background:var(--geo-bg); border:1px solid var(--geo-borde-sutil); border-radius:8px; padding:6px; margin-bottom:5px; max-height:32vh; overflow-y:auto;"></div>
-<!-- ========== FIN BLOQUE M4D ========== */
+        <!-- DESPLEGABLE FLOTANTE ARCHIVOS RECIENTES -->
+        <div id="panelRecientesTab" class="panel-flotante-tab-drop"></div>
+<!-- ========== FIN BLOQUE M4D ========== -->
 
 <!-- ========== INICIO BLOQUE M4E ========== -->
-      <!-- DESPLEGABLE HERRAMIENTAS DE TABS -->
-      <div id="panelHerramientasTab" style="display:none; background:var(--geo-bg); border:1px solid var(--geo-borde-sutil); border-radius:8px; padding:7px; margin-bottom:5px; font-size:14px;">
-        <div style="margin-bottom:6px;">
-          <label class="check-box-m">
-            <span>🎼 Mostrar Partitura</span>
-            <input type="checkbox" id="chkMostrarPartituraTab" onchange="alternarPartituraEnTabs(this.checked)" />
-          </label>
+        <!-- DESPLEGABLE FLOTANTE HERRAMIENTAS DE TABS -->
+        <div id="panelHerramientasTab" class="panel-flotante-tab-drop" style="font-size:14px;">
+          <div style="margin-bottom:6px;">
+            <label class="check-box-m">
+              <span>🎼 Mostrar Partitura</span>
+              <input type="checkbox" id="chkMostrarPartituraTab" onchange="alternarPartituraEnTabs(this.checked)" />
+            </label>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin-bottom:6px;">
+            <span style="color:var(--geo-texto);">🔍 Zoom:</span>
+            <button type="button" class="btn-mini-m" onclick="ajustarZoomTab(-0.1)">-</button>
+            <span id="lblZoomTab" style="font-weight:800; color:var(--geo-acento);">100%</span>
+            <button type="button" class="btn-mini-m" onclick="ajustarZoomTab(0.1)">+</button>
+            <button type="button" class="btn-mini-m" id="btnLayoutTab" onclick="alternarLayoutTab()">📄 Página</button>
+            <button type="button" class="btn-mini-m" id="btnNocheTab" onclick="alternarNocheTab()">🌙 Noche</button>
+            <button type="button" class="btn-mini-m" id="btnAcordesTab" onclick="alternarAcordesTab()">🎼 Acordes</button>
+            <button type="button" class="btn-mini-m" id="btnDiapasonTab" onclick="alternarDiapasonTab()">🎸 Mástil</button>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin-bottom:6px;">
+            <span style="color:var(--geo-texto);">🎵 Tono:</span>
+            <button type="button" class="btn-mini-m" onclick="cambiarTransposicionTab(-1)">-1</button>
+            <span id="lblTonoTab" style="font-weight:800; color:var(--geo-acento);">0 st</span>
+            <button type="button" class="btn-mini-m" onclick="cambiarTransposicionTab(1)">+1</button>
+            <button type="button" class="btn-mini-m" id="btnCountInTab" onclick="alternarCountInTab()">⏳ 1-2-3-4: OFF</button>
+            <button type="button" class="btn-mini-m" id="btnMetroTab" onclick="alternarMetroOficialTab()">🥁 Metro: OFF</button>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:4px; margin-bottom:6px;">
+            <button type="button" class="btn-mini-m" onclick="abrirModalDinamicaTab()">🎚️ Dinámica</button>
+            <button type="button" class="btn-mini-m" onclick="abrirModalAfinacionTab()">🎛️ Afinación</button>
+            <button type="button" class="btn-mini-m" onclick="abrirModalEditorNotaTab()">✏️ Editar</button>
+            <button type="button" class="btn-mini-m" onclick="abrirModalSpeedTrainerTab()">🚀 Speed</button>
+            <button type="button" class="btn-mini-m" onclick="abrirModalCompasesGridTab()">🔢 Compases</button>
+            <button type="button" class="btn-mini-m" onclick="abrirModalExportarTab()">💾 Exportar</button>
+          </div>
+
+          <div style="display:flex; gap:5px; align-items:center; margin-bottom:6px;">
+            <select id="selMarcadoresTab" onchange="irAMarcadorSeccionTab(this.value)" class="select-m" style="flex:1; min-width:0; padding:4px 6px;">
+              <option value="">📍 Secciones (Intro, Coro, Solo...)</option>
+            </select>
+            <button type="button" class="btn-mini-m" onclick="abrirModalMarcadorTab()">🏷️ Marcador</button>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:6px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:6px; padding:4px 6px;">
+            <span style="color:var(--geo-texto); white-space:nowrap;">🎧 Sync BT:</span>
+            <input type="range" id="sliderLatenciaTab" min="-150" max="150" step="5" value="0" oninput="ajustarLatenciaSyncTab(this.value)" style="flex:1; accent-color:var(--geo-acento);" />
+            <span id="lblLatenciaTab" style="font-weight:800; color:var(--geo-acento); min-width:52px; text-align:right;">0 ms</span>
+            <button type="button" class="btn-mini-m" onclick="ajustarLatenciaSyncTab(0)" style="padding:2px 6px;">0</button>
+          </div>
         </div>
 
-        <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin-bottom:6px;">
-          <span style="color:var(--geo-texto);">🔍 Zoom:</span>
-          <button type="button" class="btn-mini-m" onclick="ajustarZoomTab(-0.1)">-</button>
-          <span id="lblZoomTab" style="font-weight:800; color:var(--geo-acento);">100%</span>
-          <button type="button" class="btn-mini-m" onclick="ajustarZoomTab(0.1)">+</button>
-          <button type="button" class="btn-mini-m" id="btnLayoutTab" onclick="alternarLayoutTab()">📄 Página</button>
-          <button type="button" class="btn-mini-m" id="btnNocheTab" onclick="alternarNocheTab()">🌙 Noche</button>
-          <button type="button" class="btn-mini-m" id="btnAcordesTab" onclick="alternarAcordesTab()">🎼 Acordes</button>
-          <button type="button" class="btn-mini-m" id="btnDiapasonTab" onclick="alternarDiapasonTab()">🎸 Mástil</button>
+        <!-- FILA 2: PLAY + STOP + COMPÁS ACTUAL + BUCLE AL FINAL DERECHO -->
+        <div class="tabs-fila-2">
+          <button type="button" id="btnPlayTab" class="btn-m btn-play-m" onclick="alternarPlayTablatura()" disabled style="min-height:34px; padding:4px 8px;">▶</button>
+          <button type="button" id="btnStopTab" class="btn-m btn-stop-m" onclick="detenerTablatura()" disabled style="min-height:34px; padding:4px 8px;">⏹️</button>
+
+          <button type="button" id="btnContadorCompasVivo" class="btn-mini-m" onclick="abrirModalCompasesGridTab()" style="flex:1.25; padding:4px 6px;" title="Ver cuadrícula de compases">C: 1/1</button>
+
+          <div class="tabs-grupo-inline" style="flex:2.1;">
+            <button type="button" id="btnBucleCompasTab" class="btn-mini-m" onclick="alternarBucleOficialTab()" style="padding:3px 6px;" title="Activar o desactivar repetición de compases">🔁</button>
+            <select id="selCompasIniTab" onchange="actualizarBucleOficialTab()" style="flex:1; min-width:0; background:var(--geo-bg); color:var(--geo-texto); border:1px solid var(--geo-borde-btn); border-radius:4px; font-size:14px; font-weight:700; padding:2px;"><option value="1">1</option></select>
+            <span>-</span>
+            <select id="selCompasFinTab" onchange="actualizarBucleOficialTab()" style="flex:1; min-width:0; background:var(--geo-bg); color:var(--geo-texto); border:1px solid var(--geo-borde-btn); border-radius:4px; font-size:14px; font-weight:700; padding:2px;"><option value="1">1</option></select>
+          </div>
         </div>
 
-        <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin-bottom:6px;">
-          <span style="color:var(--geo-texto);">🎵 Tono:</span>
-          <button type="button" class="btn-mini-m" onclick="cambiarTransposicionTab(-1)">-1</button>
-          <span id="lblTonoTab" style="font-weight:800; color:var(--geo-acento);">0 st</span>
-          <button type="button" class="btn-mini-m" onclick="cambiarTransposicionTab(1)">+1</button>
-          <button type="button" class="btn-mini-m" id="btnCountInTab" onclick="alternarCountInTab()">⏳ 1-2-3-4: OFF</button>
-          <button type="button" class="btn-mini-m" id="btnMetroTab" onclick="alternarMetroOficialTab()">🥁 Metro: OFF</button>
-        </div>
-
-        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:4px; margin-bottom:6px;">
-          <button type="button" class="btn-mini-m" onclick="abrirModalDinamicaTab()">🎚️ Dinámica</button>
-          <button type="button" class="btn-mini-m" onclick="abrirModalAfinacionTab()">🎛️ Afinación</button>
-          <button type="button" class="btn-mini-m" onclick="abrirModalEditorNotaTab()">✏️ Editar</button>
-          <button type="button" class="btn-mini-m" onclick="abrirModalSpeedTrainerTab()">🚀 Speed</button>
-          <button type="button" class="btn-mini-m" onclick="abrirModalCompasesGridTab()">🔢 Compases</button>
-          <button type="button" class="btn-mini-m" onclick="abrirModalExportarTab()">💾 Exportar</button>
-        </div>
-
-        <div style="display:flex; gap:5px; align-items:center; margin-bottom:6px;">
-          <select id="selMarcadoresTab" onchange="irAMarcadorSeccionTab(this.value)" class="select-m" style="flex:1; min-width:0; padding:4px 6px;">
-            <option value="">📍 Secciones (Intro, Coro, Solo...)</option>
-          </select>
-          <button type="button" class="btn-mini-m" onclick="abrirModalMarcadorTab()">🏷️ Marcador</button>
-        </div>
-
-        <div style="display:flex; align-items:center; gap:6px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:6px; padding:4px 6px;">
-          <span style="color:var(--geo-texto); white-space:nowrap;">🎧 Sync BT:</span>
-          <input type="range" id="sliderLatenciaTab" min="-150" max="150" step="5" value="0" oninput="ajustarLatenciaSyncTab(this.value)" style="flex:1; accent-color:var(--geo-acento);" />
-          <span id="lblLatenciaTab" style="font-weight:800; color:var(--geo-acento); min-width:52px; text-align:right;">0 ms</span>
-          <button type="button" class="btn-mini-m" onclick="ajustarLatenciaSyncTab(0)" style="padding:2px 6px;">0</button>
+        <!-- FILA 3 (UNA SOLA FILA EN VERTICAL / BOTÓN COMPACTO EN HORIZONTAL): NOMBRE COMPLETO DE PISTA -->
+        <div class="tabs-fila-3">
+          <button type="button" id="btnDesplegablePistasTab" class="select-m" onclick="alternarPanelMezclaTab()" style="width:100%; display:flex; justify-content:space-between; align-items:center; text-align:left; padding:6px 9px; cursor:pointer;">
+            <span id="textoPistaActivaTab" style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Sin tablatura...</span>
+            <span class="tabs-ico-pista-land" style="font-size:14px; font-weight:800;">🎸</span>
+            <span style="margin-left:4px; color:var(--geo-texto); font-size:14px;">▼</span>
+          </button>
         </div>
       </div>
 
-      <!-- FILA 2: PLAY + STOP + COMPÁS ACTUAL + BUCLE AL FINAL DERECHO -->
-      <div style="display:flex; align-items:center; gap:5px; margin-bottom:5px;">
-        <button type="button" id="btnPlayTab" class="btn-m btn-play-m" onclick="alternarPlayTablatura()" disabled style="min-height:34px; padding:4px 10px;">▶</button>
-        <button type="button" id="btnStopTab" class="btn-m btn-stop-m" onclick="detenerTablatura()" disabled style="min-height:34px; padding:4px 10px;">⏹️</button>
-
-        <button type="button" id="btnContadorCompasVivo" class="btn-mini-m" onclick="abrirModalCompasesGridTab()" style="padding:5px 8px; margin:0 auto;" title="Ver cuadrícula de compases">C: 1/1</button>
-
-        <div style="display:inline-flex; align-items:center; background:var(--geo-celda); border:1px solid var(--geo-borde-btn); border-radius:7px; padding:2px 4px; gap:3px; margin-left:auto;">
-          <button type="button" id="btnBucleCompasTab" class="btn-mini-m" onclick="alternarBucleOficialTab()" style="padding:3px 7px;" title="Activar o desactivar repetición de compases">🔁</button>
-          <select id="selCompasIniTab" onchange="actualizarBucleOficialTab()" style="background:var(--geo-bg); color:var(--geo-texto); border:1px solid var(--geo-borde-btn); border-radius:4px; font-size:14px; font-weight:700; padding:2px;"><option value="1">1</option></select>
-          <span>-</span>
-          <select id="selCompasFinTab" onchange="actualizarBucleOficialTab()" style="background:var(--geo-bg); color:var(--geo-texto); border:1px solid var(--geo-borde-btn); border-radius:4px; font-size:14px; font-weight:700; padding:2px;"><option value="1">1</option></select>
-        </div>
-      </div>
-
-      <!-- FILA 3 (UNA SOLA FILA A TODO LO ANCHO JUSTO ENCIMA DE LA HOJA): NOMBRE COMPLETO DE PISTA -->
-      <div>
-        <button type="button" id="btnDesplegablePistasTab" class="select-m" onclick="alternarPanelMezclaTab()" style="width:100%; display:flex; justify-content:space-between; align-items:center; text-align:left; padding:6px 9px; cursor:pointer;">
-          <span id="textoPistaActivaTab" style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Sin tablatura...</span>
-          <span style="margin-left:6px; color:var(--geo-texto); font-size:14px;">▼</span>
-        </button>
-      </div>
-
-      <!-- DESPLEGABLE ÚNICO DE PISTAS (NOMBRE + SOLO + MUTE + VOLUMEN) -->
-      <div id="panelMezclaTab" style="display:none; background:var(--geo-bg); border:1px solid var(--geo-borde-sutil); border-radius:8px; padding:6px; margin-top:5px; max-height:34vh; overflow-y:auto;"></div>
+      <!-- DESPLEGABLE FLOTANTE ÚNICO DE PISTAS (NOMBRE + SOLO + MUTE + VOLUMEN) -->
+      <div id="panelMezclaTab" class="panel-flotante-tab-drop"></div>
     </div>
 
     <div class="visor-tab-box" id="contenedorAlphaTab">
@@ -1425,7 +1507,8 @@
       if (btnEl) btnEl.classList.add("activo");
 
       document.body.classList.remove("tabs-fullscreen");
-      document.body.classList.toggle("modo-pantalla-fija", tabId === "tabPistas" || tabId === "tabRadio");
+      document.body.classList.toggle("modo-pantalla-fija", tabId === "tabPistas" || tabId === "tabRadio" || tabId === "tabTabs");
+      document.body.classList.toggle("modo-tab-horizontal", tabId === "tabTabs");
 
       if (typeof mantenerPantallaEncendidaMovil === "function") mantenerPantallaEncendidaMovil();
 
