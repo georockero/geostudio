@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.19.V54";
+    window.APP_BUILD_ID = "2026.12.19.V56";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -5226,6 +5226,13 @@
       lbl.innerText = `🎸 ${pistaVisibleTabIdx + 1}. ${tr ? (tr.name || "Pista " + (pistaVisibleTabIdx + 1)) : "Pista"}`;
     }
 
+    function obtenerTickInicioBeatEnCompas(beat) {
+      if (!beat || !beat.voice || !beat.voice.beats || !beat.voice.beats.length) return 0;
+      const b0 = beat.voice.beats[0];
+      const ini = (b0 && typeof b0.start === "number") ? b0.start : 0;
+      return Math.max(0, (Number(beat.start) || 0) - ini);
+    }
+
     function calcularPosicionVisualEnTiempo(tSeg) {
       if (!tabMapaCompases.length) return { barIdx: 0, tickRel: 0, ticksCompas: 3840 };
       let izq = 0, der = tabMapaCompases.length - 1, encontrado = null;
@@ -5238,7 +5245,7 @@
       }
       if (encontrado) {
         const dur = encontrado.tFin - encontrado.tIni;
-        const ratio = dur > 0 ? Math.max(0, Math.min(0.999, (tSeg - encontrado.tIni) / dur)) : 0;
+        const ratio = dur > 0 ? Math.max(0, Math.min(0.9999, (tSeg - encontrado.tIni) / dur)) : 0;
         return { barIdx: encontrado.barIdx, tickRel: ratio * encontrado.ticksCompas, ticksCompas: encontrado.ticksCompas };
       }
       const ult = tabMapaCompases[tabMapaCompases.length - 1];
@@ -5287,18 +5294,18 @@
       if (beatExacto && typeof lookup.findBeat === "function") {
         beatBounds = lookup.findBeat(beatExacto);
       }
-      if (!beatBounds && Array.isArray(mbBounds.bars)) {
-        for (let i = 0; i < mbBounds.bars.length; i++) {
-          const beats = mbBounds.bars[i].beats || [];
-          if (!beats.length) continue;
+      if (!beatBounds && Array.isArray(mbBounds.bars) && mbBounds.bars.length) {
+        const barObj = mbBounds.bars.find(b => b.bar && b.bar.staff && b.bar.staff.track && b.bar.staff.track.index === pistaVisibleTabIdx) || mbBounds.bars[0];
+        const beats = (barObj && barObj.beats) ? barObj.beats : [];
+        if (beats.length) {
           const tickIniBar = (beats[0].beat && typeof beats[0].beat.start === "number") ? beats[0].beat.start : 0;
+          beatBounds = beats[0];
           for (let j = 0; j < beats.length; j++) {
             const bt = beats[j].beat;
-            const relBt = bt ? (Number(bt.start) - tickIniBar) : 0;
-            if (relBt <= tickRel + 20) beatBounds = beats[j];
+            const relBt = bt ? Math.max(0, Number(bt.start) - tickIniBar) : 0;
+            if (relBt <= tickRel + 25) beatBounds = beats[j];
             else break;
           }
-          if (beatBounds) break;
         }
       }
 
@@ -5308,7 +5315,7 @@
 
       let xBeat = vb.x + (ticksCompas > 0 ? Math.max(0, Math.min(1, tickRel / ticksCompas)) * vb.w : 0);
       if (beatBounds && beatBounds.visualBounds) {
-        xBeat = beatBounds.visualBounds.x;
+        xBeat = beatBounds.visualBounds.x + (beatBounds.visualBounds.w ? Math.min(4, beatBounds.visualBounds.w * 0.25) : 0);
       }
       curBeat.style.cssText = `position:absolute; left:${xBeat}px; top:${vb.y}px; width:3px; height:${vb.h}px; display:block;`;
       return { yTop: vb.y, yHeight: vb.h };
@@ -5384,6 +5391,7 @@
       }
     }
 // ========== FIN BLOQUE M12C2 ==========
+
 
 // ========== INICIO BLOQUE M12C3A ==========
     let tabCompasSeleccionadoIdx = 0;
@@ -5480,7 +5488,7 @@
       tabCompasSeleccionadoIdx = barIdx;
       const comp = tabMapaCompases.find(c => c.barIdx === barIdx);
       if (!comp) return;
-      const relTicks = Math.max(0, Math.min(comp.ticksCompas - 1, Number(beat.start) || 0));
+      const relTicks = Math.max(0, Math.min(comp.ticksCompas - 1, obtenerTickInicioBeatEnCompas(beat)));
       const ratioBeat = comp.ticksCompas > 0 ? (relTicks / comp.ticksCompas) : 0;
       const tDestino = comp.tIni + ratioBeat * (comp.tFin - comp.tIni);
       tabAutoScrollPausadoHasta = performance.now() + 1400;
