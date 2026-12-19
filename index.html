@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.19.V42";
+    window.APP_BUILD_ID = "2026.12.19.V43";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -313,6 +313,7 @@
     .check-box-m {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 7px;
       background: var(--geo-celda);
       color: var(--geo-texto);
@@ -834,11 +835,20 @@
         </button>
         <button type="button" class="btn-m" id="btnTapTempo" onclick="registrarTapTempo()">👆 TAP TEMPO</button>
       </div>
-      <div style="margin-bottom:7px;">
+      <div class="grid-2-m" style="margin-bottom:7px;">
         <label class="check-box-m">
-          <input type="checkbox" id="chkCountInEnsayo" />
           <span>⏳ Cuenta regresiva</span>
+          <input type="checkbox" id="chkCountInEnsayo" />
         </label>
+        <select id="selectCadaCompasesMetro" class="select-m" onchange="actualizarConfigCompasMetro()" title="Acentuar primer tiempo">
+          <option value="0" selected>🔔 Sin acento</option>
+          <option value="1">🔔 Cada 1 compás</option>
+          <option value="2">🔔 Cada 2 compases</option>
+          <option value="3">🔔 Cada 3 compases</option>
+          <option value="4">🔔 Cada 4 compases</option>
+          <option value="6">🔔 Cada 6 compases</option>
+          <option value="8">🔔 Cada 8 compases</option>
+        </select>
       </div>
       <div class="grid-3-m" style="margin-bottom:7px;">
         <div>
@@ -861,17 +871,6 @@
             <option value="tap">TAP</option>
           </select>
         </div>
-      </div>
-      <div class="grid-2-m" style="margin-bottom:7px;">
-        <label class="check-box-m">
-          <input type="checkbox" id="chkAcentoMetro" onchange="actualizarConfigCompasMetro()" />
-          <span>🔔 Acentuar 1er tiempo</span>
-        </label>
-        <select id="selectCadaCompasesMetro" class="select-m" onchange="actualizarConfigCompasMetro()" disabled>
-          <option value="1" selected>Cada 1 compás</option><option value="2">Cada 2 compases</option>
-          <option value="3">Cada 3 compases</option><option value="4">Cada 4 compases</option>
-          <option value="6">Cada 6 compases</option><option value="8">Cada 8 compases</option>
-        </select>
       </div>
       <div class="fila-master-m">
         <span>🔊 Metro:</span>
@@ -1478,10 +1477,9 @@
     function actualizarConfigCompasMetro() {
       const valCompas = String(document.getElementById("selectCompasMetro")?.value || "4");
       tiemposPorCompasMetro = Math.max(1, parseInt(valCompas, 10) || 4);
-      acentoPrimerTiempoActivo = Boolean(document.getElementById("chkAcentoMetro")?.checked);
-      cadaCuantosCompasesAcento = Math.max(1, Number(document.getElementById("selectCadaCompasesMetro")?.value || 1));
-      const selCada = document.getElementById("selectCadaCompasesMetro");
-      if (selCada) selCada.disabled = !acentoPrimerTiempoActivo;
+      const valCada = Number(document.getElementById("selectCadaCompasesMetro")?.value || 0);
+      acentoPrimerTiempoActivo = (valCada > 0);
+      cadaCuantosCompasesAcento = Math.max(1, valCada);
       contadorGolpesCompas = 0;
     }
 
@@ -4018,9 +4016,9 @@
       const lumAcento = obtenerLuminanciaHex(temaSkinActual.acento);
       let acentoSombra = "none";
       if (!esDia && lumAcento < 0.45) {
-        acentoSombra = "0 0 2px rgba(255,255,255,0.85), 0 1px 1px rgba(255,255,255,0.6)";
+        acentoSombra = "0.8px 0 0 rgba(255,255,255,0.75), -0.8px 0 0 rgba(255,255,255,0.75), 0 0.8px 0 rgba(255,255,255,0.75), 0 -0.8px 0 rgba(255,255,255,0.75)";
       } else if (esDia && lumAcento > 0.62) {
-        acentoSombra = "0 0 2px rgba(15,23,42,0.85), 0 1px 1px rgba(15,23,42,0.6)";
+        acentoSombra = "0.8px 0 0 rgba(15,23,42,0.75), -0.8px 0 0 rgba(15,23,42,0.75), 0 0.8px 0 rgba(15,23,42,0.75), 0 -0.8px 0 rgba(15,23,42,0.75)";
       }
 
       const r = document.documentElement.style;
