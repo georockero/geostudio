@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.19.V40";
+    window.APP_BUILD_ID = "2026.12.19.V41";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -56,11 +56,10 @@
     }
     .header-movil h1 { margin: 0; font-size: 14px; color: var(--geo-acento, #e4e4e7); font-weight: 800; }
     .badge-autor {
-      background: var(--geo-celda, #27272a);
-      border: 1px solid var(--geo-borde-btn, #52525b);
+      background: transparent;
+      border: none;
       color: var(--geo-texto, #f4f4f5);
-      padding: 3px 8px;
-      border-radius: 14px;
+      padding: 2px 4px;
       font-size: 14px;
       font-weight: 700;
       white-space: nowrap;
@@ -91,11 +90,26 @@
     }
     .btn-m:active:not(:disabled) { transform: scale(0.94); }
     .btn-m:disabled { opacity: 0.48; }
-    .btn-m svg { width: 20px; height: 20px; fill: currentColor; display: block; }
-    .btn-play-m, .btn-pausa-m, .btn-stop-m, .btn-salto-m {
+    .btn-m svg, .btn-modo-fila svg, .btn-modo-cab svg, .btn-mini-m svg {
+      fill: currentColor;
+      display: block;
+      filter: drop-shadow(0 1px 1.2px var(--geo-ico-sombra, rgba(0, 0, 0, 0.85)));
+    }
+    .btn-m svg { width: 20px; height: 20px; }
+    .btn-salto-m {
       background: var(--geo-btn, #27272a);
       border: 1px solid var(--geo-borde-btn, #52525b);
       color: var(--geo-texto-btn, #f4f4f5);
+    }
+    .btn-play-m, .btn-pausa-m {
+      background: var(--geo-btn-play, #27272a);
+      border: 1px solid var(--geo-borde-btn, #52525b);
+      color: var(--geo-texto-play, #f4f4f5);
+    }
+    .btn-stop-m {
+      background: var(--geo-btn-stop, #27272a);
+      border: 1px solid var(--geo-borde-btn, #52525b);
+      color: var(--geo-texto-stop, #f4f4f5);
     }
     .btn-modo-fila {
       background: var(--geo-btn, #27272a);
@@ -112,11 +126,10 @@
       font-weight: 900;
       cursor: pointer;
     }
-    .btn-modo-fila svg { width: 16px; height: 16px; fill: currentColor; display: block; }
+    .btn-modo-fila svg { width: 16px; height: 16px; }
     .btn-modo-fila.activo, .btn-modo-fila.activo-uno {
-      border-color: var(--geo-acento, #e4e4e7);
-      color: var(--geo-acento, #e4e4e7);
-      box-shadow: inset 0 0 0 1px var(--geo-acento, #e4e4e7);
+      border: 2px solid var(--geo-acento, #e4e4e7);
+      color: var(--geo-texto-btn, #f4f4f5);
     }
     .grupo-bucle-cab {
       display: inline-flex;
@@ -137,10 +150,10 @@
       font-weight: 800;
       cursor: pointer;
     }
-    .btn-modo-cab svg { width: 15px; height: 15px; fill: currentColor; }
+    .btn-modo-cab svg { width: 15px; height: 15px; }
     .btn-modo-cab.activo {
-      border-color: var(--geo-acento, #e4e4e7);
-      color: var(--geo-acento, #e4e4e7);
+      border: 2px solid var(--geo-acento, #e4e4e7);
+      color: var(--geo-texto-btn, #f4f4f5);
     }
 /* ========== FIN BLOQUE M1 ========== */
 
@@ -1527,7 +1540,10 @@
       tiemposTapTempo.push(ahora);
       if (tiemposTapTempo.length > 6) tiemposTapTempo.shift();
       const btn = document.getElementById("btnTapTempo");
-      if (btn) { btn.style.background = "#16a34a"; setTimeout(() => { btn.style.background = "#0284c7"; }, 110); }
+      if (btn) {
+        btn.style.border = "2px solid var(--geo-acento)";
+        setTimeout(() => { btn.style.border = "1px solid var(--geo-borde-btn)"; }, 130);
+      }
       if (tiemposTapTempo.length === 1) { contadorGolpesCompas = 0; programarClicMetronomoEnTiempo(0, 0); return; }
       let suma = 0;
       for (let i = 1; i < tiemposTapTempo.length; i++) suma += (tiemposTapTempo[i] - tiemposTapTempo[i - 1]);
@@ -1552,7 +1568,7 @@
       metronomoActivo = !metronomoActivo;
       const btn = document.getElementById("btnMetronomo"), txt = document.getElementById("textoMetro");
       if (metronomoActivo) {
-        btn.style.background = "#15803d"; txt.innerText = "Metro: ON";
+        btn.style.border = "2px solid var(--geo-acento)"; txt.innerText = "Metro: ON";
         contadorGolpesCompas = 0; ultimoBeatProgramado = -1; ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1;
         if (fuenteMetronomoActual === "tap" && !listaBeatsMetronomoTap) {
           const bpmM = Math.max(40, Math.min(245, Number(document.getElementById("inputBpmMetro")?.value || 120) || 120));
@@ -1560,7 +1576,7 @@
         }
         if (modoReproduccion === "ninguno") iniciarMetronomoIndependiente();
       } else {
-        btn.style.background = "#334155"; txt.innerText = "Metro: OFF";
+        btn.style.border = "1px solid var(--geo-borde-btn)"; txt.innerText = "Metro: OFF";
         detenerMetronomoIndependiente();
       }
     }
@@ -2233,7 +2249,16 @@
 // ========== FIN BLOQUE M7B1B ==========
 
 // ========== INICIO BLOQUE M7B2 ==========
+    let ultimoSaltoBucleMs = 0;
+
     function manejarFinDeCancionPlaylist() {
+      if (bucleABActivo && puntoBucleA !== null && puntoBucleB !== null) {
+        ultimoBeatProgramado = -1; ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1; contadorGolpesCompas = 0;
+        cambiandoCancionAutomatico = false;
+        dispararPistaUnica(puntoBucleA);
+        iniciarTimerCursor();
+        return;
+      }
       cambiandoCancionAutomatico = true;
       detenerTimerCursor();
       if (modoRepetirEstado === "one") {
@@ -2272,16 +2297,25 @@
       if (modoReproduccion === "mix" && bucleABActivo && puntoBucleA !== null && puntoBucleB !== null) {
         const margenBucle = Math.max(0.08, 0.085 * velF);
         const limiteB = Math.min(puntoBucleB, Math.max(puntoBucleA + 0.25, tot - margenBucle));
-        if (act >= limiteB) {
+        const ahoraMs = performance.now();
+        if (act >= limiteB && (ahoraMs - ultimoSaltoBucleMs) > 220) {
+          ultimoSaltoBucleMs = ahoraMs;
           ultimoBeatProgramado = -1; ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1; contadorGolpesCompas = 0;
-          dispararPistaUnica(puntoBucleA); return;
+          if (usandoMotorNativoBg && audioNativoEl) {
+            offsetPausa = puntoBucleA;
+            try { audioNativoEl.currentTime = puntoBucleA; } catch (e) {}
+            if (audioNativoEl.paused) audioNativoEl.play().catch(() => {});
+          } else {
+            dispararPistaUnica(puntoBucleA);
+          }
+          return;
         }
       }
       const elAct = document.getElementById("tiempoActual"), elTot = document.getElementById("tiempoTotal");
       if (elAct) elAct.innerText = formatearTiempo(act);
       if (elTot) elTot.innerText = formatearTiempo(tot);
 
-      if (modoReproduccion === "mix" && act >= tot - 0.06) {
+      if (modoReproduccion === "mix" && act >= tot - 0.06 && !bucleABActivo) {
         manejarFinDeCancionPlaylist();
         return;
       }
@@ -2360,7 +2394,8 @@
       detenerTimerCursor();
       if (metronomoActivo) {
         metronomoActivo = false;
-        document.getElementById("btnMetronomo").style.background = "#334155";
+        const bMet = document.getElementById("btnMetronomo");
+        if (bMet) bMet.style.border = "1px solid var(--geo-borde-btn)";
         document.getElementById("textoMetro").innerText = "Metro: OFF";
       }
       offsetPausa = 0;
@@ -2419,7 +2454,8 @@
       const arrJuntos = document.getElementById("selectArranqueMetroPlay")?.value === "juntos";
       if (arrJuntos && !metronomoActivo) {
         metronomoActivo = true;
-        document.getElementById("btnMetronomo").style.background = "#15803d";
+        const bMet = document.getElementById("btnMetronomo");
+        if (bMet) bMet.style.border = "2px solid var(--geo-acento)";
         document.getElementById("textoMetro").innerText = "Metro: ON";
       }
       dispararPistaUnica(modoReproduccion !== "ninguno" ? obtenerTiempoActualReproduccion() : 0);
@@ -2842,6 +2878,7 @@
       procesarNuevosItemsPlaylist(validos.map(f => ({ name: f.name, folder: "", handle: null, file: f })));
     }
 // ========== FIN BLOQUE M8B2 ==========
+
 // ========== INICIO BLOQUE M9A1 ==========
     let rutaExploradorActual = [];
     let indicesSeleccionadosModal = new Set();
@@ -2908,8 +2945,9 @@
         const b = document.getElementById(mapa[k]);
         if (!b) return;
         const activo = (modoOrdenPlaylist === k && !textoBusquedaCancion);
-        b.style.background = activo ? "rgba(74, 222, 128, 0.20)" : "#262626";
-        b.style.borderColor = activo ? "var(--geo-acento)" : "#475569";
+        b.style.background = "var(--geo-btn)";
+        b.style.color = "var(--geo-texto-btn)";
+        b.style.border = activo ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)";
       });
     }
 // ========== FIN BLOQUE M9A1 ==========
@@ -3878,10 +3916,12 @@
     const BASES_TEMA_SKIN = {
       noche: {
         modo: "noche", bg: "#121212", acento: "#e4e4e7", btn: "#27272a",
+        btnPlay: "#27272a", btnStop: "#27272a",
         bordeBtn: "#52525b", card: "#1e1e1e", bordeCard: "#52525b", celda: "#27272a", textoCustom: ""
       },
       dia: {
         modo: "dia", bg: "#f8fafc", acento: "#0f172a", btn: "#e2e8f0",
+        btnPlay: "#e2e8f0", btnStop: "#e2e8f0",
         bordeBtn: "#64748b", card: "#ffffff", bordeCard: "#64748b", celda: "#f1f5f9", textoCustom: ""
       }
     };
@@ -3889,6 +3929,8 @@
     const OBJETIVOS_TEMA_LISTA = [
       { id: "acento", label: "✨ Acento" },
       { id: "btn", label: "🔘 Botones" },
+      { id: "btnPlay", label: "▶ Play / Pausa" },
+      { id: "btnStop", label: "⏹️ Stop" },
       { id: "bordeBtn", label: "🔲 Borde Bot." },
       { id: "card", label: "🗂️ Recuadros" },
       { id: "bordeCard", label: "🖼️ Marco Rec." },
@@ -3920,18 +3962,27 @@
     }
 
     function aplicarVariablesSkin(cfg) {
-      temaSkinActual = { ...BASES_TEMA_SKIN.noche, ...cfg };
+      const baseRef = cfg && cfg.modo === "dia" ? BASES_TEMA_SKIN.dia : BASES_TEMA_SKIN.noche;
+      temaSkinActual = { ...baseRef, ...cfg };
+      if (!cfg || !cfg.btnPlay) temaSkinActual.btnPlay = temaSkinActual.btn;
+      if (!cfg || !cfg.btnStop) temaSkinActual.btnStop = temaSkinActual.btn;
+
       const r = document.documentElement.style;
       const esCardClaro = calcularContrasteTextoHex(temaSkinActual.card) === "#0f172a";
       const textoAuto = esCardClaro ? "#0f172a" : "#f4f4f5";
       const textoFinal = temaSkinActual.textoCustom || textoAuto;
       const textoSub = esCardClaro ? "#475569" : "#a1a1aa";
-      const textoBtn = temaSkinActual.textoCustom || calcularContrasteTextoHex(temaSkinActual.btn);
+      const textoBtn = calcularContrasteTextoHex(temaSkinActual.btn);
+      const textoPlay = calcularContrasteTextoHex(temaSkinActual.btnPlay);
+      const textoStop = calcularContrasteTextoHex(temaSkinActual.btnStop);
       const bordeSutil = esCardClaro ? "#cbd5e1" : "#3f3f46";
+      const icoSombra = textoBtn === "#0f172a" ? "rgba(255, 255, 255, 0.85)" : "rgba(0, 0, 0, 0.85)";
 
       r.setProperty("--geo-bg", temaSkinActual.bg);
       r.setProperty("--geo-acento", temaSkinActual.acento);
       r.setProperty("--geo-btn", temaSkinActual.btn);
+      r.setProperty("--geo-btn-play", temaSkinActual.btnPlay);
+      r.setProperty("--geo-btn-stop", temaSkinActual.btnStop);
       r.setProperty("--geo-borde-btn", temaSkinActual.bordeBtn);
       r.setProperty("--geo-card", temaSkinActual.card);
       r.setProperty("--geo-borde-card", temaSkinActual.bordeCard);
@@ -3940,11 +3991,14 @@
       r.setProperty("--geo-texto", textoFinal);
       r.setProperty("--geo-texto-sub", textoSub);
       r.setProperty("--geo-texto-btn", textoBtn);
+      r.setProperty("--geo-texto-play", textoPlay);
+      r.setProperty("--geo-texto-stop", textoStop);
+      r.setProperty("--geo-ico-sombra", icoSombra);
 
       const bN = document.getElementById("btnModoNocheBase");
       const bD = document.getElementById("btnModoDiaBase");
-      if (bN) bN.style.borderColor = temaSkinActual.modo === "noche" ? "var(--geo-acento)" : "var(--geo-borde-btn)";
-      if (bD) bD.style.borderColor = temaSkinActual.modo === "dia" ? "var(--geo-acento)" : "var(--geo-borde-btn)";
+      if (bN) bN.style.border = temaSkinActual.modo === "noche" ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)";
+      if (bD) bD.style.border = temaSkinActual.modo === "dia" ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)";
     }
 
     function aplicarBaseDiaNoche(modo) {
@@ -3974,7 +4028,7 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "btn-mini-m";
-        btn.style.cssText = `padding:6px 8px; font-size:14px; justify-content:space-between; border-color:${activo ? "var(--geo-acento)" : "var(--geo-borde-btn)"}; color:${activo ? "var(--geo-acento)" : "var(--geo-texto-btn)"};`;
+        btn.style.cssText = `padding:6px 8px; font-size:14px; justify-content:space-between; border:${activo ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)"}; color:var(--geo-texto-btn);`;
         btn.textContent = activo ? `✓ ${obj.label}` : obj.label;
         btn.onclick = () => { objetivoSkinActivo = obj.id; renderizarEditorPaletaSkin(); };
         gridObj.appendChild(btn);
@@ -3991,7 +4045,7 @@
       }).join("");
 
       const btnAutoLetra = objetivoSkinActivo === "textoCustom"
-        ? `<button type="button" class="btn-mini-m" style="width:100%; margin-bottom:7px; font-size:14px; border-color:${!colorActual ? "var(--geo-acento)" : "var(--geo-borde-btn)"};" onclick="seleccionarColorPaletaSkin('')">${!colorActual ? "✓ " : ""}✨ Contraste Automático</button>`
+        ? `<button type="button" class="btn-mini-m" style="width:100%; margin-bottom:7px; font-size:14px; border:${!colorActual ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)"}; color:var(--geo-texto-btn);" onclick="seleccionarColorPaletaSkin('')">${!colorActual ? "✓ " : ""}✨ Contraste Automático</button>`
         : "";
 
       contPal.innerHTML = `
@@ -4039,7 +4093,7 @@
     }
 
     async function copiarResumenTemaAlPortapapeles(nom, cfg) {
-      const resumen = `TEMA GEOSTUDIO (${nom || "Personalizado"}) | Modo: ${cfg.modo} | Fondo: ${cfg.bg} | Acento: ${cfg.acento} | Botones: ${cfg.btn} | BordeBotones: ${cfg.bordeBtn} | Recuadros: ${cfg.card} | MarcoRecuadros: ${cfg.bordeCard} | Celdas: ${cfg.celda} | Letra: ${cfg.textoCustom || "Auto"}`;
+      const resumen = `TEMA GEOSTUDIO (${nom || "Personalizado"}) | Modo: ${cfg.modo} | Fondo: ${cfg.bg} | Acento: ${cfg.acento} | Botones: ${cfg.btn} | Play: ${cfg.btnPlay || cfg.btn} | Stop: ${cfg.btnStop || cfg.btn} | BordeBotones: ${cfg.bordeBtn} | Recuadros: ${cfg.card} | MarcoRecuadros: ${cfg.bordeCard} | Celdas: ${cfg.celda} | Letra: ${cfg.textoCustom || "Auto"}`;
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(resumen);
@@ -4059,7 +4113,7 @@
       listaTemasGuardadosUsuario.forEach((item, idx) => {
         const esActivo = (item.nombre === nombreTemaGuardadoActivo);
         const row = document.createElement("div");
-        row.style.cssText = `display:flex; align-items:center; gap:6px; background:var(--geo-celda); border:1px solid ${esActivo ? "var(--geo-acento)" : "var(--geo-borde-btn)"}; border-radius:8px; padding:6px 8px;`;
+        row.style.cssText = `display:flex; align-items:center; gap:6px; background:var(--geo-celda); border:${esActivo ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)"}; border-radius:8px; padding:6px 8px;`;
 
         const btnAplicar = document.createElement("button");
         btnAplicar.type = "button";
