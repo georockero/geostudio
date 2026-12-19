@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.19.V43";
+    window.APP_BUILD_ID = "2026.12.19.V44";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -58,7 +58,9 @@
       margin: 0;
       font-size: 14px;
       color: var(--geo-acento, #e4e4e7);
-      text-shadow: var(--geo-acento-sombra, none);
+      paint-order: stroke fill;
+      -webkit-text-stroke: var(--geo-acento-stroke, 0px transparent);
+      letter-spacing: 0.4px;
       font-weight: 800;
     }
     .badge-autor {
@@ -69,6 +71,12 @@
       font-size: 14px;
       font-weight: 400;
       white-space: nowrap;
+    }
+    .texto-acento-marco {
+      color: var(--geo-acento, #e4e4e7);
+      paint-order: stroke fill;
+      -webkit-text-stroke: var(--geo-acento-stroke, 0px transparent);
+      letter-spacing: 0.4px;
     }
     .zona-reproductor-fija { padding: 6px 10px 0 10px; }
     .fila-play-6-m {
@@ -166,7 +174,7 @@
     :root {
       --geo-bg: #121212;
       --geo-acento: #e4e4e7;
-      --geo-acento-sombra: none;
+      --geo-acento-stroke: 0px transparent;
       --geo-btn: #27272a;
       --geo-btn-play: #27272a;
       --geo-btn-stop: #27272a;
@@ -258,7 +266,9 @@
       font-weight: 800;
       text-transform: uppercase;
       color: var(--geo-acento);
-      text-shadow: var(--geo-acento-sombra, none);
+      paint-order: stroke fill;
+      -webkit-text-stroke: var(--geo-acento-stroke, 0px transparent);
+      letter-spacing: 0.4px;
       margin-bottom: 5px;
       display: flex;
       justify-content: space-between;
@@ -380,7 +390,9 @@
       font-size: 14px;
       font-weight: 700;
       color: var(--geo-acento);
-      text-shadow: var(--geo-acento-sombra, none);
+      paint-order: stroke fill;
+      -webkit-text-stroke: var(--geo-acento-stroke, 0px transparent);
+      letter-spacing: 0.4px;
       display: none;
       align-items: center;
       gap: 8px;
@@ -396,7 +408,9 @@
       font-size: 14px;
       font-weight: 800;
       color: var(--geo-acento);
-      text-shadow: var(--geo-acento-sombra, none);
+      paint-order: stroke fill;
+      -webkit-text-stroke: var(--geo-acento-stroke, 0px transparent);
+      letter-spacing: 0.4px;
       display: none;
       align-items: center;
       justify-content: space-between;
@@ -572,7 +586,7 @@
   <div class="header-movil">
     <h1>🎧 GeoStudio</h1>
     <div style="display:flex; align-items:center; gap:6px;">
-      <span class="badge-autor">🎸 <strong style="color:var(--geo-acento); text-shadow:var(--geo-acento-sombra, none);">GeoRockero</strong></span>
+      <span class="badge-autor">🎸 <strong class="texto-acento-marco">GeoRockero</strong></span>
       <button type="button" class="btn-mini-m" onclick="abrirModalAjustesSkin()" title="Temas y Ajustes" aria-label="Menú" style="font-size:14px; padding:4px 8px;">☰</button>
     </div>
   </div>
@@ -581,7 +595,7 @@
   <div class="zona-reproductor-fija" id="zonaReproductorFija">
     <div class="card-m card-reproductor-fija" id="cardReproductorPrincipal">
       <div class="card-titulo-m">
-        <span id="labelModoReproduccion" style="font-size:14px; color:var(--geo-acento); text-shadow:var(--geo-acento-sombra, none);">Detenido</span>
+        <span id="labelModoReproduccion" class="texto-acento-marco" style="font-size:14px;">Detenido</span>
 
         <!-- 3 BOTONES INDEPENDIENTES: BUCLE A-B -->
         <div class="grupo-bucle-cab" title="Bucle A-B">
@@ -596,7 +610,7 @@
           </button>
         </div>
       </div>
-<!-- ========== FIN BLOQUE M3A ========== -->
+<!-- ========== FIN BLOQUE M3A ========== */
 
 <!-- ========== INICIO BLOQUE M3B ========== -->
       <!-- TARJETA DE PISTA CON ALTURA FIJA DESDE EL ARRANQUE -->
@@ -956,18 +970,24 @@
   <!-- PESTAÑA 4: TABS (ALPHATAB + REPRODUCTOR LIMPIO DE ARCHIVOS .MID / .MIDI) -->
   <div class="panel-tab" id="tabTabs">
     <div class="barra-fija-tabs" id="barraFijaTabs">
-      <!-- FILA 1: CARGAR + RECIENTES + HERRAMIENTAS + CONTADOR COMPASES -->
+      <!-- FILA 1: ABRIR + RECIENTES + CONTROL BPM + HERRAMIENTAS AL FINAL DERECHO -->
       <div style="display:flex; align-items:center; gap:5px; margin-bottom:5px;">
         <input type="file" id="archivoGuitarPro" accept=".gp,.gp3,.gp4,.gp5,.gpx,.xml,.musicxml,.mid,.midi" style="display:none;" onchange="cargarArchivoTablatura(this)" />
         <button type="button" class="btn-mini-m" onclick="document.getElementById('archivoGuitarPro').click()" style="padding:6px 9px;" title="Abrir .GP o .MID">📂 .GP</button>
         <button type="button" class="btn-mini-m" onclick="alternarPanelRecientesTab()" style="padding:6px 8px;" title="Archivos Recientes">🕒</button>
-        <button type="button" class="btn-mini-m" onclick="alternarPanelHerramientasTab()" style="padding:6px 8px;" title="Herramientas">🛠️</button>
-        <button type="button" id="btnContadorCompasVivo" class="btn-mini-m" onclick="abrirModalCompasesGridTab()" style="padding:6px 9px; margin-left:auto;" title="Ver cuadrícula de compases">C: 1/1</button>
+
+        <div style="display:inline-flex; align-items:center; background:var(--geo-celda); border:1px solid var(--geo-borde-btn); border-radius:7px; padding:2px 4px; gap:3px; margin:0 auto;">
+          <button type="button" class="btn-mini-m" onclick="ajustarBpmTabDelta(-5)" style="padding:3px 6px;">-5</button>
+          <button type="button" id="btnResetBpmTab" class="btn-mini-m" onclick="resetearBpmTab()" title="Toca para restaurar BPM original" style="padding:3px 8px; font-weight:800;"><span id="lblBpmTabValor">120</span>&nbsp;BPM</button>
+          <button type="button" class="btn-mini-m" onclick="ajustarBpmTabDelta(5)" style="padding:3px 6px;">+5</button>
+        </div>
+
+        <button type="button" class="btn-mini-m" onclick="alternarPanelHerramientasTab()" style="padding:6px 8px; margin-left:auto;" title="Herramientas">🛠️</button>
       </div>
 
       <!-- DESPLEGABLE ARCHIVOS RECIENTES -->
       <div id="panelRecientesTab" style="display:none; background:var(--geo-bg); border:1px solid var(--geo-borde-sutil); border-radius:8px; padding:6px; margin-bottom:5px; max-height:32vh; overflow-y:auto;"></div>
-<!-- ========== FIN BLOQUE M4D ========== -->
+<!-- ========== FIN BLOQUE M4D ========== */
 
 <!-- ========== INICIO BLOQUE M4E ========== -->
       <!-- DESPLEGABLE HERRAMIENTAS DE TABS -->
@@ -1023,22 +1043,18 @@
         </div>
       </div>
 
-      <!-- FILA 2: PLAY + STOP + REPETIR COMPASES + CONTROL DIRECTO BPM -->
-      <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap; margin-bottom:5px;">
+      <!-- FILA 2: PLAY + STOP + COMPÁS ACTUAL + BUCLE AL FINAL DERECHO -->
+      <div style="display:flex; align-items:center; gap:5px; margin-bottom:5px;">
         <button type="button" id="btnPlayTab" class="btn-m btn-play-m" onclick="alternarPlayTablatura()" disabled style="min-height:34px; padding:4px 10px;">▶</button>
         <button type="button" id="btnStopTab" class="btn-m btn-stop-m" onclick="detenerTablatura()" disabled style="min-height:34px; padding:4px 10px;">⏹️</button>
 
-        <div style="display:inline-flex; align-items:center; background:var(--geo-celda); border:1px solid var(--geo-borde-btn); border-radius:7px; padding:2px 4px; gap:3px;">
-          <button type="button" id="btnBucleCompasTab" class="btn-mini-m" onclick="alternarBucleOficialTab()" style="padding:3px 6px;" title="Activar o desactivar repetición de compases">🔁 Repetir:</button>
+        <button type="button" id="btnContadorCompasVivo" class="btn-mini-m" onclick="abrirModalCompasesGridTab()" style="padding:5px 8px; margin:0 auto;" title="Ver cuadrícula de compases">C: 1/1</button>
+
+        <div style="display:inline-flex; align-items:center; background:var(--geo-celda); border:1px solid var(--geo-borde-btn); border-radius:7px; padding:2px 4px; gap:3px; margin-left:auto;">
+          <button type="button" id="btnBucleCompasTab" class="btn-mini-m" onclick="alternarBucleOficialTab()" style="padding:3px 7px;" title="Activar o desactivar repetición de compases">🔁</button>
           <select id="selCompasIniTab" onchange="actualizarBucleOficialTab()" style="background:var(--geo-bg); color:var(--geo-texto); border:1px solid var(--geo-borde-btn); border-radius:4px; font-size:14px; font-weight:700; padding:2px;"><option value="1">1</option></select>
           <span>-</span>
           <select id="selCompasFinTab" onchange="actualizarBucleOficialTab()" style="background:var(--geo-bg); color:var(--geo-texto); border:1px solid var(--geo-borde-btn); border-radius:4px; font-size:14px; font-weight:700; padding:2px;"><option value="1">1</option></select>
-        </div>
-
-        <div style="display:inline-flex; align-items:center; background:var(--geo-celda); border:1px solid var(--geo-borde-btn); border-radius:7px; padding:2px 4px; gap:3px;">
-          <button type="button" class="btn-mini-m" onclick="ajustarBpmTabDelta(-5)" style="padding:3px 6px;">-5</button>
-          <button type="button" id="btnResetBpmTab" class="btn-mini-m" onclick="resetearBpmTab()" title="Toca para restaurar BPM original" style="padding:3px 7px; font-weight:800;"><span id="lblBpmTabValor">120</span>&nbsp;BPM ↺</button>
-          <button type="button" class="btn-mini-m" onclick="ajustarBpmTabDelta(5)" style="padding:3px 6px;">+5</button>
         </div>
       </div>
 
@@ -4014,17 +4030,17 @@
       const icoSombra = textoBtn === "#0f172a" ? "rgba(255, 255, 255, 0.9)" : "rgba(0, 0, 0, 0.9)";
 
       const lumAcento = obtenerLuminanciaHex(temaSkinActual.acento);
-      let acentoSombra = "none";
+      let acentoStroke = "0px transparent";
       if (!esDia && lumAcento < 0.45) {
-        acentoSombra = "0.8px 0 0 rgba(255,255,255,0.75), -0.8px 0 0 rgba(255,255,255,0.75), 0 0.8px 0 rgba(255,255,255,0.75), 0 -0.8px 0 rgba(255,255,255,0.75)";
+        acentoStroke = "0.6px rgba(255, 255, 255, 0.72)";
       } else if (esDia && lumAcento > 0.62) {
-        acentoSombra = "0.8px 0 0 rgba(15,23,42,0.75), -0.8px 0 0 rgba(15,23,42,0.75), 0 0.8px 0 rgba(15,23,42,0.75), 0 -0.8px 0 rgba(15,23,42,0.75)";
+        acentoStroke = "0.6px rgba(15, 23, 42, 0.72)";
       }
 
       const r = document.documentElement.style;
       r.setProperty("--geo-bg", temaSkinActual.bg);
       r.setProperty("--geo-acento", temaSkinActual.acento);
-      r.setProperty("--geo-acento-sombra", acentoSombra);
+      r.setProperty("--geo-acento-stroke", acentoStroke);
       r.setProperty("--geo-btn", temaSkinActual.btn);
       r.setProperty("--geo-btn-play", temaSkinActual.btnPlay);
       r.setProperty("--geo-btn-stop", temaSkinActual.btnStop);
