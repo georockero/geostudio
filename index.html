@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.19.V45";
+    window.APP_BUILD_ID = "2026.12.19.V46";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -443,7 +443,7 @@
       flex-shrink: 0;
       background: var(--geo-card);
       border-bottom: 1px solid var(--geo-borde-card);
-      padding: 6px 8px;
+      padding: 5px 8px;
     }
     .tabs-filas-wrap {
       display: flex;
@@ -457,7 +457,9 @@
       gap: 5px;
       width: 100%;
     }
-    .tabs-fila-1 > *, .tabs-fila-2 > * { flex: 1; min-width: 0; }
+    .tabs-btn-abrir { flex: 0 0 auto; }
+    .tabs-btn-ico-compacto { flex: 0 0 36px; padding: 4px !important; }
+    .tabs-fila-2 > * { flex: 1; min-width: 0; }
     .tabs-grupo-inline {
       display: flex;
       align-items: center;
@@ -468,6 +470,8 @@
       gap: 3px;
     }
     .tabs-grupo-inline > button { flex: 1; min-width: 0; }
+    .tabs-btn-bpm-paso { flex: 0 0 30px !important; padding: 3px 2px !important; }
+    .tabs-btn-bpm-centro { flex: 1 1 auto !important; padding: 3px 6px !important; white-space: nowrap; }
     .tabs-fila-3 { width: 100%; }
     .tabs-ico-pista-land { display: none; }
     .panel-flotante-tab-drop {
@@ -504,23 +508,31 @@
       body.modo-tab-horizontal .header-movil,
       body.modo-tab-horizontal .nav-bottom-m { display: none !important; }
       body.modo-tab-horizontal { padding-bottom: 0 !important; }
-      body.modo-tab-horizontal .barra-fija-tabs { padding: 4px 6px; }
+      body.modo-tab-horizontal .barra-fija-tabs { padding: 2px 5px; }
       body.modo-tab-horizontal .tabs-filas-wrap {
         flex-direction: row;
         align-items: stretch;
         gap: 4px;
       }
-      body.modo-tab-horizontal .tabs-fila-1 { flex: 1.05; gap: 4px; }
-      body.modo-tab-horizontal .tabs-fila-2 { flex: 1.35; gap: 4px; }
-      body.modo-tab-horizontal .tabs-fila-3 { width: auto; flex: 0.35; display: flex; }
+      body.modo-tab-horizontal .tabs-fila-1 { flex: 1.15; gap: 3px; }
+      body.modo-tab-horizontal .tabs-fila-2 { flex: 1.25; gap: 3px; }
+      body.modo-tab-horizontal .tabs-btn-ico-compacto { flex: 0 0 28px; padding: 2px !important; }
+      body.modo-tab-horizontal .tabs-btn-abrir { padding: 2px 7px !important; }
+      body.modo-tab-horizontal .tabs-grupo-bpm { flex: 1 1 118px !important; min-width: 118px; }
+      body.modo-tab-horizontal .tabs-btn-bpm-paso { flex: 0 0 25px !important; padding: 2px 1px !important; }
+      body.modo-tab-horizontal .tabs-btn-bpm-centro { padding: 2px 4px !important; }
+      body.modo-tab-horizontal #btnPlayTab,
+      body.modo-tab-horizontal #btnStopTab { min-height: 26px !important; padding: 2px 6px !important; }
+      body.modo-tab-horizontal #btnContadorCompasVivo { padding: 2px 4px !important; }
+      body.modo-tab-horizontal .tabs-fila-3 { width: auto; flex: 0 0 36px; display: flex; }
       body.modo-tab-horizontal #btnDesplegablePistasTab {
         width: 100% !important;
-        padding: 4px 6px !important;
+        padding: 2px 4px !important;
         justify-content: center !important;
       }
       body.modo-tab-horizontal #textoPistaActivaTab { display: none !important; }
       body.modo-tab-horizontal .tabs-ico-pista-land { display: inline !important; }
-      body.modo-tab-horizontal .flotante-tab-bar { bottom: 10px; }
+      body.modo-tab-horizontal .flotante-tab-bar { bottom: 8px; }
     }
 /* ========== FIN BLOQUE M2B2 ========== */
 
@@ -547,6 +559,10 @@
       justify-content: center;
       box-shadow: 0 3px 10px rgba(0,0,0,0.45);
       cursor: pointer;
+    }
+    .btn-flotante-tab:disabled {
+      opacity: 0.42;
+      pointer-events: none;
     }
     body.tabs-fullscreen .header-movil,
     body.tabs-fullscreen .barra-fija-tabs,
@@ -1053,16 +1069,16 @@
         <!-- FILA 1: ABRIR + RECIENTES + CONTROL BPM + HERRAMIENTAS AL FINAL DERECHO -->
         <div class="tabs-fila-1">
           <input type="file" id="archivoGuitarPro" accept=".gp,.gp3,.gp4,.gp5,.gpx,.xml,.musicxml,.mid,.midi" style="display:none;" onchange="cargarArchivoTablatura(this)" />
-          <button type="button" class="btn-mini-m" onclick="document.getElementById('archivoGuitarPro').click()" style="padding:6px 8px;" title="Abrir .GP o .MID">📂 .GP</button>
-          <button type="button" class="btn-mini-m" onclick="alternarPanelRecientesTab()" style="padding:6px 8px;" title="Archivos Recientes">🕒</button>
+          <button type="button" class="btn-mini-m tabs-btn-abrir" onclick="document.getElementById('archivoGuitarPro').click()" style="padding:6px 11px;" title="Abrir .GP o .MID">📂 .GP</button>
+          <button type="button" class="btn-mini-m tabs-btn-ico-compacto" onclick="alternarPanelRecientesTab()" title="Archivos Recientes">🕒</button>
 
-          <div class="tabs-grupo-inline" style="flex:2.2;">
-            <button type="button" class="btn-mini-m" onclick="ajustarBpmTabDelta(-5)" style="padding:3px 5px;">-5</button>
-            <button type="button" id="btnResetBpmTab" class="btn-mini-m" onclick="resetearBpmTab()" title="Toca para restaurar BPM original" style="flex:1.6; padding:3px 6px; font-weight:800;"><span id="lblBpmTabValor">120</span>&nbsp;BPM</button>
-            <button type="button" class="btn-mini-m" onclick="ajustarBpmTabDelta(5)" style="padding:3px 5px;">+5</button>
+          <div class="tabs-grupo-inline tabs-grupo-bpm" style="flex:1;">
+            <button type="button" class="btn-mini-m tabs-btn-bpm-paso" onclick="ajustarBpmTabDelta(-5)">-5</button>
+            <button type="button" id="btnResetBpmTab" class="btn-mini-m tabs-btn-bpm-centro" onclick="resetearBpmTab()" title="Toca para restaurar BPM original" style="font-weight:800;"><span id="lblBpmTabValor">120</span>&nbsp;BPM</button>
+            <button type="button" class="btn-mini-m tabs-btn-bpm-paso" onclick="ajustarBpmTabDelta(5)">+5</button>
           </div>
 
-          <button type="button" class="btn-mini-m" onclick="alternarPanelHerramientasTab()" style="padding:6px 8px;" title="Herramientas">🛠️</button>
+          <button type="button" class="btn-mini-m tabs-btn-ico-compacto" onclick="alternarPanelHerramientasTab()" title="Herramientas">🛠️</button>
         </div>
 
         <!-- DESPLEGABLE FLOTANTE ARCHIVOS RECIENTES -->
@@ -1166,7 +1182,7 @@
     </div>
 
     <div class="flotante-tab-bar" id="flotanteTabBar">
-      <button type="button" id="btnPlayFlotanteTab" class="btn-flotante-tab" onclick="alternarPlayTablatura()" title="Play / Pausa">▶</button>
+      <button type="button" id="btnPlayFlotanteTab" class="btn-flotante-tab" onclick="alternarPlayTablatura()" disabled title="Play / Pausa">▶</button>
       <button type="button" id="btnFullscreenTab" class="btn-flotante-tab" onclick="alternarPantallaCompletaTabs()" title="Pantalla Completa">⛶</button>
     </div>
   </div>
@@ -5339,6 +5355,11 @@
 
       alphaTabApi.scoreLoaded.on(async (score) => {
         detenerTablatura();
+        document.getElementById("btnPlayTab").disabled = true;
+        document.getElementById("btnStopTab").disabled = true;
+        const bFlot = document.getElementById("btnPlayFlotanteTab");
+        if (bFlot) bFlot.disabled = true;
+
         tabCompasSeleccionadoIdx = 0;
         tabUltimoCompasVivoUI = -1;
         tabBeatSeleccionadoRef = null;
@@ -5386,6 +5407,7 @@
         await prepararInstrumentosGMParaScore(score);
         document.getElementById("btnPlayTab").disabled = false;
         document.getElementById("btnStopTab").disabled = false;
+        if (bFlot) bFlot.disabled = false;
         guardarTabRecienteYEstado();
       });
     }
@@ -5394,10 +5416,18 @@
 // ========== INICIO BLOQUE M12D1 ==========
     async function abrirBytesTablatura(nombre, bytes) {
       detenerTablatura();
+      const bPlay = document.getElementById("btnPlayTab");
+      const bStop = document.getElementById("btnStopTab");
+      const bFlot = document.getElementById("btnPlayFlotanteTab");
+      if (bPlay) bPlay.disabled = true;
+      if (bStop) bStop.disabled = true;
+      if (bFlot) bFlot.disabled = true;
+
       const bytesU8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
       if (/\.midi?$/i.test(nombre || "")) {
         if (typeof abrirArchivoMidiEnReproductorTab === "function") {
           await abrirArchivoMidiEnReproductorTab(nombre, bytesU8);
+          if (bFlot && bPlay && !bPlay.disabled) bFlot.disabled = false;
         }
         return;
       }
