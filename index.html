@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.19.V52";
+    window.APP_BUILD_ID = "2026.12.19.V53";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -4570,7 +4570,7 @@
           player: {
             enablePlayer: true,
             enableCursor: true,
-            enableUserInteraction: true,
+            enableUserInteraction: false,
             scrollElement: cont,
             scrollMode: window.alphaTab.ScrollMode.Off
           }
@@ -4967,6 +4967,18 @@
       return tempoPrevio;
     }
 
+    function obtenerTickVisualCompasScore(score, barIdx, fallbackTick) {
+      const mb = score.masterBars && score.masterBars[barIdx];
+      if (mb && typeof mb.start === "number" && mb.start >= 0) return mb.start;
+      for (let t = 0; t < (score.tracks || []).length; t++) {
+        const stf = score.tracks[t].staves && score.tracks[t].staves[0];
+        const bar = stf && stf.bars && stf.bars[barIdx];
+        const b0 = bar && bar.voices && bar.voices[0] && bar.voices[0].beats && bar.voices[0].beats[0];
+        if (b0 && typeof b0.playbackStart === "number" && b0.playbackStart >= 0) return b0.playbackStart;
+      }
+      return fallbackTick;
+    }
+
     function compilarEventosDesdeScore(score) {
       const eventos = [];
       tabBpmOriginalArchivo = Math.round(score.tempo || 120);
@@ -4974,26 +4986,29 @@
       const masterBars = score.masterBars || [];
       const secuenciaReal = construirSecuenciaCompasesConRepeticiones(masterBars);
 
-      const ticksPorCompasBase = [];
+      const ticksVisualesBase = [];
+      let tickVisualAcum = 0;
       for (let i = 0; i < masterBars.length; i++) {
         const mb = masterBars[i];
         const num = mb.timeSignatureNumerator || 4;
         const den = mb.timeSignatureDenominator || 4;
-        ticksPorCompasBase.push(num * (4 / den) * 960);
+        const tComp = num * (4 / den) * 960;
+        const tVis = obtenerTickVisualCompasScore(score, i, tickVisualAcum);
+        ticksVisualesBase.push({ tickIni: tVis, ticksCompas: tComp });
+        tickVisualAcum = tVis + tComp;
       }
 
       tabMapaCompases = [];
       let segAcumulado = 0;
-      let tickContinuoAcum = 0;
       for (let s = 0; s < secuenciaReal.length; s++) {
         const barIdx = secuenciaReal[s];
         const mb = masterBars[barIdx];
         tempoActual = obtenerTempoCompasMaster(mb, tempoActual);
-        const tComp = ticksPorCompasBase[barIdx] || 3840;
-        const durCompasSeg = (tComp / 960) * (60 / tempoActual);
+        const infoVis = ticksVisualesBase[barIdx] || { tickIni: barIdx * 3840, ticksCompas: 3840 };
+        const durCompasSeg = (infoVis.ticksCompas / 960) * (60 / tempoActual);
         tabMapaCompases.push({
           barIdx, tIni: segAcumulado, tFin: segAcumulado + durCompasSeg,
-          bpm: tempoActual, tickIni: tickContinuoAcum, ticksCompas: tComp
+          bpm: tempoActual, tickIni: infoVis.tickIni, ticksCompas: infoVis.ticksCompas
         });
 
         (score.tracks || []).forEach((tr, trackIdx) => {
@@ -5016,7 +5031,7 @@
                     const velMidi = obtenerVelocidadMidiNota(n, beat);
                     const cuerda = Number(n.string) || 1;
                     const traste = Number(n.fret) || 0;
-                    eventos.push({ t: tIni, dur: durSeg, esLigada, midi, trackIdx, esPerc, velMidi, cuerda, traste, barIdx, tickRel, ticksCompas: tComp, notaRef: n });
+                    eventos.push({ t: tIni, dur: durSeg, esLigada, midi, trackIdx, esPerc, velMidi, cuerda, traste, barIdx, tickRel, ticksCompas: infoVis.ticksCompas, notaRef: n });
                   });
                 }
                 tickRel += durTicks;
@@ -5025,7 +5040,6 @@
           });
         });
         segAcumulado += durCompasSeg;
-        tickContinuoAcum += tComp;
       }
       eventos.sort((a, b) => a.t - b.t);
       tabEventosAudio = eventos;
@@ -5407,12 +5421,16 @@
       tabCompasSeleccionadoIdx = barIdx;
       const comp = tabMapaCompases.find(c => c.barIdx === barIdx);
       if (!comp) return;
-      const relTicks = Math.max(0, Math.min(comp.ticksCompas - 1, Number(beat.start) || 0));
+      const relTicks = (typeof beat.playbackStart === "number" && beat.playbackStart >= comp.tickIni)
+        ? Math.max(0, Math.min(comp.ticksCompas - 1, beat.playbackStart - comp.tickIni))
+        : Math.max(0, Math.min(comp.ticksCompas - 1, Number(beat.start) || 0));
       const ratioBeat = comp.ticksCompas > 0 ? (relTicks / comp.ticksCompas) : 0;
       const tDestino = comp.tIni + ratioBeat * (comp.tFin - comp.tIni);
-      const tickExactoContinuo = Math.round(comp.tickIni + relTicks);
+      const tickVisualExacto = (typeof beat.playbackStart === "number" && beat.playbackStart >= 0)
+        ? beat.playbackStart
+        : Math.round(comp.tickIni + relTicks);
       tabAutoScrollPausadoHasta = performance.now() + 1400;
-      saltarATiempoEnTablatura(tDestino, tickExactoContinuo);
+      saltarATiempoEnTablatura(tDestino, tickVisualExacto);
     }
 
     function vincularEventosAlphaTab() {
