@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.19.V57";
+    window.APP_BUILD_ID = "2026.12.19.V59";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -1090,21 +1090,17 @@
 <!-- ========== INICIO BLOQUE M4E ========== -->
         <!-- DESPLEGABLE FLOTANTE HERRAMIENTAS DE TABS -->
         <div id="panelHerramientasTab" class="panel-flotante-tab-drop" style="font-size:14px;">
-          <div style="margin-bottom:6px;">
-            <label class="check-box-m">
+          <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
+            <label class="check-box-m" style="flex:1; margin:0; padding:5px 8px;">
               <span>🎼 Mostrar Partitura</span>
               <input type="checkbox" id="chkMostrarPartituraTab" onchange="alternarPartituraEnTabs(this.checked)" />
             </label>
+            <button type="button" class="btn-mini-m" onclick="cerrarPanelesFlotantesTab()" title="Cerrar Herramientas" aria-label="Cerrar" style="min-width:36px; min-height:34px; font-weight:900;">✕</button>
           </div>
 
-          <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin-bottom:6px;">
-            <span style="color:var(--geo-texto);">🔍 Zoom:</span>
-            <button type="button" class="btn-mini-m" onclick="ajustarZoomTab(-0.1)">-</button>
-            <span id="lblZoomTab" style="font-weight:800; color:var(--geo-acento);">100%</span>
-            <button type="button" class="btn-mini-m" onclick="ajustarZoomTab(0.1)">+</button>
-            <button type="button" class="btn-mini-m" id="btnLayoutTab" onclick="alternarLayoutTab()">📄 Página</button>
+          <div class="grid-3-m" style="margin-bottom:6px;">
+            <button type="button" class="btn-mini-m" onclick="abrirModalConfigAlphaTab()" style="border-color:var(--geo-acento); font-weight:800;">⚙️ Ajustes Hoja</button>
             <button type="button" class="btn-mini-m" id="btnNocheTab" onclick="alternarNocheTab()">🌙 Noche</button>
-            <button type="button" class="btn-mini-m" id="btnAcordesTab" onclick="alternarAcordesTab()">🎼 Acordes</button>
             <button type="button" class="btn-mini-m" id="btnDiapasonTab" onclick="alternarDiapasonTab()">🎸 Mástil</button>
           </div>
 
@@ -1500,6 +1496,114 @@
     </div>
   </div>
 <!-- ========== FIN BLOQUE M4F3 ========== -->
+
+<!-- ========== INICIO BLOQUE M4F4 ========== -->
+  <!-- MODAL 8: CONFIGURACIÓN VISUAL Y NOTACIÓN COMPLETA DE ALPHATAB -->
+  <div id="modalConfigAlphaTab" class="modal-tab-overlay">
+    <div class="modal-tab-card" style="max-width:450px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">⚙️ Ajustes Visuales de Hoja (AlphaTab)</span>
+        <button type="button" class="btn-mini-m" onclick="cerrarModalTabId('modalConfigAlphaTab')" style="font-weight:900;">✕</button>
+      </div>
+
+      <!-- PERFILES RÁPIDOS -->
+      <div class="grid-3-m" style="margin-bottom:8px;">
+        <button type="button" class="btn-mini-m" onclick="aplicarPerfilAlphaTab('celular1')" style="padding:6px 4px; font-weight:800;">📱 1 Compás</button>
+        <button type="button" class="btn-mini-m" onclick="aplicarPerfilAlphaTab('hoja')" style="padding:6px 4px; font-weight:800;">📄 Hoja Entera</button>
+        <button type="button" class="btn-mini-m" onclick="aplicarPerfilAlphaTab('fabrica')" style="padding:6px 4px; font-weight:800;">↺ Fábrica</button>
+      </div>
+
+      <!-- ZOOM FINO (PASOS DE 5% + DESLIZADOR 25%-200%) -->
+      <div style="background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:8px; padding:7px; margin-bottom:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+          <span style="font-weight:800; color:var(--geo-texto);">🔍 Zoom de Hoja:</span>
+          <span id="lblZoomAlphaModal" style="font-weight:900; color:var(--geo-acento);">100%</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:5px; margin-bottom:5px;">
+          <button type="button" class="btn-mini-m" onclick="ajustarZoomAlphaModal(-5)" style="padding:4px 8px;">-5%</button>
+          <input type="range" id="rngZoomAlphaModal" min="25" max="200" step="5" value="100" oninput="setZoomAlphaModal(this.value)" style="flex:1; accent-color:var(--geo-acento);" />
+          <button type="button" class="btn-mini-m" onclick="ajustarZoomAlphaModal(5)" style="padding:4px 8px;">+5%</button>
+        </div>
+        <div class="grid-2-m">
+          <button type="button" class="btn-mini-m" onclick="ajustarZoomHojaCompletaAlpha()">🖼️ Ajustar a Hoja Completa</button>
+          <button type="button" class="btn-mini-m" onclick="setZoomAlphaModal(100)">🎯 100% Normal</button>
+        </div>
+      </div>
+
+      <!-- DISEÑO Y DISTRIBUCIÓN -->
+      <div style="background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:8px; padding:7px; margin-bottom:8px;">
+        <div style="font-weight:800; color:var(--geo-acento); margin-bottom:5px;">📐 Diseño y Compases</div>
+        <div class="grid-2-m" style="margin-bottom:6px;">
+          <div>
+            <div style="font-size:13px; color:var(--geo-texto-sub); margin-bottom:2px;">Vista de página:</div>
+            <select id="selAlphaLayoutMode" class="select-m" style="padding:5px;" onchange="actualizarOpcionAlphaTab('layoutMode', this.value)">
+              <option value="page">📄 Vertical (Página)</option>
+              <option value="horizontal">➡️ Horizontal (Cinta)</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:13px; color:var(--geo-texto-sub); margin-bottom:2px;">Compases por fila:</div>
+            <select id="selAlphaBarsPerRow" class="select-m" style="padding:5px;" onchange="actualizarOpcionAlphaTab('barsPerRow', Number(this.value))">
+              <option value="-1">Auto (Según ancho)</option>
+              <option value="1">1 compás (Ancho total)</option>
+              <option value="2">2 compases por fila</option>
+              <option value="3">3 compases por fila</option>
+              <option value="4">4 compases por fila</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-3-m" style="margin-bottom:6px;">
+          <div>
+            <div style="font-size:12px; color:var(--geo-texto-sub); margin-bottom:2px;">Estirar notas:</div>
+            <select id="selAlphaStretch" class="select-m" style="padding:4px;" onchange="actualizarOpcionAlphaTab('stretchForce', Number(this.value))">
+              <option value="0.75">0.75 (Compacto)</option>
+              <option value="1">1.00 (Normal)</option>
+              <option value="1.15">1.15 (Amplio)</option>
+              <option value="1.3">1.30 (Muy amplio)</option>
+              <option value="1.5">1.50 (Extra)</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:12px; color:var(--geo-texto-sub); margin-bottom:2px;">Borde lados:</div>
+            <select id="selAlphaPadX" class="select-m" style="padding:4px;" onchange="actualizarOpcionAlphaTab('padX', Number(this.value))">
+              <option value="0">0 px (Sin borde)</option>
+              <option value="6">6 px (Mínimo)</option>
+              <option value="15">15 px (Normal)</option>
+              <option value="30">30 px (Amplio)</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:12px; color:var(--geo-texto-sub); margin-bottom:2px;">Borde arriba:</div>
+            <select id="selAlphaPadY" class="select-m" style="padding:4px;" onchange="actualizarOpcionAlphaTab('padY', Number(this.value))">
+              <option value="0">0 px</option>
+              <option value="8">8 px</option>
+              <option value="20">20 px</option>
+              <option value="35">35 px</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:13px; color:var(--geo-texto-sub); margin-bottom:2px;">Ritmo en Tablatura (plicas/barras):</div>
+          <select id="selAlphaRhythmMode" class="select-m" style="padding:5px;" onchange="actualizarOpcionAlphaTab('rhythmMode', this.value)">
+            <option value="Hidden">Ocultar ritmo (Solo números limpios)</option>
+            <option value="ShowWithBeams">Mostrar con barras unidas</option>
+            <option value="ShowWithBars">Mostrar con plicas sueltas</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- INTERRUPTORES DE ELEMENTOS DE LA HOJA -->
+      <div style="background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:8px; padding:7px; margin-bottom:8px;">
+        <div style="font-weight:800; color:var(--geo-acento); margin-bottom:5px;">🧩 Elementos Visibles en la Hoja</div>
+        <div id="gridElementosAlphaTab" style="display:grid; grid-template-columns:1fr 1fr; gap:5px;"></div>
+      </div>
+
+      <button type="button" class="btn-m" style="width:100%; min-height:38px;" onclick="cerrarModalTabId('modalConfigAlphaTab')">✅ Listo (Guardado Automático)</button>
+    </div>
+  </div>
+<!-- ========== FIN BLOQUE M4F4 ========== -->
 
   <script>
 // ========== INICIO BLOQUE M5A ==========
@@ -4397,6 +4501,7 @@
         window.addEventListener("popstate", () => {
           if (salidaAutorizadaUsuario) return;
           const mSkin = document.getElementById("modalAjustesSkin");
+          const mAlpha = document.getElementById("modalConfigAlphaTab");
           const mSub = document.getElementById("modalSubcarpetas");
           const mNew = document.getElementById("modalNuevaLista");
           const pLis = document.getElementById("panelListasCreadas");
@@ -4406,6 +4511,7 @@
           const mSal = document.getElementById("modalConfirmarSalida");
 
           if (document.body.classList.contains("tabs-fullscreen")) { document.body.classList.remove("tabs-fullscreen"); history.pushState({ geoAppActive: true }, ""); return; }
+          if (mAlpha && mAlpha.style.display === "flex") { cerrarModalTabId("modalConfigAlphaTab"); history.pushState({ geoAppActive: true }, ""); return; }
           if (mSkin && mSkin.style.display === "flex") { cerrarModalAjustesSkin(); history.pushState({ geoAppActive: true }, ""); return; }
           if (mSub && mSub.style.display === "flex") { cerrarModalSubcarpetas(); history.pushState({ geoAppActive: true }, ""); return; }
           if (mNew && mNew.style.display === "flex") { cerrarModalNuevaLista(); history.pushState({ geoAppActive: true }, ""); return; }
@@ -4539,8 +4645,7 @@
     async function inicializarAlphaTabDiferido() {
       if (alphaTabApi || alphaTabCargando) return;
       alphaTabCargando = true;
-      const st = document.getElementById("estadoTabTexto");
-      if (st) st.innerText = "⏳ Cargando visor...";
+      elEstado.innerText = "⏳ Cargando visor...";
       const cdnBase = ["https:", "", "cdn.jsdelivr.net", "npm", "@coderline/alphatab@1.3.0/dist"].join("/");
       const cdnZip = ["https:", "", "cdn.jsdelivr.net", "npm", "jszip@3.10.1/dist/jszip.min.js"].join("/");
       const esApkLocal = Boolean(window.Capacitor || window.location.protocol === "file:");
@@ -4576,9 +4681,9 @@
           }
         });
         vincularEventosAlphaTab();
-        if (st) st.innerText = "Listo (.gp / .gp5)";
+        elEstado.innerText = "";
       } catch (err) {
-        if (st) st.innerText = "❌ Error cargando visor";
+        elEstado.innerText = "❌ Error cargando visor";
       } finally {
         alphaTabCargando = false;
       }
@@ -4601,9 +4706,9 @@
       if (!ctx) return null;
       if (!tabBusGainMaestro || tabBusGainMaestro.context !== ctx) {
         tabBusGainMaestro = ctx.createGain();
-        tabBusGainMaestro.gain.setValueAtTime(0.46, ctx.currentTime);
+        tabBusGainMaestro.gain.setValueAtTime(0.60, ctx.currentTime);
         tabBusCompresorMaestro = ctx.createDynamicsCompressor();
-        tabBusCompresorMaestro.threshold.setValueAtTime(-10, ctx.currentTime);
+        tabBusCompresorMaestro.threshold.setValueAtTime(-6, ctx.currentTime);
         tabBusCompresorMaestro.knee.setValueAtTime(14, ctx.currentTime);
         tabBusCompresorMaestro.ratio.setValueAtTime(8, ctx.currentTime);
         tabBusCompresorMaestro.attack.setValueAtTime(0.002, ctx.currentTime);
@@ -4740,7 +4845,9 @@
           nombre: tabNombreArchivoActual, bytes: tabBytesArchivoActual, fecha: Date.now(),
           pistaIdx: pistaVisibleTabIdx, bpm: bpmAct,
           partitura: Boolean(document.getElementById("chkMostrarPartituraTab")?.checked),
-          zoom: tabZoomActual, tono: tabTonoActual, pistas: tabMezclaTracks.map(m => ({ mute: m.mute, solo: m.solo, vol: m.vol }))
+          zoom: tabZoomActual, tono: tabTonoActual,
+          marcadores: tabColoresMarcadoresMap || {},
+          pistas: tabMezclaTracks.map(m => ({ mute: m.mute, solo: m.solo, vol: m.vol }))
         };
         const db = await abrirDBTabsMovil();
         const tx = db.transaction("recientes", "readwrite");
@@ -4768,17 +4875,24 @@
     async function alternarPanelRecientesTab() {
       const p = document.getElementById("panelRecientesTab");
       if (!p) return;
-      if (p.style.display === "block") { p.style.display = "none"; return; }
-      p.innerHTML = `<div style="font-size:14px; color:var(--geo-texto); text-align:center; padding:6px;">Cargando recientes...</div>`;
+      const estabaAbierto = (p.style.display === "block");
+      if (typeof cerrarPanelesFlotantesTab === "function") cerrarPanelesFlotantesTab();
+      if (estabaAbierto) return;
+
+      const cabeceraHtml = `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; padding-bottom:4px; border-bottom:1px solid var(--geo-borde-sutil);">` +
+        `<span style="font-size:14px; font-weight:800; color:var(--geo-acento);">🕒 Archivos Recientes</span>` +
+        `<button type="button" class="btn-mini-m" onclick="cerrarPanelesFlotantesTab()" style="font-weight:900;">✕</button></div>`;
+
+      p.innerHTML = cabeceraHtml + `<div style="font-size:14px; color:var(--geo-texto); text-align:center; padding:6px;">Cargando recientes...</div>`;
       p.style.display = "block";
       try {
         const db = await abrirDBTabsMovil();
         const req = db.transaction("recientes", "readonly").objectStore("recientes").getAll();
         req.onsuccess = () => {
           const lista = (req.result || []).sort((a, b) => (b.fecha || 0) - (a.fecha || 0));
-          p.innerHTML = "";
+          p.innerHTML = cabeceraHtml;
           if (!lista.length) {
-            p.innerHTML = `<div style="font-size:14px; color:var(--geo-texto); text-align:center; padding:6px;">Aún no hay tablaturas recientes.</div>`;
+            p.innerHTML += `<div style="font-size:14px; color:var(--geo-texto); text-align:center; padding:6px;">Aún no hay tablaturas recientes.</div>`;
             return;
           }
           lista.forEach(item => {
@@ -5480,7 +5594,11 @@
       alphaTabApi.settings.display.staveProfile = mostrarPartitura
         ? window.alphaTab.StaveProfile.ScoreTab
         : window.alphaTab.StaveProfile.Tab;
-      alphaTabApi.updateSettings();
+      if (typeof aplicarConfigVisualAlphaTab === "function") {
+        aplicarConfigVisualAlphaTab(false);
+      } else {
+        alphaTabApi.updateSettings();
+      }
       alphaTabApi.renderTracks([pistasTabActuales[pistaVisibleTabIdx]]);
       if (typeof renderizarDiapasonTrackTab === "function") renderizarDiapasonTrackTab();
     }
@@ -5554,10 +5672,6 @@
         document.getElementById("lblTonoTab").innerText = `${tabTonoActual > 0 ? "+" : ""}${tabTonoActual} st`;
         alphaTabApi.settings.notation.transpositionPitches = pistasTabActuales.map(() => tabTonoActual);
 
-        tabZoomActual = (previo && previo.zoom) ? previo.zoom : (PERFIL_HARDWARE.gamaAlta ? 0.95 : 0.85);
-        document.getElementById("lblZoomTab").innerText = `${Math.round(tabZoomActual * 100)}%`;
-        alphaTabApi.settings.display.scale = tabZoomActual;
-
         ajustarLatenciaSyncTab(tabLatenciaSyncMs);
         actualizarTextoPistaActivaTab();
         renderizarMezcladorPistasTab();
@@ -5573,6 +5687,13 @@
 // ========== FIN BLOQUE M12C3B ==========
 
 // ========== INICIO BLOQUE M12D1 ==========
+    function cerrarPanelesFlotantesTab() {
+      ["panelRecientesTab", "panelHerramientasTab", "panelMezclaTab"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = "none";
+      });
+    }
+
     async function abrirBytesTablatura(nombre, bytes) {
       detenerTablatura();
       const bPlay = document.getElementById("btnPlayTab");
@@ -5591,16 +5712,16 @@
         return;
       }
       tabModoSoloMidiActivo = false;
-      const st = document.getElementById("estadoTabTexto");
-      if (st) st.innerText = "⏳ Abriendo...";
+      elEstado.innerText = "⏳ Abriendo tablatura...";
       await inicializarAlphaTabDiferido();
       if (!alphaTabApi) return;
       tabNombreArchivoActual = nombre;
       tabBytesArchivoActual = bytesU8;
       try {
         alphaTabApi.load(tabBytesArchivoActual);
+        elEstado.innerText = "";
       } catch (e) {
-        if (st) st.innerText = "❌ No compatible";
+        elEstado.innerText = "❌ Archivo no compatible";
       }
     }
 
@@ -5614,15 +5735,20 @@
 
     function alternarPanelMezclaTab() {
       const p = document.getElementById("panelMezclaTab");
-      if (p) {
-        if (p.style.display !== "block") renderizarMezcladorPistasTab();
-        p.style.display = (p.style.display === "block") ? "none" : "block";
-      }
+      if (!p) return;
+      const estabaAbierto = (p.style.display === "block");
+      cerrarPanelesFlotantesTab();
+      if (estabaAbierto) return;
+      renderizarMezcladorPistasTab();
+      p.style.display = "block";
     }
 
     function alternarPanelHerramientasTab() {
       const p = document.getElementById("panelHerramientasTab");
-      if (p) p.style.display = (p.style.display === "block") ? "none" : "block";
+      if (!p) return;
+      const estabaAbierto = (p.style.display === "block");
+      cerrarPanelesFlotantesTab();
+      if (!estabaAbierto) p.style.display = "block";
     }
 
     function alternarPartituraEnTabs(mostrar) {
@@ -5633,13 +5759,16 @@
     function renderizarMezcladorPistasTab() {
       const cont = document.getElementById("panelMezclaTab");
       if (!cont) return;
-      cont.innerHTML = "";
+      cont.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; padding-bottom:4px; border-bottom:1px solid var(--geo-borde-sutil);">` +
+        `<span style="font-size:14px; font-weight:800; color:var(--geo-acento);">🎸 Pistas y Mezcla</span>` +
+        `<button type="button" class="btn-mini-m" onclick="cerrarPanelesFlotantesTab()" style="font-weight:900;">✕</button></div>`;
+
       const listaRender = pistasTabActuales.length
         ? pistasTabActuales
         : (tabModoSoloMidiActivo ? tabMezclaTracks.map((m, i) => ({ name: m.nombreCanal || `Canal MIDI ${i + 1}` })) : []);
 
       if (!listaRender.length) {
-        cont.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center; padding:8px;">Carga un archivo .gp o .mid primero.</div>`;
+        cont.innerHTML += `<div style="font-size:14px; color:var(--geo-texto-sub); text-align:center; padding:8px;">Carga un archivo .gp o .mid primero.</div>`;
         return;
       }
 
@@ -5647,18 +5776,18 @@
         const esActiva = (!tabModoSoloMidiActivo && idx === pistaVisibleTabIdx);
         const cfg = tabMezclaTracks[idx] || { mute: false, solo: false, vol: 1.0 };
         const row = document.createElement("div");
-        row.style.cssText = `display:flex; align-items:center; gap:6px; background:${esActiva ? "var(--geo-rep-bg)" : "#262626"}; border:1px solid ${esActiva ? "var(--geo-acento)" : "#3f3f46"}; border-radius:7px; padding:6px 8px; margin-bottom:5px;`;
+        row.style.cssText = `display:flex; align-items:center; gap:6px; background:${esActiva ? "var(--geo-card)" : "var(--geo-celda)"}; border:1px solid ${esActiva ? "var(--geo-acento)" : "var(--geo-borde-btn)"}; border-radius:7px; padding:6px 8px; margin-bottom:5px;`;
 
         const btnSel = document.createElement("button");
         btnSel.type = "button";
-        btnSel.style.cssText = `flex:1; min-width:0; background:transparent; border:none; text-align:left; color:${esActiva ? "var(--geo-acento)" : "#f8fafc"}; font-size:12px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; padding:2px 0;`;
+        btnSel.style.cssText = `flex:1; min-width:0; background:transparent; border:none; text-align:left; color:${esActiva ? "var(--geo-acento)" : "var(--geo-texto)"}; font-size:14px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; padding:2px 0;`;
         btnSel.textContent = `${idx + 1}. ${tr.name || "Pista " + (idx + 1)}`;
         btnSel.onclick = () => {
           if (tabModoSoloMidiActivo) return;
           pistaVisibleTabIdx = idx;
           actualizarTextoPistaActivaTab();
           renderizarMezcladorPistasTab();
-          alternarPanelMezclaTab();
+          cerrarPanelesFlotantesTab();
           const mostrarPart = Boolean(document.getElementById("chkMostrarPartituraTab")?.checked);
           aplicarPerfilVisualPistasTab(mostrarPart);
           guardarTabRecienteYEstado();
@@ -5666,19 +5795,19 @@
 
         const btnS = document.createElement("button");
         btnS.type = "button"; btnS.className = "btn-mini-m"; btnS.textContent = "S";
-        btnS.style.background = cfg.solo ? "#d97706" : "#18181b";
+        btnS.style.background = cfg.solo ? "#d97706" : "var(--geo-btn)";
         btnS.onclick = () => {
           cfg.solo = !cfg.solo;
-          btnS.style.background = cfg.solo ? "#d97706" : "#18181b";
+          btnS.style.background = cfg.solo ? "#d97706" : "var(--geo-btn)";
           if (!tabModoSoloMidiActivo) guardarTabRecienteYEstado();
         };
 
         const btnM = document.createElement("button");
         btnM.type = "button"; btnM.className = "btn-mini-m"; btnM.textContent = "M";
-        btnM.style.background = cfg.mute ? "#dc2626" : "#18181b";
+        btnM.style.background = cfg.mute ? "#dc2626" : "var(--geo-btn)";
         btnM.onclick = () => {
           cfg.mute = !cfg.mute;
-          btnM.style.background = cfg.mute ? "#dc2626" : "#18181b";
+          btnM.style.background = cfg.mute ? "#dc2626" : "var(--geo-btn)";
           if (!tabModoSoloMidiActivo) guardarTabRecienteYEstado();
         };
 
@@ -5697,40 +5826,12 @@
 // ========== FIN BLOQUE M12D1 ==========
 
 // ========== INICIO BLOQUE M12D2 ==========
-    function ajustarZoomTab(delta) {
-      if (!alphaTabApi) return;
-      tabZoomActual = Math.max(0.5, Math.min(1.6, Number((tabZoomActual + delta).toFixed(2))));
-      document.getElementById("lblZoomTab").innerText = `${Math.round(tabZoomActual * 100)}%`;
-      alphaTabApi.settings.display.scale = tabZoomActual;
-      alphaTabApi.updateSettings();
-      alphaTabApi.render();
-      guardarTabRecienteYEstado();
-    }
-
-    function alternarLayoutTab() {
-      if (!alphaTabApi) return;
-      tabEsHorizontal = !tabEsHorizontal;
-      alphaTabApi.settings.display.layoutMode = tabEsHorizontal
-        ? window.alphaTab.LayoutMode.Horizontal
-        : window.alphaTab.LayoutMode.Page;
-      document.getElementById("btnLayoutTab").innerText = tabEsHorizontal ? "➡️ Horizontal" : "📄 Página";
-      alphaTabApi.updateSettings();
-      alphaTabApi.render();
-    }
-
     function alternarNocheTab() {
       const v = document.getElementById("contenedorAlphaTab");
       if (!v) return;
       const activo = v.classList.toggle("modo-noche-tab");
-      document.getElementById("btnNocheTab").innerText = activo ? "☀️ Día" : "🌙 Noche";
-    }
-
-    function alternarAcordesTab() {
-      const v = document.getElementById("contenedorAlphaTab");
-      if (!v) return;
-      tabAcordesActivos = !tabAcordesActivos;
-      v.classList.toggle("ocultar-acordes", !tabAcordesActivos);
-      document.getElementById("btnAcordesTab").style.opacity = tabAcordesActivos ? "1" : "0.55";
+      const btn = document.getElementById("btnNocheTab");
+      if (btn) btn.innerText = activo ? "☀️ Día" : "🌙 Noche";
     }
 // ========== FIN BLOQUE M12D2 ==========
 
@@ -6255,6 +6356,17 @@
       const tot = (alphaTabApi && alphaTabApi.score && alphaTabApi.score.masterBars) ? alphaTabApi.score.masterBars.length : 1;
       const btn = document.getElementById("btnContadorCompasVivo");
       if (btn) btn.innerText = `C: ${b + 1}/${tot}`;
+
+      const modalGrid = document.getElementById("modalCompasesGridTab");
+      const contGrid = document.getElementById("contenedorGridCompasesTab");
+      if (modalGrid && modalGrid.style.display === "flex" && contGrid) {
+        contGrid.querySelectorAll(".celda-compas-tab.actual").forEach(el => el.classList.remove("actual"));
+        const celdaAct = contGrid.querySelector(`.celda-compas-tab[data-bar-idx="${b}"]`);
+        if (celdaAct) {
+          celdaAct.classList.add("actual");
+          celdaAct.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
     }
 
     function abrirModalSpeedTrainerTab() {
@@ -6309,6 +6421,7 @@
         const celda = document.createElement("button");
         celda.type = "button";
         celda.className = "celda-compas-tab";
+        celda.setAttribute("data-bar-idx", String(idx));
         if (idx === tabUltimoCompasVivoUI) celda.classList.add("actual");
         if (tabBucleActivo && idx >= bIni && idx <= bFin) celda.classList.add("bucle");
         const mark = tabColoresMarcadoresMap[idx];
@@ -6330,6 +6443,8 @@
         cont.appendChild(celda);
       });
       document.getElementById("modalCompasesGridTab").style.display = "flex";
+      const celdaAct = cont.querySelector(".celda-compas-tab.actual");
+      if (celdaAct) requestAnimationFrame(() => celdaAct.scrollIntoView({ behavior: "auto", block: "center" }));
     }
 
     function alternarDiapasonTab() {
@@ -6992,6 +7107,205 @@
     }
 // ========== FIN BLOQUE M12F6 ==========
 
+// ========== INICIO BLOQUE M12F7 ==========
+    const STORAGE_KEY_ALPHATAB_CFG = "geostudio_alphatab_visual_v1";
+
+    const ELEMENTOS_ALPHATAB_LISTA = [
+      { id: "GuitarTabClef", label: "Clave TAB vertical" },
+      { id: "TrackNames", label: "Nombre Pista / Sangría" },
+      { id: "ScoreTitle", label: "Título canción" },
+      { id: "ScoreSubTitle", label: "Subtítulo" },
+      { id: "ScoreArtist", label: "Artista" },
+      { id: "ScoreAlbum", label: "Álbum" },
+      { id: "ScoreWordsAndMusic", label: "Letra y Música" },
+      { id: "ScoreCopyright", label: "Copyright" },
+      { id: "Clef", label: "Clave Sol / Fa" },
+      { id: "KeySignature", label: "Armadura tonal" },
+      { id: "TimeSignature", label: "Compás (4/4)" },
+      { id: "BarNumber", label: "Números de compás" },
+      { id: "ChordDiagrams", label: "Diagramas acordes" },
+      { id: "ChordNames", label: "Nombres acordes" },
+      { id: "SectionMarker", label: "Secciones (Intro...)" },
+      { id: "Tempo", label: "Marca Tempo (BPM)" },
+      { id: "Dynamics", label: "Dinámicas (f, mf)" },
+      { id: "Lyrics", label: "Letra cantada" },
+      { id: "PickStroke", label: "Dirección púa" }
+    ];
+
+    function crearConfigAlphaTabDefecto() {
+      const elems = {};
+      ELEMENTOS_ALPHATAB_LISTA.forEach(e => { elems[e.id] = true; });
+      return {
+        scale: PERFIL_HARDWARE.gamaAlta ? 0.95 : 0.85,
+        layoutMode: "page",
+        barsPerRow: -1,
+        stretchForce: 1,
+        padX: 6,
+        padY: 8,
+        rhythmMode: "Hidden",
+        elements: elems
+      };
+    }
+
+    let configAlphaTabVisual = (() => {
+      const def = crearConfigAlphaTabDefecto();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_ALPHATAB_CFG);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return { ...def, ...parsed, elements: { ...def.elements, ...(parsed.elements || {}) } };
+        }
+      } catch (e) {}
+      return def;
+    })();
+
+    function guardarConfigAlphaTabVisual() {
+      try { localStorage.setItem(STORAGE_KEY_ALPHATAB_CFG, JSON.stringify(configAlphaTabVisual)); } catch (e) {}
+    }
+
+    function aplicarConfigVisualAlphaTab(redibujar = true) {
+      if (!alphaTabApi || !window.alphaTab) return;
+      const s = alphaTabApi.settings;
+      const cfg = configAlphaTabVisual;
+
+      tabZoomActual = Math.max(0.25, Math.min(2.0, Number(cfg.scale) || 0.9));
+      tabEsHorizontal = (cfg.layoutMode === "horizontal");
+
+      s.display.scale = tabZoomActual;
+      s.display.layoutMode = tabEsHorizontal
+        ? window.alphaTab.LayoutMode.Horizontal
+        : window.alphaTab.LayoutMode.Page;
+      s.display.barsPerRow = Number(cfg.barsPerRow);
+      s.display.stretchForce = Number(cfg.stretchForce) || 1;
+      const px = Number(cfg.padX) || 0;
+      const py = Number(cfg.padY) || 0;
+      s.display.padding = [px, py, px, py];
+
+      if (window.alphaTab.TabRhythmMode && s.notation) {
+        s.notation.rhythmMode = window.alphaTab.TabRhythmMode[cfg.rhythmMode] ?? window.alphaTab.TabRhythmMode.Hidden;
+      }
+
+      const enumEl = window.alphaTab.notation && window.alphaTab.notation.ScoreSubElement;
+      if (enumEl && s.notation && s.notation.elements) {
+        ELEMENTOS_ALPHATAB_LISTA.forEach(item => {
+          const code = enumEl[item.id];
+          if (typeof code === "number") {
+            s.notation.elements.set(code, Boolean(cfg.elements[item.id]));
+          }
+        });
+      }
+
+      const visor = document.getElementById("contenedorAlphaTab");
+      if (visor) visor.classList.toggle("ocultar-acordes", !cfg.elements.ChordDiagrams);
+
+      alphaTabApi.updateSettings();
+      if (redibujar && pistasTabActuales.length) {
+        alphaTabApi.render();
+      }
+    }
+
+    function sincronizarUIModalAlphaTab() {
+      const cfg = configAlphaTabVisual;
+      const pct = Math.round((cfg.scale || 1) * 100);
+      const lblZ = document.getElementById("lblZoomAlphaModal");
+      const rngZ = document.getElementById("rngZoomAlphaModal");
+      if (lblZ) lblZ.innerText = `${pct}%`;
+      if (rngZ) rngZ.value = String(pct);
+
+      const sLay = document.getElementById("selAlphaLayoutMode");
+      const sBar = document.getElementById("selAlphaBarsPerRow");
+      const sStr = document.getElementById("selAlphaStretch");
+      const sPx = document.getElementById("selAlphaPadX");
+      const sPy = document.getElementById("selAlphaPadY");
+      const sRhy = document.getElementById("selAlphaRhythmMode");
+      if (sLay) sLay.value = cfg.layoutMode || "page";
+      if (sBar) sBar.value = String(cfg.barsPerRow ?? -1);
+      if (sStr) sStr.value = String(cfg.stretchForce || 1);
+      if (sPx) sPx.value = String(cfg.padX ?? 6);
+      if (sPy) sPy.value = String(cfg.padY ?? 8);
+      if (sRhy) sRhy.value = cfg.rhythmMode || "Hidden";
+
+      const grid = document.getElementById("gridElementosAlphaTab");
+      if (!grid) return;
+      grid.innerHTML = "";
+      ELEMENTOS_ALPHATAB_LISTA.forEach(item => {
+        const lbl = document.createElement("label");
+        lbl.className = "check-box-m";
+        lbl.style.cssText = "padding:5px 6px; font-size:12px;";
+        const chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.checked = Boolean(cfg.elements[item.id]);
+        chk.onchange = () => {
+          configAlphaTabVisual.elements[item.id] = chk.checked;
+          guardarConfigAlphaTabVisual();
+          aplicarConfigVisualAlphaTab(true);
+        };
+        const sp = document.createElement("span");
+        sp.style.cssText = "overflow:hidden; text-overflow:ellipsis; white-space:nowrap;";
+        sp.textContent = item.label;
+        lbl.appendChild(sp);
+        lbl.appendChild(chk);
+        grid.appendChild(lbl);
+      });
+    }
+
+    function abrirModalConfigAlphaTab() {
+      if (typeof cerrarPanelesFlotantesTab === "function") cerrarPanelesFlotantesTab();
+      sincronizarUIModalAlphaTab();
+      const m = document.getElementById("modalConfigAlphaTab");
+      if (m) m.style.display = "flex";
+    }
+
+    function setZoomAlphaModal(pct) {
+      const clamped = Math.max(25, Math.min(200, Math.round(Number(pct) || 100)));
+      configAlphaTabVisual.scale = Number((clamped / 100).toFixed(2));
+      guardarConfigAlphaTabVisual();
+      sincronizarUIModalAlphaTab();
+      aplicarConfigVisualAlphaTab(true);
+    }
+
+    function ajustarZoomAlphaModal(deltaPct) {
+      const actual = Math.round((configAlphaTabVisual.scale || 1) * 100);
+      setZoomAlphaModal(actual + deltaPct);
+    }
+
+    function ajustarZoomHojaCompletaAlpha() {
+      configAlphaTabVisual.layoutMode = "page";
+      configAlphaTabVisual.barsPerRow = -1;
+      setZoomAlphaModal(45);
+    }
+
+    function actualizarOpcionAlphaTab(clave, valor) {
+      configAlphaTabVisual[clave] = valor;
+      guardarConfigAlphaTabVisual();
+      aplicarConfigVisualAlphaTab(true);
+    }
+
+    function aplicarPerfilAlphaTab(perfil) {
+      if (perfil === "fabrica") {
+        configAlphaTabVisual = crearConfigAlphaTabDefecto();
+      } else if (perfil === "celular1") {
+        configAlphaTabVisual.layoutMode = "page";
+        configAlphaTabVisual.barsPerRow = 1;
+        configAlphaTabVisual.scale = 1.05;
+        configAlphaTabVisual.stretchForce = 1.15;
+        configAlphaTabVisual.padX = 0;
+        configAlphaTabVisual.elements.GuitarTabClef = false;
+        configAlphaTabVisual.elements.TrackNames = false;
+      } else if (perfil === "hoja") {
+        configAlphaTabVisual.layoutMode = "page";
+        configAlphaTabVisual.barsPerRow = -1;
+        configAlphaTabVisual.scale = 0.45;
+        configAlphaTabVisual.padX = 15;
+        configAlphaTabVisual.elements.GuitarTabClef = true;
+        configAlphaTabVisual.elements.TrackNames = true;
+      }
+      guardarConfigAlphaTabVisual();
+      sincronizarUIModalAlphaTab();
+      aplicarConfigVisualAlphaTab(true);
+    }
+// ========== FIN BLOQUE M12F7 ==========
+
 // ========== INICIO BLOQUE M12G1 ==========
     let tabModoSoloMidiActivo = false;
 
@@ -7151,8 +7465,7 @@
       tabNombreArchivoActual = nombre;
       tabBytesArchivoActual = bytesU8;
 
-      const st = document.getElementById("estadoTabTexto");
-      if (st) st.innerText = "⏳ Leyendo MIDI...";
+      elEstado.innerText = "⏳ Leyendo MIDI...";
 
       try {
         const parsed = parsearArchivoMidiBinario(bytesU8);
@@ -7184,13 +7497,13 @@
           `;
         }
 
-        if (st) st.innerText = "⏳ Cargando sonidos...";
+        elEstado.innerText = "⏳ Cargando sonidos...";
         await prepararInstrumentosGMParaScore({ tracks: parsed.tracksMeta });
         document.getElementById("btnPlayTab").disabled = false;
         document.getElementById("btnStopTab").disabled = false;
-        if (st) st.innerText = "▶ Listo";
+        elEstado.innerText = "";
       } catch (e) {
-        if (st) st.innerText = "❌ MIDI no válido";
+        elEstado.innerText = "❌ MIDI no válido";
       }
     }
 // ========== FIN BLOQUE M12G1 ==========
