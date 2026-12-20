@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.20.V64";
+    window.APP_BUILD_ID = "2026.12.20.V65";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -313,6 +313,78 @@
     .pista-vol-m input[type="range"] { flex: 1; height: clamp(20px, 5.5vw, 26px); accent-color: var(--geo-acento); }
     .grid-2-m { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(6px, 1.8vw, 9px); }
     .grid-3-m { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: clamp(5px, 1.5vw, 8px); }
+    .btn-ico-real {
+      width: 40px !important;
+      min-width: 40px !important;
+      max-width: 40px !important;
+      flex: 0 0 40px !important;
+      padding: 0 !important;
+      text-align: center;
+    }
+    .btn-solo-real {
+      width: fit-content !important;
+      min-width: 54px;
+      padding-left: 14px !important;
+      padding-right: 14px !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+    }
+    .grupo-triple-fijo {
+      display: inline-flex;
+      align-items: center;
+      background: var(--geo-celda);
+      border: 1px solid var(--geo-borde-btn);
+      border-radius: 8px;
+      padding: 2px 3px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .btn-paso-2c {
+      width: 36px !important;
+      flex: 0 0 36px !important;
+      padding: 3px 0 !important;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .btn-paso-3c {
+      width: 44px !important;
+      flex: 0 0 44px !important;
+      padding: 3px 0 !important;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .btn-centro-2c {
+      width: 40px !important;
+      flex: 0 0 40px !important;
+      padding: 3px 0 !important;
+      text-align: center;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .btn-centro-4c {
+      width: 52px !important;
+      flex: 0 0 52px !important;
+      padding: 3px 2px !important;
+      text-align: center;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .btn-centro-6c {
+      width: 66px !important;
+      flex: 0 0 66px !important;
+      padding: 3px 2px !important;
+      text-align: center;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .btn-centro-7c {
+      width: 78px !important;
+      flex: 0 0 78px !important;
+      padding: 3px 2px !important;
+      text-align: center;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
     .select-m, .input-m {
       width: 100%;
       background: var(--geo-celda);
@@ -681,6 +753,26 @@
       width: 100%;
       overflow: hidden;
     }
+    .letras-fila-1-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: clamp(5px, 1.5vw, 8px);
+      width: 100%;
+    }
+    .letras-fila-1-grid.con-apk-save {
+      grid-template-columns: repeat(6, 1fr);
+    }
+    .letras-fila-1-grid > button {
+      width: 100%;
+      padding: 4px !important;
+    }
+    .letras-fila-2-bar {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: clamp(4px, 1.3vw, 7px);
+      width: 100%;
+    }
     .visor-letras-bloc {
       flex: 1;
       min-height: 0;
@@ -715,21 +807,54 @@
     body.letras-fullscreen { padding-bottom: 0 !important; }
     body.letras-fullscreen .visor-letras-bloc { height: 100dvh !important; }
     body.letras-fullscreen .flotante-tab-bar { bottom: 12px; }
-    .textarea-bloc-editor {
-      width: 100%;
+    .hoja-letras-edit-directa {
+      display: none;
       flex: 1;
-      min-height: 220px;
+      min-height: 0;
+      flex-direction: column;
       background: var(--geo-bg);
       color: var(--geo-texto);
-      border: 1px solid var(--geo-borde-btn);
-      border-radius: 8px;
-      padding: 10px;
+      padding: 8px 12px 12px 12px;
       font-family: 'Consolas', 'Courier New', monospace;
-      font-size: 14px;
-      line-height: 1.5;
+      font-size: 15px;
+      line-height: 1.55;
+      overflow: hidden;
+    }
+    .inp-linea-hoja-directa {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px dashed var(--geo-borde-sutil);
+      color: var(--geo-texto);
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 2px 0;
+      outline: none;
+    }
+    .linea-tono-bloqueada-hoja {
+      color: var(--geo-acorde-letra, #38bdf8);
+      font-weight: 800;
+      white-space: pre;
+      overflow-x: auto;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .textarea-hoja-directa {
+      width: 100%;
+      flex: 1;
+      min-height: 120px;
+      background: transparent;
+      border: none;
+      color: var(--geo-texto);
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 15px;
+      line-height: 1.55;
       white-space: pre;
       overflow: auto;
       resize: none;
+      outline: none;
+      padding: 0;
     }
 /* ========== FIN BLOQUE M2B4 ========== */
   </style>
@@ -1060,14 +1185,14 @@
       <div class="fila-master-m">
         <span>🔊 Metro:</span>
         <input type="range" id="sliderVolMetro" min="0" max="150" value="100" oninput="actualizarVolumenMetro(this.value)" />
-        <span id="textoVolMetro" style="font-weight:800;">100%</span>
-        <button type="button" class="btn-mini-m" onclick="resetearVolumenMetro()">100%</button>
+        <span id="textoVolMetro" style="font-weight:800; width:46px; text-align:center; font-variant-numeric:tabular-nums;">100%</span>
+        <button type="button" class="btn-mini-m btn-centro-4c" onclick="resetearVolumenMetro()" title="Restaurar 100%">100%</button>
       </div>
     </div>
 
     <div class="card-m">
       <div class="card-titulo-m"><span>🎸 Tono y Velocidad</span></div>
-      <div class="grid-2-m" style="margin-bottom:7px;">
+      <div class="grid-2-m" style="margin-bottom:8px;">
         <div class="chip-m">🎹 Tonalidad <span id="valorTonalidadActual">--</span></div>
         <div>
           <div style="font-size:14px; color:var(--geo-texto); margin-bottom:2px;">🎧 Salida:</div>
@@ -1079,23 +1204,28 @@
           </select>
         </div>
       </div>
-      <div class="grid-3-m" style="margin-bottom:7px;">
-        <button type="button" class="btn-m" onclick="cambiarTono(-1)">-1 st</button>
-        <button type="button" class="btn-m" onclick="reiniciarTono()" title="Toca para restaurar tono a 0 st" style="flex-direction:column; gap:1px; padding:4px;">
-          <span style="font-size:14px; font-weight:400;">Tono ↺</span>
-          <span id="textoSemitonos" style="font-size:14px; font-weight:800;">0 st</span>
-        </button>
-        <button type="button" class="btn-m" onclick="cambiarTono(1)">+1 st</button>
+
+      <div style="display:flex; justify-content:space-around; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div style="text-align:center;">
+          <div style="font-size:13px; color:var(--geo-texto-sub); margin-bottom:3px;">Tono:</div>
+          <div class="grupo-triple-fijo">
+            <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarTono(-1)" title="Bajar 1 semitono">-1</button>
+            <button type="button" class="btn-mini-m btn-centro-6c" onclick="reiniciarTono()" title="Resetear tono a 0 st" style="font-weight:800;"><span id="textoSemitonos">0 st</span></button>
+            <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarTono(1)" title="Subir 1 semitono">+1</button>
+          </div>
+        </div>
+
+        <div style="text-align:center;">
+          <div style="font-size:13px; color:var(--geo-texto-sub); margin-bottom:3px;">Velocidad:</div>
+          <div class="grupo-triple-fijo">
+            <button type="button" class="btn-mini-m btn-paso-3c" onclick="cambiarVelocidad(-5)" title="Bajar 5%">-5%</button>
+            <button type="button" class="btn-mini-m btn-centro-4c" onclick="reiniciarVelocidad()" title="Resetear velocidad a 100%" style="font-weight:800;"><span id="textoVelocidad">100%</span></button>
+            <button type="button" class="btn-mini-m btn-paso-3c" onclick="cambiarVelocidad(5)" title="Subir 5%">+5%</button>
+          </div>
+        </div>
       </div>
-      <div class="grid-3-m" style="margin-bottom:8px;">
-        <button type="button" class="btn-m" onclick="cambiarVelocidad(-5)">-5%</button>
-        <button type="button" class="btn-m" onclick="reiniciarVelocidad()" title="Toca para restaurar velocidad a 100%" style="flex-direction:column; gap:1px; padding:4px;">
-          <span style="font-size:14px; font-weight:400;">Velocidad ↺</span>
-          <span id="textoVelocidad" style="font-size:14px; font-weight:800;">100%</span>
-        </button>
-        <button type="button" class="btn-m" onclick="cambiarVelocidad(5)">+5%</button>
-      </div>
-      <button type="button" class="btn-m" id="btnDescargarOffline" onclick="descargarAudioOfflineTranspuesto()" disabled style="width:100%;" title="Exportar MP3 con Tono y Velocidad">⬇️</button>
+
+      <button type="button" class="btn-m btn-solo-real" id="btnDescargarOffline" onclick="descargarAudioOfflineTranspuesto()" disabled title="Exportar MP3 con Tono y Velocidad">⬇️</button>
     </div>
   </div>
 <!-- ========== FIN BLOQUE M4C ========== -->
@@ -1107,9 +1237,9 @@
       <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
         <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">📡 EMISORAS GUARDADAS</span>
         <div style="display:flex; gap:5px;">
-          <button type="button" class="btn-mini-m" onclick="abrirArchivoM3uRadio()" title="Importar lista .m3u">⬆️</button>
-          <button type="button" class="btn-mini-m" onclick="exportarRadiosM3u()" title="Exportar lista .m3u">⬇️</button>
-          <button type="button" class="btn-mini-m" onclick="limpiarTodasRadios()" title="Limpiar toda la lista">🗑️</button>
+          <button type="button" class="btn-mini-m btn-ico-real" onclick="abrirArchivoM3uRadio()" title="Importar lista .m3u">⬆️</button>
+          <button type="button" class="btn-mini-m btn-ico-real" onclick="exportarRadiosM3u()" title="Exportar lista .m3u">⬇️</button>
+          <button type="button" class="btn-mini-m btn-ico-real" onclick="limpiarTodasRadios()" title="Limpiar toda la lista">🗑️</button>
         </div>
         <input type="file" id="archivoM3uRadio" accept=".m3u,.m3u8,text/plain" style="display:none;" onchange="leerArchivoM3uRadio(this)" />
       </div>
@@ -1131,7 +1261,7 @@
       </div>
       <div style="display:flex; gap:6px;">
         <input type="text" id="inputUrlRadio" class="input-m" placeholder="Pega enlace o lista .m3u / .m3u8..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRadioDesdeInput();}" style="flex:1;" />
-        <button type="button" class="btn-m" style="min-width:50px; min-height:36px; padding:0 12px;" onclick="agregarRadioDesdeInput()" title="Agregar emisora">➕</button>
+        <button type="button" class="btn-m btn-ico-real" onclick="agregarRadioDesdeInput()" title="Agregar emisora">➕</button>
       </div>
     </div>
   </div>
@@ -1141,20 +1271,20 @@
     <div class="barra-fija-tabs" id="barraFijaTabs">
       <div class="tabs-filas-wrap">
         <!-- FILA 1: NUEVA + ABRIR + GUARDAR APK + RECIENTES + CONTROL BPM + HERRAMIENTAS AL FINAL DERECHO -->
-        <div class="tabs-fila-1">
+        <div class="tabs-fila-1" style="justify-content:space-between;">
           <input type="file" id="archivoGuitarPro" accept=".gp,.gp3,.gp4,.gp5,.gpx,.xml,.musicxml,.mid,.midi" style="display:none;" onchange="cargarArchivoTablatura(this)" />
-          <button type="button" class="btn-mini-m tabs-btn-ico-compacto" onclick="solicitarNuevaTablaturaMovil()" title="Nueva tablatura en blanco">📄</button>
-          <button type="button" class="btn-mini-m tabs-btn-ico-compacto" onclick="document.getElementById('archivoGuitarPro').click()" title="Abrir .GP o .MID">📂</button>
-          <button type="button" id="btnGuardarNativoTab" class="btn-mini-m tabs-btn-ico-compacto solo-apk-nativo" style="display:none;" onclick="guardarArchivoTabNativoApk()" title="Guardar / Sobrescribir en carpeta">💾</button>
-          <button type="button" class="btn-mini-m tabs-btn-ico-compacto" onclick="alternarPanelRecientesTab()" title="Archivos Recientes">🕒</button>
+          <button type="button" class="btn-mini-m btn-ico-real" onclick="solicitarNuevaTablaturaMovil()" title="Nueva tablatura en blanco">📄</button>
+          <button type="button" class="btn-mini-m btn-ico-real" onclick="document.getElementById('archivoGuitarPro').click()" title="Abrir .GP o .MID">📂</button>
+          <button type="button" id="btnGuardarNativoTab" class="btn-mini-m btn-ico-real solo-apk-nativo" style="display:none;" onclick="guardarArchivoTabNativoApk()" title="Guardar / Sobrescribir en carpeta">💾</button>
+          <button type="button" class="btn-mini-m btn-ico-real" onclick="alternarPanelRecientesTab()" title="Archivos Recientes">🕒</button>
 
-          <div class="tabs-grupo-inline tabs-grupo-bpm" style="flex:1;">
-            <button type="button" class="btn-mini-m tabs-btn-bpm-paso" onclick="ajustarBpmTabDelta(-5)">-5</button>
-            <button type="button" id="btnResetBpmTab" class="btn-mini-m tabs-btn-bpm-centro" onclick="resetearBpmTab()" title="Toca para restaurar BPM original" style="font-weight:800;"><span id="lblBpmTabValor">120</span>&nbsp;BPM</button>
-            <button type="button" class="btn-mini-m tabs-btn-bpm-paso" onclick="ajustarBpmTabDelta(5)">+5</button>
+          <div class="grupo-triple-fijo">
+            <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarBpmTabDelta(-5)" title="Bajar 5 BPM">-5</button>
+            <button type="button" id="btnResetBpmTab" class="btn-mini-m btn-centro-7c" onclick="resetearBpmTab()" title="Resetear BPM original" style="font-weight:800;"><span id="lblBpmTabValor">120</span>&nbsp;BPM</button>
+            <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarBpmTabDelta(5)" title="Subir 5 BPM">+5</button>
           </div>
 
-          <button type="button" class="btn-mini-m tabs-btn-ico-compacto" onclick="alternarPanelHerramientasTab()" title="Herramientas">🛠️</button>
+          <button type="button" class="btn-mini-m btn-ico-real" onclick="alternarPanelHerramientasTab()" title="Herramientas">🛠️</button>
         </div>
 
         <!-- DESPLEGABLE FLOTANTE ARCHIVOS RECIENTES -->
@@ -1169,7 +1299,7 @@
               <span>🎼 Mostrar Partitura</span>
               <input type="checkbox" id="chkMostrarPartituraTab" onchange="alternarPartituraEnTabs(this.checked)" />
             </label>
-            <button type="button" class="btn-mini-m" onclick="cerrarPanelesFlotantesTab()" title="Cerrar Herramientas" aria-label="Cerrar" style="min-width:36px; min-height:34px; font-weight:900;">✕</button>
+            <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarPanelesFlotantesTab()" title="Cerrar Herramientas" aria-label="Cerrar" style="font-weight:900;">✕</button>
           </div>
 
           <div class="grid-3-m" style="margin-bottom:6px;">
@@ -1178,11 +1308,13 @@
             <button type="button" class="btn-mini-m" id="btnDiapasonTab" onclick="alternarDiapasonTab()">🎸 Mástil</button>
           </div>
 
-          <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin-bottom:6px;">
+          <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center; margin-bottom:6px;">
             <span style="color:var(--geo-texto);">🎵 Tono:</span>
-            <button type="button" class="btn-mini-m" onclick="cambiarTransposicionTab(-1)">-1</button>
-            <span id="lblTonoTab" style="font-weight:800; color:var(--geo-acento);">0 st</span>
-            <button type="button" class="btn-mini-m" onclick="cambiarTransposicionTab(1)">+1</button>
+            <div class="grupo-triple-fijo">
+              <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarTransposicionTab(-1)" title="Bajar 1 semitono">-1</button>
+              <button type="button" class="btn-mini-m btn-centro-6c" onclick="resetearTransposicionTab()" title="Resetear tono a 0 st" style="font-weight:800; color:var(--geo-acento);"><span id="lblTonoTab">0 st</span></button>
+              <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarTransposicionTab(1)" title="Subir 1 semitono">+1</button>
+            </div>
             <button type="button" class="btn-mini-m" id="btnCountInTab" onclick="alternarCountInTab()">⏳ 1-2-3-4: OFF</button>
             <button type="button" class="btn-mini-m" id="btnMetroTab" onclick="alternarMetroOficialTab()">🥁 Metro: OFF</button>
             <button type="button" class="btn-mini-m" id="btnExprGuitarraTab" onclick="alternarExpresionesGuitarraTab()">🎸 Expr: ON</button>
@@ -1204,26 +1336,28 @@
             <button type="button" class="btn-mini-m" onclick="abrirModalMarcadorTab()">🏷️ Marcador</button>
           </div>
 
-          <div style="display:flex; align-items:center; gap:6px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:6px; padding:4px 6px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:6px; padding:4px 6px;">
             <span style="color:var(--geo-texto); white-space:nowrap;">🎧 Sync BT:</span>
-            <input type="range" id="sliderLatenciaTab" min="-150" max="150" step="5" value="0" oninput="ajustarLatenciaSyncTab(this.value)" style="flex:1; accent-color:var(--geo-acento);" />
-            <span id="lblLatenciaTab" style="font-weight:800; color:var(--geo-acento); min-width:52px; text-align:right;">0 ms</span>
-            <button type="button" class="btn-mini-m" onclick="ajustarLatenciaSyncTab(0)" style="padding:2px 6px;">0</button>
+            <div class="grupo-triple-fijo">
+              <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarLatenciaSyncTab(tabLatenciaSyncMs - 5)" title="Restar 5 ms">-5</button>
+              <button type="button" class="btn-mini-m btn-centro-7c" onclick="ajustarLatenciaSyncTab(0)" title="Resetear Sync BT a 0 ms" style="font-weight:800; color:var(--geo-acento);"><span id="lblLatenciaTab">0 ms</span></button>
+              <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarLatenciaSyncTab(tabLatenciaSyncMs + 5)" title="Sumar 5 ms">+5</button>
+            </div>
           </div>
         </div>
 
         <!-- FILA 2: PLAY + STOP + COMPÁS ACTUAL + BUCLE AL FINAL DERECHO -->
-        <div class="tabs-fila-2">
-          <button type="button" id="btnPlayTab" class="btn-m btn-play-m" onclick="alternarPlayTablatura()" disabled style="min-height:34px; padding:4px 8px;">▶</button>
-          <button type="button" id="btnStopTab" class="btn-m btn-stop-m" onclick="detenerTablatura()" disabled style="min-height:34px; padding:4px 8px;">⏹️</button>
+        <div class="tabs-fila-2" style="justify-content:space-between;">
+          <button type="button" id="btnPlayTab" class="btn-m btn-play-m btn-ico-real" onclick="alternarPlayTablatura()" disabled style="min-height:34px;">▶</button>
+          <button type="button" id="btnStopTab" class="btn-m btn-stop-m btn-ico-real" onclick="detenerTablatura()" disabled style="min-height:34px;">⏹️</button>
 
-          <button type="button" id="btnContadorCompasVivo" class="btn-mini-m" onclick="abrirModalCompasesGridTab()" style="flex:1.25; padding:4px 6px;" title="Ver cuadrícula de compases">C: 1/1</button>
+          <button type="button" id="btnContadorCompasVivo" class="btn-mini-m" onclick="abrirModalCompasesGridTab()" style="flex:0 0 auto; min-width:78px; padding:4px 6px; font-variant-numeric:tabular-nums;" title="Ver cuadrícula de compases">C: 1/1</button>
 
-          <div class="tabs-grupo-inline" style="flex:2.1;">
-            <button type="button" id="btnBucleCompasTab" class="btn-mini-m" onclick="alternarBucleOficialTab()" style="padding:3px 6px;" title="Activar o desactivar repetición de compases">🔁</button>
-            <select id="selCompasIniTab" onchange="actualizarBucleOficialTab()" style="flex:1; min-width:0; background:var(--geo-bg); color:var(--geo-texto); border:1px solid var(--geo-borde-btn); border-radius:4px; font-size:14px; font-weight:700; padding:2px;"><option value="1">1</option></select>
+          <div class="tabs-grupo-inline" style="flex:0 0 auto;">
+            <button type="button" id="btnBucleCompasTab" class="btn-mini-m btn-ico-real" onclick="alternarBucleOficialTab()" title="Activar o desactivar repetición de compases">🔁</button>
+            <select id="selCompasIniTab" onchange="actualizarBucleOficialTab()" style="width:46px; background:var(--geo-bg); color:var(--geo-texto); border:1px solid var(--geo-borde-btn); border-radius:4px; font-size:14px; font-weight:700; padding:2px; text-align:center;"><option value="1">1</option></select>
             <span>-</span>
-            <select id="selCompasFinTab" onchange="actualizarBucleOficialTab()" style="flex:1; min-width:0; background:var(--geo-bg); color:var(--geo-texto); border:1px solid var(--geo-borde-btn); border-radius:4px; font-size:14px; font-weight:700; padding:2px;"><option value="1">1</option></select>
+            <select id="selCompasFinTab" onchange="actualizarBucleOficialTab()" style="width:46px; background:var(--geo-bg); color:var(--geo-texto); border:1px solid var(--geo-borde-btn); border-radius:4px; font-size:14px; font-weight:700; padding:2px; text-align:center;"><option value="1">1</option></select>
           </div>
         </div>
 
@@ -1249,7 +1383,7 @@
     <div class="diapason-box-tab" id="boxDiapasonTab">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; font-size:14px; color:var(--geo-texto);">
         <span id="lblInfoDiapason">🎸 Mástil Interactivo</span>
-        <button type="button" class="btn-mini-m" onclick="alternarDiapasonTab()" style="padding:1px 6px;">✕</button>
+        <button type="button" class="btn-mini-m btn-ico-real" onclick="alternarDiapasonTab()">✕</button>
       </div>
       <div id="gridDiapasonTab" class="diapason-grid"></div>
     </div>
@@ -1491,7 +1625,7 @@
     <div class="modal-tab-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
         <span id="tituloEditorNotaTab" style="font-size:14px; font-weight:800; color:var(--geo-acento);">✏️ Editor Rápido (Compás 1)</span>
-        <button type="button" class="btn-mini-m" onclick="cerrarModalTabId('modalEditorNotaTab')">✕</button>
+        <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarModalTabId('modalEditorNotaTab')">✕</button>
       </div>
 
       <!-- COPIAR, CORTAR Y PEGAR (POR GOLPE O POR COMPÁS) -->
@@ -1509,17 +1643,17 @@
         </div>
       </div>
 
-      <!-- TRASTE, DURACIÓN Y SILENCIO -->
-      <div class="grid-3-m" style="margin-bottom:8px; font-size:14px;">
+      <!-- TRASTE (3 BOTONES FIJOS: BAJAR | RESET 0 | SUBIR), DURACIÓN Y SILENCIO -->
+      <div style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:6px; margin-bottom:8px; font-size:14px;">
         <div>
           <div style="color:var(--geo-texto-sub); margin-bottom:2px;">Traste:</div>
-          <div style="display:flex; gap:3px;">
-            <button type="button" class="btn-mini-m" onclick="ajustarTrasteNotaEdit(-1)">-</button>
-            <input type="number" id="inpEditTrasteTab" class="input-m" min="0" max="87" value="0" style="padding:4px; text-align:center;" onchange="aplicarCambioTrasteDirecto(this.value)" />
-            <button type="button" class="btn-mini-m" onclick="ajustarTrasteNotaEdit(1)">+</button>
+          <div class="grupo-triple-fijo">
+            <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarTrasteNotaEdit(-1)" title="Bajar 1 traste">-1</button>
+            <button type="button" class="btn-mini-m btn-centro-2c" onclick="aplicarCambioTrasteDirecto(0)" title="Resetear a traste 0" style="font-weight:800;"><span id="lblEditTrasteTab">0</span></button>
+            <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarTrasteNotaEdit(1)" title="Subir 1 traste">+1</button>
           </div>
         </div>
-        <div>
+        <div style="flex:1; min-width:110px;">
           <div style="color:var(--geo-texto-sub); margin-bottom:2px;">Duración:</div>
           <select id="selEditDuracionTab" class="select-m" style="padding:5px;" onchange="cambiarDuracionBeatEdit(this.value)">
             <option value="1">Redonda (1/1)</option>
@@ -1532,7 +1666,7 @@
         </div>
         <div>
           <div style="color:var(--geo-texto-sub); margin-bottom:2px;">Estado:</div>
-          <button type="button" id="btnToggleSilencioEdit" class="btn-mini-m" style="width:100%; height:32px;" onclick="alternarSilencioBeatEdit()">🔇 Silencio</button>
+          <button type="button" id="btnToggleSilencioEdit" class="btn-mini-m" style="padding:5px 8px;" onclick="alternarSilencioBeatEdit()">🔇 Silencio</button>
         </div>
       </div>
 
@@ -1578,7 +1712,7 @@
     <div class="modal-tab-card" style="max-width:450px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
         <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">⚙️ Ajustes Visuales de Hoja (AlphaTab)</span>
-        <button type="button" class="btn-mini-m" onclick="cerrarModalTabId('modalConfigAlphaTab')" style="font-weight:900;">✕</button>
+        <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarModalTabId('modalConfigAlphaTab')" style="font-weight:900;">✕</button>
       </div>
 
       <!-- PERFILES RÁPIDOS -->
@@ -1588,20 +1722,21 @@
         <button type="button" class="btn-mini-m" onclick="aplicarPerfilAlphaTab('fabrica')" style="padding:6px 4px; font-weight:800;">↺ Fábrica</button>
       </div>
 
-      <!-- ZOOM FINO (PASOS DE 5% + DESLIZADOR 25%-200%) -->
+      <!-- ZOOM FINO (3 BOTONES FIJOS: -5% | 100% RESET | +5% + DESLIZADOR) -->
       <div style="background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:8px; padding:7px; margin-bottom:8px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
           <span style="font-weight:800; color:var(--geo-texto);">🔍 Zoom de Hoja:</span>
-          <span id="lblZoomAlphaModal" style="font-weight:900; color:var(--geo-acento);">100%</span>
+          <div class="grupo-triple-fijo">
+            <button type="button" class="btn-mini-m btn-paso-3c" onclick="ajustarZoomAlphaModal(-5)" title="Reducir 5%">-5%</button>
+            <button type="button" class="btn-mini-m btn-centro-4c" onclick="setZoomAlphaModal(100)" title="Resetear Zoom a 100%" style="font-weight:900; color:var(--geo-acento);"><span id="lblZoomAlphaModal">100%</span></button>
+            <button type="button" class="btn-mini-m btn-paso-3c" onclick="ajustarZoomAlphaModal(5)" title="Aumentar 5%">+5%</button>
+          </div>
         </div>
-        <div style="display:flex; align-items:center; gap:5px; margin-bottom:5px;">
-          <button type="button" class="btn-mini-m" onclick="ajustarZoomAlphaModal(-5)" style="padding:4px 8px;">-5%</button>
+        <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
           <input type="range" id="rngZoomAlphaModal" min="25" max="200" step="5" value="100" oninput="setZoomAlphaModal(this.value)" style="flex:1; accent-color:var(--geo-acento);" />
-          <button type="button" class="btn-mini-m" onclick="ajustarZoomAlphaModal(5)" style="padding:4px 8px;">+5%</button>
         </div>
-        <div class="grid-2-m">
-          <button type="button" class="btn-mini-m" onclick="ajustarZoomHojaCompletaAlpha()">🖼️ Ajustar a Hoja Completa</button>
-          <button type="button" class="btn-mini-m" onclick="setZoomAlphaModal(100)">🎯 100% Normal</button>
+        <div style="text-align:center;">
+          <button type="button" class="btn-mini-m btn-solo-real" onclick="ajustarZoomHojaCompletaAlpha()">🖼️ Ajustar a Hoja Completa</button>
         </div>
       </div>
 
@@ -1675,7 +1810,7 @@
         <div id="gridElementosAlphaTab" style="display:grid; grid-template-columns:1fr 1fr; gap:5px;"></div>
       </div>
 
-      <button type="button" class="btn-m" style="width:100%; min-height:38px;" onclick="cerrarModalTabId('modalConfigAlphaTab')">✅ Listo (Guardado Automático)</button>
+      <button type="button" class="btn-m btn-solo-real" onclick="cerrarModalTabId('modalConfigAlphaTab')">✅ Listo</button>
     </div>
   </div>
 <!-- ========== FIN BLOQUE M4F4 ========== -->
@@ -1685,89 +1820,69 @@
   <div class="panel-tab" id="tabLetras">
     <div class="barra-fija-tabs" id="barraFijaLetras">
       <div class="tabs-filas-wrap">
-        <!-- FILA 1: NUEVO + ABRIR + GUARDAR APK + COMUNIDAD + PUBLICAR + ACORDES + HERRAMIENTAS -->
-        <div class="tabs-fila-1">
+        <!-- FILA 1: NUEVO + ABRIR + GUARDAR APK + COMUNIDAD + EDITAR + HERRAMIENTAS -->
+        <div class="letras-fila-1-grid" id="fila1LetrasGrid">
           <input type="file" id="archivoLetraLocal" accept=".txt,.cho,.chordpro,text/plain" style="display:none;" onchange="cargarArchivoLetraMovil(this)" />
-          <button type="button" class="btn-mini-m tabs-btn-ico-compacto" onclick="solicitarNuevaLetraMovil()" title="Nuevo / Limpiar hoja">📄</button>
-          <button type="button" class="btn-mini-m tabs-btn-ico-compacto" onclick="document.getElementById('archivoLetraLocal').click()" title="Abrir .txt o .cho">📂</button>
-          <button type="button" id="btnGuardarNativoLetra" class="btn-mini-m tabs-btn-ico-compacto solo-apk-nativo" style="display:none;" onclick="guardarArchivoLetraNativoApk()" title="Guardar / Sobrescribir en carpeta">💾</button>
-          <button type="button" class="btn-mini-m tabs-btn-ico-compacto" onclick="abrirModalComunidadMovil()" title="Biblioteca Comunitaria en la nube">🌍</button>
-          <button type="button" class="btn-mini-m tabs-btn-ico-compacto" onclick="abrirModalPublicarLetraMovil()" title="Publicar canción en la nube">☁️</button>
-          <button type="button" class="btn-mini-m" id="btnModoSoloLetra" onclick="alternarSoloLetraMovil()" style="flex:1; padding:4px 5px; font-weight:800;" title="Mostrar u ocultar acordes">🎸 Acordes</button>
-          <button type="button" class="btn-mini-m tabs-btn-ico-compacto" onclick="alternarPanelHerramientasLetras()" title="Herramientas">🛠️</button>
+          <button type="button" class="btn-mini-m" onclick="solicitarNuevaLetraMovil()" title="Nuevo / Limpiar hoja">📄</button>
+          <button type="button" class="btn-mini-m" onclick="document.getElementById('archivoLetraLocal').click()" title="Abrir .txt o .cho">📂</button>
+          <button type="button" id="btnGuardarNativoLetra" class="btn-mini-m solo-apk-nativo" style="display:none;" onclick="guardarArchivoLetraNativoApk()" title="Guardar / Sobrescribir en carpeta">💾</button>
+          <button type="button" class="btn-mini-m" onclick="abrirModalComunidadMovil()" title="Biblioteca Comunitaria y Publicar">🌍</button>
+          <button type="button" class="btn-mini-m" id="btnEditarHojaLetra" onclick="alternarEdicionDirectaLetraMovil()" title="Editar o aplicar cambios en la hoja">✏️</button>
+          <button type="button" class="btn-mini-m" onclick="alternarPanelHerramientasLetras()" title="Ajustes y Herramientas">🛠️</button>
         </div>
 
-        <!-- FILA 2: TRANSPOSICIÓN TONO (-1 / 0 / +1) + AUTO-SCROLL + EDITAR -->
-        <div class="tabs-fila-2">
-          <div class="tabs-grupo-inline" style="flex:1.45;">
-            <button type="button" class="btn-mini-m tabs-btn-bpm-paso" onclick="transponerLetraMovil(-1)" title="Bajar 1 semitono">-1</button>
-            <button type="button" id="btnResetTonoLetra" class="btn-mini-m tabs-btn-bpm-centro" onclick="restaurarTonoLetraMovil()" title="Restaurar tono original" style="font-weight:800;"><span id="lblTonoLetraMovil">0 st</span></button>
-            <button type="button" class="btn-mini-m tabs-btn-bpm-paso" onclick="transponerLetraMovil(1)" title="Subir 1 semitono">+1</button>
+        <!-- FILA 2: TONO (-1 | 0 st | +1) + SCROLL + TAMAÑO LETRA (A- | 16px | A+) -->
+        <div class="letras-fila-2-bar">
+          <div class="grupo-triple-fijo">
+            <button type="button" class="btn-mini-m btn-paso-2c" onclick="transponerLetraMovil(-1)" title="Bajar 1 semitono">-1</button>
+            <button type="button" id="btnResetTonoLetra" class="btn-mini-m btn-centro-6c" onclick="restaurarTonoLetraMovil()" title="Resetear tono original" style="font-weight:800;"><span id="lblTonoLetraMovil">0 st</span></button>
+            <button type="button" class="btn-mini-m btn-paso-2c" onclick="transponerLetraMovil(1)" title="Subir 1 semitono">+1</button>
           </div>
 
-          <button type="button" id="btnPlayScrollLetra" class="btn-mini-m" onclick="alternarAutoScrollLetraMovil()" style="flex:1; font-weight:800;" title="Auto-Scroll en vivo">📜 Scroll</button>
-          <button type="button" class="btn-mini-m tabs-btn-ico-compacto" onclick="abrirModalEditorLetraMovil()" title="Escribir o pegar letra">✏️</button>
+          <button type="button" id="btnPlayScrollLetra" class="btn-mini-m" onclick="alternarAutoScrollLetraMovil()" style="flex:1; font-weight:800; white-space:nowrap;" title="Auto-Scroll en vivo">📜 Scroll</button>
+
+          <div class="grupo-triple-fijo">
+            <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarTamanoLetraBloc(-1)" title="Reducir letra">A−</button>
+            <button type="button" id="btnTamanoLetraBlocVal" class="btn-mini-m btn-centro-4c" onclick="restaurarTamanoLetraBloc()" title="Resetear tamaño 16px" style="font-weight:800;">16px</button>
+            <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarTamanoLetraBloc(1)" title="Aumentar letra">A+</button>
+          </div>
         </div>
 
-        <!-- DESPLEGABLE FLOTANTE HERRAMIENTAS DE LECTURA -->
+        <!-- DESPLEGABLE FLOTANTE AJUSTES Y HERRAMIENTAS DE LECTURA -->
         <div id="panelHerramientasLetras" class="panel-flotante-tab-drop" style="font-size:14px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; padding-bottom:4px; border-bottom:1px solid var(--geo-borde-sutil);">
-            <span style="font-weight:800; color:var(--geo-acento);">🛠️ Herramientas de Lectura</span>
-            <button type="button" class="btn-mini-m" onclick="cerrarPanelesFlotantesLetras()" style="font-weight:900;">✕</button>
+            <span style="font-weight:800; color:var(--geo-acento);">🛠️ Ajustes de Lectura</span>
+            <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarPanelesFlotantesLetras()" style="font-weight:900;">✕</button>
           </div>
 
-          <div class="grid-3-m" style="margin-bottom:6px;">
-            <button type="button" class="btn-mini-m" onclick="cambiarTamanoLetraBloc(-1)">A−</button>
-            <button type="button" id="btnTamanoLetraBlocVal" class="btn-mini-m" onclick="restaurarTamanoLetraBloc()">16px</button>
-            <button type="button" class="btn-mini-m" onclick="cambiarTamanoLetraBloc(1)">A+</button>
-          </div>
-
-          <div class="grid-3-m" style="margin-bottom:6px;">
+          <div class="grid-2-m" style="margin-bottom:6px;">
+            <button type="button" class="btn-mini-m" id="btnModoSoloLetra" onclick="alternarSoloLetraMovil()" style="font-weight:800;">🎸 Acordes</button>
             <button type="button" class="btn-mini-m" onclick="convertirCifradoLetraMovil()" title="Cambiar Cifrado (C ↔ Do)">🔄 C ↔ Do</button>
-            <button type="button" class="btn-mini-m" onclick="reiniciarScrollLetraMovil()" title="Volver al inicio">⏮ Inicio</button>
-            <button type="button" class="btn-mini-m" onclick="exportarLetraTxtMovil()" title="Exportar archivo .txt">⬇️</button>
           </div>
 
-          <div style="display:flex; align-items:center; gap:6px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:7px; padding:5px 8px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:7px; padding:5px 8px;">
             <span style="white-space:nowrap;">⚡ Vel. Scroll:</span>
-            <input type="range" id="sliderVelScrollLetra" min="1" max="20" value="5" oninput="actualizarEtiquetaVelScrollLetra(this.value)" style="flex:1; accent-color:var(--geo-acento);" />
-            <span id="lblVelScrollLetra" style="font-weight:800; color:var(--geo-acento); min-width:38px; text-align:right;">1.0x</span>
+            <div class="grupo-triple-fijo">
+              <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarVelScrollLetraDelta(-1)" title="Más lento">-</button>
+              <button type="button" class="btn-mini-m btn-centro-4c" onclick="resetearVelScrollLetra()" title="Resetear velocidad 1.0x" style="font-weight:800; color:var(--geo-acento);"><span id="lblVelScrollLetra">1.0x</span></button>
+              <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarVelScrollLetraDelta(1)" title="Más rápido">+</button>
+            </div>
+            <button type="button" class="btn-mini-m btn-ico-real" onclick="reiniciarScrollLetraMovil()" title="Volver al inicio">⏮</button>
+            <button type="button" class="btn-mini-m btn-ico-real" onclick="exportarLetraTxtMovil()" title="Exportar archivo .txt">⬇️</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- VISOR LINEAL TIPO BLOC DE NOTAS -->
+    <!-- VISOR MODO SOLO LECTURA (CON PELLIZCO PINCH-TO-ZOOM) -->
     <div class="visor-letras-bloc" id="visorLetrasBloc">
       <div style="white-space:normal; color:var(--geo-texto-sub); padding:24px 4px; line-height:1.6;">
-        Toca <strong>📂</strong> para abrir un archivo (.txt / .cho), <strong>🌍</strong> para descargar de la Comunidad o <strong>✏️</strong> para escribir o pegar una canción.
+        Toca <strong>📄</strong> para crear una canción nueva, <strong>📂</strong> para abrir un archivo o <strong>🌍</strong> para descargar de la Comunidad.
       </div>
     </div>
 
-    <div class="flotante-tab-bar" id="flotanteLetrasBar">
-      <button type="button" id="btnFullscreenLetras" class="btn-flotante-tab" onclick="alternarPantallaCompletaLetras()" title="Pantalla Completa">⛶</button>
-    </div>
-  </div>
-<!-- ========== FIN BLOQUE M4G1 ========== -->
-
-<!-- ========== INICIO BLOQUE M4G2 ========== -->
-  <!-- MODAL EDITOR RÁPIDO / PEGAR LETRA Y ACORDES (BLOC LINEAL) -->
-  <div id="modalEditorLetraMovil" class="modal-tab-overlay">
-    <div class="modal-tab-card" style="max-width:520px; height:88vh; display:flex; flex-direction:column;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">✏️ Nueva / Editar (Bloc Lineal)</span>
-        <div style="display:flex; gap:5px;">
-          <button type="button" class="btn-mini-m" onclick="limpiarEditorLetraMovil()" title="Limpiar hoja en blanco">📄</button>
-          <button type="button" class="btn-mini-m" onclick="cerrarModalTabId('modalEditorLetraMovil')" style="font-weight:900;">✕</button>
-        </div>
-      </div>
-
-      <div class="grid-2-m" style="margin-bottom:6px;">
-        <input type="text" id="inpEditTituloLetraM" class="input-m" placeholder="Título de la canción" autocomplete="off" />
-        <input type="text" id="inpEditArtistaLetraM" class="input-m" placeholder="Artista o Banda" autocomplete="off" />
-      </div>
-
-      <!-- BARRA DE ATAJOS RÁPIDOS PARA PONER ACORDES Y SECCIONES -->
+    <!-- HOJA EDITABLE DIRECTA EN EL MISMO ATRIL (SOLO AL TOCAR 📄 NUEVO O ✏️ EDITAR) -->
+    <div class="hoja-letras-edit-directa" id="hojaLetrasEditDirecta">
       <div style="display:flex; gap:4px; overflow-x:auto; padding-bottom:5px; margin-bottom:5px; flex-shrink:0;">
         <button type="button" class="btn-mini-m" onclick="pegarEnEditorLetraMovil()" style="white-space:nowrap;">📋 Pegar</button>
         <button type="button" class="btn-mini-m" onclick="insertarEnEditorLetraMovil('    ')" style="white-space:nowrap;">+4 Esp</button>
@@ -1778,25 +1893,29 @@
         <button type="button" class="btn-mini-m" onclick="insertarSeccionEditorLetraM('[Puente]')">[Puente]</button>
         <button type="button" class="btn-mini-m" onclick="insertarSeccionEditorLetraM('[Solo]')">[Solo]</button>
       </div>
+      <input type="text" id="inpEditTituloLetraM" class="inp-linea-hoja-directa" placeholder="Nombre de la canción..." autocomplete="off" />
+      <input type="text" id="inpEditArtistaLetraM" class="inp-linea-hoja-directa" placeholder="Nombre del artista o banda..." autocomplete="off" />
+      <div style="height:1.55em;"></div>
+      <div id="lblTonoAutoHojaEdit" class="linea-tono-bloqueada-hoja">[Tono Original: 0 | Tono Actual: 0 (0)]</div>
+      <div style="height:1.55em;"></div>
+      <textarea id="txtAreaEditorLetraM" class="textarea-hoja-directa" placeholder="[Verso]&#10;G                  Em&#10;Escribe o pega aquí la letra y los acordes encima..." spellcheck="false" oninput="actualizarTonoAutomaticoHojaDirecta()"></textarea>
+    </div>
 
-      <textarea id="txtAreaEditorLetraM" class="textarea-bloc-editor" placeholder="Pega aquí la letra de la canción y coloca los acordes encima..." spellcheck="false"></textarea>
-
-      <div class="grid-2-m" style="margin-top:8px; flex-shrink:0;">
-        <button type="button" class="btn-m" style="min-height:38px;" onclick="cerrarModalTabId('modalEditorLetraMovil')">Cancelar</button>
-        <button type="button" class="btn-m" style="min-height:38px; border-color:var(--geo-acento);" onclick="aplicarEdicionLetraMovil()">✅ Aplicar al Atril</button>
-      </div>
+    <div class="flotante-tab-bar" id="flotanteLetrasBar">
+      <button type="button" id="btnFullscreenLetras" class="btn-flotante-tab" onclick="alternarPantallaCompletaLetras()" title="Pantalla Completa">⛶</button>
     </div>
   </div>
+<!-- ========== FIN BLOQUE M4G1 ========== -->
 
-  <!-- MODAL BIBLIOTECA COMUNITARIA GEOTABS (FIREBASE) -->
+<!-- ========== INICIO BLOQUE M4G2 ========== -->
+  <!-- MODAL BIBLIOTECA COMUNITARIA GEOTABS (INCLUYE BOTÓN PUBLICAR EN NUBE) -->
   <div id="modalComunidadMovil" class="modal-tab-overlay">
     <div class="modal-tab-card" style="max-width:520px; height:86vh; display:flex; flex-direction:column;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">🌍 Biblioteca Comunitaria GeoTabs</span>
-        <div style="display:flex; gap:5px;">
-          <button type="button" class="btn-mini-m" onclick="cargarCancionesComunidadMovil(true)" title="Actualizar">🔄</button>
-          <button type="button" class="btn-mini-m" onclick="cerrarModalTabId('modalComunidadMovil')" style="font-weight:900;">✕</button>
-        </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:5px; margin-bottom:6px;">
+        <span style="font-size:14px; font-weight:800; color:var(--geo-acento); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">🌍 Comunidad GeoTabs</span>
+        <button type="button" class="btn-mini-m" onclick="abrirModalPublicarLetraMovil()" style="border-color:var(--geo-acento); font-weight:800;" title="Publicar mi canción en la nube">☁️ Publicar</button>
+        <button type="button" class="btn-mini-m btn-ico-real" onclick="cargarCancionesComunidadMovil(true)" title="Actualizar">🔄</button>
+        <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarModalTabId('modalComunidadMovil')" style="font-weight:900;">✕</button>
       </div>
 
       <div class="grid-2-m" style="margin-bottom:6px; flex-shrink:0;">
@@ -1834,7 +1953,7 @@
     <div class="modal-tab-card" style="max-width:440px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
         <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">☁️ Publicar en la Comunidad</span>
-        <button type="button" class="btn-mini-m" onclick="cerrarModalTabId('modalPublicarLetraMovil')" style="font-weight:900;">✕</button>
+        <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarModalTabId('modalPublicarLetraMovil')" style="font-weight:900;">✕</button>
       </div>
       <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:8px;">
         <input type="text" id="pubTituloLetraM" class="input-m" placeholder="Título de la canción *" autocomplete="off" />
@@ -5067,13 +5186,17 @@
 
           if (document.body.classList.contains("tabs-fullscreen")) { document.body.classList.remove("tabs-fullscreen"); history.pushState({ geoAppActive: true }, ""); return; }
           if (document.body.classList.contains("letras-fullscreen")) { document.body.classList.remove("letras-fullscreen"); history.pushState({ geoAppActive: true }, ""); return; }
+          if (typeof modoEdicionHojaLetraActivo !== "undefined" && modoEdicionHojaLetraActivo && typeof aplicarEdicionLetraMovil === "function") {
+            aplicarEdicionLetraMovil();
+            history.pushState({ geoAppActive: true }, "");
+            return;
+          }
 
           const modalesTabsIds = [
             "modalConfigAlphaTab", "modalDinamicaTab", "modalMarcadorTab",
             "modalSpeedTrainerTab", "modalCompasesGridTab", "modalAfinacionTab",
             "modalExportarTab", "modalEditorNotaTab",
-            "modalEditorLetraMovil", "modalComunidadMovil",
-            "modalConfirmarNuevoDoc", "modalPublicarLetraMovil"
+            "modalComunidadMovil", "modalConfirmarNuevoDoc", "modalPublicarLetraMovil"
           ];
           for (let i = 0; i < modalesTabsIds.length; i++) {
             const mt = document.getElementById(modalesTabsIds[i]);
@@ -6514,6 +6637,11 @@
       guardarTabRecienteYEstado();
     }
 
+    function resetearTransposicionTab() {
+      if (!alphaTabApi || !pistasTabActuales.length || tabTonoActual === 0) return;
+      cambiarTransposicionTab(-tabTonoActual);
+    }
+
     function alternarCountInTab() {
       tabCountInActivo = !tabCountInActivo;
       document.getElementById("btnCountInTab").innerText = tabCountInActivo ? "⏳ 1-2-3-4: ON" : "⏳ 1-2-3-4: OFF";
@@ -7255,7 +7383,8 @@
       const idxComp = tabCompasSeleccionadoIdx || 0;
       document.getElementById("tituloEditorNotaTab").innerText = `✏️ Editor Rápido (Compás ${idxComp + 1})`;
       if (tabNotaSeleccionadaRef) {
-        document.getElementById("inpEditTrasteTab").value = String(tabNotaSeleccionadaRef.fret || 0);
+        const lblTr = document.getElementById("lblEditTrasteTab");
+        if (lblTr) lblTr.innerText = String(tabNotaSeleccionadaRef.fret || 0);
       }
       if (tabBeatSeleccionadoRef) {
         document.getElementById("selEditDuracionTab").value = String(Math.abs(Number(tabBeatSeleccionadoRef.duration) || 4));
@@ -7360,7 +7489,8 @@
       const nuevo = Math.max(0, Math.min(87, (Number(tabNotaSeleccionadaRef.fret) || 0) + delta));
       tabNotaSeleccionadaRef.fret = nuevo;
       if (typeof tabNotaSeleccionadaRef._midiGeoPerc === "number") tabNotaSeleccionadaRef._midiGeoPerc = nuevo;
-      document.getElementById("inpEditTrasteTab").value = String(nuevo);
+      const lblTr = document.getElementById("lblEditTrasteTab");
+      if (lblTr) lblTr.innerText = String(nuevo);
       refrezcarEdicionTab();
     }
 
@@ -7369,6 +7499,8 @@
       const nuevo = Math.max(0, Math.min(87, Number(val) || 0));
       tabNotaSeleccionadaRef.fret = nuevo;
       if (typeof tabNotaSeleccionadaRef._midiGeoPerc === "number") tabNotaSeleccionadaRef._midiGeoPerc = nuevo;
+      const lblTr = document.getElementById("lblEditTrasteTab");
+      if (lblTr) lblTr.innerText = String(nuevo);
       refrezcarEdicionTab();
     }
 
@@ -8098,6 +8230,7 @@
     let letraTieneCambiosSinExportar = false;
     let tabTieneCambiosSinExportar = false;
     let tabRutaNativaApk = "";
+    let modoEdicionHojaLetraActivo = false;
     let tamanoLetraBlocPx = Number(localStorage.getItem("geostudio_fs_letras_v1") || 16);
 
     function esEntornoApkConFilesystem() {
@@ -8109,6 +8242,8 @@
       document.querySelectorAll(".solo-apk-nativo").forEach(el => {
         el.style.display = esApk ? "inline-flex" : "none";
       });
+      const fila1 = document.getElementById("fila1LetrasGrid");
+      if (fila1) fila1.classList.toggle("con-apk-save", esApk);
     }
 
     function aplicarTamanoLetraBlocUI() {
@@ -8118,16 +8253,23 @@
     }
     aplicarTamanoLetraBlocUI();
 
-    function cambiarTamanoLetraBloc(delta) {
-      tamanoLetraBlocPx = Math.max(14, Math.min(28, tamanoLetraBlocPx + delta));
+    function establecerTamanoLetraBloc(nuevoPx) {
+      if (modoEdicionHojaLetraActivo) return;
+      const clamped = Math.max(12, Math.min(32, Math.round(Number(nuevoPx) || 16)));
+      if (clamped === tamanoLetraBlocPx) return;
+      tamanoLetraBlocPx = clamped;
       try { localStorage.setItem("geostudio_fs_letras_v1", String(tamanoLetraBlocPx)); } catch (e) {}
       aplicarTamanoLetraBlocUI();
     }
 
+    function cambiarTamanoLetraBloc(delta) {
+      if (modoEdicionHojaLetraActivo) return;
+      establecerTamanoLetraBloc(tamanoLetraBlocPx + delta);
+    }
+
     function restaurarTamanoLetraBloc() {
-      tamanoLetraBlocPx = 16;
-      try { localStorage.setItem("geostudio_fs_letras_v1", "16"); } catch (e) {}
-      aplicarTamanoLetraBlocUI();
+      if (modoEdicionHojaLetraActivo) return;
+      establecerTamanoLetraBloc(16);
     }
 
     function esLineaAcordesBloc(texto) {
@@ -8183,6 +8325,7 @@
       return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 // ========== FIN BLOQUE M12H1A ==========
+
 
 // ========== INICIO BLOQUE M12H1B ==========
     function renderizarVisorLetraBloc() {
@@ -8299,6 +8442,7 @@
 
 // ========== INICIO BLOQUE M12H2A ==========
     let scrollLetraActivo = false, animScrollLetra = null, tsScrollLetra = 0, acumScrollLetra = 0;
+    let velScrollLetraActual = 5;
 
     function cerrarPanelesFlotantesLetras() {
       const el = document.getElementById("panelHerramientasLetras");
@@ -8320,9 +8464,18 @@
     }
 
     function actualizarEtiquetaVelScrollLetra(val) {
-      const factor = ((Number(val) || 5) / 5).toFixed(1);
+      velScrollLetraActual = Math.max(1, Math.min(20, Number(val) || 5));
+      const factor = (velScrollLetraActual / 5).toFixed(1);
       const lbl = document.getElementById("lblVelScrollLetra");
       if (lbl) lbl.innerText = factor + "x";
+    }
+
+    function ajustarVelScrollLetraDelta(delta) {
+      actualizarEtiquetaVelScrollLetra(velScrollLetraActual + delta);
+    }
+
+    function resetearVelScrollLetra() {
+      actualizarEtiquetaVelScrollLetra(5);
     }
 
     function alternarAutoScrollLetraMovil() {
@@ -8331,6 +8484,7 @@
     }
 
     function iniciarAutoScrollLetraMovil() {
+      if (modoEdicionHojaLetraActivo) return;
       const visor = document.getElementById("visorLetrasBloc");
       if (!visor || (visor.scrollHeight - visor.clientHeight) <= 5) {
         elEstado.innerText = "ℹ️ Toda la canción ya cabe en pantalla.";
@@ -8369,8 +8523,7 @@
         detenerAutoScrollLetraMovil();
         return;
       }
-      const val = Number(document.getElementById("sliderVelScrollLetra")?.value || 5);
-      acumScrollLetra += (val * 5.5) * dt;
+      acumScrollLetra += (velScrollLetraActual * 5.5) * dt;
       if (acumScrollLetra >= 1) {
         const mov = Math.floor(acumScrollLetra);
         visor.scrollTop += mov;
@@ -8379,9 +8532,33 @@
       animScrollLetra = requestAnimationFrame(pasoAutoScrollLetraMovil);
     }
 
-    document.getElementById("visorLetrasBloc")?.addEventListener("touchstart", () => {
-      if (scrollLetraActivo) detenerAutoScrollLetraMovil();
-    }, { passive: true });
+    (function vincularGestosVisorLetras() {
+      const visor = document.getElementById("visorLetrasBloc");
+      if (!visor) return;
+      let distPinchIni = 0, fsPinchIni = 16;
+
+      visor.addEventListener("touchstart", (e) => {
+        if (scrollLetraActivo) detenerAutoScrollLetraMovil();
+        if (!modoEdicionHojaLetraActivo && e.touches && e.touches.length === 2) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          distPinchIni = Math.hypot(dx, dy);
+          fsPinchIni = tamanoLetraBlocPx;
+        }
+      }, { passive: true });
+
+      visor.addEventListener("touchmove", (e) => {
+        if (modoEdicionHojaLetraActivo || !distPinchIni || !e.touches || e.touches.length !== 2) return;
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const distAct = Math.hypot(dx, dy);
+        if (distAct > 10) {
+          establecerTamanoLetraBloc(fsPinchIni * (distAct / distPinchIni));
+        }
+      }, { passive: true });
+
+      visor.addEventListener("touchend", () => { distPinchIni = 0; }, { passive: true });
+    })();
 
     function parsearTextoCancionParaAtril(nombreArchivo, textoCrudo) {
       let titulo = "", artista = "", tonoOriginal = "", semitonos = 0, tieneCho = false;
@@ -8440,6 +8617,7 @@
       if (!f) return;
       const reader = new FileReader();
       reader.onload = () => {
+        if (typeof activarModoLecturaHojaLetra === "function") activarModoLecturaHojaLetra();
         const parsed = parsearTextoCancionParaAtril(f.name, reader.result || "");
         letraActualMovil = { id: "file_" + Date.now(), ...parsed, rutaNativaApk: "" };
         letraTieneCambiosSinExportar = false;
@@ -8456,6 +8634,9 @@
     let contextoNuevoDocPendiente = "";
 
     function construirTextoArchivoLetraActual() {
+      if (modoEdicionHojaLetraActivo && typeof sincronizarMemoriaDesdeHojaEdit === "function") {
+        sincronizarMemoriaDesdeHojaEdit();
+      }
       const tit = letraActualMovil.titulo || "Sin título";
       const delta = letraActualMovil.semitonos || 0;
       const signo = delta > 0 ? `+${delta}` : `${delta}`;
@@ -8469,7 +8650,10 @@
 
     function exportarLetraTxtMovil() {
       cerrarPanelesFlotantesLetras();
-      if (!letraActualMovil.titulo && !letraActualMovil.lineas.length) {
+      if (modoEdicionHojaLetraActivo && typeof sincronizarMemoriaDesdeHojaEdit === "function") {
+        sincronizarMemoriaDesdeHojaEdit();
+      }
+      if (!letraActualMovil.titulo && !letraActualMovil.lineas.some(l => l.trim() !== "")) {
         elEstado.innerText = "⚠️ No hay canción abierta para exportar.";
         return;
       }
@@ -8482,11 +8666,14 @@
 
     async function guardarArchivoLetraNativoApk() {
       cerrarPanelesFlotantesLetras();
+      if (modoEdicionHojaLetraActivo && typeof sincronizarMemoriaDesdeHojaEdit === "function") {
+        sincronizarMemoriaDesdeHojaEdit();
+      }
       if (!esEntornoApkConFilesystem()) {
         exportarLetraTxtMovil();
         return;
       }
-      if (!letraActualMovil.titulo && !letraActualMovil.lineas.length) return;
+      if (!letraActualMovil.titulo && !letraActualMovil.lineas.some(l => l.trim() !== "")) return;
       const capFs = window.Capacitor.Plugins.Filesystem;
       const tit = letraActualMovil.titulo || "Cancion";
       const nombreLimpio = `${tit.replace(/[^a-z0-9áéíóúñ\s_-]/gi, "_")}.txt`;
@@ -8521,12 +8708,15 @@
       letraTieneCambiosSinExportar = false;
       const visor = document.getElementById("visorLetrasBloc");
       if (visor) visor.scrollTop = 0;
-      renderizarVisorLetraBloc();
+      if (typeof activarModoEdicionHojaLetra === "function") activarModoEdicionHojaLetra(true);
     }
 
     function solicitarNuevaLetraMovil() {
       cerrarPanelesFlotantesLetras();
       detenerAutoScrollLetraMovil();
+      if (modoEdicionHojaLetraActivo && typeof sincronizarMemoriaDesdeHojaEdit === "function") {
+        sincronizarMemoriaDesdeHojaEdit();
+      }
       const hayContenido = Boolean(letraActualMovil.titulo || letraActualMovil.artista || letraActualMovil.lineas.some(l => l.trim() !== ""));
       if (!hayContenido || !letraTieneCambiosSinExportar) {
         ejecutarLimpiezaHojaLetra();
@@ -8598,21 +8788,83 @@
       contextoNuevoDocPendiente = "";
     }
 
-    function abrirModalEditorLetraMovil() {
-      cerrarPanelesFlotantesLetras();
-      detenerAutoScrollLetraMovil();
-      document.getElementById("inpEditTituloLetraM").value = letraActualMovil.titulo || "";
-      document.getElementById("inpEditArtistaLetraM").value = letraActualMovil.artista || "";
-      document.getElementById("txtAreaEditorLetraM").value = (letraActualMovil.lineas || []).join("\n");
-      document.getElementById("modalEditorLetraMovil").style.display = "flex";
+    function actualizarTonoAutomaticoHojaDirecta() {
+      const ta = document.getElementById("txtAreaEditorLetraM");
+      const lbl = document.getElementById("lblTonoAutoHojaEdit");
+      if (!ta || !lbl) return;
+      const lineas = ta.value.replace(/\r\n/g, "\n").split("\n");
+      const tonoDet = detectarPrimerAcordeBloc(lineas) || "0";
+      lbl.innerText = `[Tono Original: ${tonoDet} | Tono Actual: ${tonoDet} (0)]`;
+      letraTieneCambiosSinExportar = true;
     }
 
-    function limpiarEditorLetraMovil() {
-      const txt = document.getElementById("txtAreaEditorLetraM");
-      if (txt && txt.value.trim() && !confirm("¿Limpiar la hoja para empezar una canción nueva?")) return;
-      document.getElementById("inpEditTituloLetraM").value = "";
-      document.getElementById("inpEditArtistaLetraM").value = "";
-      if (txt) { txt.value = ""; txt.focus(); }
+    function sincronizarMemoriaDesdeHojaEdit() {
+      const tit = document.getElementById("inpEditTituloLetraM")?.value.trim() || "";
+      const art = document.getElementById("inpEditArtistaLetraM")?.value.trim() || "";
+      const raw = (document.getElementById("txtAreaEditorLetraM")?.value || "").replace(/\r\n/g, "\n");
+      const lineas = raw ? raw.split("\n") : [];
+      letraActualMovil = {
+        id: letraActualMovil.id || ("edit_" + Date.now()),
+        titulo: tit || (lineas.some(l => l.trim() !== "") ? "Sin título" : ""),
+        artista: art,
+        tonoOriginal: "",
+        semitonos: 0,
+        lineas,
+        rutaNativaApk: letraActualMovil.rutaNativaApk || ""
+      };
+    }
+
+    function activarModoEdicionHojaLetra(esNuevaEnBlanco = false) {
+      cerrarPanelesFlotantesLetras();
+      detenerAutoScrollLetraMovil();
+      modoEdicionHojaLetraActivo = true;
+      const visor = document.getElementById("visorLetrasBloc");
+      const hoja = document.getElementById("hojaLetrasEditDirecta");
+      const btnEd = document.getElementById("btnEditarHojaLetra");
+      const inpTit = document.getElementById("inpEditTituloLetraM");
+      const inpArt = document.getElementById("inpEditArtistaLetraM");
+      const ta = document.getElementById("txtAreaEditorLetraM");
+
+      if (inpTit) inpTit.value = esNuevaEnBlanco ? "" : (letraActualMovil.titulo || "");
+      if (inpArt) inpArt.value = esNuevaEnBlanco ? "" : (letraActualMovil.artista || "");
+      if (ta) ta.value = esNuevaEnBlanco ? "" : (letraActualMovil.lineas || []).join("\n");
+      actualizarTonoAutomaticoHojaDirecta();
+      if (esNuevaEnBlanco) letraTieneCambiosSinExportar = false;
+
+      if (visor) visor.style.display = "none";
+      if (hoja) hoja.style.display = "flex";
+      if (btnEd) {
+        btnEd.innerText = "✅";
+        btnEd.style.border = "2px solid var(--geo-acento)";
+        btnEd.title = "Aplicar y volver a modo lectura";
+      }
+      if (esNuevaEnBlanco && inpTit) setTimeout(() => inpTit.focus(), 40);
+    }
+
+    function activarModoLecturaHojaLetra() {
+      modoEdicionHojaLetraActivo = false;
+      const visor = document.getElementById("visorLetrasBloc");
+      const hoja = document.getElementById("hojaLetrasEditDirecta");
+      const btnEd = document.getElementById("btnEditarHojaLetra");
+      if (hoja) hoja.style.display = "none";
+      if (visor) visor.style.display = "block";
+      if (btnEd) {
+        btnEd.innerText = "✏️";
+        btnEd.style.border = "1px solid var(--geo-borde-btn)";
+        btnEd.title = "Editar en la hoja";
+      }
+    }
+
+    function aplicarEdicionLetraMovil() {
+      sincronizarMemoriaDesdeHojaEdit();
+      activarModoLecturaHojaLetra();
+      reiniciarScrollLetraMovil();
+      renderizarVisorLetraBloc();
+    }
+
+    function alternarEdicionDirectaLetraMovil() {
+      if (modoEdicionHojaLetraActivo) aplicarEdicionLetraMovil();
+      else activarModoEdicionHojaLetra(false);
     }
 
     function insertarEnEditorLetraMovil(texto) {
@@ -8623,6 +8875,7 @@
       ta.value = ta.value.slice(0, ini) + texto + ta.value.slice(fin);
       ta.selectionStart = ta.selectionEnd = ini + texto.length;
       ta.focus();
+      actualizarTonoAutomaticoHojaDirecta();
     }
 
     function insertarSeccionEditorLetraM(etiqueta) {
@@ -8634,27 +8887,8 @@
         const clip = await navigator.clipboard.readText();
         if (clip) insertarEnEditorLetraMovil(clip);
       } catch (e) {
-        elEstado.innerText = "ℹ️ Mantén presionado en el cuadro y toca 'Pegar'.";
+        elEstado.innerText = "ℹ️ Mantén presionado en la hoja y toca 'Pegar'.";
       }
-    }
-
-    function aplicarEdicionLetraMovil() {
-      const tit = document.getElementById("inpEditTituloLetraM").value.trim();
-      const art = document.getElementById("inpEditArtistaLetraM").value.trim();
-      const raw = document.getElementById("txtAreaEditorLetraM").value.replace(/\r\n/g, "\n");
-      letraActualMovil = {
-        id: letraActualMovil.id || ("edit_" + Date.now()),
-        titulo: tit || "Sin título",
-        artista: art,
-        tonoOriginal: "",
-        semitonos: 0,
-        lineas: raw.split("\n"),
-        rutaNativaApk: letraActualMovil.rutaNativaApk || ""
-      };
-      letraTieneCambiosSinExportar = true;
-      cerrarModalTabId("modalEditorLetraMovil");
-      reiniciarScrollLetraMovil();
-      renderizarVisorLetraBloc();
     }
 // ========== FIN BLOQUE M12H2B2 ==========
 
@@ -8814,6 +9048,7 @@
     }
 
     function abrirCancionComunidadEnAtrilM(song) {
+      if (typeof activarModoLecturaHojaLetra === "function") activarModoLecturaHojaLetra();
       const lineas = convertirHtmlComunidadALineasBloc(song.contenido || "");
       letraActualMovil = {
         id: song.id || ("com_" + Date.now()),
@@ -8888,6 +9123,9 @@
     async function abrirModalPublicarLetraMovil() {
       cerrarPanelesFlotantesLetras();
       detenerAutoScrollLetraMovil();
+      if (modoEdicionHojaLetraActivo && typeof sincronizarMemoriaDesdeHojaEdit === "function") {
+        sincronizarMemoriaDesdeHojaEdit();
+      }
       if (!letraActualMovil.lineas.some(l => l.trim() !== "")) {
         elEstado.innerText = "⚠️ Escribe o abre una canción antes de publicarla.";
         return;
