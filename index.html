@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.20.V63";
+    window.APP_BUILD_ID = "2026.12.20.V64";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -887,18 +887,22 @@
       </div>
 
       <div id="panelListasCreadas" style="display:none; background:var(--geo-bg); border:1px solid var(--geo-borde-sutil); border-radius:9px; padding:6px; margin-bottom:6px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
-          <span style="font-size:14px; font-weight:800; color:var(--geo-texto);">📂 Mis Listas</span>
-          <button type="button" class="btn-mini-m" onclick="cerrarPanelListasCreadas()">✕</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:5px; margin-bottom:5px;">
+          <span style="font-size:14px; font-weight:800; color:var(--geo-texto); flex:1;">📂 Mis Listas</span>
+          <button type="button" class="btn-mini-m" onclick="sincronizarListasPistasMovil(false)" title="Sincronizar y limpiar pistas borradas">🔄</button>
+          <button type="button" class="btn-mini-m" onclick="exportarRespaldoListasMp3()" title="Exportar listas (.json)">⬇️</button>
+          <button type="button" class="btn-mini-m" onclick="document.getElementById('inputImportarListasMp3').click()" title="Importar listas (.json)">⬆️</button>
+          <button type="button" class="btn-mini-m" onclick="cerrarPanelListasCreadas()" title="Cerrar">✕</button>
         </div>
+        <input type="file" id="inputImportarListasMp3" accept=".json,application/json" style="display:none;" onchange="importarRespaldoListasMp3(this)" />
         <div id="contenedorListasCreadas" style="max-height:22vh; overflow-y:auto; display:flex; flex-direction:column; gap:5px;"></div>
       </div>
 
       <input type="file" id="archivoPlaylist" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" multiple style="display:none;" />
       <input type="file" id="carpetaPlaylist" webkitdirectory directory multiple style="display:none;" />
       <div class="grid-2-m">
-        <button type="button" class="btn-m" id="btnOffline" onclick="abrirSelectorPlaylistMovil()" style="min-height:38px;">🎵 Agregar Pistas</button>
-        <button type="button" class="btn-m" id="btnCarpetaOffline" onclick="abrirSelectorCarpetaMovil()" style="min-height:38px;">📁 Cargar Carpeta</button>
+        <button type="button" class="btn-m" id="btnOffline" onclick="abrirSelectorPlaylistMovil()" style="min-height:38px;" title="Abrir pistas de audio">📂</button>
+        <button type="button" class="btn-m" id="btnCarpetaOffline" onclick="abrirSelectorCarpetaMovil()" style="min-height:38px;" title="Abrir carpeta de música">📁</button>
       </div>
     </div>
   </div>
@@ -1091,9 +1095,7 @@
         </button>
         <button type="button" class="btn-m" onclick="cambiarVelocidad(5)">+5%</button>
       </div>
-      <button type="button" class="btn-m" id="btnDescargarOffline" onclick="descargarAudioOfflineTranspuesto()" disabled style="width:100%;">
-        ⬇️ Descargar MP3 con Tono / Velocidad
-      </button>
+      <button type="button" class="btn-m" id="btnDescargarOffline" onclick="descargarAudioOfflineTranspuesto()" disabled style="width:100%;" title="Exportar MP3 con Tono y Velocidad">⬇️</button>
     </div>
   </div>
 <!-- ========== FIN BLOQUE M4C ========== -->
@@ -1105,8 +1107,8 @@
       <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
         <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">📡 EMISORAS GUARDADAS</span>
         <div style="display:flex; gap:5px;">
-          <button type="button" class="btn-mini-m" onclick="abrirArchivoM3uRadio()" title="Cargar .m3u">📂 .m3u</button>
-          <button type="button" class="btn-mini-m" onclick="exportarRadiosM3u()" title="Exportar lista .m3u">💾</button>
+          <button type="button" class="btn-mini-m" onclick="abrirArchivoM3uRadio()" title="Importar lista .m3u">⬆️</button>
+          <button type="button" class="btn-mini-m" onclick="exportarRadiosM3u()" title="Exportar lista .m3u">⬇️</button>
           <button type="button" class="btn-mini-m" onclick="limpiarTodasRadios()" title="Limpiar toda la lista">🗑️</button>
         </div>
         <input type="file" id="archivoM3uRadio" accept=".m3u,.m3u8,text/plain" style="display:none;" onchange="leerArchivoM3uRadio(this)" />
@@ -1129,7 +1131,7 @@
       </div>
       <div style="display:flex; gap:6px;">
         <input type="text" id="inputUrlRadio" class="input-m" placeholder="Pega enlace o lista .m3u / .m3u8..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRadioDesdeInput();}" style="flex:1;" />
-        <button type="button" class="btn-m" style="min-width:50px; min-height:36px; padding:0 12px;" onclick="agregarRadioDesdeInput()" title="Guardar">➕</button>
+        <button type="button" class="btn-m" style="min-width:50px; min-height:36px; padding:0 12px;" onclick="agregarRadioDesdeInput()" title="Agregar emisora">➕</button>
       </div>
     </div>
   </div>
@@ -1138,10 +1140,12 @@
   <div class="panel-tab" id="tabTabs">
     <div class="barra-fija-tabs" id="barraFijaTabs">
       <div class="tabs-filas-wrap">
-        <!-- FILA 1: ABRIR + RECIENTES + CONTROL BPM + HERRAMIENTAS AL FINAL DERECHO -->
+        <!-- FILA 1: NUEVA + ABRIR + GUARDAR APK + RECIENTES + CONTROL BPM + HERRAMIENTAS AL FINAL DERECHO -->
         <div class="tabs-fila-1">
           <input type="file" id="archivoGuitarPro" accept=".gp,.gp3,.gp4,.gp5,.gpx,.xml,.musicxml,.mid,.midi" style="display:none;" onchange="cargarArchivoTablatura(this)" />
-          <button type="button" class="btn-mini-m tabs-btn-abrir" onclick="document.getElementById('archivoGuitarPro').click()" style="padding:6px 11px;" title="Abrir .GP o .MID">📂 .GP</button>
+          <button type="button" class="btn-mini-m tabs-btn-ico-compacto" onclick="solicitarNuevaTablaturaMovil()" title="Nueva tablatura en blanco">📄</button>
+          <button type="button" class="btn-mini-m tabs-btn-ico-compacto" onclick="document.getElementById('archivoGuitarPro').click()" title="Abrir .GP o .MID">📂</button>
+          <button type="button" id="btnGuardarNativoTab" class="btn-mini-m tabs-btn-ico-compacto solo-apk-nativo" style="display:none;" onclick="guardarArchivoTabNativoApk()" title="Guardar / Sobrescribir en carpeta">💾</button>
           <button type="button" class="btn-mini-m tabs-btn-ico-compacto" onclick="alternarPanelRecientesTab()" title="Archivos Recientes">🕒</button>
 
           <div class="tabs-grupo-inline tabs-grupo-bpm" style="flex:1;">
@@ -1190,7 +1194,7 @@
             <button type="button" class="btn-mini-m" onclick="abrirModalEditorNotaTab()">✏️ Editar</button>
             <button type="button" class="btn-mini-m" onclick="abrirModalSpeedTrainerTab()">🚀 Speed</button>
             <button type="button" class="btn-mini-m" onclick="abrirModalCompasesGridTab()">🔢 Compases</button>
-            <button type="button" class="btn-mini-m" onclick="abrirModalExportarTab()">💾 Exportar</button>
+            <button type="button" class="btn-mini-m" onclick="abrirModalExportarTab()" title="Exportar">⬇️</button>
           </div>
 
           <div style="display:flex; gap:5px; align-items:center; margin-bottom:6px;">
@@ -1238,7 +1242,7 @@
     </div>
 
     <div class="visor-tab-box" id="contenedorAlphaTab">
-      <div style="text-align:center; color:#64748b; font-size:14px; padding:45px 12px;">Toca <strong>📂 .GP</strong> para abrir tu tablatura (.gp, .gp3, .gp4, .gp5, .gpx)</div>
+      <div style="text-align:center; color:#64748b; font-size:14px; padding:45px 12px;">Toca <strong>📂</strong> para abrir tu tablatura (.gp, .gp3, .gp4, .gp5, .gpx) o <strong>📄</strong> para hoja en blanco</div>
     </div>
 
     <!-- DIAPASÓN / MÁSTIL VIRTUAL INTERACTIVO -->
@@ -1458,7 +1462,7 @@
   <div id="modalExportarTab" class="modal-tab-overlay">
     <div class="modal-tab-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">💾 Exportar (REAPER / Guitar Pro)</span>
+        <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">⬇️ Exportar (REAPER / Guitar Pro)</span>
         <button type="button" class="btn-mini-m" onclick="cerrarModalTabId('modalExportarTab')">✕</button>
       </div>
 
@@ -1471,10 +1475,10 @@
       <div id="contenedorPistasExportMidi" style="display:flex; flex-direction:column; gap:5px; max-height:32vh; overflow-y:auto; margin-bottom:10px;"></div>
 
       <div style="display:flex; flex-direction:column; gap:6px;">
-        <button type="button" class="btn-m" style="min-height:38px;" onclick="ejecutarExportacionMidiSeleccionado()">🎹 Descargar MIDI (.mid) con Marcadores y Dinámica</button>
+        <button type="button" class="btn-m" style="min-height:38px;" onclick="ejecutarExportacionMidiSeleccionado()">⬇️ MIDI (.mid)</button>
         <div class="grid-2-m">
-          <button type="button" class="btn-m" style="min-height:38px;" onclick="exportarMusicXmlTab()">🎼 MusicXML</button>
-          <button type="button" class="btn-m" style="min-height:38px;" onclick="cerrarModalTabId('modalExportarTab'); imprimirTablatura();">🖨️ Imprimir / PDF</button>
+          <button type="button" class="btn-m" style="min-height:38px;" onclick="exportarMusicXmlTab()">⬇️ MusicXML</button>
+          <button type="button" class="btn-m" style="min-height:38px;" onclick="cerrarModalTabId('modalExportarTab'); imprimirTablatura();">🖨️ PDF</button>
         </div>
       </div>
     </div>
@@ -1681,17 +1685,19 @@
   <div class="panel-tab" id="tabLetras">
     <div class="barra-fija-tabs" id="barraFijaLetras">
       <div class="tabs-filas-wrap">
-        <!-- FILA 1: ABRIR + BIBLIOTECA LOCAL + COMUNIDAD NUBE + HERRAMIENTAS -->
+        <!-- FILA 1: NUEVO + ABRIR + GUARDAR APK + COMUNIDAD + PUBLICAR + ACORDES + HERRAMIENTAS -->
         <div class="tabs-fila-1">
           <input type="file" id="archivoLetraLocal" accept=".txt,.cho,.chordpro,text/plain" style="display:none;" onchange="cargarArchivoLetraMovil(this)" />
-          <button type="button" class="btn-mini-m tabs-btn-abrir" onclick="document.getElementById('archivoLetraLocal').click()" style="padding:6px 10px;" title="Abrir .txt o .cho">📂 .TXT</button>
-          <button type="button" class="btn-mini-m tabs-btn-ico-compacto" onclick="alternarPanelGuardadasLetras()" title="Guardadas y Recientes">📚</button>
+          <button type="button" class="btn-mini-m tabs-btn-ico-compacto" onclick="solicitarNuevaLetraMovil()" title="Nuevo / Limpiar hoja">📄</button>
+          <button type="button" class="btn-mini-m tabs-btn-ico-compacto" onclick="document.getElementById('archivoLetraLocal').click()" title="Abrir .txt o .cho">📂</button>
+          <button type="button" id="btnGuardarNativoLetra" class="btn-mini-m tabs-btn-ico-compacto solo-apk-nativo" style="display:none;" onclick="guardarArchivoLetraNativoApk()" title="Guardar / Sobrescribir en carpeta">💾</button>
           <button type="button" class="btn-mini-m tabs-btn-ico-compacto" onclick="abrirModalComunidadMovil()" title="Biblioteca Comunitaria en la nube">🌍</button>
-          <button type="button" class="btn-mini-m" id="btnModoSoloLetra" onclick="alternarSoloLetraMovil()" style="flex:1; padding:4px 6px; font-weight:800;" title="Mostrar u ocultar acordes">🎸 Con Acordes</button>
+          <button type="button" class="btn-mini-m tabs-btn-ico-compacto" onclick="abrirModalPublicarLetraMovil()" title="Publicar canción en la nube">☁️</button>
+          <button type="button" class="btn-mini-m" id="btnModoSoloLetra" onclick="alternarSoloLetraMovil()" style="flex:1; padding:4px 5px; font-weight:800;" title="Mostrar u ocultar acordes">🎸 Acordes</button>
           <button type="button" class="btn-mini-m tabs-btn-ico-compacto" onclick="alternarPanelHerramientasLetras()" title="Herramientas">🛠️</button>
         </div>
 
-        <!-- FILA 2: TRANSPOSICIÓN TONO (-1 / 0 / +1) + AUTO-SCROLL -->
+        <!-- FILA 2: TRANSPOSICIÓN TONO (-1 / 0 / +1) + AUTO-SCROLL + EDITAR -->
         <div class="tabs-fila-2">
           <div class="tabs-grupo-inline" style="flex:1.45;">
             <button type="button" class="btn-mini-m tabs-btn-bpm-paso" onclick="transponerLetraMovil(-1)" title="Bajar 1 semitono">-1</button>
@@ -1700,11 +1706,8 @@
           </div>
 
           <button type="button" id="btnPlayScrollLetra" class="btn-mini-m" onclick="alternarAutoScrollLetraMovil()" style="flex:1; font-weight:800;" title="Auto-Scroll en vivo">📜 Scroll</button>
-          <button type="button" class="btn-mini-m" onclick="abrirModalEditorLetraMovil()" style="flex:0 0 auto; padding:4px 9px;" title="Nueva o Editar canción">✏️</button>
+          <button type="button" class="btn-mini-m tabs-btn-ico-compacto" onclick="abrirModalEditorLetraMovil()" title="Escribir o pegar letra">✏️</button>
         </div>
-
-        <!-- DESPLEGABLE FLOTANTE GUARDADAS / RECIENTES -->
-        <div id="panelGuardadasLetras" class="panel-flotante-tab-drop"></div>
 
         <!-- DESPLEGABLE FLOTANTE HERRAMIENTAS DE LECTURA -->
         <div id="panelHerramientasLetras" class="panel-flotante-tab-drop" style="font-size:14px;">
@@ -1719,20 +1722,16 @@
             <button type="button" class="btn-mini-m" onclick="cambiarTamanoLetraBloc(1)">A+</button>
           </div>
 
-          <div class="grid-2-m" style="margin-bottom:6px;">
-            <button type="button" class="btn-mini-m" onclick="convertirCifradoLetraMovil()">🔄 C ↔ Do</button>
-            <button type="button" class="btn-mini-m" onclick="reiniciarScrollLetraMovil()">⏮ Inicio Hoja</button>
+          <div class="grid-3-m" style="margin-bottom:6px;">
+            <button type="button" class="btn-mini-m" onclick="convertirCifradoLetraMovil()" title="Cambiar Cifrado (C ↔ Do)">🔄 C ↔ Do</button>
+            <button type="button" class="btn-mini-m" onclick="reiniciarScrollLetraMovil()" title="Volver al inicio">⏮ Inicio</button>
+            <button type="button" class="btn-mini-m" onclick="exportarLetraTxtMovil()" title="Exportar archivo .txt">⬇️</button>
           </div>
 
-          <div style="display:flex; align-items:center; gap:6px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:7px; padding:5px 8px; margin-bottom:6px;">
+          <div style="display:flex; align-items:center; gap:6px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:7px; padding:5px 8px;">
             <span style="white-space:nowrap;">⚡ Vel. Scroll:</span>
             <input type="range" id="sliderVelScrollLetra" min="1" max="20" value="5" oninput="actualizarEtiquetaVelScrollLetra(this.value)" style="flex:1; accent-color:var(--geo-acento);" />
             <span id="lblVelScrollLetra" style="font-weight:800; color:var(--geo-acento); min-width:38px; text-align:right;">1.0x</span>
-          </div>
-
-          <div class="grid-2-m">
-            <button type="button" class="btn-mini-m" onclick="guardarLetraEnBibliotecaMovil()">💾 Guardar Local</button>
-            <button type="button" class="btn-mini-m" onclick="exportarLetraTxtMovil()">⬇️ Exportar .txt</button>
           </div>
         </div>
       </div>
@@ -1741,7 +1740,7 @@
     <!-- VISOR LINEAL TIPO BLOC DE NOTAS -->
     <div class="visor-letras-bloc" id="visorLetrasBloc">
       <div style="white-space:normal; color:var(--geo-texto-sub); padding:24px 4px; line-height:1.6;">
-        Toca <strong>📂 .TXT</strong> para abrir un archivo, <strong>🌍</strong> para descargar de la Comunidad o <strong>✏️</strong> para escribir o pegar una canción.
+        Toca <strong>📂</strong> para abrir un archivo (.txt / .cho), <strong>🌍</strong> para descargar de la Comunidad o <strong>✏️</strong> para escribir o pegar una canción.
       </div>
     </div>
 
@@ -1758,7 +1757,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
         <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">✏️ Nueva / Editar (Bloc Lineal)</span>
         <div style="display:flex; gap:5px;">
-          <button type="button" class="btn-mini-m" onclick="limpiarEditorLetraMovil()" title="Limpiar hoja en blanco">📄 Nueva</button>
+          <button type="button" class="btn-mini-m" onclick="limpiarEditorLetraMovil()" title="Limpiar hoja en blanco">📄</button>
           <button type="button" class="btn-mini-m" onclick="cerrarModalTabId('modalEditorLetraMovil')" style="font-weight:900;">✕</button>
         </div>
       </div>
@@ -1814,6 +1813,46 @@
       <div id="estadoComunidadM" style="font-size:14px; color:var(--geo-acento); margin-bottom:4px; flex-shrink:0;"></div>
 
       <div id="listaComunidadMovilCont" style="flex:1; min-height:80px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIRMAR NUEVA HOJA (CAMBIOS SIN EXPORTAR/GUARDAR) -->
+  <div id="modalConfirmarNuevoDoc" class="modal-tab-overlay">
+    <div class="modal-tab-card" style="max-width:370px; text-align:center;">
+      <div style="font-size:14px; font-weight:800; color:var(--geo-acento); margin-bottom:6px;">⚠️ Cambios sin guardar</div>
+      <div id="txtConfirmarNuevoDoc" style="font-size:14px; color:var(--geo-texto); margin-bottom:14px; line-height:1.45;">¿Deseas exportar una copia antes de limpiar la hoja?</div>
+      <div class="grid-3-m">
+        <button type="button" class="btn-m" style="min-height:38px;" onclick="cerrarModalTabId('modalConfirmarNuevoDoc')">Cancelar</button>
+        <button type="button" class="btn-m" style="min-height:38px;" onclick="confirmarLimpiarSinGuardarDoc()">🗑️</button>
+        <button type="button" id="btnGuardarYLimpiarDoc" class="btn-m" style="min-height:38px; border-color:var(--geo-acento);" onclick="confirmarGuardarYLimpiarDoc()">⬇️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PUBLICAR CANCIÓN EN LA NUBE (FIREBASE) -->
+  <div id="modalPublicarLetraMovil" class="modal-tab-overlay">
+    <div class="modal-tab-card" style="max-width:440px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">☁️ Publicar en la Comunidad</span>
+        <button type="button" class="btn-mini-m" onclick="cerrarModalTabId('modalPublicarLetraMovil')" style="font-weight:900;">✕</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:8px;">
+        <input type="text" id="pubTituloLetraM" class="input-m" placeholder="Título de la canción *" autocomplete="off" />
+        <input type="text" id="pubArtistaLetraM" class="input-m" placeholder="Artista o Banda *" autocomplete="off" />
+        <div class="grid-2-m">
+          <select id="pubGeneroLetraM" class="select-m" style="padding:6px;"></select>
+          <input type="text" id="pubAutorLetraM" class="input-m" placeholder="Tu apodo (Ej. GeoRockero)" autocomplete="off" />
+        </div>
+        <label class="check-box-m" style="font-size:14px; line-height:1.35;">
+          <span>Acepto publicar esta canción de forma gratuita y pública en GeoTabs.</span>
+          <input type="checkbox" id="pubAceptoLetraM" />
+        </label>
+      </div>
+      <div id="pubEstadoLetraM" style="font-size:14px; color:var(--geo-acento); min-height:18px; margin-bottom:6px;"></div>
+      <div class="grid-2-m">
+        <button type="button" class="btn-m" style="min-height:38px;" onclick="cerrarModalTabId('modalPublicarLetraMovil')">Cancelar</button>
+        <button type="button" id="btnEnviarPubLetraM" class="btn-m" style="min-height:38px; border-color:var(--geo-acento);" onclick="enviarCancionNubeDesdeMovil()">☁️ Enviar</button>
+      </div>
     </div>
   </div>
 <!-- ========== FIN BLOQUE M4G2 ========== -->
@@ -3134,7 +3173,7 @@
     }
 // ========== FIN BLOQUE M8A1 ==========
 
-// ========== INICIO BLOQUE M8A2 ==========
+// ========== INICIO BLOQUE M8A2A ==========
     function abrirModalNuevaLista() {
       const m = document.getElementById("modalNuevaLista");
       const inp = document.getElementById("inputNombreNuevaLista");
@@ -3262,13 +3301,155 @@
         cont.insertBefore(box, cont.firstChild);
       } catch (e) {}
     }
+// ========== FIN BLOQUE M8A2A ==========
+
+// ========== INICIO BLOQUE M8A2B ==========
+    async function sincronizarListasPistasMovil(silencioso = true) {
+      let eliminadas = 0;
+      const nombres = Object.keys(listasReproduccionMap);
+      for (let n = 0; n < nombres.length; n++) {
+        const nom = nombres[n];
+        const arr = listasReproduccionMap[nom] || [];
+        const limpias = [];
+        for (let i = 0; i < arr.length; i++) {
+          const it = arr[i];
+          if (it.file) { limpias.push(it); continue; }
+          if (it.handle) {
+            try {
+              const perm = await it.handle.queryPermission({ mode: "read" });
+              if (perm === "granted") {
+                await it.handle.getFile();
+              }
+              limpias.push(it);
+            } catch (e) {
+              if (e && e.name === "NotFoundError") eliminadas++;
+              else limpias.push(it);
+            }
+          }
+        }
+        listasReproduccionMap[nom] = limpias;
+      }
+      if (eliminadas > 0) {
+        listaPlaylistOffline = listasReproduccionMap[nombreListaActual] || [];
+        colaReproduccionActiva = listaPlaylistOffline;
+        actualizarSelectNombresListas();
+        renderizarContenidoModalCanciones();
+        actualizarBotonesVisuales();
+        await guardarListaPersistenteMovil();
+      }
+      if (!silencioso) {
+        cerrarPanelListasCreadas();
+        elEstado.innerText = eliminadas > 0
+          ? `🔄 Sincronizado (${eliminadas} pistas borradas quitadas)`
+          : "✅ Listas sincronizadas al día";
+      }
+    }
+
+    function exportarRespaldoListasMp3() {
+      cerrarPanelListasCreadas();
+      const datos = {};
+      let total = 0;
+      Object.keys(listasReproduccionMap).forEach(nom => {
+        datos[nom] = (listasReproduccionMap[nom] || []).map(it => {
+          total++;
+          return { name: it.name, folder: it.folder || "", addedAt: it.addedAt || 0 };
+        });
+      });
+      if (total === 0) {
+        elEstado.innerText = "⚠️ No hay canciones en tus listas para exportar.";
+        return;
+      }
+      const payload = { app: "GeoStudio", tipo: "listas_mp3", fecha: new Date().toISOString(), listas: datos };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      bajarBlob(blob, "mis_listas_geostudio.json");
+      elEstado.innerText = `✅ Respaldo exportado (${total} pistas)`;
+    }
+
+    async function importarRespaldoListasMp3(inp) {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      cerrarPanelListasCreadas();
+      try {
+        const txt = await f.text();
+        const data = JSON.parse(txt);
+        const listasObj = data && (data.listas || data);
+        if (!listasObj || typeof listasObj !== "object") {
+          elEstado.innerText = "❌ Archivo de respaldo no válido.";
+          inp.value = "";
+          return;
+        }
+
+        if (!("showDirectoryPicker" in window)) {
+          elEstado.innerText = "⚠️ Tu navegador no soporta reconexión automática de carpetas.";
+          inp.value = "";
+          return;
+        }
+
+        alert("Selecciona tu carpeta principal de Música para reconectar todas tus listas automáticamente.");
+        const dirHandle = await window.showDirectoryPicker({ mode: "read" });
+        if (!dirHandle) { inp.value = ""; return; }
+
+        elEstado.innerText = "⏳ Escaneando carpeta y reconectando listas...";
+        const grupos = {};
+        await escanearDirectorioRecursivo(dirHandle, "", grupos, 0);
+
+        const mapaExacto = new Map();
+        const mapaNombre = new Map();
+        Object.keys(grupos).forEach(carp => {
+          (grupos[carp] || []).forEach(arch => {
+            const claveEx = `${carp.toLowerCase()}||${arch.name.toLowerCase()}`;
+            if (!mapaExacto.has(claveEx)) mapaExacto.set(claveEx, arch);
+            const claveNom = arch.name.toLowerCase();
+            if (!mapaNombre.has(claveNom)) mapaNombre.set(claveNom, arch);
+          });
+        });
+
+        let reconectadas = 0, omitidas = 0;
+        const nuevoMapa = {};
+        Object.keys(listasObj).forEach(nomLista => {
+          const itemsRes = Array.isArray(listasObj[nomLista]) ? listasObj[nomLista] : [];
+          nuevoMapa[nomLista] = [];
+          itemsRes.forEach(reg => {
+            if (!reg || !reg.name) return;
+            const cEx = `${String(reg.folder || "").toLowerCase()}||${String(reg.name).toLowerCase()}`;
+            const hit = mapaExacto.get(cEx) || mapaNombre.get(String(reg.name).toLowerCase());
+            if (hit) {
+              nuevoMapa[nomLista].push({
+                name: hit.name,
+                folder: hit.folder || "",
+                addedAt: reg.addedAt || Date.now(),
+                handle: hit.handle,
+                file: null
+              });
+              reconectadas++;
+            } else {
+              omitidas++;
+            }
+          });
+        });
+
+        if (!Object.keys(nuevoMapa).length) nuevoMapa["General"] = [];
+        listasReproduccionMap = nuevoMapa;
+        cambiarListaActivaMovil(Object.keys(listasReproduccionMap)[0]);
+        await guardarListaPersistenteMovil();
+        elEstado.innerText = omitidas > 0
+          ? `✅ Listas restauradas: ${reconectadas} reconectadas · ${omitidas} omitidas`
+          : `✅ Listas restauradas (${reconectadas} canciones reconectadas)`;
+      } catch (e) {
+        if (!e || e.name !== "AbortError") {
+          elEstado.innerText = "❌ No se pudo importar el respaldo.";
+        }
+      } finally {
+        inp.value = "";
+      }
+    }
 
     async function restaurarListaPersistenteMovil() {
       try {
         const db = await abrirDBPlaylistMovil();
         const tx = db.transaction("listas", "readonly");
         const req = tx.objectStore("listas").getAll();
-        req.onsuccess = () => {
+        req.onsuccess = async () => {
           const rows = req.result || [];
           if (!rows.length) {
             actualizarSelectNombresListas();
@@ -3284,6 +3465,7 @@
           if (!Object.keys(listasReproduccionMap).length) listasReproduccionMap["General"] = [];
           const primera = Object.keys(listasReproduccionMap)[0];
           cambiarListaActivaMovil(primera);
+          await sincronizarListasPistasMovil(true);
           if (listaPlaylistOffline.length > 0) {
             elEstado.innerText = "📂 Listas restauradas. Toca una pista o ▶.";
           }
@@ -3294,8 +3476,7 @@
         renderizarContenidoModalCanciones();
       }
     }
-// ========== FIN BLOQUE M8A2 ==========
-
+// ========== FIN BLOQUE M8A2B ==========
 
 // ========== INICIO BLOQUE M8B1 ==========
     const REGEX_AUDIO_VALIDO = /\.(mp3|wav|m4a|ogg|flac|aac)$/i;
@@ -3923,14 +4104,31 @@
           if ((await item.handle.queryPermission({ mode: "read" })) !== "granted") {
             if ((await item.handle.requestPermission({ mode: "read" })) !== "granted") {
               cambiandoCancionAutomatico = false;
-              elEstado.innerText = "⚠️ Permiso denegado. Toca 'Agregar Pistas'.";
+              elEstado.innerText = "⚠️ Permiso denegado. Toca '📂'.";
               return;
             }
           }
           f = await item.handle.getFile();
         } catch (e) {
+          if (e && e.name === "NotFoundError") {
+            cola.splice(idx, 1);
+            if (cola !== listaPlaylistOffline) {
+              const idxMain = listaPlaylistOffline.indexOf(item);
+              if (idxMain !== -1) listaPlaylistOffline.splice(idxMain, 1);
+            }
+            actualizarSelectNombresListas();
+            renderizarContenidoModalCanciones();
+            guardarListaPersistenteMovil();
+            if (cola.length > 0) {
+              cargarCancionDePlaylist(idx % cola.length, autoPlay);
+            } else {
+              cambiandoCancionAutomatico = false;
+              detenerTodo();
+            }
+            return;
+          }
           cambiandoCancionAutomatico = false;
-          elEstado.innerText = "⚠️ Toca 'Agregar Pistas' para volver a dar permiso.";
+          elEstado.innerText = "⚠️ Toca '📂' para volver a dar permiso.";
           return;
         }
       }
@@ -4014,6 +4212,7 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       if (typeof restaurarPreferenciasSkin === "function") restaurarPreferenciasSkin();
+      if (typeof inicializarModoNativoApk === "function") inicializarModoNativoApk();
       actualizarUIAleatorioYRepetir();
       vincularEventosOndaFija();
       vincularBotonesSaltoOAvanceRapido();
@@ -4101,12 +4300,59 @@
       return new Blob(out, { type: "audio/mp3" });
     }
 
-    function bajarBlob(blob, nom) {
+    function blobABase64Puro(blob) {
+      return new Promise((res, rej) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || "");
+          const coma = dataUrl.indexOf(",");
+          res(coma !== -1 ? dataUrl.slice(coma + 1) : "");
+        };
+        reader.onerror = () => rej(reader.error);
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function bajarBlob(blob, nom, subcarpetaApk = "") {
+      const capFs = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem;
+      if (capFs && typeof capFs.writeFile === "function") {
+        try {
+          const b64 = await blobABase64Puro(blob);
+          const rutaCarpeta = subcarpetaApk ? `GeoStudio/${subcarpetaApk}` : "GeoStudio";
+          if (typeof capFs.mkdir === "function") {
+            await capFs.mkdir({ path: rutaCarpeta, directory: "DOCUMENTS", recursive: true }).catch(() => {});
+          }
+          await capFs.writeFile({
+            path: `${rutaCarpeta}/${nom}`,
+            data: b64,
+            directory: "DOCUMENTS"
+          });
+          elEstado.innerText = `✅ Guardado en Documentos/${rutaCarpeta}/${nom}`;
+          return;
+        } catch (e) {}
+      }
+
+      if (window.Capacitor && blob.size < 2097152) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const a = document.createElement("a");
+          a.href = String(reader.result || "");
+          a.download = nom;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        };
+        reader.readAsDataURL(blob);
+        return;
+      }
+
       const u = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = u;
       a.download = nom;
+      document.body.appendChild(a);
       a.click();
+      a.remove();
       setTimeout(() => URL.revokeObjectURL(u), 10000);
     }
 
@@ -4120,8 +4366,8 @@
       await new Promise(r => setTimeout(r, 40));
       try {
         const blobMp3 = exportarMp3Movil(audioBufferActual);
-        bajarBlob(blobMp3, `${nombreActual}${sufijoExportacionActual() || "_Original"}.mp3`);
-        elEstado.innerText = "✅ ¡Descargado!";
+        bajarBlob(blobMp3, `${nombreActual}${sufijoExportacionActual() || "_Original"}.mp3`, "MP3");
+        elEstado.innerText = "✅ ¡Exportado!";
       } catch (err) {
         elEstado.innerText = "❌ Error al generar el MP3. Intenta nuevamente.";
       }
@@ -4816,7 +5062,6 @@
           const pMez = document.getElementById("panelMezclaTab");
           const pRec = document.getElementById("panelRecientesTab");
           const pHer = document.getElementById("panelHerramientasTab");
-          const pGuaLet = document.getElementById("panelGuardadasLetras");
           const pHerLet = document.getElementById("panelHerramientasLetras");
           const mSal = document.getElementById("modalConfirmarSalida");
 
@@ -4827,7 +5072,8 @@
             "modalConfigAlphaTab", "modalDinamicaTab", "modalMarcadorTab",
             "modalSpeedTrainerTab", "modalCompasesGridTab", "modalAfinacionTab",
             "modalExportarTab", "modalEditorNotaTab",
-            "modalEditorLetraMovil", "modalComunidadMovil"
+            "modalEditorLetraMovil", "modalComunidadMovil",
+            "modalConfirmarNuevoDoc", "modalPublicarLetraMovil"
           ];
           for (let i = 0; i < modalesTabsIds.length; i++) {
             const mt = document.getElementById(modalesTabsIds[i]);
@@ -4846,7 +5092,6 @@
           if (pMez && pMez.style.display === "block") { pMez.style.display = "none"; history.pushState({ geoAppActive: true }, ""); return; }
           if (pRec && pRec.style.display === "block") { pRec.style.display = "none"; history.pushState({ geoAppActive: true }, ""); return; }
           if (pHer && pHer.style.display === "block") { pHer.style.display = "none"; history.pushState({ geoAppActive: true }, ""); return; }
-          if (pGuaLet && pGuaLet.style.display === "block") { pGuaLet.style.display = "none"; history.pushState({ geoAppActive: true }, ""); return; }
           if (pHerLet && pHerLet.style.display === "block") { pHerLet.style.display = "none"; history.pushState({ geoAppActive: true }, ""); return; }
           if (mSal && mSal.style.display === "flex") { cancelarSalidaApp(); return; }
           if (mSal) mSal.style.display = "flex";
@@ -7838,7 +8083,7 @@
     }
 // ========== FIN BLOQUE M12G1 ==========
 
-// ========== INICIO BLOQUE M12H1 ==========
+// ========== INICIO BLOQUE M12H1A ==========
     const REGEX_ACORDE_BLOC = /\b([A-G]|Do|Re|Mi|Fa|Sol|La|Si)(?:#|b)?(?:m|maj|min|dim|aug|sus|add)?[0-9]*(?:\/([A-G]|Do|Re|Mi|Fa|Sol|La|Si)(?:#|b)?)?(?=\s|$|\)|\]|,|\.|-|:)/g;
     const REGEX_LINEA_ACORDE_BLOC = /^(?:\s*(?:\[?(?:[A-G]|Do|Re|Mi|Fa|Sol|La|Si)(?:#|b)?(?:m|maj|min|dim|aug|sus|add)?[0-9]*(?:\/(?:[A-G]|Do|Re|Mi|Fa|Sol|La|Si)(?:#|b)?)?\]?|\|+|\/+|-+|x\d+|\(\s*x?\d+x?\s*\))(?:\s+|$))+$/i;
 
@@ -7848,16 +8093,23 @@
     const ESCALA_LAT_SOST_BLOC = ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
     const ESCALA_LAT_BEM_BLOC = ['Do', 'Reb', 'Re', 'Mib', 'Mi', 'Fa', 'Solb', 'Sol', 'Lab', 'La', 'Sib', 'Si'];
 
-    let letraActualMovil = {
-      id: "",
-      titulo: "",
-      artista: "",
-      tonoOriginal: "",
-      semitonos: 0,
-      lineas: []
-    };
+    let letraActualMovil = { id: "", titulo: "", artista: "", tonoOriginal: "", semitonos: 0, lineas: [], rutaNativaApk: "" };
     let soloLetraActivoMovil = false;
+    let letraTieneCambiosSinExportar = false;
+    let tabTieneCambiosSinExportar = false;
+    let tabRutaNativaApk = "";
     let tamanoLetraBlocPx = Number(localStorage.getItem("geostudio_fs_letras_v1") || 16);
+
+    function esEntornoApkConFilesystem() {
+      return Boolean(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem);
+    }
+
+    function inicializarModoNativoApk() {
+      const esApk = esEntornoApkConFilesystem();
+      document.querySelectorAll(".solo-apk-nativo").forEach(el => {
+        el.style.display = esApk ? "inline-flex" : "none";
+      });
+    }
 
     function aplicarTamanoLetraBlocUI() {
       document.documentElement.style.setProperty("--geo-fs-letras", tamanoLetraBlocPx + "px");
@@ -7928,12 +8180,11 @@
     }
 
     function escaparHtmlBloc(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
+// ========== FIN BLOQUE M12H1A ==========
 
+// ========== INICIO BLOQUE M12H1B ==========
     function renderizarVisorLetraBloc() {
       const visor = document.getElementById("visorLetrasBloc");
       if (!visor) return;
@@ -7945,7 +8196,7 @@
       if (lblTono) lblTono.innerText = `${signo} st`;
 
       if (!letraActualMovil.titulo && !letraActualMovil.artista && !letraActualMovil.lineas.length) {
-        visor.innerHTML = `<div style="white-space:normal; color:var(--geo-texto-sub); padding:24px 4px; line-height:1.6;">Toca <strong>📂 .TXT</strong> para abrir un archivo, <strong>🌍</strong> para descargar de la Comunidad o <strong>✏️</strong> para escribir o pegar una canción.</div>`;
+        visor.innerHTML = `<div style="white-space:normal; color:var(--geo-texto-sub); padding:24px 4px; line-height:1.6;">Toca <strong>📂</strong> para abrir un archivo (.txt / .cho), <strong>🌍</strong> para descargar de la Comunidad o <strong>✏️</strong> para escribir o pegar una canción.</div>`;
         return;
       }
 
@@ -7955,15 +8206,11 @@
       const encabezado = [];
       if (letraActualMovil.titulo) encabezado.push(letraActualMovil.titulo);
       if (letraActualMovil.artista) encabezado.push(letraActualMovil.artista);
-      encabezado.push("");
-      encabezado.push(`[Tono Original: ${tonoOrig} | Tono Actual: ${tonoAct} (${signo})]`);
-      encabezado.push("");
+      encabezado.push("", `[Tono Original: ${tonoOrig} | Tono Actual: ${tonoAct} (${signo})]`, "");
 
       let html = encabezado.map(l => `<div class="linea-bloc-letra">${escaparHtmlBloc(l) || "&nbsp;"}</div>`).join("");
-
       letraActualMovil.lineas.forEach(linea => {
-        const esAc = esLineaAcordesBloc(linea);
-        if (esAc) {
+        if (esLineaAcordesBloc(linea)) {
           REGEX_ACORDE_BLOC.lastIndex = 0;
           const esc = escaparHtmlBloc(linea).replace(REGEX_ACORDE_BLOC, m => `<span class="acorde-bloc">${m}</span>`);
           html += `<div class="linea-bloc-letra linea-es-acorde">${esc || "&nbsp;"}</div>`;
@@ -7971,7 +8218,6 @@
           html += `<div class="linea-bloc-letra">${escaparHtmlBloc(linea) || "&nbsp;"}</div>`;
         }
       });
-
       visor.innerHTML = html;
     }
 
@@ -7991,9 +8237,8 @@
           const post = txt.slice(match.index + orig.length);
           let ajuste = "";
           const diff = orig.length - transp.length;
-          if (diff > 0 && /^\s/.test(post)) {
-            ajuste = " ".repeat(diff);
-          } else if (diff < 0) {
+          if (diff > 0 && /^\s/.test(post)) ajuste = " ".repeat(diff);
+          else if (diff < 0) {
             const espSig = post.match(/^( +)/);
             if (espSig && espSig[1].length > 1) {
               const rec = Math.min(-diff, espSig[1].length - 1);
@@ -8004,47 +8249,42 @@
           nuevo += pre + transp + ajuste;
           lastIdx = match.index + orig.length;
         }
-        nuevo += txt.slice(lastIdx);
-        return nuevo;
+        return nuevo + txt.slice(lastIdx);
       });
       letraActualMovil.semitonos = (letraActualMovil.semitonos || 0) + delta;
       if (letraActualMovil.semitonos === 0) letraActualMovil.tonoOriginal = "";
+      letraTieneCambiosSinExportar = true;
       renderizarVisorLetraBloc();
     }
 
     function restaurarTonoLetraMovil() {
-      if (!letraActualMovil.semitonos) return;
-      transponerLetraMovil(-letraActualMovil.semitonos);
+      if (letraActualMovil.semitonos) transponerLetraMovil(-letraActualMovil.semitonos);
     }
 
     function convertirCifradoLetraMovil() {
       if (!letraActualMovil.lineas.length) return;
-      const hayAmericano = letraActualMovil.lineas.some(l => esLineaAcordesBloc(l) && /\b[A-G](?:#|b)?/.test(l));
-      const aLatino = hayAmericano;
-
+      const aLatino = letraActualMovil.lineas.some(l => esLineaAcordesBloc(l) && /\b[A-G](?:#|b)?/.test(l));
       letraActualMovil.lineas = letraActualMovil.lineas.map(linea => {
         if (!esLineaAcordesBloc(linea)) return linea;
         REGEX_ACORDE_BLOC.lastIndex = 0;
-        return linea.replace(REGEX_ACORDE_BLOC, match => {
-          return match.replace(/^([A-G]|Do|Re|Mi|Fa|Sol|La|Si)(#|b)?(.*?)(?:\/([A-G]|Do|Re|Mi|Fa|Sol|La|Si)(#|b)?)?$/, (m, r1, a1, medio, r2, a2) => {
-            const s1 = notaASemitonoBloc(r1, a1);
-            if (s1 === -1) return m;
-            let res = semitonoANotaBloc(s1, aLatino, a1 === "b") + (medio || "");
-            if (r2) {
-              const s2 = notaASemitonoBloc(r2, a2);
-              if (s2 !== -1) res += "/" + semitonoANotaBloc(s2, aLatino, a2 === "b");
-            }
-            return res;
-          });
-        });
-      });
-
-      if (letraActualMovil.tonoOriginal) {
-        letraActualMovil.tonoOriginal = letraActualMovil.tonoOriginal.replace(/^([A-G]|Do|Re|Mi|Fa|Sol|La|Si)(#|b)?(.*)$/, (m, r1, a1, resto) => {
+        return linea.replace(REGEX_ACORDE_BLOC, m => m.replace(/^([A-G]|Do|Re|Mi|Fa|Sol|La|Si)(#|b)?(.*?)(?:\/([A-G]|Do|Re|Mi|Fa|Sol|La|Si)(#|b)?)?$/, (_, r1, a1, medio, r2, a2) => {
           const s1 = notaASemitonoBloc(r1, a1);
-          return s1 === -1 ? m : semitonoANotaBloc(s1, aLatino, a1 === "b") + (resto || "");
+          if (s1 === -1) return _;
+          let res = semitonoANotaBloc(s1, aLatino, a1 === "b") + (medio || "");
+          if (r2) {
+            const s2 = notaASemitonoBloc(r2, a2);
+            if (s2 !== -1) res += "/" + semitonoANotaBloc(s2, aLatino, a2 === "b");
+          }
+          return res;
+        }));
+      });
+      if (letraActualMovil.tonoOriginal) {
+        letraActualMovil.tonoOriginal = letraActualMovil.tonoOriginal.replace(/^([A-G]|Do|Re|Mi|Fa|Sol|La|Si)(#|b)?(.*)$/, (_, r1, a1, resto) => {
+          const s1 = notaASemitonoBloc(r1, a1);
+          return s1 === -1 ? _ : semitonoANotaBloc(s1, aLatino, a1 === "b") + (resto || "");
         });
       }
+      letraTieneCambiosSinExportar = true;
       renderizarVisorLetraBloc();
       elEstado.innerText = aLatino ? "🔄 Cifrado Latino (Do Re Mi)" : "🔄 Cifrado Americano (C D E)";
     }
@@ -8052,19 +8292,17 @@
     function alternarSoloLetraMovil() {
       soloLetraActivoMovil = !soloLetraActivoMovil;
       const btn = document.getElementById("btnModoSoloLetra");
-      if (btn) btn.innerText = soloLetraActivoMovil ? "🎤 Solo Letra" : "🎸 Con Acordes";
+      if (btn) btn.innerText = soloLetraActivoMovil ? "🎤 Solo Letra" : "🎸 Acordes";
       renderizarVisorLetraBloc();
     }
-// ========== FIN BLOQUE M12H1 ==========
+// ========== FIN BLOQUE M12H1B ==========
 
 // ========== INICIO BLOQUE M12H2A ==========
     let scrollLetraActivo = false, animScrollLetra = null, tsScrollLetra = 0, acumScrollLetra = 0;
 
     function cerrarPanelesFlotantesLetras() {
-      ["panelGuardadasLetras", "panelHerramientasLetras"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.style.display = "none";
-      });
+      const el = document.getElementById("panelHerramientasLetras");
+      if (el) el.style.display = "none";
     }
 
     function alternarPanelHerramientasLetras() {
@@ -8203,10 +8441,10 @@
       const reader = new FileReader();
       reader.onload = () => {
         const parsed = parsearTextoCancionParaAtril(f.name, reader.result || "");
-        letraActualMovil = { id: "file_" + Date.now(), ...parsed };
+        letraActualMovil = { id: "file_" + Date.now(), ...parsed, rutaNativaApk: "" };
+        letraTieneCambiosSinExportar = false;
         reiniciarScrollLetraMovil();
         renderizarVisorLetraBloc();
-        if (typeof guardarLetraEnBibliotecaMovil === "function") guardarLetraEnBibliotecaMovil(true);
         elEstado.innerText = `✅ "${parsed.titulo}" cargada`;
       };
       reader.readAsText(f, "UTF-8");
@@ -8214,104 +8452,150 @@
     }
 // ========== FIN BLOQUE M12H2A ==========
 
-// ========== INICIO BLOQUE M12H2B ==========
-    const CLAVE_LETRAS_LOCAL_M = "geostudio_letras_guardadas_v1";
+// ========== INICIO BLOQUE M12H2B1 ==========
+    let contextoNuevoDocPendiente = "";
 
-    function obtenerLetrasGuardadasMovil() {
-      try {
-        const arr = JSON.parse(localStorage.getItem(CLAVE_LETRAS_LOCAL_M) || "[]");
-        return Array.isArray(arr) ? arr : [];
-      } catch (e) { return []; }
-    }
-
-    function guardarLetraEnBibliotecaMovil(silencioso = false) {
-      cerrarPanelesFlotantesLetras();
-      if (!letraActualMovil.titulo && !letraActualMovil.lineas.length) {
-        if (!silencioso) elEstado.innerText = "⚠️ No hay canción abierta para guardar.";
-        return;
-      }
-      const tit = (letraActualMovil.titulo || "Sin título").trim();
-      const lista = obtenerLetrasGuardadasMovil();
-      const idx = lista.findIndex(x => (x.titulo || "").toLowerCase() === tit.toLowerCase() && (x.artista || "").toLowerCase() === (letraActualMovil.artista || "").toLowerCase());
-      const item = {
-        id: idx >= 0 ? lista[idx].id : ("let_" + Date.now()),
-        titulo: tit,
-        artista: letraActualMovil.artista || "",
-        tonoOriginal: letraActualMovil.tonoOriginal || "",
-        semitonos: letraActualMovil.semitonos || 0,
-        lineas: letraActualMovil.lineas.slice(),
-        fecha: Date.now()
-      };
-      if (idx >= 0) lista[idx] = item;
-      else lista.unshift(item);
-      try {
-        localStorage.setItem(CLAVE_LETRAS_LOCAL_M, JSON.stringify(lista.slice(0, 60)));
-        if (!silencioso) elEstado.innerText = `💾 "${tit}" guardada en el celular`;
-      } catch (e) {
-        if (!silencioso) elEstado.innerText = "⚠️ Memoria llena en el navegador.";
-      }
-    }
-
-    function alternarPanelGuardadasLetras() {
-      const p = document.getElementById("panelGuardadasLetras");
-      if (!p) return;
-      const abierto = (p.style.display === "block");
-      cerrarPanelesFlotantesLetras();
-      if (abierto) return;
-
-      const lista = obtenerLetrasGuardadasMovil();
-      p.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; padding-bottom:4px; border-bottom:1px solid var(--geo-borde-sutil);">` +
-        `<span style="font-size:14px; font-weight:800; color:var(--geo-acento);">📚 Guardadas Offline (${lista.length})</span>` +
-        `<button type="button" class="btn-mini-m" onclick="cerrarPanelesFlotantesLetras()" style="font-weight:900;">✕</button></div>`;
-
-      if (!lista.length) {
-        p.innerHTML += `<div style="font-size:14px; color:var(--geo-texto-sub); text-align:center; padding:8px;">Aún no tienes canciones guardadas aquí.</div>`;
-        p.style.display = "block";
-        return;
-      }
-
-      lista.forEach((song, i) => {
-        const row = document.createElement("div");
-        row.style.cssText = "display:flex; align-items:center; gap:6px; background:var(--geo-celda); border:1px solid var(--geo-borde-btn); border-radius:7px; padding:6px 8px; margin-bottom:5px;";
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.style.cssText = "flex:1; min-width:0; background:transparent; border:none; text-align:left; color:var(--geo-texto); font-size:14px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer;";
-        btn.textContent = `🎤 ${song.titulo}${song.artista ? " - " + song.artista : ""}`;
-        btn.onclick = () => {
-          letraActualMovil = { ...song, lineas: (song.lineas || []).slice() };
-          cerrarPanelesFlotantesLetras();
-          reiniciarScrollLetraMovil();
-          renderizarVisorLetraBloc();
-        };
-        const del = document.createElement("button");
-        del.type = "button"; del.className = "btn-mini-m"; del.textContent = "🗑️";
-        del.onclick = () => {
-          const act = obtenerLetrasGuardadasMovil();
-          act.splice(i, 1);
-          localStorage.setItem(CLAVE_LETRAS_LOCAL_M, JSON.stringify(act));
-          row.remove();
-        };
-        row.appendChild(btn); row.appendChild(del);
-        p.appendChild(row);
-      });
-      p.style.display = "block";
-    }
-
-    function exportarLetraTxtMovil() {
-      cerrarPanelesFlotantesLetras();
-      if (!letraActualMovil.titulo && !letraActualMovil.lineas.length) return;
-      const tit = letraActualMovil.titulo || "Cancion";
+    function construirTextoArchivoLetraActual() {
+      const tit = letraActualMovil.titulo || "Sin título";
       const delta = letraActualMovil.semitonos || 0;
       const signo = delta > 0 ? `+${delta}` : `${delta}`;
       const tonoAct = detectarPrimerAcordeBloc(letraActualMovil.lineas) || "0";
       const tonoOrig = letraActualMovil.tonoOriginal || (tonoAct !== "0" ? transponerAcordeIndividualBloc(tonoAct, -delta) : "0");
-
       const out = [tit];
       if (letraActualMovil.artista) out.push(letraActualMovil.artista);
       out.push("", `[Tono Original: ${tonoOrig} | Tono Actual: ${tonoAct} (${signo})]`, "", ...letraActualMovil.lineas);
-      const blob = new Blob([out.join("\n")], { type: "text/plain;charset=utf-8" });
-      bajarBlob(blob, `${tit.replace(/[^a-z0-9áéíóúñ\s_-]/gi, "_")}.txt`);
-      elEstado.innerText = "✅ Archivo .txt descargado";
+      return out.join("\n");
+    }
+
+    function exportarLetraTxtMovil() {
+      cerrarPanelesFlotantesLetras();
+      if (!letraActualMovil.titulo && !letraActualMovil.lineas.length) {
+        elEstado.innerText = "⚠️ No hay canción abierta para exportar.";
+        return;
+      }
+      const tit = letraActualMovil.titulo || "Cancion";
+      const blob = new Blob([construirTextoArchivoLetraActual()], { type: "text/plain;charset=utf-8" });
+      bajarBlob(blob, `${tit.replace(/[^a-z0-9áéíóúñ\s_-]/gi, "_")}.txt`, "Cancionero");
+      letraTieneCambiosSinExportar = false;
+      elEstado.innerText = "✅ Archivo .txt exportado";
+    }
+
+    async function guardarArchivoLetraNativoApk() {
+      cerrarPanelesFlotantesLetras();
+      if (!esEntornoApkConFilesystem()) {
+        exportarLetraTxtMovil();
+        return;
+      }
+      if (!letraActualMovil.titulo && !letraActualMovil.lineas.length) return;
+      const capFs = window.Capacitor.Plugins.Filesystem;
+      const tit = letraActualMovil.titulo || "Cancion";
+      const nombreLimpio = `${tit.replace(/[^a-z0-9áéíóúñ\s_-]/gi, "_")}.txt`;
+      const rutaFinal = letraActualMovil.rutaNativaApk || `GeoStudio/Cancionero/${nombreLimpio}`;
+      try {
+        if (typeof capFs.mkdir === "function") {
+          await capFs.mkdir({ path: "GeoStudio/Cancionero", directory: "DOCUMENTS", recursive: true }).catch(() => {});
+        }
+        const blob = new Blob([construirTextoArchivoLetraActual()], { type: "text/plain;charset=utf-8" });
+        const b64 = await blobABase64Puro(blob);
+        await capFs.writeFile({ path: rutaFinal, data: b64, directory: "DOCUMENTS" });
+        letraActualMovil.rutaNativaApk = rutaFinal;
+        letraTieneCambiosSinExportar = false;
+        elEstado.innerText = `💾 Guardado en Documentos/${rutaFinal}`;
+      } catch (e) {
+        exportarLetraTxtMovil();
+      }
+    }
+
+    async function guardarArchivoTabNativoApk() {
+      if (!esEntornoApkConFilesystem()) {
+        abrirModalExportarTab();
+        return;
+      }
+      exportarMusicXmlTab();
+      tabTieneCambiosSinExportar = false;
+    }
+
+    function ejecutarLimpiezaHojaLetra() {
+      detenerAutoScrollLetraMovil();
+      letraActualMovil = { id: "", titulo: "", artista: "", tonoOriginal: "", semitonos: 0, lineas: [], rutaNativaApk: "" };
+      letraTieneCambiosSinExportar = false;
+      const visor = document.getElementById("visorLetrasBloc");
+      if (visor) visor.scrollTop = 0;
+      renderizarVisorLetraBloc();
+    }
+
+    function solicitarNuevaLetraMovil() {
+      cerrarPanelesFlotantesLetras();
+      detenerAutoScrollLetraMovil();
+      const hayContenido = Boolean(letraActualMovil.titulo || letraActualMovil.artista || letraActualMovil.lineas.some(l => l.trim() !== ""));
+      if (!hayContenido || !letraTieneCambiosSinExportar) {
+        ejecutarLimpiezaHojaLetra();
+        return;
+      }
+      contextoNuevoDocPendiente = "letra";
+      const txt = document.getElementById("txtConfirmarNuevoDoc");
+      const btnG = document.getElementById("btnGuardarYLimpiarDoc");
+      if (txt) txt.innerText = esEntornoApkConFilesystem()
+        ? "¿Deseas guardar los cambios en tu carpeta antes de limpiar la hoja?"
+        : "¿Deseas exportar un archivo .txt antes de limpiar la hoja?";
+      if (btnG) btnG.innerText = esEntornoApkConFilesystem() ? "💾" : "⬇️";
+      document.getElementById("modalConfirmarNuevoDoc").style.display = "flex";
+    }
+// ========== FIN BLOQUE M12H2B1 ==========
+
+// ========== INICIO BLOQUE M12H2B2 ==========
+    async function ejecutarNuevaTablaturaEnBlanco() {
+      detenerTablatura();
+      tabTieneCambiosSinExportar = false;
+      tabRutaNativaApk = "";
+      tabNombreArchivoActual = "Nueva_Tablatura.musicxml";
+      tabBytesArchivoActual = null;
+      await inicializarAlphaTabDiferido();
+      if (!alphaTabApi) return;
+
+      const xmlVacio = `<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://musicxml.org"><score-partwise version="3.1"><part-list><score-part id="P1"><part-name>Guitarra</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>480</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>TAB</sign><line>5</line></clef><staff-details><staff-lines>6</staff-lines><staff-tuning line="1"><tuning-step>E</tuning-step><tuning-octave>2</tuning-octave></staff-tuning><staff-tuning line="2"><tuning-step>A</tuning-step><tuning-octave>2</tuning-octave></staff-tuning><staff-tuning line="3"><tuning-step>D</tuning-step><tuning-octave>3</tuning-octave></staff-tuning><staff-tuning line="4"><tuning-step>G</tuning-step><tuning-octave>3</tuning-octave></staff-tuning><staff-tuning line="5"><tuning-step>B</tuning-step><tuning-octave>3</tuning-octave></staff-tuning><staff-tuning line="6"><tuning-step>E</tuning-step><tuning-octave>4</tuning-octave></staff-tuning></staff-details></attributes><sound tempo="120"/><note><rest/><duration>1920</duration><type>whole</type></note></measure><measure number="2"><note><rest/><duration>1920</duration><type>whole</type></note></measure><measure number="3"><note><rest/><duration>1920</duration><type>whole</type></note></measure><measure number="4"><note><rest/><duration>1920</duration><type>whole</type></note></measure></part></score-partwise>`;
+      try {
+        alphaTabApi.load(new TextEncoder().encode(xmlVacio));
+        elEstado.innerText = "📄 Nueva tablatura en blanco (4 compases)";
+      } catch (e) {}
+    }
+
+    function solicitarNuevaTablaturaMovil() {
+      cerrarPanelesFlotantesTab();
+      detenerTablatura();
+      if (!pistasTabActuales.length || !tabTieneCambiosSinExportar) {
+        ejecutarNuevaTablaturaEnBlanco();
+        return;
+      }
+      contextoNuevoDocPendiente = "tab";
+      const txt = document.getElementById("txtConfirmarNuevoDoc");
+      const btnG = document.getElementById("btnGuardarYLimpiarDoc");
+      if (txt) txt.innerText = esEntornoApkConFilesystem()
+        ? "¿Deseas guardar los cambios de la tablatura antes de limpiar?"
+        : "¿Deseas exportar la tablatura (.musicxml) antes de limpiar?";
+      if (btnG) btnG.innerText = esEntornoApkConFilesystem() ? "💾" : "⬇️";
+      document.getElementById("modalConfirmarNuevoDoc").style.display = "flex";
+    }
+
+    function confirmarLimpiarSinGuardarDoc() {
+      cerrarModalTabId("modalConfirmarNuevoDoc");
+      if (contextoNuevoDocPendiente === "tab") ejecutarNuevaTablaturaEnBlanco();
+      else ejecutarLimpiezaHojaLetra();
+      contextoNuevoDocPendiente = "";
+    }
+
+    async function confirmarGuardarYLimpiarDoc() {
+      cerrarModalTabId("modalConfirmarNuevoDoc");
+      if (contextoNuevoDocPendiente === "tab") {
+        if (esEntornoApkConFilesystem()) await guardarArchivoTabNativoApk();
+        else exportarMusicXmlTab();
+        await ejecutarNuevaTablaturaEnBlanco();
+      } else {
+        if (esEntornoApkConFilesystem()) await guardarArchivoLetraNativoApk();
+        else exportarLetraTxtMovil();
+        ejecutarLimpiezaHojaLetra();
+      }
+      contextoNuevoDocPendiente = "";
     }
 
     function abrirModalEditorLetraMovil() {
@@ -8364,19 +8648,29 @@
         artista: art,
         tonoOriginal: "",
         semitonos: 0,
-        lineas: raw.split("\n")
+        lineas: raw.split("\n"),
+        rutaNativaApk: letraActualMovil.rutaNativaApk || ""
       };
+      letraTieneCambiosSinExportar = true;
       cerrarModalTabId("modalEditorLetraMovil");
       reiniciarScrollLetraMovil();
       renderizarVisorLetraBloc();
     }
-// ========== FIN BLOQUE M12H2B ==========
+// ========== FIN BLOQUE M12H2B2 ==========
 
-// ========== INICIO BLOQUE M12H3 ==========
+// ========== INICIO BLOQUE M12H3A ==========
     let dbComunidadMovil = null;
     let promesaFirebaseMovil = null;
     let cacheCancionesComunidadM = [];
     let generosComunidadM = ['Rock', 'Pop', 'Baladas', 'Salsa', 'Merengue', 'Cumbia', 'Nacional / Folklore', 'Metal', 'Acústico / Tab'];
+
+    if (typeof refrezcarEdicionTab === "function") {
+      const _refrezcarEdicionTabOrig = refrezcarEdicionTab;
+      refrezcarEdicionTab = function() {
+        tabTieneCambiosSinExportar = true;
+        _refrezcarEdicionTabOrig();
+      };
+    }
 
     function asegurarFirebaseComunidadMovil() {
       if (dbComunidadMovil) return Promise.resolve(dbComunidadMovil);
@@ -8497,7 +8791,9 @@
         selArt.appendChild(o);
       });
     }
+// ========== FIN BLOQUE M12H3A ==========
 
+// ========== INICIO BLOQUE M12H3B ==========
     function convertirHtmlComunidadALineasBloc(htmlStr) {
       const temp = document.createElement("div");
       temp.innerHTML = String(htmlStr || "");
@@ -8525,13 +8821,14 @@
         artista: song.artista || "",
         tonoOriginal: song.tonoOriginal || "",
         semitonos: song.semitonos || 0,
-        lineas
+        lineas,
+        rutaNativaApk: ""
       };
+      letraTieneCambiosSinExportar = false;
       cerrarModalTabId("modalComunidadMovil");
       reiniciarScrollLetraMovil();
       renderizarVisorLetraBloc();
-      guardarLetraEnBibliotecaMovil(true);
-      elEstado.innerText = `✅ "${letraActualMovil.titulo}" descargada y guardada`;
+      elEstado.innerText = `✅ "${letraActualMovil.titulo}" abierta desde la Comunidad`;
     }
 
     function renderizarListaComunidadMovil() {
@@ -8587,7 +8884,72 @@
         cont.appendChild(row);
       });
     }
-// ========== FIN BLOQUE M12H3 ==========
+
+    async function abrirModalPublicarLetraMovil() {
+      cerrarPanelesFlotantesLetras();
+      detenerAutoScrollLetraMovil();
+      if (!letraActualMovil.lineas.some(l => l.trim() !== "")) {
+        elEstado.innerText = "⚠️ Escribe o abre una canción antes de publicarla.";
+        return;
+      }
+      document.getElementById("pubTituloLetraM").value = letraActualMovil.titulo || "";
+      document.getElementById("pubArtistaLetraM").value = letraActualMovil.artista || "";
+      document.getElementById("pubAceptoLetraM").checked = false;
+      document.getElementById("pubEstadoLetraM").innerText = "";
+
+      const sel = document.getElementById("pubGeneroLetraM");
+      sel.innerHTML = "";
+      generosComunidadM.forEach(g => {
+        const o = document.createElement("option");
+        o.value = g;
+        o.textContent = `📁 ${g}`;
+        sel.appendChild(o);
+      });
+      document.getElementById("modalPublicarLetraMovil").style.display = "flex";
+    }
+
+    async function enviarCancionNubeDesdeMovil() {
+      const tit = document.getElementById("pubTituloLetraM").value.trim();
+      const art = document.getElementById("pubArtistaLetraM").value.trim();
+      const gen = document.getElementById("pubGeneroLetraM").value || "General";
+      const autor = document.getElementById("pubAutorLetraM").value.trim() || "Músico GeoStudio";
+      const acepto = document.getElementById("pubAceptoLetraM").checked;
+      const msg = document.getElementById("pubEstadoLetraM");
+      const btn = document.getElementById("btnEnviarPubLetraM");
+
+      if (!tit || !art) { msg.innerText = "⚠️ Completa Título y Artista."; return; }
+      if (!acepto) { msg.innerText = "⚠️ Marca la casilla de aceptación pública."; return; }
+
+      btn.disabled = true;
+      msg.innerText = "⏳ Enviando a revisión en la nube...";
+      try {
+        const db = await asegurarFirebaseComunidadMovil();
+        const htmlContenido = letraActualMovil.lineas.map(l => `<div>${escaparHtmlBloc(l) || "<br>"}</div>`).join("");
+        await db.collection("canciones").add({
+          titulo: tit,
+          artista: art,
+          genero: gen,
+          esOficial: false,
+          autorAporte: autor,
+          youtubeId: "",
+          tonoOriginal: letraActualMovil.tonoOriginal || "",
+          tonoActual: detectarPrimerAcordeBloc(letraActualMovil.lineas) || "",
+          semitonos: letraActualMovil.semitonos || 0,
+          columnas: 1,
+          afinacion: { nombre: "Estándar", cuerdas: ["e", "B", "G", "D", "A", "E"] },
+          contenido: htmlContenido,
+          estado: "pendiente",
+          fechaEnvio: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        cerrarModalTabId("modalPublicarLetraMovil");
+        elEstado.innerText = "✅ Enviada a revisión en la Comunidad";
+      } catch (e) {
+        msg.innerText = "❌ Error de conexión al enviar.";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+// ========== FIN BLOQUE M12H3B ==========
   </script>
 </body>
 </html>
