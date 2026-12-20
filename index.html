@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.20.V61";
+    window.APP_BUILD_ID = "2026.12.20.V63";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -368,7 +368,7 @@
       background: var(--geo-card);
       border-top: 1px solid var(--geo-borde-card);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       z-index: 600;
     }
     .nav-btn-m {
@@ -670,6 +670,68 @@
       border-radius: 50%;
     }
 /* ========== FIN BLOQUE M2B3 ========== */
+
+/* ========== INICIO BLOQUE M2B4 ========== */
+    #tabLetras.activo {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      width: 100%;
+      overflow: hidden;
+    }
+    .visor-letras-bloc {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      overflow: auto;
+      background: var(--geo-bg);
+      color: var(--geo-texto);
+      padding: clamp(10px, 3vw, 16px) clamp(12px, 3.2vw, 18px) clamp(64px, 16vw, 80px) clamp(12px, 3.2vw, 18px);
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: var(--geo-fs-letras, 16px);
+      line-height: 1.55;
+      text-align: left;
+      white-space: pre;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .linea-bloc-letra {
+      min-height: 1.55em;
+      white-space: pre;
+      text-align: left;
+    }
+    .acorde-bloc {
+      color: var(--geo-acorde-letra, #38bdf8);
+      font-weight: 800;
+    }
+    .visor-letras-bloc.solo-letra .linea-es-acorde {
+      display: none !important;
+    }
+    body.letras-fullscreen .header-movil,
+    body.letras-fullscreen .barra-fija-tabs,
+    body.letras-fullscreen .nav-bottom-m { display: none !important; }
+    body.letras-fullscreen { padding-bottom: 0 !important; }
+    body.letras-fullscreen .visor-letras-bloc { height: 100dvh !important; }
+    body.letras-fullscreen .flotante-tab-bar { bottom: 12px; }
+    .textarea-bloc-editor {
+      width: 100%;
+      flex: 1;
+      min-height: 220px;
+      background: var(--geo-bg);
+      color: var(--geo-texto);
+      border: 1px solid var(--geo-borde-btn);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre;
+      overflow: auto;
+      resize: none;
+    }
+/* ========== FIN BLOQUE M2B4 ========== */
   </style>
 </head>
 
@@ -1198,8 +1260,9 @@
   <nav class="nav-bottom-m">
     <button type="button" class="nav-btn-m activo" id="navPistas" onclick="cambiarTabMovil('tabPistas', this)" title="Música" aria-label="Música"><span class="ico">🎵</span></button>
     <button type="button" class="nav-btn-m" id="navTempo" onclick="cambiarTabMovil('tabTempo', this)" title="Ensayo" aria-label="Ensayo"><span class="ico">🎸</span></button>
-    <button type="button" class="nav-btn-m" id="navRadio" onclick="cambiarTabMovil('tabRadio', this)" title="Radio" aria-label="Radio"><span class="ico">📻</span></button>
+    <button type="button" class="nav-btn-m" id="navLetras" onclick="cambiarTabMovil('tabLetras', this)" title="Letras" aria-label="Letras"><span class="ico">🎤</span></button>
     <button type="button" class="nav-btn-m" id="navTabs" onclick="cambiarTabMovil('tabTabs', this)" title="Tabs" aria-label="Tabs"><span class="ico">🎼</span></button>
+    <button type="button" class="nav-btn-m" id="navRadio" onclick="cambiarTabMovil('tabRadio', this)" title="Radio" aria-label="Radio"><span class="ico">📻</span></button>
   </nav>
 <!-- ========== FIN BLOQUE M4E ========== -->
 
@@ -1613,6 +1676,148 @@
   </div>
 <!-- ========== FIN BLOQUE M4F4 ========== -->
 
+<!-- ========== INICIO BLOQUE M4G1 ========== -->
+  <!-- PESTAÑA 5: ATRIL DE LECTURA LINEAL DE LETRAS Y ACORDES -->
+  <div class="panel-tab" id="tabLetras">
+    <div class="barra-fija-tabs" id="barraFijaLetras">
+      <div class="tabs-filas-wrap">
+        <!-- FILA 1: ABRIR + BIBLIOTECA LOCAL + COMUNIDAD NUBE + HERRAMIENTAS -->
+        <div class="tabs-fila-1">
+          <input type="file" id="archivoLetraLocal" accept=".txt,.cho,.chordpro,text/plain" style="display:none;" onchange="cargarArchivoLetraMovil(this)" />
+          <button type="button" class="btn-mini-m tabs-btn-abrir" onclick="document.getElementById('archivoLetraLocal').click()" style="padding:6px 10px;" title="Abrir .txt o .cho">📂 .TXT</button>
+          <button type="button" class="btn-mini-m tabs-btn-ico-compacto" onclick="alternarPanelGuardadasLetras()" title="Guardadas y Recientes">📚</button>
+          <button type="button" class="btn-mini-m tabs-btn-ico-compacto" onclick="abrirModalComunidadMovil()" title="Biblioteca Comunitaria en la nube">🌍</button>
+          <button type="button" class="btn-mini-m" id="btnModoSoloLetra" onclick="alternarSoloLetraMovil()" style="flex:1; padding:4px 6px; font-weight:800;" title="Mostrar u ocultar acordes">🎸 Con Acordes</button>
+          <button type="button" class="btn-mini-m tabs-btn-ico-compacto" onclick="alternarPanelHerramientasLetras()" title="Herramientas">🛠️</button>
+        </div>
+
+        <!-- FILA 2: TRANSPOSICIÓN TONO (-1 / 0 / +1) + AUTO-SCROLL -->
+        <div class="tabs-fila-2">
+          <div class="tabs-grupo-inline" style="flex:1.45;">
+            <button type="button" class="btn-mini-m tabs-btn-bpm-paso" onclick="transponerLetraMovil(-1)" title="Bajar 1 semitono">-1</button>
+            <button type="button" id="btnResetTonoLetra" class="btn-mini-m tabs-btn-bpm-centro" onclick="restaurarTonoLetraMovil()" title="Restaurar tono original" style="font-weight:800;"><span id="lblTonoLetraMovil">0 st</span></button>
+            <button type="button" class="btn-mini-m tabs-btn-bpm-paso" onclick="transponerLetraMovil(1)" title="Subir 1 semitono">+1</button>
+          </div>
+
+          <button type="button" id="btnPlayScrollLetra" class="btn-mini-m" onclick="alternarAutoScrollLetraMovil()" style="flex:1; font-weight:800;" title="Auto-Scroll en vivo">📜 Scroll</button>
+          <button type="button" class="btn-mini-m" onclick="abrirModalEditorLetraMovil()" style="flex:0 0 auto; padding:4px 9px;" title="Nueva o Editar canción">✏️</button>
+        </div>
+
+        <!-- DESPLEGABLE FLOTANTE GUARDADAS / RECIENTES -->
+        <div id="panelGuardadasLetras" class="panel-flotante-tab-drop"></div>
+
+        <!-- DESPLEGABLE FLOTANTE HERRAMIENTAS DE LECTURA -->
+        <div id="panelHerramientasLetras" class="panel-flotante-tab-drop" style="font-size:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; padding-bottom:4px; border-bottom:1px solid var(--geo-borde-sutil);">
+            <span style="font-weight:800; color:var(--geo-acento);">🛠️ Herramientas de Lectura</span>
+            <button type="button" class="btn-mini-m" onclick="cerrarPanelesFlotantesLetras()" style="font-weight:900;">✕</button>
+          </div>
+
+          <div class="grid-3-m" style="margin-bottom:6px;">
+            <button type="button" class="btn-mini-m" onclick="cambiarTamanoLetraBloc(-1)">A−</button>
+            <button type="button" id="btnTamanoLetraBlocVal" class="btn-mini-m" onclick="restaurarTamanoLetraBloc()">16px</button>
+            <button type="button" class="btn-mini-m" onclick="cambiarTamanoLetraBloc(1)">A+</button>
+          </div>
+
+          <div class="grid-2-m" style="margin-bottom:6px;">
+            <button type="button" class="btn-mini-m" onclick="convertirCifradoLetraMovil()">🔄 C ↔ Do</button>
+            <button type="button" class="btn-mini-m" onclick="reiniciarScrollLetraMovil()">⏮ Inicio Hoja</button>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:6px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:7px; padding:5px 8px; margin-bottom:6px;">
+            <span style="white-space:nowrap;">⚡ Vel. Scroll:</span>
+            <input type="range" id="sliderVelScrollLetra" min="1" max="20" value="5" oninput="actualizarEtiquetaVelScrollLetra(this.value)" style="flex:1; accent-color:var(--geo-acento);" />
+            <span id="lblVelScrollLetra" style="font-weight:800; color:var(--geo-acento); min-width:38px; text-align:right;">1.0x</span>
+          </div>
+
+          <div class="grid-2-m">
+            <button type="button" class="btn-mini-m" onclick="guardarLetraEnBibliotecaMovil()">💾 Guardar Local</button>
+            <button type="button" class="btn-mini-m" onclick="exportarLetraTxtMovil()">⬇️ Exportar .txt</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VISOR LINEAL TIPO BLOC DE NOTAS -->
+    <div class="visor-letras-bloc" id="visorLetrasBloc">
+      <div style="white-space:normal; color:var(--geo-texto-sub); padding:24px 4px; line-height:1.6;">
+        Toca <strong>📂 .TXT</strong> para abrir un archivo, <strong>🌍</strong> para descargar de la Comunidad o <strong>✏️</strong> para escribir o pegar una canción.
+      </div>
+    </div>
+
+    <div class="flotante-tab-bar" id="flotanteLetrasBar">
+      <button type="button" id="btnFullscreenLetras" class="btn-flotante-tab" onclick="alternarPantallaCompletaLetras()" title="Pantalla Completa">⛶</button>
+    </div>
+  </div>
+<!-- ========== FIN BLOQUE M4G1 ========== -->
+
+<!-- ========== INICIO BLOQUE M4G2 ========== -->
+  <!-- MODAL EDITOR RÁPIDO / PEGAR LETRA Y ACORDES (BLOC LINEAL) -->
+  <div id="modalEditorLetraMovil" class="modal-tab-overlay">
+    <div class="modal-tab-card" style="max-width:520px; height:88vh; display:flex; flex-direction:column;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">✏️ Nueva / Editar (Bloc Lineal)</span>
+        <div style="display:flex; gap:5px;">
+          <button type="button" class="btn-mini-m" onclick="limpiarEditorLetraMovil()" title="Limpiar hoja en blanco">📄 Nueva</button>
+          <button type="button" class="btn-mini-m" onclick="cerrarModalTabId('modalEditorLetraMovil')" style="font-weight:900;">✕</button>
+        </div>
+      </div>
+
+      <div class="grid-2-m" style="margin-bottom:6px;">
+        <input type="text" id="inpEditTituloLetraM" class="input-m" placeholder="Título de la canción" autocomplete="off" />
+        <input type="text" id="inpEditArtistaLetraM" class="input-m" placeholder="Artista o Banda" autocomplete="off" />
+      </div>
+
+      <!-- BARRA DE ATAJOS RÁPIDOS PARA PONER ACORDES Y SECCIONES -->
+      <div style="display:flex; gap:4px; overflow-x:auto; padding-bottom:5px; margin-bottom:5px; flex-shrink:0;">
+        <button type="button" class="btn-mini-m" onclick="pegarEnEditorLetraMovil()" style="white-space:nowrap;">📋 Pegar</button>
+        <button type="button" class="btn-mini-m" onclick="insertarEnEditorLetraMovil('    ')" style="white-space:nowrap;">+4 Esp</button>
+        <button type="button" class="btn-mini-m" onclick="insertarSeccionEditorLetraM('[Intro]')">[Intro]</button>
+        <button type="button" class="btn-mini-m" onclick="insertarSeccionEditorLetraM('[Verso]')">[Verso]</button>
+        <button type="button" class="btn-mini-m" onclick="insertarSeccionEditorLetraM('[Pre-Coro]')">[Pre-Coro]</button>
+        <button type="button" class="btn-mini-m" onclick="insertarSeccionEditorLetraM('[Coro]')">[Coro]</button>
+        <button type="button" class="btn-mini-m" onclick="insertarSeccionEditorLetraM('[Puente]')">[Puente]</button>
+        <button type="button" class="btn-mini-m" onclick="insertarSeccionEditorLetraM('[Solo]')">[Solo]</button>
+      </div>
+
+      <textarea id="txtAreaEditorLetraM" class="textarea-bloc-editor" placeholder="Pega aquí la letra de la canción y coloca los acordes encima..." spellcheck="false"></textarea>
+
+      <div class="grid-2-m" style="margin-top:8px; flex-shrink:0;">
+        <button type="button" class="btn-m" style="min-height:38px;" onclick="cerrarModalTabId('modalEditorLetraMovil')">Cancelar</button>
+        <button type="button" class="btn-m" style="min-height:38px; border-color:var(--geo-acento);" onclick="aplicarEdicionLetraMovil()">✅ Aplicar al Atril</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL BIBLIOTECA COMUNITARIA GEOTABS (FIREBASE) -->
+  <div id="modalComunidadMovil" class="modal-tab-overlay">
+    <div class="modal-tab-card" style="max-width:520px; height:86vh; display:flex; flex-direction:column;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">🌍 Biblioteca Comunitaria GeoTabs</span>
+        <div style="display:flex; gap:5px;">
+          <button type="button" class="btn-mini-m" onclick="cargarCancionesComunidadMovil(true)" title="Actualizar">🔄</button>
+          <button type="button" class="btn-mini-m" onclick="cerrarModalTabId('modalComunidadMovil')" style="font-weight:900;">✕</button>
+        </div>
+      </div>
+
+      <div class="grid-2-m" style="margin-bottom:6px; flex-shrink:0;">
+        <select id="selGeneroComunidadM" class="select-m" style="padding:5px;" onchange="alCambiarGeneroComunidadM()">
+          <option value="Todos">📚 Todos los géneros</option>
+        </select>
+        <select id="selArtistaComunidadM" class="select-m" style="padding:5px;" onchange="renderizarListaComunidadMovil()">
+          <option value="">🎤 Todos los artistas</option>
+        </select>
+      </div>
+
+      <input type="text" id="inpBuscarComunidadM" class="input-m" placeholder="🔍 Buscar canción, artista o autor..." oninput="renderizarListaComunidadMovil()" style="margin-bottom:6px; flex-shrink:0;" />
+
+      <div id="estadoComunidadM" style="font-size:14px; color:var(--geo-acento); margin-bottom:4px; flex-shrink:0;"></div>
+
+      <div id="listaComunidadMovilCont" style="flex:1; min-height:80px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;"></div>
+    </div>
+  </div>
+<!-- ========== FIN BLOQUE M4G2 ========== -->
+
   <script>
 // ========== INICIO BLOQUE M5A ==========
     const PERFIL_HARDWARE = (() => {
@@ -1637,20 +1842,24 @@
       if (t) t.classList.add("activo");
       if (btnEl) btnEl.classList.add("activo");
 
-      document.body.classList.remove("tabs-fullscreen");
-      document.body.classList.toggle("modo-pantalla-fija", tabId === "tabPistas" || tabId === "tabRadio" || tabId === "tabTabs");
+      document.body.classList.remove("tabs-fullscreen", "letras-fullscreen");
+      document.body.classList.toggle("modo-pantalla-fija", tabId === "tabPistas" || tabId === "tabRadio" || tabId === "tabTabs" || tabId === "tabLetras");
       document.body.classList.toggle("modo-tab-horizontal", tabId === "tabTabs");
+
+      if (tabId !== "tabLetras" && typeof detenerAutoScrollLetraMovil === "function") {
+        detenerAutoScrollLetraMovil();
+      }
 
       if (typeof mantenerPantallaEncendidaMovil === "function") mantenerPantallaEncendidaMovil();
 
       const zonaRep = document.getElementById("zonaReproductorFija");
-      if (tabId === "tabTabs") {
-        if (PERFIL_HARDWARE.liberarRamAlCambiarTab && modoReproduccion === "ninguno") {
+      if (tabId === "tabTabs" || tabId === "tabLetras") {
+        if (tabId === "tabTabs" && PERFIL_HARDWARE.liberarRamAlCambiarTab && modoReproduccion === "ninguno") {
           audioBufferActual = null;
           duracionTotalPistas = 0;
         }
         if (zonaRep) zonaRep.style.display = "none";
-        if (typeof inicializarAlphaTabDiferido === "function") inicializarAlphaTabDiferido();
+        if (tabId === "tabTabs" && typeof inicializarAlphaTabDiferido === "function") inicializarAlphaTabDiferido();
         return;
       }
 
@@ -4330,6 +4539,7 @@
       const textoPlay = calcularContrasteTextoHex(temaSkinActual.btnPlay);
       const textoStop = calcularContrasteTextoHex(temaSkinActual.btnStop);
       const icoSombra = textoBtn === "#0f172a" ? "rgba(255, 255, 255, 0.9)" : "rgba(0, 0, 0, 0.9)";
+      const colorAcordeLetra = obtenerLuminanciaHex(temaSkinActual.bg) > 0.52 ? "#0056b3" : "#38bdf8";
 
       const lumAcento = obtenerLuminanciaHex(temaSkinActual.acento);
       let acentoStroke = "0px transparent";
@@ -4358,6 +4568,7 @@
       r.setProperty("--geo-texto-play", textoPlay);
       r.setProperty("--geo-texto-stop", textoStop);
       r.setProperty("--geo-ico-sombra", icoSombra);
+      r.setProperty("--geo-acorde-letra", colorAcordeLetra);
 
       const bN = document.getElementById("btnModoNocheBase");
       const bD = document.getElementById("btnModoDiaBase");
@@ -4605,14 +4816,18 @@
           const pMez = document.getElementById("panelMezclaTab");
           const pRec = document.getElementById("panelRecientesTab");
           const pHer = document.getElementById("panelHerramientasTab");
+          const pGuaLet = document.getElementById("panelGuardadasLetras");
+          const pHerLet = document.getElementById("panelHerramientasLetras");
           const mSal = document.getElementById("modalConfirmarSalida");
 
           if (document.body.classList.contains("tabs-fullscreen")) { document.body.classList.remove("tabs-fullscreen"); history.pushState({ geoAppActive: true }, ""); return; }
+          if (document.body.classList.contains("letras-fullscreen")) { document.body.classList.remove("letras-fullscreen"); history.pushState({ geoAppActive: true }, ""); return; }
 
           const modalesTabsIds = [
             "modalConfigAlphaTab", "modalDinamicaTab", "modalMarcadorTab",
             "modalSpeedTrainerTab", "modalCompasesGridTab", "modalAfinacionTab",
-            "modalExportarTab", "modalEditorNotaTab"
+            "modalExportarTab", "modalEditorNotaTab",
+            "modalEditorLetraMovil", "modalComunidadMovil"
           ];
           for (let i = 0; i < modalesTabsIds.length; i++) {
             const mt = document.getElementById(modalesTabsIds[i]);
@@ -4631,6 +4846,8 @@
           if (pMez && pMez.style.display === "block") { pMez.style.display = "none"; history.pushState({ geoAppActive: true }, ""); return; }
           if (pRec && pRec.style.display === "block") { pRec.style.display = "none"; history.pushState({ geoAppActive: true }, ""); return; }
           if (pHer && pHer.style.display === "block") { pHer.style.display = "none"; history.pushState({ geoAppActive: true }, ""); return; }
+          if (pGuaLet && pGuaLet.style.display === "block") { pGuaLet.style.display = "none"; history.pushState({ geoAppActive: true }, ""); return; }
+          if (pHerLet && pHerLet.style.display === "block") { pHerLet.style.display = "none"; history.pushState({ geoAppActive: true }, ""); return; }
           if (mSal && mSal.style.display === "flex") { cancelarSalidaApp(); return; }
           if (mSal) mSal.style.display = "flex";
         });
@@ -4647,6 +4864,7 @@
       salidaAutorizadaUsuario = true;
       detenerTodo();
       if (typeof detenerTablatura === "function") detenerTablatura();
+      if (typeof detenerAutoScrollLetraMovil === "function") detenerAutoScrollLetraMovil();
       const mSal = document.getElementById("modalConfirmarSalida");
       if (mSal) mSal.style.display = "none";
       history.go(-2);
@@ -4719,7 +4937,7 @@
     let wakeLockMovil = null;
     async function mantenerPantallaEncendidaMovil() {
       try {
-        const debeMantenerEncendida = (tabActivaActualId === "tabTabs") || Boolean(wakeLockActivadoUsuario);
+        const debeMantenerEncendida = (tabActivaActualId === "tabTabs" || tabActivaActualId === "tabLetras") || Boolean(wakeLockActivadoUsuario);
         if (!debeMantenerEncendida) {
           if (wakeLockMovil) {
             await wakeLockMovil.release().catch(() => {});
@@ -7619,6 +7837,757 @@
       }
     }
 // ========== FIN BLOQUE M12G1 ==========
+
+// ========== INICIO BLOQUE M12H1 ==========
+    const REGEX_ACORDE_BLOC = /\b([A-G]|Do|Re|Mi|Fa|Sol|La|Si)(?:#|b)?(?:m|maj|min|dim|aug|sus|add)?[0-9]*(?:\/([A-G]|Do|Re|Mi|Fa|Sol|La|Si)(?:#|b)?)?(?=\s|$|\)|\]|,|\.|-|:)/g;
+    const REGEX_LINEA_ACORDE_BLOC = /^(?:\s*(?:\[?(?:[A-G]|Do|Re|Mi|Fa|Sol|La|Si)(?:#|b)?(?:m|maj|min|dim|aug|sus|add)?[0-9]*(?:\/(?:[A-G]|Do|Re|Mi|Fa|Sol|La|Si)(?:#|b)?)?\]?|\|+|\/+|-+|x\d+|\(\s*x?\d+x?\s*\))(?:\s+|$))+$/i;
+
+    const MAPA_BASE_BLOC = { 'C':0, 'Do':0, 'D':2, 'Re':2, 'E':4, 'Mi':4, 'F':5, 'Fa':5, 'G':7, 'Sol':7, 'A':9, 'La':9, 'B':11, 'Si':11 };
+    const ESCALA_SOST_BLOC = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    const ESCALA_BEM_BLOC = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+    const ESCALA_LAT_SOST_BLOC = ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
+    const ESCALA_LAT_BEM_BLOC = ['Do', 'Reb', 'Re', 'Mib', 'Mi', 'Fa', 'Solb', 'Sol', 'Lab', 'La', 'Sib', 'Si'];
+
+    let letraActualMovil = {
+      id: "",
+      titulo: "",
+      artista: "",
+      tonoOriginal: "",
+      semitonos: 0,
+      lineas: []
+    };
+    let soloLetraActivoMovil = false;
+    let tamanoLetraBlocPx = Number(localStorage.getItem("geostudio_fs_letras_v1") || 16);
+
+    function aplicarTamanoLetraBlocUI() {
+      document.documentElement.style.setProperty("--geo-fs-letras", tamanoLetraBlocPx + "px");
+      const btn = document.getElementById("btnTamanoLetraBlocVal");
+      if (btn) btn.innerText = tamanoLetraBlocPx + "px";
+    }
+    aplicarTamanoLetraBlocUI();
+
+    function cambiarTamanoLetraBloc(delta) {
+      tamanoLetraBlocPx = Math.max(14, Math.min(28, tamanoLetraBlocPx + delta));
+      try { localStorage.setItem("geostudio_fs_letras_v1", String(tamanoLetraBlocPx)); } catch (e) {}
+      aplicarTamanoLetraBlocUI();
+    }
+
+    function restaurarTamanoLetraBloc() {
+      tamanoLetraBlocPx = 16;
+      try { localStorage.setItem("geostudio_fs_letras_v1", "16"); } catch (e) {}
+      aplicarTamanoLetraBlocUI();
+    }
+
+    function esLineaAcordesBloc(texto) {
+      let limpio = String(texto || "").replace(/\u200B/g, "").trim();
+      if (!limpio) return false;
+      limpio = limpio.replace(/^\[?[A-Za-zÁÉÍÓÚáéíóúÑñ0-9\s-]{1,22}\]?:\s*/, "").trim();
+      if (!limpio) return false;
+      return REGEX_LINEA_ACORDE_BLOC.test(limpio);
+    }
+
+    function notaASemitonoBloc(raiz, alt) {
+      let val = MAPA_BASE_BLOC[raiz];
+      if (val === undefined) return -1;
+      if (alt === "#") val = (val + 1) % 12;
+      else if (alt === "b") val = (val + 11) % 12;
+      return val;
+    }
+
+    function semitonoANotaBloc(semi, esLatina, usarBemol) {
+      const idx = ((semi % 12) + 12) % 12;
+      if (esLatina) return usarBemol ? ESCALA_LAT_BEM_BLOC[idx] : ESCALA_LAT_SOST_BLOC[idx];
+      return usarBemol ? ESCALA_BEM_BLOC[idx] : ESCALA_SOST_BLOC[idx];
+    }
+
+    function transponerAcordeIndividualBloc(acordeStr, delta) {
+      return acordeStr.replace(/^([A-G]|Do|Re|Mi|Fa|Sol|La|Si)(#|b)?(.*?)(?:\/([A-G]|Do|Re|Mi|Fa|Sol|La|Si)(#|b)?)?$/, (m, r1, a1, medio, r2, a2) => {
+        const s1 = notaASemitonoBloc(r1, a1);
+        if (s1 === -1) return m;
+        const esLat1 = r1.length > 1;
+        const usarBem = (a1 === "b") || (delta < 0 && a1 !== "#");
+        let res = semitonoANotaBloc(s1 + delta, esLat1, usarBem) + (medio || "");
+        if (r2) {
+          const s2 = notaASemitonoBloc(r2, a2);
+          const esLat2 = r2.length > 1;
+          const usarBem2 = (a2 === "b") || (delta < 0 && a2 !== "#");
+          res += "/" + semitonoANotaBloc(s2 + delta, esLat2, usarBem2);
+        }
+        return res;
+      });
+    }
+
+    function detectarPrimerAcordeBloc(lineas) {
+      for (let i = 0; i < lineas.length; i++) {
+        if (!esLineaAcordesBloc(lineas[i])) continue;
+        REGEX_ACORDE_BLOC.lastIndex = 0;
+        const m = REGEX_ACORDE_BLOC.exec(lineas[i]);
+        if (m) return m[0];
+      }
+      return "";
+    }
+
+    function escaparHtmlBloc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function renderizarVisorLetraBloc() {
+      const visor = document.getElementById("visorLetrasBloc");
+      if (!visor) return;
+      visor.classList.toggle("solo-letra", soloLetraActivoMovil);
+
+      const delta = letraActualMovil.semitonos || 0;
+      const signo = delta > 0 ? `+${delta}` : `${delta}`;
+      const lblTono = document.getElementById("lblTonoLetraMovil");
+      if (lblTono) lblTono.innerText = `${signo} st`;
+
+      if (!letraActualMovil.titulo && !letraActualMovil.artista && !letraActualMovil.lineas.length) {
+        visor.innerHTML = `<div style="white-space:normal; color:var(--geo-texto-sub); padding:24px 4px; line-height:1.6;">Toca <strong>📂 .TXT</strong> para abrir un archivo, <strong>🌍</strong> para descargar de la Comunidad o <strong>✏️</strong> para escribir o pegar una canción.</div>`;
+        return;
+      }
+
+      const tonoAct = detectarPrimerAcordeBloc(letraActualMovil.lineas) || "0";
+      const tonoOrig = letraActualMovil.tonoOriginal || (tonoAct !== "0" ? transponerAcordeIndividualBloc(tonoAct, -delta) : "0");
+
+      const encabezado = [];
+      if (letraActualMovil.titulo) encabezado.push(letraActualMovil.titulo);
+      if (letraActualMovil.artista) encabezado.push(letraActualMovil.artista);
+      encabezado.push("");
+      encabezado.push(`[Tono Original: ${tonoOrig} | Tono Actual: ${tonoAct} (${signo})]`);
+      encabezado.push("");
+
+      let html = encabezado.map(l => `<div class="linea-bloc-letra">${escaparHtmlBloc(l) || "&nbsp;"}</div>`).join("");
+
+      letraActualMovil.lineas.forEach(linea => {
+        const esAc = esLineaAcordesBloc(linea);
+        if (esAc) {
+          REGEX_ACORDE_BLOC.lastIndex = 0;
+          const esc = escaparHtmlBloc(linea).replace(REGEX_ACORDE_BLOC, m => `<span class="acorde-bloc">${m}</span>`);
+          html += `<div class="linea-bloc-letra linea-es-acorde">${esc || "&nbsp;"}</div>`;
+        } else {
+          html += `<div class="linea-bloc-letra">${escaparHtmlBloc(linea) || "&nbsp;"}</div>`;
+        }
+      });
+
+      visor.innerHTML = html;
+    }
+
+    function transponerLetraMovil(delta) {
+      if (!delta || !letraActualMovil.lineas.length) return;
+      if (!letraActualMovil.tonoOriginal && (letraActualMovil.semitonos || 0) === 0) {
+        letraActualMovil.tonoOriginal = detectarPrimerAcordeBloc(letraActualMovil.lineas);
+      }
+      letraActualMovil.lineas = letraActualMovil.lineas.map(linea => {
+        if (!esLineaAcordesBloc(linea)) return linea;
+        let txt = linea, nuevo = "", lastIdx = 0, match;
+        REGEX_ACORDE_BLOC.lastIndex = 0;
+        while ((match = REGEX_ACORDE_BLOC.exec(txt)) !== null) {
+          const orig = match[0];
+          const transp = transponerAcordeIndividualBloc(orig, delta);
+          const pre = txt.slice(lastIdx, match.index);
+          const post = txt.slice(match.index + orig.length);
+          let ajuste = "";
+          const diff = orig.length - transp.length;
+          if (diff > 0 && /^\s/.test(post)) {
+            ajuste = " ".repeat(diff);
+          } else if (diff < 0) {
+            const espSig = post.match(/^( +)/);
+            if (espSig && espSig[1].length > 1) {
+              const rec = Math.min(-diff, espSig[1].length - 1);
+              txt = txt.slice(0, match.index + orig.length) + post.slice(rec);
+              REGEX_ACORDE_BLOC.lastIndex = match.index + orig.length;
+            }
+          }
+          nuevo += pre + transp + ajuste;
+          lastIdx = match.index + orig.length;
+        }
+        nuevo += txt.slice(lastIdx);
+        return nuevo;
+      });
+      letraActualMovil.semitonos = (letraActualMovil.semitonos || 0) + delta;
+      if (letraActualMovil.semitonos === 0) letraActualMovil.tonoOriginal = "";
+      renderizarVisorLetraBloc();
+    }
+
+    function restaurarTonoLetraMovil() {
+      if (!letraActualMovil.semitonos) return;
+      transponerLetraMovil(-letraActualMovil.semitonos);
+    }
+
+    function convertirCifradoLetraMovil() {
+      if (!letraActualMovil.lineas.length) return;
+      const hayAmericano = letraActualMovil.lineas.some(l => esLineaAcordesBloc(l) && /\b[A-G](?:#|b)?/.test(l));
+      const aLatino = hayAmericano;
+
+      letraActualMovil.lineas = letraActualMovil.lineas.map(linea => {
+        if (!esLineaAcordesBloc(linea)) return linea;
+        REGEX_ACORDE_BLOC.lastIndex = 0;
+        return linea.replace(REGEX_ACORDE_BLOC, match => {
+          return match.replace(/^([A-G]|Do|Re|Mi|Fa|Sol|La|Si)(#|b)?(.*?)(?:\/([A-G]|Do|Re|Mi|Fa|Sol|La|Si)(#|b)?)?$/, (m, r1, a1, medio, r2, a2) => {
+            const s1 = notaASemitonoBloc(r1, a1);
+            if (s1 === -1) return m;
+            let res = semitonoANotaBloc(s1, aLatino, a1 === "b") + (medio || "");
+            if (r2) {
+              const s2 = notaASemitonoBloc(r2, a2);
+              if (s2 !== -1) res += "/" + semitonoANotaBloc(s2, aLatino, a2 === "b");
+            }
+            return res;
+          });
+        });
+      });
+
+      if (letraActualMovil.tonoOriginal) {
+        letraActualMovil.tonoOriginal = letraActualMovil.tonoOriginal.replace(/^([A-G]|Do|Re|Mi|Fa|Sol|La|Si)(#|b)?(.*)$/, (m, r1, a1, resto) => {
+          const s1 = notaASemitonoBloc(r1, a1);
+          return s1 === -1 ? m : semitonoANotaBloc(s1, aLatino, a1 === "b") + (resto || "");
+        });
+      }
+      renderizarVisorLetraBloc();
+      elEstado.innerText = aLatino ? "🔄 Cifrado Latino (Do Re Mi)" : "🔄 Cifrado Americano (C D E)";
+    }
+
+    function alternarSoloLetraMovil() {
+      soloLetraActivoMovil = !soloLetraActivoMovil;
+      const btn = document.getElementById("btnModoSoloLetra");
+      if (btn) btn.innerText = soloLetraActivoMovil ? "🎤 Solo Letra" : "🎸 Con Acordes";
+      renderizarVisorLetraBloc();
+    }
+// ========== FIN BLOQUE M12H1 ==========
+
+// ========== INICIO BLOQUE M12H2A ==========
+    let scrollLetraActivo = false, animScrollLetra = null, tsScrollLetra = 0, acumScrollLetra = 0;
+
+    function cerrarPanelesFlotantesLetras() {
+      ["panelGuardadasLetras", "panelHerramientasLetras"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = "none";
+      });
+    }
+
+    function alternarPanelHerramientasLetras() {
+      const p = document.getElementById("panelHerramientasLetras");
+      if (!p) return;
+      const abierto = (p.style.display === "block");
+      cerrarPanelesFlotantesLetras();
+      if (!abierto) p.style.display = "block";
+    }
+
+    function alternarPantallaCompletaLetras() {
+      const activo = document.body.classList.toggle("letras-fullscreen");
+      const btn = document.getElementById("btnFullscreenLetras");
+      if (btn) btn.innerText = activo ? "✕" : "⛶";
+    }
+
+    function actualizarEtiquetaVelScrollLetra(val) {
+      const factor = ((Number(val) || 5) / 5).toFixed(1);
+      const lbl = document.getElementById("lblVelScrollLetra");
+      if (lbl) lbl.innerText = factor + "x";
+    }
+
+    function alternarAutoScrollLetraMovil() {
+      if (scrollLetraActivo) detenerAutoScrollLetraMovil();
+      else iniciarAutoScrollLetraMovil();
+    }
+
+    function iniciarAutoScrollLetraMovil() {
+      const visor = document.getElementById("visorLetrasBloc");
+      if (!visor || (visor.scrollHeight - visor.clientHeight) <= 5) {
+        elEstado.innerText = "ℹ️ Toda la canción ya cabe en pantalla.";
+        return;
+      }
+      scrollLetraActivo = true;
+      tsScrollLetra = performance.now();
+      acumScrollLetra = 0;
+      const btn = document.getElementById("btnPlayScrollLetra");
+      if (btn) { btn.innerText = "⏸ Pausar"; btn.style.border = "2px solid var(--geo-acento)"; }
+      animScrollLetra = requestAnimationFrame(pasoAutoScrollLetraMovil);
+    }
+
+    function detenerAutoScrollLetraMovil() {
+      scrollLetraActivo = false;
+      if (animScrollLetra) { cancelAnimationFrame(animScrollLetra); animScrollLetra = null; }
+      const btn = document.getElementById("btnPlayScrollLetra");
+      if (btn) { btn.innerText = "📜 Scroll"; btn.style.border = "1px solid var(--geo-borde-btn)"; }
+    }
+
+    function reiniciarScrollLetraMovil() {
+      detenerAutoScrollLetraMovil();
+      cerrarPanelesFlotantesLetras();
+      const visor = document.getElementById("visorLetrasBloc");
+      if (visor) visor.scrollTop = 0;
+    }
+
+    function pasoAutoScrollLetraMovil(ahora) {
+      if (!scrollLetraActivo) return;
+      const dt = (ahora - tsScrollLetra) / 1000;
+      tsScrollLetra = ahora;
+      const visor = document.getElementById("visorLetrasBloc");
+      if (!visor) { detenerAutoScrollLetraMovil(); return; }
+      const maxS = visor.scrollHeight - visor.clientHeight;
+      if (maxS <= 0 || visor.scrollTop >= maxS - 1) {
+        detenerAutoScrollLetraMovil();
+        return;
+      }
+      const val = Number(document.getElementById("sliderVelScrollLetra")?.value || 5);
+      acumScrollLetra += (val * 5.5) * dt;
+      if (acumScrollLetra >= 1) {
+        const mov = Math.floor(acumScrollLetra);
+        visor.scrollTop += mov;
+        acumScrollLetra -= mov;
+      }
+      animScrollLetra = requestAnimationFrame(pasoAutoScrollLetraMovil);
+    }
+
+    document.getElementById("visorLetrasBloc")?.addEventListener("touchstart", () => {
+      if (scrollLetraActivo) detenerAutoScrollLetraMovil();
+    }, { passive: true });
+
+    function parsearTextoCancionParaAtril(nombreArchivo, textoCrudo) {
+      let titulo = "", artista = "", tonoOriginal = "", semitonos = 0, tieneCho = false;
+      const cuerpo = [];
+      const lineas = String(textoCrudo || "").replace(/\r\n/g, "\n").split("\n");
+
+      lineas.forEach(l => {
+        const mTono = l.trim().match(/^\[Tono Original:\s*([^|]+?)\s*\|\s*Tono Actual:\s*.*?\(([+-]?\d+)\)\]$/i);
+        if (mTono) {
+          tonoOriginal = mTono[1].trim() === "0" ? "" : mTono[1].trim();
+          semitonos = parseInt(mTono[2], 10) || 0;
+          return;
+        }
+        const mTit = l.match(/^\{(?:title|t):([^}]+)\}/i);
+        const mSub = l.match(/^\{(?:subtitle|st|artist):([^}]+)\}/i);
+        if (mTit) { titulo = mTit[1].trim(); tieneCho = true; return; }
+        if (mSub) { artista = mSub[1].trim(); tieneCho = true; return; }
+        if (/^\{[^}]+\}$/.test(l.trim())) return;
+
+        if (/\[(?:[A-G]|Do|Re|Mi|Fa|Sol|La|Si)(?:#|b)?[^\]]*\]/.test(l)) {
+          let lAc = "", lLet = "", i = 0;
+          while (i < l.length) {
+            if (l[i] === "[") {
+              const cierre = l.indexOf("]", i);
+              if (cierre !== -1) {
+                const ac = l.slice(i + 1, cierre);
+                while (lAc.length < lLet.length) lAc += " ";
+                lAc += ac + " ";
+                i = cierre + 1;
+                continue;
+              }
+            }
+            lLet += l[i];
+            if (lAc.length < lLet.length) lAc += " ";
+            i++;
+          }
+          if (lAc.trim()) cuerpo.push(lAc.trimEnd());
+          cuerpo.push(lLet);
+        } else {
+          cuerpo.push(l);
+        }
+      });
+
+      if (!tieneCho) {
+        while (cuerpo.length && !cuerpo[0].trim()) cuerpo.shift();
+        if (cuerpo.length && !esLineaAcordesBloc(cuerpo[0])) titulo = cuerpo.shift().trim();
+        if (cuerpo.length && cuerpo[0].trim() && !esLineaAcordesBloc(cuerpo[0])) artista = cuerpo.shift().trim();
+        while (cuerpo.length && !cuerpo[0].trim()) cuerpo.shift();
+      }
+      if (!titulo && nombreArchivo) titulo = nombreArchivo.replace(/\.[^/.]+$/, "");
+      return { titulo, artista, tonoOriginal, semitonos, lineas: cuerpo };
+    }
+
+    function cargarArchivoLetraMovil(inp) {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const parsed = parsearTextoCancionParaAtril(f.name, reader.result || "");
+        letraActualMovil = { id: "file_" + Date.now(), ...parsed };
+        reiniciarScrollLetraMovil();
+        renderizarVisorLetraBloc();
+        if (typeof guardarLetraEnBibliotecaMovil === "function") guardarLetraEnBibliotecaMovil(true);
+        elEstado.innerText = `✅ "${parsed.titulo}" cargada`;
+      };
+      reader.readAsText(f, "UTF-8");
+      inp.value = "";
+    }
+// ========== FIN BLOQUE M12H2A ==========
+
+// ========== INICIO BLOQUE M12H2B ==========
+    const CLAVE_LETRAS_LOCAL_M = "geostudio_letras_guardadas_v1";
+
+    function obtenerLetrasGuardadasMovil() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(CLAVE_LETRAS_LOCAL_M) || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function guardarLetraEnBibliotecaMovil(silencioso = false) {
+      cerrarPanelesFlotantesLetras();
+      if (!letraActualMovil.titulo && !letraActualMovil.lineas.length) {
+        if (!silencioso) elEstado.innerText = "⚠️ No hay canción abierta para guardar.";
+        return;
+      }
+      const tit = (letraActualMovil.titulo || "Sin título").trim();
+      const lista = obtenerLetrasGuardadasMovil();
+      const idx = lista.findIndex(x => (x.titulo || "").toLowerCase() === tit.toLowerCase() && (x.artista || "").toLowerCase() === (letraActualMovil.artista || "").toLowerCase());
+      const item = {
+        id: idx >= 0 ? lista[idx].id : ("let_" + Date.now()),
+        titulo: tit,
+        artista: letraActualMovil.artista || "",
+        tonoOriginal: letraActualMovil.tonoOriginal || "",
+        semitonos: letraActualMovil.semitonos || 0,
+        lineas: letraActualMovil.lineas.slice(),
+        fecha: Date.now()
+      };
+      if (idx >= 0) lista[idx] = item;
+      else lista.unshift(item);
+      try {
+        localStorage.setItem(CLAVE_LETRAS_LOCAL_M, JSON.stringify(lista.slice(0, 60)));
+        if (!silencioso) elEstado.innerText = `💾 "${tit}" guardada en el celular`;
+      } catch (e) {
+        if (!silencioso) elEstado.innerText = "⚠️ Memoria llena en el navegador.";
+      }
+    }
+
+    function alternarPanelGuardadasLetras() {
+      const p = document.getElementById("panelGuardadasLetras");
+      if (!p) return;
+      const abierto = (p.style.display === "block");
+      cerrarPanelesFlotantesLetras();
+      if (abierto) return;
+
+      const lista = obtenerLetrasGuardadasMovil();
+      p.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; padding-bottom:4px; border-bottom:1px solid var(--geo-borde-sutil);">` +
+        `<span style="font-size:14px; font-weight:800; color:var(--geo-acento);">📚 Guardadas Offline (${lista.length})</span>` +
+        `<button type="button" class="btn-mini-m" onclick="cerrarPanelesFlotantesLetras()" style="font-weight:900;">✕</button></div>`;
+
+      if (!lista.length) {
+        p.innerHTML += `<div style="font-size:14px; color:var(--geo-texto-sub); text-align:center; padding:8px;">Aún no tienes canciones guardadas aquí.</div>`;
+        p.style.display = "block";
+        return;
+      }
+
+      lista.forEach((song, i) => {
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex; align-items:center; gap:6px; background:var(--geo-celda); border:1px solid var(--geo-borde-btn); border-radius:7px; padding:6px 8px; margin-bottom:5px;";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.style.cssText = "flex:1; min-width:0; background:transparent; border:none; text-align:left; color:var(--geo-texto); font-size:14px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer;";
+        btn.textContent = `🎤 ${song.titulo}${song.artista ? " - " + song.artista : ""}`;
+        btn.onclick = () => {
+          letraActualMovil = { ...song, lineas: (song.lineas || []).slice() };
+          cerrarPanelesFlotantesLetras();
+          reiniciarScrollLetraMovil();
+          renderizarVisorLetraBloc();
+        };
+        const del = document.createElement("button");
+        del.type = "button"; del.className = "btn-mini-m"; del.textContent = "🗑️";
+        del.onclick = () => {
+          const act = obtenerLetrasGuardadasMovil();
+          act.splice(i, 1);
+          localStorage.setItem(CLAVE_LETRAS_LOCAL_M, JSON.stringify(act));
+          row.remove();
+        };
+        row.appendChild(btn); row.appendChild(del);
+        p.appendChild(row);
+      });
+      p.style.display = "block";
+    }
+
+    function exportarLetraTxtMovil() {
+      cerrarPanelesFlotantesLetras();
+      if (!letraActualMovil.titulo && !letraActualMovil.lineas.length) return;
+      const tit = letraActualMovil.titulo || "Cancion";
+      const delta = letraActualMovil.semitonos || 0;
+      const signo = delta > 0 ? `+${delta}` : `${delta}`;
+      const tonoAct = detectarPrimerAcordeBloc(letraActualMovil.lineas) || "0";
+      const tonoOrig = letraActualMovil.tonoOriginal || (tonoAct !== "0" ? transponerAcordeIndividualBloc(tonoAct, -delta) : "0");
+
+      const out = [tit];
+      if (letraActualMovil.artista) out.push(letraActualMovil.artista);
+      out.push("", `[Tono Original: ${tonoOrig} | Tono Actual: ${tonoAct} (${signo})]`, "", ...letraActualMovil.lineas);
+      const blob = new Blob([out.join("\n")], { type: "text/plain;charset=utf-8" });
+      bajarBlob(blob, `${tit.replace(/[^a-z0-9áéíóúñ\s_-]/gi, "_")}.txt`);
+      elEstado.innerText = "✅ Archivo .txt descargado";
+    }
+
+    function abrirModalEditorLetraMovil() {
+      cerrarPanelesFlotantesLetras();
+      detenerAutoScrollLetraMovil();
+      document.getElementById("inpEditTituloLetraM").value = letraActualMovil.titulo || "";
+      document.getElementById("inpEditArtistaLetraM").value = letraActualMovil.artista || "";
+      document.getElementById("txtAreaEditorLetraM").value = (letraActualMovil.lineas || []).join("\n");
+      document.getElementById("modalEditorLetraMovil").style.display = "flex";
+    }
+
+    function limpiarEditorLetraMovil() {
+      const txt = document.getElementById("txtAreaEditorLetraM");
+      if (txt && txt.value.trim() && !confirm("¿Limpiar la hoja para empezar una canción nueva?")) return;
+      document.getElementById("inpEditTituloLetraM").value = "";
+      document.getElementById("inpEditArtistaLetraM").value = "";
+      if (txt) { txt.value = ""; txt.focus(); }
+    }
+
+    function insertarEnEditorLetraMovil(texto) {
+      const ta = document.getElementById("txtAreaEditorLetraM");
+      if (!ta) return;
+      const ini = ta.selectionStart || 0;
+      const fin = ta.selectionEnd || 0;
+      ta.value = ta.value.slice(0, ini) + texto + ta.value.slice(fin);
+      ta.selectionStart = ta.selectionEnd = ini + texto.length;
+      ta.focus();
+    }
+
+    function insertarSeccionEditorLetraM(etiqueta) {
+      insertarEnEditorLetraMovil(`\n${etiqueta}\n`);
+    }
+
+    async function pegarEnEditorLetraMovil() {
+      try {
+        const clip = await navigator.clipboard.readText();
+        if (clip) insertarEnEditorLetraMovil(clip);
+      } catch (e) {
+        elEstado.innerText = "ℹ️ Mantén presionado en el cuadro y toca 'Pegar'.";
+      }
+    }
+
+    function aplicarEdicionLetraMovil() {
+      const tit = document.getElementById("inpEditTituloLetraM").value.trim();
+      const art = document.getElementById("inpEditArtistaLetraM").value.trim();
+      const raw = document.getElementById("txtAreaEditorLetraM").value.replace(/\r\n/g, "\n");
+      letraActualMovil = {
+        id: letraActualMovil.id || ("edit_" + Date.now()),
+        titulo: tit || "Sin título",
+        artista: art,
+        tonoOriginal: "",
+        semitonos: 0,
+        lineas: raw.split("\n")
+      };
+      cerrarModalTabId("modalEditorLetraMovil");
+      reiniciarScrollLetraMovil();
+      renderizarVisorLetraBloc();
+    }
+// ========== FIN BLOQUE M12H2B ==========
+
+// ========== INICIO BLOQUE M12H3 ==========
+    let dbComunidadMovil = null;
+    let promesaFirebaseMovil = null;
+    let cacheCancionesComunidadM = [];
+    let generosComunidadM = ['Rock', 'Pop', 'Baladas', 'Salsa', 'Merengue', 'Cumbia', 'Nacional / Folklore', 'Metal', 'Acústico / Tab'];
+
+    function asegurarFirebaseComunidadMovil() {
+      if (dbComunidadMovil) return Promise.resolve(dbComunidadMovil);
+      if (promesaFirebaseMovil) return promesaFirebaseMovil;
+
+      promesaFirebaseMovil = new Promise((resolve, reject) => {
+        const s = "\x2f";
+        const host = ["www", "gstatic", "com"].join(".");
+        const base = "https:" + s + s + host + s + "firebasejs" + s + "10.12.2" + s;
+        const archivos = ["firebase-app-compat.js", "firebase-firestore-compat.js"];
+
+        function cargarSig(idx) {
+          if (idx >= archivos.length) {
+            try {
+              const cfg = {
+                apiKey: "AIzaSyAgy5iIvZv85qGyF55dm5nXaKq8gtu2MEg",
+                authDomain: ["geotabs", "firebaseapp", "com"].join("."),
+                projectId: "geotabs",
+                storageBucket: ["geotabs", "firebasestorage", "app"].join("."),
+                messagingSenderId: "31588423920",
+                appId: "1:31588423920:web:bc26c89b8f4d2581b58a35"
+              };
+              if (!firebase.apps.length) firebase.initializeApp(cfg);
+              dbComunidadMovil = firebase.firestore();
+              resolve(dbComunidadMovil);
+            } catch (err) {
+              promesaFirebaseMovil = null;
+              reject(err);
+            }
+            return;
+          }
+          const sc = document.createElement("script");
+          sc.src = base + archivos[idx];
+          sc.onload = () => cargarSig(idx + 1);
+          sc.onerror = (e) => { promesaFirebaseMovil = null; reject(e); };
+          document.head.appendChild(sc);
+        }
+        cargarSig(0);
+      });
+      return promesaFirebaseMovil;
+    }
+
+    async function abrirModalComunidadMovil() {
+      cerrarPanelesFlotantesLetras();
+      detenerAutoScrollLetraMovil();
+      document.getElementById("modalComunidadMovil").style.display = "flex";
+      await cargarCancionesComunidadMovil(cacheCancionesComunidadM.length === 0);
+    }
+
+    async function cargarCancionesComunidadMovil(forzarRed = false) {
+      const est = document.getElementById("estadoComunidadM");
+      const cont = document.getElementById("listaComunidadMovilCont");
+      if (!forzarRed && cacheCancionesComunidadM.length > 0) {
+        poblarFiltrosComunidadMovil();
+        renderizarListaComunidadMovil();
+        return;
+      }
+      if (est) est.innerText = "⏳ Conectando con la Biblioteca de GeoTabs...";
+      if (cont) cont.innerHTML = "";
+      try {
+        const db = await asegurarFirebaseComunidadMovil();
+        try {
+          const docGen = await db.collection("configuracion").doc("generos").get();
+          if (docGen.exists && Array.isArray(docGen.data().lista) && docGen.data().lista.length) {
+            generosComunidadM = docGen.data().lista;
+          }
+        } catch (e) {}
+
+        const snap = await db.collection("canciones").where("estado", "==", "aprobada").get();
+        cacheCancionesComunidadM = [];
+        snap.forEach(d => cacheCancionesComunidadM.push({ id: d.id, ...d.data() }));
+        if (est) est.innerText = `${cacheCancionesComunidadM.length} canciones disponibles en la nube`;
+        poblarFiltrosComunidadMovil();
+        renderizarListaComunidadMovil();
+      } catch (e) {
+        if (est) est.innerText = "❌ Sin conexión a internet o error al cargar.";
+      }
+    }
+
+    function poblarFiltrosComunidadMovil() {
+      const selGen = document.getElementById("selGeneroComunidadM");
+      if (!selGen) return;
+      const genPrev = selGen.value || "Todos";
+      const setGen = new Set(generosComunidadM);
+      cacheCancionesComunidadM.forEach(c => { if (c.genero) setGen.add(c.genero.trim()); });
+
+      selGen.innerHTML = `<option value="Todos">📚 Todos los géneros</option>`;
+      Array.from(setGen).sort().forEach(g => {
+        const o = document.createElement("option");
+        o.value = g;
+        o.textContent = `📁 ${g}`;
+        selGen.appendChild(o);
+      });
+      if (Array.from(selGen.options).some(o => o.value === genPrev)) selGen.value = genPrev;
+      actualizarSelectArtistasComunidadM();
+    }
+
+    function alCambiarGeneroComunidadM() {
+      actualizarSelectArtistasComunidadM();
+      renderizarListaComunidadMovil();
+    }
+
+    function actualizarSelectArtistasComunidadM() {
+      const selGen = document.getElementById("selGeneroComunidadM");
+      const selArt = document.getElementById("selArtistaComunidadM");
+      if (!selArt) return;
+      const genAct = selGen ? selGen.value : "Todos";
+      const setArt = new Set();
+      cacheCancionesComunidadM.forEach(c => {
+        if (genAct !== "Todos" && (c.genero || "General").trim() !== genAct) return;
+        if (c.artista && c.artista.trim()) setArt.add(c.artista.trim());
+      });
+      selArt.innerHTML = `<option value="">🎤 Todos los artistas</option>`;
+      Array.from(setArt).sort().forEach(a => {
+        const o = document.createElement("option");
+        o.value = a;
+        o.textContent = `🎤 ${a}`;
+        selArt.appendChild(o);
+      });
+    }
+
+    function convertirHtmlComunidadALineasBloc(htmlStr) {
+      const temp = document.createElement("div");
+      temp.innerHTML = String(htmlStr || "");
+      const lineas = [];
+      temp.childNodes.forEach(nodo => {
+        if (nodo.nodeType === 1 && nodo.classList && nodo.classList.contains("tab-wrapper")) {
+          const ed = nodo.querySelector(".tab-editor");
+          if (ed) lineas.push(...(ed.textContent || "").replace(/\r\n/g, "\n").split("\n"));
+        } else if (nodo.nodeType === 1 && nodo.classList && nodo.classList.contains("bloque-2-columnas")) {
+          nodo.childNodes.forEach(sub => {
+            lineas.push((sub.textContent || "").replace(/\u200B/g, ""));
+          });
+        } else {
+          lineas.push((nodo.textContent || "").replace(/\u200B/g, ""));
+        }
+      });
+      return lineas.length ? lineas : (temp.innerText || "").replace(/\r\n/g, "\n").split("\n");
+    }
+
+    function abrirCancionComunidadEnAtrilM(song) {
+      const lineas = convertirHtmlComunidadALineasBloc(song.contenido || "");
+      letraActualMovil = {
+        id: song.id || ("com_" + Date.now()),
+        titulo: song.titulo || "Sin título",
+        artista: song.artista || "",
+        tonoOriginal: song.tonoOriginal || "",
+        semitonos: song.semitonos || 0,
+        lineas
+      };
+      cerrarModalTabId("modalComunidadMovil");
+      reiniciarScrollLetraMovil();
+      renderizarVisorLetraBloc();
+      guardarLetraEnBibliotecaMovil(true);
+      elEstado.innerText = `✅ "${letraActualMovil.titulo}" descargada y guardada`;
+    }
+
+    function renderizarListaComunidadMovil() {
+      const cont = document.getElementById("listaComunidadMovilCont");
+      if (!cont) return;
+      const gen = document.getElementById("selGeneroComunidadM")?.value || "Todos";
+      const art = document.getElementById("selArtistaComunidadM")?.value || "";
+      const busq = normalizarTextoBusqueda(document.getElementById("inpBuscarComunidadM")?.value || "").trim();
+
+      const filtradas = cacheCancionesComunidadM.filter(c => {
+        const gSong = (c.genero || "General").trim();
+        const aSong = (c.artista || "Sin artista").trim();
+        if (gen !== "Todos" && gSong !== gen) return false;
+        if (art && aSong !== art) return false;
+        if (!busq) return true;
+        return normalizarTextoBusqueda(`${c.titulo || ""} ${aSong} ${gSong} ${c.autorAporte || ""}`).includes(busq);
+      });
+
+      cont.innerHTML = "";
+      if (!filtradas.length) {
+        cont.innerHTML = `<div style="text-align:center; color:var(--geo-texto-sub); font-size:14px; padding:20px;">No hay canciones con ese filtro.</div>`;
+        return;
+      }
+
+      filtradas.forEach(song => {
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--geo-celda); border:1px solid var(--geo-borde-btn); border-radius:9px; padding:8px 10px;";
+
+        const info = document.createElement("div");
+        info.style.cssText = "flex:1; min-width:0; cursor:pointer;";
+        info.onclick = () => abrirCancionComunidadEnAtrilM(song);
+
+        const corona = song.esOficial ? "👑 " : "";
+        const tit = document.createElement("div");
+        tit.style.cssText = "font-size:14px; font-weight:800; color:var(--geo-texto); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;";
+        tit.textContent = `${corona}${song.titulo || "Sin título"}`;
+
+        const meta = document.createElement("div");
+        meta.style.cssText = "font-size:14px; color:var(--geo-texto-sub); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:2px;";
+        meta.textContent = `${song.artista || "Sin artista"} · 📁 ${song.genero || "General"}`;
+        info.appendChild(tit);
+        info.appendChild(meta);
+
+        const btnAbrir = document.createElement("button");
+        btnAbrir.type = "button";
+        btnAbrir.className = "btn-mini-m";
+        btnAbrir.style.cssText = "border-color:var(--geo-acento); font-weight:800; flex-shrink:0;";
+        btnAbrir.textContent = "📖 Abrir";
+        btnAbrir.onclick = () => abrirCancionComunidadEnAtrilM(song);
+
+        row.appendChild(info);
+        row.appendChild(btnAbrir);
+        cont.appendChild(row);
+      });
+    }
+// ========== FIN BLOQUE M12H3 ==========
   </script>
 </body>
 </html>
