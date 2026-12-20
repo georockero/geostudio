@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.20.V65";
+    window.APP_BUILD_ID = "2026.12.20.V66";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -782,7 +782,7 @@
       color: var(--geo-texto);
       padding: clamp(10px, 3vw, 16px) clamp(12px, 3.2vw, 18px) clamp(64px, 16vw, 80px) clamp(12px, 3.2vw, 18px);
       font-family: 'Consolas', 'Courier New', monospace;
-      font-size: var(--geo-fs-letras, 16px);
+      font-size: var(--geo-fs-letras, 14px);
       line-height: 1.55;
       text-align: left;
       white-space: pre;
@@ -816,7 +816,7 @@
       color: var(--geo-texto);
       padding: 8px 12px 12px 12px;
       font-family: 'Consolas', 'Courier New', monospace;
-      font-size: 15px;
+      font-size: 14px;
       line-height: 1.55;
       overflow: hidden;
     }
@@ -827,7 +827,7 @@
       border-bottom: 1px dashed var(--geo-borde-sutil);
       color: var(--geo-texto);
       font-family: 'Consolas', 'Courier New', monospace;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       padding: 2px 0;
       outline: none;
@@ -848,13 +848,20 @@
       border: none;
       color: var(--geo-texto);
       font-family: 'Consolas', 'Courier New', monospace;
-      font-size: 15px;
+      font-size: 14px;
       line-height: 1.55;
       white-space: pre;
       overflow: auto;
       resize: none;
       outline: none;
       padding: 0;
+    }
+    body.modo-diseno-activo .btn-m,
+    body.modo-diseno-activo .btn-mini-m,
+    body.modo-diseno-activo .btn-modo-fila,
+    body.modo-diseno-activo .btn-modo-cab {
+      outline: 1.5px dashed var(--geo-acento);
+      outline-offset: -2px;
     }
 /* ========== FIN BLOQUE M2B4 ========== */
   </style>
@@ -1033,11 +1040,10 @@
   </div>
 <!-- ========== FIN BLOQUE M4A ========== -->
 
-<!-- ========== INICIO BLOQUE M4B ========== -->
-  <!-- MODAL PROPIO PARA CREAR NUEVA LISTA -->
+<!-- ========== INICIO BLOQUE M4B1 ========== -->
   <div id="modalNuevaLista" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.82); z-index:980; align-items:center; justify-content:center; padding:14px;">
     <div style="background:var(--geo-card); border:1px solid var(--geo-borde-card); border-radius:14px; width:100%; max-width:380px; padding:14px;">
-      <div style="font-size:14px; font-weight:800; color:var(--geo-acento); text-shadow:var(--geo-acento-sombra, none); margin-bottom:8px;">📁 Nueva Lista de Reproducción</div>
+      <div style="font-size:14px; font-weight:800; color:var(--geo-acento); margin-bottom:8px;">📁 Nueva Lista de Reproducción</div>
       <input type="text" id="inputNombreNuevaLista" class="input-m" maxlength="32" placeholder="Ej. Rock, Baladas, Ensayo..." autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmarNuevaListaModal();}" style="margin-bottom:12px;" />
       <div class="grid-2-m">
         <button type="button" class="btn-m" onclick="cerrarModalNuevaLista()">Cancelar</button>
@@ -1046,10 +1052,9 @@
     </div>
   </div>
 
-  <!-- MODAL SELECTOR DE SUBCARPETAS -->
   <div id="modalSubcarpetas" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.82); z-index:950; align-items:center; justify-content:center; padding:14px;">
     <div style="background:var(--geo-card); border:1px solid var(--geo-borde-card); border-radius:14px; width:100%; max-width:420px; max-height:80vh; display:flex; flex-direction:column; padding:14px;">
-      <div style="font-size:14px; font-weight:800; color:var(--geo-acento); text-shadow:var(--geo-acento-sombra, none); margin-bottom:6px;">📁 Elegir Subcarpetas a Incluir</div>
+      <div style="font-size:14px; font-weight:800; color:var(--geo-acento); margin-bottom:6px;">📁 Elegir Subcarpetas a Incluir</div>
       <div style="font-size:14px; color:var(--geo-texto); margin-bottom:10px;">Marca las carpetas que deseas agregar a tu lista:</div>
       <div id="listaCheckSubcarpetas" style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:6px; margin-bottom:12px;"></div>
       <div class="grid-2-m">
@@ -1059,10 +1064,9 @@
     </div>
   </div>
 
-  <!-- MODAL CONFIRMACIÓN SALIR (BOTÓN ATRÁS) -->
   <div id="modalConfirmarSalida" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.84); z-index:990; align-items:center; justify-content:center; padding:14px;">
     <div style="background:var(--geo-card); border:1px solid var(--geo-borde-card); border-radius:14px; width:100%; max-width:340px; padding:16px; text-align:center;">
-      <div style="font-size:14px; font-weight:800; color:var(--geo-acento); text-shadow:var(--geo-acento-sombra, none); margin-bottom:6px;">⚠️ ¿Deseas salir del reproductor?</div>
+      <div style="font-size:14px; font-weight:800; color:var(--geo-acento); margin-bottom:6px;">⚠️ ¿Deseas salir del reproductor?</div>
       <div style="font-size:14px; color:var(--geo-texto); margin-bottom:14px;">Si sales ahora se detendrá la reproducción actual.</div>
       <div class="grid-2-m">
         <button type="button" class="btn-m" onclick="cancelarSalidaApp()">Cancelar</button>
@@ -1070,13 +1074,14 @@
       </div>
     </div>
   </div>
+<!-- ========== FIN BLOQUE M4B1 ========== -->
 
-  <!-- MODAL MENÚ 3 RAYITAS: TEMAS DÍA/NOCHE, CUADRITOS CON CÓDIGO Y TEMAS GUARDADOS -->
+<!-- ========== INICIO BLOQUE M4B2 ========== -->
   <div id="modalAjustesSkin" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.84); z-index:985; align-items:center; justify-content:center; padding:10px;">
     <div style="background:var(--geo-card); border:1px solid var(--geo-borde-card); border-radius:14px; width:100%; max-width:420px; max-height:90vh; overflow-y:auto; padding:12px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span style="font-size:14px; font-weight:800; color:var(--geo-acento); text-shadow:var(--geo-acento-sombra, none);">🎨 Personalizar Tema y Ajustes</span>
-        <button type="button" class="btn-mini-m" onclick="cerrarModalAjustesSkin()">✕</button>
+        <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">🎨 Personalizar Tema y Ajustes</span>
+        <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarModalAjustesSkin()">✕</button>
       </div>
 
       <div class="grid-2-m" style="margin-bottom:8px;">
@@ -1084,7 +1089,7 @@
         <button type="button" id="btnModoDiaBase" class="btn-m" style="min-height:36px;" onclick="aplicarBaseDiaNoche('dia')">☀️ Base Día</button>
       </div>
 
-      <div style="font-size:14px; color:var(--geo-texto); margin-bottom:4px; font-weight:400;">1. Toca qué parte quieres pintar:</div>
+      <div style="font-size:14px; color:var(--geo-texto); margin-bottom:4px;">1. Toca qué parte quieres pintar:</div>
       <div id="gridObjetivosTema" style="display:grid; grid-template-columns:repeat(2, 1fr); gap:5px; margin-bottom:8px;"></div>
 
       <div id="contenedorPaletasFijasSkin" style="background:var(--geo-bg); border:1px solid var(--geo-borde-sutil); border-radius:9px; padding:8px; margin-bottom:8px;"></div>
@@ -1094,13 +1099,12 @@
         <button type="button" class="btn-m" style="min-height:38px;" onclick="abrirCajaGuardarTemaNombre()">💾 Guardar Tema</button>
       </div>
 
-      <!-- CAJA COMPACTA PARA ESCRIBIR EL NOMBRE DEL TEMA Y CONTRAERSE AUTOMÁTICAMENTE -->
       <div id="cajaGuardarTemaNombre" style="display:none; background:var(--geo-bg); border:1px solid var(--geo-acento); border-radius:9px; padding:8px; margin-bottom:8px;">
         <div style="font-size:14px; color:var(--geo-texto); margin-bottom:5px;">Nombre del tema:</div>
         <div style="display:flex; gap:5px;">
           <input type="text" id="inputNombreTemaGuardar" class="input-m" maxlength="32" placeholder="Ej. Tema Amarillo..." autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmarGuardarTemaNombre();}" style="flex:1;" />
-          <button type="button" class="btn-m" style="min-width:44px; padding:0 10px;" onclick="confirmarGuardarTemaNombre()" title="Confirmar">✅</button>
-          <button type="button" class="btn-mini-m" onclick="cerrarCajaGuardarTemaNombre()" title="Cancelar">✕</button>
+          <button type="button" class="btn-m btn-ico-real" onclick="confirmarGuardarTemaNombre()" title="Confirmar">✅</button>
+          <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarCajaGuardarTemaNombre()" title="Cancelar">✕</button>
         </div>
       </div>
 
@@ -1109,7 +1113,7 @@
         <div id="contenedorListaTemasGuardados" style="display:flex; flex-direction:column; gap:5px; max-height:22vh; overflow-y:auto;"></div>
       </div>
 
-      <div class="grid-2-m">
+      <div class="grid-2-m" style="margin-bottom:8px;">
         <div>
           <div style="font-size:14px; color:var(--geo-texto); margin-bottom:2px;">Letra de listas:</div>
           <select id="selectTamanoLetraSkin" class="select-m" style="padding:7px;" onchange="cambiarTamanoLetraSkin(this.value)">
@@ -1125,9 +1129,37 @@
           </select>
         </div>
       </div>
+
+      <button type="button" class="btn-m" style="width:100%; min-height:38px; border-color:var(--geo-acento);" onclick="abrirPanelModoDisenoVisual()">📐 Modo Diseño (Reubicar Botones)</button>
     </div>
   </div>
-<!-- ========== FIN BLOQUE M4B ========== -->
+
+  <div id="panelModoDisenoVisual" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:992; align-items:center; justify-content:center; padding:8px;">
+    <div style="background:var(--geo-card); border:1.5px solid var(--geo-acento); border-radius:13px; width:100%; max-width:440px; max-height:90vh; display:flex; flex-direction:column; padding:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+        <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">📐 Modo Diseño de Botones</span>
+        <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarPanelModoDisenoVisual()">✕</button>
+      </div>
+      <div style="display:flex; gap:5px; margin-bottom:6px;">
+        <select id="selSeccionDisenoVisual" class="select-m" style="flex:1; padding:5px;" onchange="cambiarSeccionDisenoVisual(this.value)">
+          <option value="reproductor">🎧 Reproductor Superior</option>
+          <option value="musica">🎵 Pestaña Música</option>
+          <option value="ensayo">🎸 Pestaña Ensayo</option>
+          <option value="letras" selected>🎤 Pestaña Letras</option>
+          <option value="tabs">🎼 Pestaña Tablaturas</option>
+          <option value="radio">📻 Pestaña Radio FM</option>
+        </select>
+        <button type="button" class="btn-mini-m" onclick="agregarFilaDisenoVisual()">+ Fila</button>
+        <button type="button" class="btn-mini-m" onclick="resetearDisenoVisualSeccion()">↺</button>
+      </div>
+      <div id="contenedorFilasDisenoVisual" style="flex:1; min-height:120px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; margin-bottom:8px;"></div>
+      <div class="grid-2-m">
+        <button type="button" class="btn-m" style="min-height:38px;" onclick="copiarPlanoDisenoAlPortapapeles()">📋 Copiar Plano</button>
+        <button type="button" class="btn-m" style="min-height:38px; border-color:var(--geo-acento);" onclick="exportarPlanoDisenoJson()">⬇️ Plano .json</button>
+      </div>
+    </div>
+  </div>
+<!-- ========== FIN BLOQUE M4B2 ========== -->
 
 <!-- ========== INICIO BLOQUE M4C ========== -->
   <!-- PESTAÑA 2: ENSAYO (METRÓNOMO, CUENTA REGRESIVA, SALIDA, TONO Y VELOCIDAD) -->
@@ -1831,7 +1863,7 @@
           <button type="button" class="btn-mini-m" onclick="alternarPanelHerramientasLetras()" title="Ajustes y Herramientas">🛠️</button>
         </div>
 
-        <!-- FILA 2: TONO (-1 | 0 st | +1) + SCROLL + TAMAÑO LETRA (A- | 16px | A+) -->
+        <!-- FILA 2: TONO (-1 | 0 st | +1) + SCROLL + TAMAÑO LETRA (A- | 14px | A+) -->
         <div class="letras-fila-2-bar">
           <div class="grupo-triple-fijo">
             <button type="button" class="btn-mini-m btn-paso-2c" onclick="transponerLetraMovil(-1)" title="Bajar 1 semitono">-1</button>
@@ -1843,7 +1875,7 @@
 
           <div class="grupo-triple-fijo">
             <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarTamanoLetraBloc(-1)" title="Reducir letra">A−</button>
-            <button type="button" id="btnTamanoLetraBlocVal" class="btn-mini-m btn-centro-4c" onclick="restaurarTamanoLetraBloc()" title="Resetear tamaño 16px" style="font-weight:800;">16px</button>
+            <button type="button" id="btnTamanoLetraBlocVal" class="btn-mini-m btn-centro-4c" onclick="restaurarTamanoLetraBloc()" title="Resetear tamaño 14px" style="font-weight:800;">14px</button>
             <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarTamanoLetraBloc(1)" title="Aumentar letra">A+</button>
           </div>
         </div>
@@ -1881,24 +1913,14 @@
       </div>
     </div>
 
-    <!-- HOJA EDITABLE DIRECTA EN EL MISMO ATRIL (SOLO AL TOCAR 📄 NUEVO O ✏️ EDITAR) -->
+    <!-- HOJA EDITABLE DIRECTA EN EL MISMO ATRIL (SIN BARRA DE ETIQUETAS) -->
     <div class="hoja-letras-edit-directa" id="hojaLetrasEditDirecta">
-      <div style="display:flex; gap:4px; overflow-x:auto; padding-bottom:5px; margin-bottom:5px; flex-shrink:0;">
-        <button type="button" class="btn-mini-m" onclick="pegarEnEditorLetraMovil()" style="white-space:nowrap;">📋 Pegar</button>
-        <button type="button" class="btn-mini-m" onclick="insertarEnEditorLetraMovil('    ')" style="white-space:nowrap;">+4 Esp</button>
-        <button type="button" class="btn-mini-m" onclick="insertarSeccionEditorLetraM('[Intro]')">[Intro]</button>
-        <button type="button" class="btn-mini-m" onclick="insertarSeccionEditorLetraM('[Verso]')">[Verso]</button>
-        <button type="button" class="btn-mini-m" onclick="insertarSeccionEditorLetraM('[Pre-Coro]')">[Pre-Coro]</button>
-        <button type="button" class="btn-mini-m" onclick="insertarSeccionEditorLetraM('[Coro]')">[Coro]</button>
-        <button type="button" class="btn-mini-m" onclick="insertarSeccionEditorLetraM('[Puente]')">[Puente]</button>
-        <button type="button" class="btn-mini-m" onclick="insertarSeccionEditorLetraM('[Solo]')">[Solo]</button>
-      </div>
       <input type="text" id="inpEditTituloLetraM" class="inp-linea-hoja-directa" placeholder="Nombre de la canción..." autocomplete="off" />
       <input type="text" id="inpEditArtistaLetraM" class="inp-linea-hoja-directa" placeholder="Nombre del artista o banda..." autocomplete="off" />
       <div style="height:1.55em;"></div>
       <div id="lblTonoAutoHojaEdit" class="linea-tono-bloqueada-hoja">[Tono Original: 0 | Tono Actual: 0 (0)]</div>
       <div style="height:1.55em;"></div>
-      <textarea id="txtAreaEditorLetraM" class="textarea-hoja-directa" placeholder="[Verso]&#10;G                  Em&#10;Escribe o pega aquí la letra y los acordes encima..." spellcheck="false" oninput="actualizarTonoAutomaticoHojaDirecta()"></textarea>
+      <textarea id="txtAreaEditorLetraM" class="textarea-hoja-directa" placeholder="Escribe o pega aquí la letra de la canción con los acordes encima..." spellcheck="false" oninput="actualizarTonoAutomaticoHojaDirecta()"></textarea>
     </div>
 
     <div class="flotante-tab-bar" id="flotanteLetrasBar">
@@ -8231,7 +8253,7 @@
     let tabTieneCambiosSinExportar = false;
     let tabRutaNativaApk = "";
     let modoEdicionHojaLetraActivo = false;
-    let tamanoLetraBlocPx = Number(localStorage.getItem("geostudio_fs_letras_v1") || 16);
+    let tamanoLetraBlocPx = Number(localStorage.getItem("geostudio_fs_letras_v2") || 14);
 
     function esEntornoApkConFilesystem() {
       return Boolean(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem);
@@ -8255,10 +8277,10 @@
 
     function establecerTamanoLetraBloc(nuevoPx) {
       if (modoEdicionHojaLetraActivo) return;
-      const clamped = Math.max(12, Math.min(32, Math.round(Number(nuevoPx) || 16)));
+      const clamped = Math.max(12, Math.min(32, Math.round(Number(nuevoPx) || 14)));
       if (clamped === tamanoLetraBlocPx) return;
       tamanoLetraBlocPx = clamped;
-      try { localStorage.setItem("geostudio_fs_letras_v1", String(tamanoLetraBlocPx)); } catch (e) {}
+      try { localStorage.setItem("geostudio_fs_letras_v2", String(tamanoLetraBlocPx)); } catch (e) {}
       aplicarTamanoLetraBlocUI();
     }
 
@@ -8269,7 +8291,7 @@
 
     function restaurarTamanoLetraBloc() {
       if (modoEdicionHojaLetraActivo) return;
-      establecerTamanoLetraBloc(16);
+      establecerTamanoLetraBloc(14);
     }
 
     function esLineaAcordesBloc(texto) {
@@ -8325,7 +8347,6 @@
       return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 // ========== FIN BLOQUE M12H1A ==========
-
 
 // ========== INICIO BLOQUE M12H1B ==========
     function renderizarVisorLetraBloc() {
@@ -8535,7 +8556,7 @@
     (function vincularGestosVisorLetras() {
       const visor = document.getElementById("visorLetrasBloc");
       if (!visor) return;
-      let distPinchIni = 0, fsPinchIni = 16;
+      let distPinchIni = 0, fsPinchIni = 14;
 
       visor.addEventListener("touchstart", (e) => {
         if (scrollLetraActivo) detenerAutoScrollLetraMovil();
@@ -8866,30 +8887,6 @@
       if (modoEdicionHojaLetraActivo) aplicarEdicionLetraMovil();
       else activarModoEdicionHojaLetra(false);
     }
-
-    function insertarEnEditorLetraMovil(texto) {
-      const ta = document.getElementById("txtAreaEditorLetraM");
-      if (!ta) return;
-      const ini = ta.selectionStart || 0;
-      const fin = ta.selectionEnd || 0;
-      ta.value = ta.value.slice(0, ini) + texto + ta.value.slice(fin);
-      ta.selectionStart = ta.selectionEnd = ini + texto.length;
-      ta.focus();
-      actualizarTonoAutomaticoHojaDirecta();
-    }
-
-    function insertarSeccionEditorLetraM(etiqueta) {
-      insertarEnEditorLetraMovil(`\n${etiqueta}\n`);
-    }
-
-    async function pegarEnEditorLetraMovil() {
-      try {
-        const clip = await navigator.clipboard.readText();
-        if (clip) insertarEnEditorLetraMovil(clip);
-      } catch (e) {
-        elEstado.innerText = "ℹ️ Mantén presionado en la hoja y toca 'Pegar'.";
-      }
-    }
 // ========== FIN BLOQUE M12H2B2 ==========
 
 // ========== INICIO BLOQUE M12H3A ==========
@@ -9188,6 +9185,203 @@
       }
     }
 // ========== FIN BLOQUE M12H3B ==========
+
+// ========== INICIO BLOQUE DISENO-01A ==========
+    const PLANO_DISENO_DEFECTO = {
+      reproductor: [
+        { nombre: "Cabecera Bucle", botones: ["btnPuntoA (Inicio A)", "btnPuntoB (Fin B)", "btnLimpiarBucle (Borrar Bucle)"] },
+        { nombre: "Fila Principal", botones: ["btnRepetir (Repetir)", "btnAntCancion (Anterior)", "btnToggleMix (Play/Pausa)", "btnStopMix (Stop)", "btnSigCancion (Siguiente)", "btnAleatorio (Aleatorio)"] }
+      ],
+      musica: [
+        { nombre: "Fila Buscador", botones: ["inputBuscarCancion (Buscar)", "btnOrdenRecientes (Recientes 🕒)", "btnOrdenCarpeta (Carpetas 📁)"] },
+        { nombre: "Fila Listas", botones: ["btnAbrirSelectorListas (Selector Lista)", "Nueva Lista (+)", "Borrar Lista (🗑️)"] },
+        { nombre: "Menu Mis Listas", botones: ["Sincronizar (🔄)", "Exportar .json (⬇️)", "Importar .json (⬆️)"] },
+        { nombre: "Fila Carga Inferior", botones: ["btnOffline (Abrir Pistas 📂)", "btnCarpetaOffline (Abrir Carpeta 📁)"] }
+      ],
+      ensayo: [
+        { nombre: "Fila Metronomo", botones: ["btnMetronomo (Metro ON/OFF)", "btnTapTempo (TAP TEMPO)"] },
+        { nombre: "Fila Tono y Vel", botones: ["Tono (-1 | 0 st | +1)", "Velocidad (-5% | 100% | +5%)"] },
+        { nombre: "Fila Exportar", botones: ["btnDescargarOffline (Exportar MP3 ⬇️)"] }
+      ],
+      letras: [
+        { nombre: "Fila 1 Superior", botones: ["Nuevo (📄)", "Abrir (📂)", "Guardar APK (💾)", "Comunidad (🌍)", "Editar/Listo (✏️)", "Ajustes (🛠️)"] },
+        { nombre: "Fila 2 Superior", botones: ["Tono (-1 | 0 st | +1)", "btnPlayScrollLetra (Scroll 📜)", "Tamano Letra (A- | 14px | A+)"] },
+        { nombre: "Menu Ajustes 🛠️", botones: ["btnModoSoloLetra (Acordes/Solo Letra)", "Cifrado (C ↔ Do)", "Vel. Scroll (- | 1.0x | +)", "Inicio (⏮)", "Exportar .txt (⬇️)"] }
+      ],
+      tabs: [
+        { nombre: "Fila 1 Superior", botones: ["Nueva Tab (📄)", "Abrir GP/MID (📂)", "Guardar APK (💾)", "Recientes (🕒)", "BPM (-5 | 120 BPM | +5)", "Herramientas (🛠️)"] },
+        { nombre: "Fila 2 Superior", botones: ["btnPlayTab (Play ▶)", "btnStopTab (Stop ⏹️)", "btnContadorCompasVivo (Compas)", "Bucle (🔁 Ini - Fin)"] },
+        { nombre: "Fila 3 Pista", botones: ["btnDesplegablePistasTab (Selector Pista)"] },
+        { nombre: "Menu Herramientas 🛠️", botones: ["Mostrar Partitura", "Ajustes Hoja (⚙️)", "Noche (🌙)", "Mastil (🎸)", "Tono (-1 | 0 st | +1)", "Count-In (⏳)", "Metro (🥁)", "Expr (🎸)", "Dinamica (🎚️)", "Afinacion (🎛️)", "Editar (✏️)", "Speed (🚀)", "Compases (🔢)", "Exportar (⬇️)", "Marcador (🏷️)", "Sync BT (-5 | 0 ms | +5)"] }
+      ],
+      radio: [
+        { nombre: "Cabecera Emisoras", botones: ["Importar .m3u (⬆️)", "Exportar .m3u (⬇️)", "Limpiar Todo (🗑️)"] },
+        { nombre: "Fila Agregar", botones: ["inputNombreRadio", "inputCategoriaRadio", "inputUrlRadio", "Agregar (➕)"] }
+      ]
+    };
+
+    let planoDisenoActual = (() => {
+      try {
+        const raw = localStorage.getItem("geostudio_plano_diseno_v1");
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(PLANO_DISENO_DEFECTO));
+    })();
+    let seccionDisenoActiva = "letras";
+
+    function guardarPlanoDisenoLocal() {
+      try { localStorage.setItem("geostudio_plano_diseno_v1", JSON.stringify(planoDisenoActual)); } catch (e) {}
+    }
+
+    function abrirPanelModoDisenoVisual() {
+      cerrarModalAjustesSkin();
+      document.body.classList.add("modo-diseno-activo");
+      const p = document.getElementById("panelModoDisenoVisual");
+      if (p) p.style.display = "flex";
+      renderizarEditorDisenoVisual();
+    }
+
+    function cerrarPanelModoDisenoVisual() {
+      document.body.classList.remove("modo-diseno-activo");
+      const p = document.getElementById("panelModoDisenoVisual");
+      if (p) p.style.display = "none";
+    }
+
+    function cambiarSeccionDisenoVisual(sec) {
+      seccionDisenoActiva = sec || "letras";
+      renderizarEditorDisenoVisual();
+    }
+// ========== FIN BLOQUE DISENO-01A ==========
+
+// ========== INICIO BLOQUE DISENO-01B ==========
+    function moverBotonEnPlanoDiseno(filaIdx, btnIdx, dir) {
+      const filas = planoDisenoActual[seccionDisenoActiva];
+      if (!filas || !filas[filaIdx]) return;
+      const lista = filas[filaIdx].botones;
+      if (dir === "izq" && btnIdx > 0) {
+        [lista[btnIdx - 1], lista[btnIdx]] = [lista[btnIdx], lista[btnIdx - 1]];
+      } else if (dir === "der" && btnIdx < lista.length - 1) {
+        [lista[btnIdx + 1], lista[btnIdx]] = [lista[btnIdx], lista[btnIdx + 1]];
+      } else if (dir === "arr" && filaIdx > 0) {
+        const [item] = lista.splice(btnIdx, 1);
+        filas[filaIdx - 1].botones.push(item);
+      } else if (dir === "aba" && filaIdx < filas.length - 1) {
+        const [item] = lista.splice(btnIdx, 1);
+        filas[filaIdx + 1].botones.unshift(item);
+      }
+      guardarPlanoDisenoLocal();
+      renderizarEditorDisenoVisual();
+    }
+
+    function agregarFilaDisenoVisual() {
+      const filas = planoDisenoActual[seccionDisenoActiva];
+      if (!filas) return;
+      filas.push({ nombre: `Nueva Fila ${filas.length + 1}`, botones: [] });
+      guardarPlanoDisenoLocal();
+      renderizarEditorDisenoVisual();
+    }
+
+    function eliminarFilaVaciaDiseno(filaIdx) {
+      const filas = planoDisenoActual[seccionDisenoActiva];
+      if (!filas || !filas[filaIdx] || filas[filaIdx].botones.length > 0) return;
+      filas.splice(filaIdx, 1);
+      guardarPlanoDisenoLocal();
+      renderizarEditorDisenoVisual();
+    }
+
+    function resetearDisenoVisualSeccion() {
+      planoDisenoActual[seccionDisenoActiva] = JSON.parse(JSON.stringify(PLANO_DISENO_DEFECTO[seccionDisenoActiva] || []));
+      guardarPlanoDisenoLocal();
+      renderizarEditorDisenoVisual();
+    }
+
+    function renderizarEditorDisenoVisual() {
+      const cont = document.getElementById("contenedorFilasDisenoVisual");
+      if (!cont) return;
+      const filas = planoDisenoActual[seccionDisenoActiva] || [];
+      cont.innerHTML = "";
+
+      filas.forEach((f, fIdx) => {
+        const box = document.createElement("div");
+        box.style.cssText = "background:var(--geo-bg); border:1px solid var(--geo-borde-btn); border-radius:9px; padding:7px;";
+
+        const head = document.createElement("div");
+        head.style.cssText = "display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; font-size:13px; font-weight:800; color:var(--geo-acento);";
+        head.innerHTML = `<span>${f.nombre} (${f.botones.length})</span>`;
+        if (f.botones.length === 0) {
+          const btnDelF = document.createElement("button");
+          btnDelF.type = "button";
+          btnDelF.className = "btn-mini-m";
+          btnDelF.textContent = "🗑️";
+          btnDelF.onclick = () => eliminarFilaVaciaDiseno(fIdx);
+          head.appendChild(btnDelF);
+        }
+        box.appendChild(head);
+
+        if (!f.botones.length) {
+          const vac = document.createElement("div");
+          vac.style.cssText = "font-size:12px; color:var(--geo-texto-sub); text-align:center; padding:6px;";
+          vac.textContent = "Fila vacía (usa ⬆️ o ⬇️ en otro botón para moverlo aquí)";
+          box.appendChild(vac);
+        }
+
+        f.botones.forEach((bNom, bIdx) => {
+          const row = document.createElement("div");
+          row.style.cssText = "display:flex; align-items:center; gap:4px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:7px; padding:4px 6px; margin-bottom:4px;";
+          const lbl = document.createElement("span");
+          lbl.style.cssText = "flex:1; min-width:0; font-size:13px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;";
+          lbl.textContent = bNom;
+          row.appendChild(lbl);
+
+          const dirs = [
+            { id: "izq", ico: "⬅️", ok: bIdx > 0 },
+            { id: "der", ico: "➡️", ok: bIdx < f.botones.length - 1 },
+            { id: "arr", ico: "⬆️", ok: fIdx > 0 },
+            { id: "aba", ico: "⬇️", ok: fIdx < filas.length - 1 }
+          ];
+          dirs.forEach(d => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn-mini-m";
+            btn.style.cssText = "min-width:30px; min-height:28px; padding:2px;";
+            btn.textContent = d.ico;
+            btn.disabled = !d.ok;
+            btn.onclick = () => moverBotonEnPlanoDiseno(fIdx, bIdx, d.id);
+            row.appendChild(btn);
+          });
+          box.appendChild(row);
+        });
+        cont.appendChild(box);
+      });
+    }
+
+    function generarTextoPlanoDiseno() {
+      const lineas = ["=== PLANO DE DISENO GEOSTUDIO ==="];
+      Object.keys(planoDisenoActual).forEach(sec => {
+        lineas.push(`\n[${sec.toUpperCase()}]`);
+        (planoDisenoActual[sec] || []).forEach((f, idx) => {
+          lineas.push(`  Fila ${idx + 1} (${f.nombre}): ${f.botones.join(" | ") || "(Vacía)"}`);
+        });
+      });
+      return lineas.join("\n");
+    }
+
+    async function copiarPlanoDisenoAlPortapapeles() {
+      const txt = generarTextoPlanoDiseno();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(txt);
+          elEstado.innerText = "📋 Plano de diseño copiado al portapapeles";
+        }
+      } catch (e) {}
+    }
+
+    function exportarPlanoDisenoJson() {
+      const blob = new Blob([JSON.stringify(planoDisenoActual, null, 2)], { type: "application/json;charset=utf-8" });
+      bajarBlob(blob, "plano_diseno_geostudio.json");
+      elEstado.innerText = "⬇️ Plano .json exportado";
+    }
+// ========== FIN BLOQUE DISENO-01B ==========
   </script>
 </body>
 </html>
