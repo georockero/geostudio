@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.19.V59";
+    window.APP_BUILD_ID = "2026.12.20.V61";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -36,16 +36,16 @@
     input, select, textarea { user-select: text; -webkit-user-select: text; }
     body {
       font-family: system-ui, -apple-system, sans-serif;
-      font-size: 14px;
+      font-size: var(--geo-fs-ui, clamp(14px, 3.8vw, 17px));
       background: var(--geo-bg, #121212);
       color: var(--geo-texto, #ffffff);
       margin: 0;
-      padding: 0 0 50px 0;
+      padding: 0 0 clamp(50px, 13vw, 62px) 0;
     }
     .header-movil {
       background: var(--geo-card, #1e1e1e);
       border-bottom: 1px solid var(--geo-borde-card, #52525b);
-      padding: 6px 10px;
+      padding: clamp(6px, 1.8vw, 9px) clamp(10px, 2.8vw, 14px);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -56,7 +56,7 @@
     }
     .header-movil h1 {
       margin: 0;
-      font-size: 14px;
+      font-size: var(--geo-fs-titulo, clamp(14px, 4.1vw, 18px));
       color: var(--geo-acento, #e4e4e7);
       paint-order: stroke fill;
       -webkit-text-stroke: var(--geo-acento-stroke, 0px transparent);
@@ -68,7 +68,7 @@
       border: none;
       color: var(--geo-texto, #ffffff);
       padding: 2px 4px;
-      font-size: 14px;
+      font-size: var(--geo-fs-ui, clamp(14px, 3.8vw, 17px));
       font-weight: 400;
       white-space: nowrap;
     }
@@ -78,20 +78,20 @@
       -webkit-text-stroke: var(--geo-acento-stroke, 0px transparent);
       letter-spacing: 0.4px;
     }
-    .zona-reproductor-fija { padding: 6px 10px 0 10px; }
+    .zona-reproductor-fija { padding: clamp(6px, 1.8vw, 9px) clamp(10px, 2.8vw, 14px) 0 clamp(10px, 2.8vw, 14px); }
     .fila-play-6-m {
       display: grid;
       grid-template-columns: 0.78fr 1.35fr 1.55fr 1.35fr 1.35fr 0.78fr;
-      gap: 5px;
-      margin-top: 6px;
+      gap: clamp(5px, 1.5vw, 8px);
+      margin-top: clamp(6px, 1.8vw, 9px);
       align-items: stretch;
     }
     .btn-m {
       background: var(--geo-btn, #27272a);
       border: 1px solid var(--geo-borde-btn, #52525b);
       border-radius: 9px;
-      padding: 7px 6px;
-      font-size: 14px;
+      padding: clamp(7px, 2vw, 10px) clamp(6px, 1.8vw, 10px);
+      font-size: var(--geo-fs-ui, clamp(14px, 3.8vw, 17px));
       font-weight: 800;
       color: var(--geo-texto-btn, #ffffff);
       cursor: pointer;
@@ -99,7 +99,7 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
-      min-height: 38px;
+      min-height: clamp(38px, 10.5vw, 48px);
       transition: transform 0.08s ease;
     }
     .btn-m:active:not(:disabled) { transform: scale(0.94); }
@@ -112,7 +112,7 @@
               drop-shadow(0 -1px 0 var(--geo-ico-sombra, rgba(0, 0, 0, 0.9)));
     }
     .btn-m svg, .btn-modo-fila svg, .btn-modo-cab svg, .btn-mini-m svg { fill: currentColor; display: block; }
-    .btn-m svg { width: 20px; height: 20px; }
+    .btn-m svg { width: clamp(20px, 5.4vw, 25px); height: clamp(20px, 5.4vw, 25px); }
     .btn-salto-m {
       background: var(--geo-btn, #27272a);
       border: 1px solid var(--geo-borde-btn, #52525b);
@@ -134,36 +134,37 @@
       color: var(--geo-texto-btn, #ffffff);
       border-radius: 9px;
       padding: 4px 2px;
-      min-height: 38px;
+      min-height: clamp(38px, 10.5vw, 48px);
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 1px;
-      font-size: 14px;
+      font-size: var(--geo-fs-ui, clamp(14px, 3.8vw, 17px));
       font-weight: 900;
       cursor: pointer;
     }
-    .btn-modo-fila svg { width: 16px; height: 16px; }
+    .btn-modo-fila svg { width: clamp(16px, 4.4vw, 21px); height: clamp(16px, 4.4vw, 21px); }
     .btn-modo-fila.activo, .btn-modo-fila.activo-uno {
       border: 2px solid var(--geo-acento, #e4e4e7);
       color: var(--geo-texto-btn, #ffffff);
     }
-    .grupo-bucle-cab { display: inline-flex; align-items: center; gap: 4px; }
+    .grupo-bucle-cab { display: inline-flex; align-items: center; gap: clamp(4px, 1.3vw, 7px); }
     .btn-modo-cab {
       background: var(--geo-btn, #27272a);
       border: 1px solid var(--geo-borde-btn, #52525b);
       color: var(--geo-texto-btn, #ffffff);
       border-radius: 7px;
-      padding: 4px 7px;
+      padding: clamp(4px, 1.3vw, 7px) clamp(7px, 2.1vw, 11px);
+      min-height: clamp(30px, 8vw, 38px);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 2px;
-      font-size: 14px;
+      font-size: var(--geo-fs-ui, clamp(14px, 3.8vw, 17px));
       font-weight: 800;
       cursor: pointer;
     }
-    .btn-modo-cab svg { width: 15px; height: 15px; }
+    .btn-modo-cab svg { width: clamp(15px, 4.2vw, 20px); height: clamp(15px, 4.2vw, 20px); }
     .btn-modo-cab.activo {
       border: 2px solid var(--geo-acento, #e4e4e7);
       color: var(--geo-texto-btn, #ffffff);
@@ -191,45 +192,48 @@
       --geo-texto-stop: #ffffff;
       --geo-ico-sombra: rgba(0, 0, 0, 0.9);
       --geo-fs-lista: 14px;
+      --geo-fs-ui: clamp(14px, 3.8vw, 17px);
+      --geo-fs-titulo: clamp(14px, 4.1vw, 18px);
     }
     body.modo-pantalla-fija {
       height: 100dvh;
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      padding-bottom: 44px;
+      padding-bottom: clamp(44px, 11.5vw, 54px);
     }
     .fila-master-m {
       display: flex;
       align-items: center;
-      gap: 6px;
-      margin-top: 6px;
-      font-size: 14px;
+      gap: clamp(6px, 1.8vw, 9px);
+      margin-top: clamp(6px, 1.8vw, 9px);
+      font-size: var(--geo-fs-ui);
       color: var(--geo-texto);
     }
-    .fila-master-m input[type="range"] { flex: 1; accent-color: var(--geo-acento); height: 22px; }
+    .fila-master-m input[type="range"] { flex: 1; accent-color: var(--geo-acento); height: clamp(22px, 6vw, 28px); }
     .btn-mini-m {
       background: var(--geo-btn);
       border: 1px solid var(--geo-borde-btn);
       color: var(--geo-texto-btn);
       border-radius: 7px;
-      padding: 4px 7px;
-      font-size: 14px;
+      padding: clamp(4px, 1.4vw, 7px) clamp(7px, 2.2vw, 11px);
+      min-height: clamp(30px, 8.2vw, 38px);
+      font-size: var(--geo-fs-ui);
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
     }
-    .btn-mini-m svg { width: 15px; height: 15px; fill: currentColor; display: block; }
-    .panel-tab { display: none; padding: 0 10px 8px 10px; }
+    .btn-mini-m svg { width: clamp(15px, 4.2vw, 20px); height: clamp(15px, 4.2vw, 20px); fill: currentColor; display: block; }
+    .panel-tab { display: none; padding: 0 clamp(10px, 2.8vw, 14px) 8px clamp(10px, 2.8vw, 14px); }
     .panel-tab.activo { display: block; }
     #tabPistas.activo, #tabRadio.activo {
       flex: 1;
       min-height: 0;
       display: flex;
       flex-direction: column;
-      padding: 0 10px 6px 10px;
+      padding: 0 clamp(10px, 2.8vw, 14px) 6px clamp(10px, 2.8vw, 14px);
     }
     #modalSelectorCanciones, #cardEmisorasGuardadas {
       flex: 1;
@@ -237,7 +241,7 @@
       display: flex;
       flex-direction: column;
       margin-bottom: 6px;
-      padding: 7px 9px;
+      padding: clamp(7px, 2vw, 11px) clamp(9px, 2.5vw, 13px);
     }
     #contenedorItemsExplorador, #contenedorListaRadios {
       flex: 1;
@@ -245,24 +249,24 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: clamp(5px, 1.5vw, 8px);
     }
-    #cardControlesListas, #cardAgregarRadio { flex-shrink: 0; margin-bottom: 0; padding: 7px 9px; }
+    #cardControlesListas, #cardAgregarRadio { flex-shrink: 0; margin-bottom: 0; padding: clamp(7px, 2vw, 11px) clamp(9px, 2.5vw, 13px); }
     .card-m {
       background: var(--geo-card);
       border: 1px solid var(--geo-borde-card);
       border-radius: 10px;
-      padding: 8px 10px;
+      padding: clamp(8px, 2.2vw, 12px) clamp(10px, 2.8vw, 14px);
       margin-bottom: 7px;
     }
     .card-reproductor-fija {
       background: var(--geo-card);
       border: 1px solid var(--geo-borde-card);
-      padding: 7px 9px;
+      padding: clamp(7px, 2vw, 10px) clamp(9px, 2.5vw, 13px);
       margin-bottom: 6px;
     }
     .card-titulo-m {
-      font-size: 14px;
+      font-size: var(--geo-fs-titulo);
       font-weight: 800;
       text-transform: uppercase;
       color: var(--geo-acento);
@@ -279,7 +283,7 @@
       background: var(--geo-rep-inner);
       border: 1px solid var(--geo-borde-sutil);
       border-radius: 8px;
-      padding: 6px 8px;
+      padding: clamp(6px, 1.8vw, 9px) clamp(8px, 2.2vw, 12px);
       margin-bottom: 4px;
       color: var(--geo-texto);
     }
@@ -290,13 +294,13 @@
       gap: 6px;
       margin-bottom: 4px;
     }
-    .pista-nombre-m { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 6px; color: var(--geo-texto); }
+    .pista-nombre-m { font-size: var(--geo-fs-ui); font-weight: 800; display: flex; align-items: center; gap: 6px; color: var(--geo-texto); }
 /* ========== FIN BLOQUE M2A ========== */
 
 /* ========== INICIO BLOQUE M2B1 ========== */
     .onda-box-m {
       width: 100%;
-      height: 40px;
+      height: clamp(40px, 11vw, 52px);
       background: var(--geo-bg);
       border: 1px solid var(--geo-borde-sutil);
       border-radius: 7px;
@@ -305,18 +309,19 @@
       touch-action: none;
     }
     .onda-box-m canvas { width: 100%; height: 100%; display: block; }
-    .pista-vol-m { display: flex; align-items: center; gap: 7px; font-size: 14px; color: var(--geo-texto); }
-    .pista-vol-m input[type="range"] { flex: 1; height: 20px; accent-color: var(--geo-acento); }
-    .grid-2-m { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .grid-3-m { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
+    .pista-vol-m { display: flex; align-items: center; gap: clamp(7px, 2vw, 10px); font-size: var(--geo-fs-ui); color: var(--geo-texto); }
+    .pista-vol-m input[type="range"] { flex: 1; height: clamp(20px, 5.5vw, 26px); accent-color: var(--geo-acento); }
+    .grid-2-m { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(6px, 1.8vw, 9px); }
+    .grid-3-m { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: clamp(5px, 1.5vw, 8px); }
     .select-m, .input-m {
       width: 100%;
       background: var(--geo-celda);
       color: var(--geo-texto);
       border: 1px solid var(--geo-borde-btn);
       border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 14px;
+      padding: clamp(6px, 1.8vw, 9px) clamp(8px, 2.2vw, 12px);
+      min-height: clamp(34px, 9.2vw, 42px);
+      font-size: var(--geo-fs-ui);
       font-weight: 700;
     }
     .input-m::placeholder { color: var(--geo-texto); opacity: 0.78; font-weight: 400; }
@@ -329,14 +334,15 @@
       color: var(--geo-texto);
       border: 1px solid var(--geo-borde-btn);
       border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 14px;
+      padding: clamp(6px, 1.8vw, 9px) clamp(8px, 2.2vw, 12px);
+      min-height: clamp(34px, 9.2vw, 42px);
+      font-size: var(--geo-fs-ui);
       font-weight: 400;
       cursor: pointer;
     }
     .check-box-m input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
+      width: clamp(18px, 4.8vw, 22px);
+      height: clamp(18px, 4.8vw, 22px);
       margin: 0;
       accent-color: var(--geo-acento);
       flex-shrink: 0;
@@ -346,19 +352,19 @@
       background: var(--geo-celda);
       border: 1px solid var(--geo-borde-sutil);
       border-radius: 8px;
-      padding: 5px 6px;
+      padding: clamp(5px, 1.5vw, 8px) clamp(6px, 1.8vw, 10px);
       text-align: center;
-      font-size: 14px;
+      font-size: var(--geo-fs-ui);
       font-weight: 400;
       color: var(--geo-texto);
     }
-    .chip-m span { color: var(--geo-texto); font-size: 14px; font-weight: 800; display: block; margin-top: 1px; }
+    .chip-m span { color: var(--geo-texto); font-size: var(--geo-fs-ui); font-weight: 800; display: block; margin-top: 1px; }
     .led-m { width: 10px; height: 10px; border-radius: 50%; background: #64748b; display: inline-block; }
     .led-m.on { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
     .nav-bottom-m {
       position: fixed;
       bottom: 0; left: 0; right: 0;
-      height: 44px;
+      height: clamp(44px, 11.5vw, 54px);
       background: var(--geo-card);
       border-top: 1px solid var(--geo-borde-card);
       display: grid;
@@ -378,16 +384,16 @@
     }
     .nav-btn-m:last-child { border-right: none; }
     .nav-btn-m.activo { color: var(--geo-acento); background: var(--geo-celda); border-top: 2px solid var(--geo-acento); }
-    .nav-btn-m span.ico { font-size: 19px; line-height: 1; }
+    .nav-btn-m span.ico { font-size: clamp(19px, 5.2vw, 24px); line-height: 1; }
     .toast-m {
       position: fixed;
-      bottom: 50px; left: 10px; right: 10px;
+      bottom: clamp(50px, 13vw, 62px); left: 10px; right: 10px;
       z-index: 900;
       background: var(--geo-card);
       border: 1px solid var(--geo-borde-card);
       border-radius: 9px;
-      padding: 7px 10px;
-      font-size: 14px;
+      padding: clamp(7px, 2vw, 10px) clamp(10px, 2.8vw, 14px);
+      font-size: var(--geo-fs-ui);
       font-weight: 700;
       color: var(--geo-acento);
       paint-order: stroke fill;
@@ -399,13 +405,13 @@
     }
     .banner-update-m {
       position: fixed;
-      top: 40px; left: 10px; right: 10px;
+      top: clamp(40px, 10.5vw, 50px); left: 10px; right: 10px;
       z-index: 995;
       background: var(--geo-card);
       border: 1px solid var(--geo-borde-card);
       border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 14px;
+      padding: clamp(7px, 2vw, 10px) clamp(10px, 2.8vw, 14px);
+      font-size: var(--geo-fs-ui);
       font-weight: 800;
       color: var(--geo-acento);
       paint-order: stroke fill;
@@ -443,22 +449,22 @@
       flex-shrink: 0;
       background: var(--geo-card);
       border-bottom: 1px solid var(--geo-borde-card);
-      padding: 5px 8px;
+      padding: clamp(5px, 1.5vw, 8px) clamp(8px, 2.2vw, 12px);
     }
     .tabs-filas-wrap {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: clamp(5px, 1.5vw, 8px);
       width: 100%;
     }
     .tabs-fila-1, .tabs-fila-2 {
       display: flex;
       align-items: stretch;
-      gap: 5px;
+      gap: clamp(5px, 1.5vw, 8px);
       width: 100%;
     }
     .tabs-btn-abrir { flex: 0 0 auto; }
-    .tabs-btn-ico-compacto { flex: 0 0 36px; padding: 4px !important; }
+    .tabs-btn-ico-compacto { flex: 0 0 clamp(36px, 9.8vw, 44px); padding: 4px !important; }
     .tabs-fila-2 > * { flex: 1; min-width: 0; }
     .tabs-grupo-inline {
       display: flex;
@@ -470,7 +476,7 @@
       gap: 3px;
     }
     .tabs-grupo-inline > button { flex: 1; min-width: 0; }
-    .tabs-btn-bpm-paso { flex: 0 0 30px !important; padding: 3px 2px !important; }
+    .tabs-btn-bpm-paso { flex: 0 0 clamp(30px, 8.2vw, 38px) !important; padding: 3px 2px !important; }
     .tabs-btn-bpm-centro { flex: 1 1 auto !important; padding: 3px 6px !important; white-space: nowrap; }
     .tabs-fila-3 { width: 100%; }
     .tabs-ico-pista-land { display: none; }
@@ -484,7 +490,7 @@
       background: var(--geo-bg);
       border: 1px solid var(--geo-borde-card);
       border-radius: 10px;
-      padding: 7px;
+      padding: clamp(7px, 2vw, 11px);
       margin-top: 3px;
       max-height: 52vh;
       overflow-y: auto;
@@ -516,17 +522,18 @@
       }
       body.modo-tab-horizontal .tabs-fila-1 { flex: 1.15; gap: 3px; }
       body.modo-tab-horizontal .tabs-fila-2 { flex: 1.25; gap: 3px; }
-      body.modo-tab-horizontal .tabs-btn-ico-compacto { flex: 0 0 28px; padding: 2px !important; }
-      body.modo-tab-horizontal .tabs-btn-abrir { padding: 2px 7px !important; }
+      body.modo-tab-horizontal .tabs-btn-ico-compacto { flex: 0 0 28px; min-height: 26px !important; padding: 2px !important; }
+      body.modo-tab-horizontal .tabs-btn-abrir { min-height: 26px !important; padding: 2px 7px !important; }
       body.modo-tab-horizontal .tabs-grupo-bpm { flex: 1 1 118px !important; min-width: 118px; }
-      body.modo-tab-horizontal .tabs-btn-bpm-paso { flex: 0 0 25px !important; padding: 2px 1px !important; }
-      body.modo-tab-horizontal .tabs-btn-bpm-centro { padding: 2px 4px !important; }
+      body.modo-tab-horizontal .tabs-btn-bpm-paso { flex: 0 0 25px !important; min-height: 24px !important; padding: 2px 1px !important; }
+      body.modo-tab-horizontal .tabs-btn-bpm-centro { min-height: 24px !important; padding: 2px 4px !important; }
       body.modo-tab-horizontal #btnPlayTab,
       body.modo-tab-horizontal #btnStopTab { min-height: 26px !important; padding: 2px 6px !important; }
-      body.modo-tab-horizontal #btnContadorCompasVivo { padding: 2px 4px !important; }
+      body.modo-tab-horizontal #btnContadorCompasVivo { min-height: 26px !important; padding: 2px 4px !important; }
       body.modo-tab-horizontal .tabs-fila-3 { width: auto; flex: 0 0 36px; display: flex; }
       body.modo-tab-horizontal #btnDesplegablePistasTab {
         width: 100% !important;
+        min-height: 26px !important;
         padding: 2px 4px !important;
         justify-content: center !important;
       }
@@ -540,19 +547,19 @@
     .flotante-tab-bar {
       position: fixed;
       right: 10px;
-      bottom: 52px;
+      bottom: clamp(52px, 13.5vw, 64px);
       z-index: 750;
       display: flex;
-      gap: 6px;
+      gap: clamp(6px, 1.8vw, 9px);
     }
     .btn-flotante-tab {
       background: var(--geo-btn);
       border: 1px solid var(--geo-borde-btn);
       color: var(--geo-texto-btn);
       border-radius: 50%;
-      width: 40px;
-      height: 40px;
-      font-size: 16px;
+      width: clamp(40px, 11vw, 50px);
+      height: clamp(40px, 11vw, 50px);
+      font-size: clamp(16px, 4.4vw, 21px);
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -589,18 +596,18 @@
       border: 1px solid var(--geo-borde-card);
       border-radius: 13px;
       width: 100%;
-      max-width: 440px;
+      max-width: min(460px, 95vw);
       max-height: 86vh;
       overflow-y: auto;
-      padding: 12px;
+      padding: clamp(12px, 3vw, 16px);
     }
     .btn-din-gp {
       background: var(--geo-btn);
       border: 1px solid var(--geo-borde-btn);
       color: var(--geo-texto-btn);
       border-radius: 5px;
-      padding: 4px 5px;
-      font-size: 12px;
+      padding: clamp(4px, 1.3vw, 7px) clamp(5px, 1.6vw, 8px);
+      font-size: var(--geo-fs-ui);
       font-weight: 800;
       font-style: italic;
       cursor: pointer;
@@ -608,8 +615,8 @@
     .btn-din-gp.activo { border: 2px solid var(--geo-acento); }
     .grid-compases-tab {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
-      gap: 4px;
+      grid-template-columns: repeat(auto-fill, minmax(clamp(44px, 12vw, 56px), 1fr));
+      gap: clamp(4px, 1.3vw, 7px);
       max-height: 44vh;
       overflow-y: auto;
       padding: 4px;
@@ -622,8 +629,9 @@
       border: 1px solid var(--geo-borde-btn);
       color: var(--geo-texto);
       border-radius: 6px;
-      padding: 5px 2px;
-      font-size: 12px;
+      padding: clamp(6px, 1.8vw, 9px) 2px;
+      min-height: clamp(34px, 9vw, 42px);
+      font-size: var(--geo-fs-ui);
       font-weight: 800;
       text-align: center;
       cursor: pointer;
@@ -643,12 +651,12 @@
       border: 1px solid #475569;
       background: #292524;
       border-radius: 6px;
-      font-size: 11px;
+      font-size: 14px;
     }
     .traste-celda {
       border-right: 1px solid #78716c;
       border-bottom: 1px solid #57534e;
-      height: 18px;
+      height: clamp(20px, 5.5vw, 26px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -2512,6 +2520,24 @@
 
 // ========== INICIO BLOQUE M7B2 ==========
     let ultimoSaltoBucleMs = 0;
+    let ultimoGuardadoSesionMp3Ms = 0;
+
+    function guardarSesionUltimaPistaMp3(tiempoForzado = null) {
+      if (modoFuenteActual !== "pista") return;
+      const cola = obtenerColaActivaActual();
+      const item = (indicePlaylistActual >= 0 && indicePlaylistActual < cola.length) ? cola[indicePlaylistActual] : null;
+      if (!item || !item.name) return;
+      const seg = tiempoForzado !== null ? Number(tiempoForzado) : obtenerTiempoActualReproduccion();
+      if (!isFinite(seg) || seg < 0) return;
+      try {
+        localStorage.setItem("georockero_ultima_sesion_mp3_v1", JSON.stringify({
+          lista: nombreListaActual || "General",
+          nombreArchivo: item.name,
+          titulo: nombreActual || item.name,
+          segundo: Math.floor(seg)
+        }));
+      } catch (e) {}
+    }
 
     function manejarFinDeCancionPlaylist() {
       if (bucleABActivo && puntoBucleA !== null && puntoBucleB !== null) {
@@ -2554,6 +2580,14 @@
       const act = obtenerTiempoActualReproduccion(), tot = duracionTotalPistas, velF = velocidadPorcentaje / 100;
       if (audioNativoEl && usandoMotorNativoBg) {
         audioNativoEl.volume = Math.max(0, Math.min(1, volumenPista * factorDuckingAudio));
+      }
+
+      if (modoReproduccion === "mix") {
+        const ahoraGuarda = performance.now();
+        if (ahoraGuarda - ultimoGuardadoSesionMp3Ms > 4000) {
+          ultimoGuardadoSesionMp3Ms = ahoraGuarda;
+          guardarSesionUltimaPistaMp3(act);
+        }
       }
 
       if (modoReproduccion === "mix" && bucleABActivo && puntoBucleA !== null && puntoBucleB !== null) {
@@ -2698,6 +2732,9 @@
 
       if (modoReproduccion === "mix") {
         offsetPausa = obtenerTiempoActualReproduccion();
+        if (typeof guardarSesionUltimaPistaMp3 === "function") {
+          guardarSesionUltimaPistaMp3(offsetPausa);
+        }
         detenerFuenteActiva();
         detenerTimerCursor();
         modoReproduccion = "pausado_mix";
@@ -2960,6 +2997,63 @@
       document.getElementById("badgeModoActivo").innerText = listaPlaylistOffline.length > 0 ? `${listaPlaylistOffline.length} pistas` : "Vacía";
     }
 
+    async function reanudarUltimaSesionMp3(sesion) {
+      const banner = document.getElementById("bannerReanudarSesionMp3");
+      if (banner) banner.remove();
+      if (!sesion || !sesion.lista || !sesion.nombreArchivo) return;
+      if (listasReproduccionMap[sesion.lista] && nombreListaActual !== sesion.lista) {
+        cambiarListaActivaMovil(sesion.lista);
+      }
+      const idx = listaPlaylistOffline.findIndex(it => it.name === sesion.nombreArchivo);
+      if (idx === -1) {
+        elEstado.innerText = "⚠️ No se encontró esa canción en la lista.";
+        return;
+      }
+      await cargarCancionDePlaylist(idx, true);
+      const segDestino = Number(sesion.segundo) || 0;
+      if (segDestino > 1 && duracionTotalPistas > segDestino + 1) {
+        saltarSegundos(segDestino);
+      }
+    }
+
+    function mostrarBannerReanudarSesionMp3() {
+      try {
+        const raw = localStorage.getItem("georockero_ultima_sesion_mp3_v1");
+        if (!raw) return;
+        const sesion = JSON.parse(raw);
+        if (!sesion || !sesion.lista || !sesion.nombreArchivo || !listasReproduccionMap[sesion.lista]) return;
+        const existe = listasReproduccionMap[sesion.lista].some(it => it.name === sesion.nombreArchivo);
+        if (!existe) return;
+
+        if (nombreListaActual !== sesion.lista) cambiarListaActivaMovil(sesion.lista);
+        const cont = document.getElementById("contenedorItemsExplorador");
+        if (!cont) return;
+        const prev = document.getElementById("bannerReanudarSesionMp3");
+        if (prev) prev.remove();
+
+        const box = document.createElement("div");
+        box.id = "bannerReanudarSesionMp3";
+        box.style.cssText = "display:flex; align-items:center; gap:6px; background:var(--geo-card); border:2px solid var(--geo-acento); border-radius:9px; padding:7px 9px; margin-bottom:4px; flex-shrink:0;";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.style.cssText = "flex:1; min-width:0; background:transparent; border:none; text-align:left; color:var(--geo-acento); font-size:var(--geo-fs-ui, 14px); font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; padding:0;";
+        const tiempoTxt = sesion.segundo > 0 ? ` (${formatearTiempo(sesion.segundo)})` : "";
+        btn.textContent = `▶ Reanudar: ${sesion.titulo || sesion.nombreArchivo}${tiempoTxt}`;
+        btn.onclick = () => reanudarUltimaSesionMp3(sesion);
+
+        const btnX = document.createElement("button");
+        btnX.type = "button";
+        btnX.className = "btn-mini-m";
+        btnX.textContent = "✕";
+        btnX.onclick = () => box.remove();
+
+        box.appendChild(btn);
+        box.appendChild(btnX);
+        cont.insertBefore(box, cont.firstChild);
+      } catch (e) {}
+    }
+
     async function restaurarListaPersistenteMovil() {
       try {
         const db = await abrirDBPlaylistMovil();
@@ -2984,6 +3078,7 @@
           if (listaPlaylistOffline.length > 0) {
             elEstado.innerText = "📂 Listas restauradas. Toca una pista o ▶.";
           }
+          mostrarBannerReanudarSesionMp3();
         };
       } catch (e) {
         actualizarSelectNombresListas();
@@ -2991,6 +3086,7 @@
       }
     }
 // ========== FIN BLOQUE M8A2 ==========
+
 
 // ========== INICIO BLOQUE M8B1 ==========
     const REGEX_AUDIO_VALIDO = /\.(mp3|wav|m4a|ogg|flac|aac)$/i;
@@ -4337,7 +4433,7 @@
     }
 // ========== FIN BLOQUE M11C1 ==========
 
-// ========== INICIO BLOQUE M11C2 ==========
+// ========== INICIO BLOQUE M11C2A ==========
     let listaTemasGuardadosUsuario = [];
     let nombreTemaGuardadoActivo = "";
 
@@ -4424,7 +4520,9 @@
         cont.appendChild(row);
       });
     }
+// ========== FIN BLOQUE M11C2A ==========
 
+// ========== INICIO BLOQUE M11C2B ==========
     function abrirCajaGuardarTemaNombre() {
       const box = document.getElementById("cajaGuardarTemaNombre");
       const inp = document.getElementById("inputNombreTemaGuardar");
@@ -4501,7 +4599,6 @@
         window.addEventListener("popstate", () => {
           if (salidaAutorizadaUsuario) return;
           const mSkin = document.getElementById("modalAjustesSkin");
-          const mAlpha = document.getElementById("modalConfigAlphaTab");
           const mSub = document.getElementById("modalSubcarpetas");
           const mNew = document.getElementById("modalNuevaLista");
           const pLis = document.getElementById("panelListasCreadas");
@@ -4511,7 +4608,22 @@
           const mSal = document.getElementById("modalConfirmarSalida");
 
           if (document.body.classList.contains("tabs-fullscreen")) { document.body.classList.remove("tabs-fullscreen"); history.pushState({ geoAppActive: true }, ""); return; }
-          if (mAlpha && mAlpha.style.display === "flex") { cerrarModalTabId("modalConfigAlphaTab"); history.pushState({ geoAppActive: true }, ""); return; }
+
+          const modalesTabsIds = [
+            "modalConfigAlphaTab", "modalDinamicaTab", "modalMarcadorTab",
+            "modalSpeedTrainerTab", "modalCompasesGridTab", "modalAfinacionTab",
+            "modalExportarTab", "modalEditorNotaTab"
+          ];
+          for (let i = 0; i < modalesTabsIds.length; i++) {
+            const mt = document.getElementById(modalesTabsIds[i]);
+            if (mt && mt.style.display === "flex") {
+              if (typeof cerrarModalTabId === "function") cerrarModalTabId(modalesTabsIds[i]);
+              else mt.style.display = "none";
+              history.pushState({ geoAppActive: true }, "");
+              return;
+            }
+          }
+
           if (mSkin && mSkin.style.display === "flex") { cerrarModalAjustesSkin(); history.pushState({ geoAppActive: true }, ""); return; }
           if (mSub && mSub.style.display === "flex") { cerrarModalSubcarpetas(); history.pushState({ geoAppActive: true }, ""); return; }
           if (mNew && mNew.style.display === "flex") { cerrarModalNuevaLista(); history.pushState({ geoAppActive: true }, ""); return; }
@@ -4539,7 +4651,7 @@
       if (mSal) mSal.style.display = "none";
       history.go(-2);
     }
-// ========== FIN BLOQUE M11C2 ==========
+// ========== FIN BLOQUE M11C2B ==========
 
 // ========== INICIO BLOQUE M12A1 ==========
     let audioAnclaNotificacion = null;
