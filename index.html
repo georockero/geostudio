@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.20.V69";
+    window.APP_BUILD_ID = "2026.12.20.V70";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -796,6 +796,19 @@
       text-align: center;
       white-space: nowrap;
     }
+    .barra-scroll-fullscreen-letras {
+      display: none;
+      flex-shrink: 0;
+      background: var(--geo-card);
+      border-bottom: 1px solid var(--geo-borde-card);
+      padding: 5px 10px;
+      align-items: center;
+      justify-content: flex-start;
+      z-index: 710;
+    }
+    body.letras-fullscreen .barra-scroll-fullscreen-letras {
+      display: flex !important;
+    }
     .visor-letras-bloc {
       flex: 1;
       min-height: 0;
@@ -828,7 +841,6 @@
     body.letras-fullscreen .barra-fija-tabs,
     body.letras-fullscreen .nav-bottom-m { display: none !important; }
     body.letras-fullscreen { padding-bottom: 0 !important; }
-    body.letras-fullscreen .visor-letras-bloc { height: 100dvh !important; }
     body.letras-fullscreen .flotante-tab-bar { bottom: 12px; }
     .hoja-letras-edit-directa {
       display: none;
@@ -1884,6 +1896,9 @@
 <!-- ========== INICIO BLOQUE M4G1 ========== -->
   <!-- PESTAÑA 5: ATRIL DE LECTURA LINEAL DE LETRAS Y ACORDES -->
   <div class="panel-tab" id="tabLetras">
+    <!-- BARRA FIJA SUPERIOR SOLO EN PANTALLA COMPLETA (RECIBE EL BLOQUE DE SCROLL) -->
+    <div id="barraScrollFullscreenLetras" class="barra-scroll-fullscreen-letras"></div>
+
     <div class="barra-fija-tabs" id="barraFijaLetras">
       <div class="tabs-filas-wrap">
         <!-- FILA 1: BOTONES JUNTOS DESDE LA IZQUIERDA (40px CADA UNO) -->
@@ -1897,17 +1912,15 @@
           <button type="button" class="btn-mini-m btn-ico-real" onclick="alternarPanelHerramientasLetras()" title="Ajustes y Herramientas">🛠️</button>
         </div>
 
-        <!-- FILA 2: BLOQUE UNIFICADO DE SCROLL (SCROLL + VELOCIDAD + INICIO) -->
+        <!-- FILA 2: BLOQUE UNIFICADO DE SCROLL (ARRASTRABLE COMO UNA SOLA PIEZA) -->
         <div class="letras-fila-2-bar">
-          <button type="button" id="btnPlayScrollLetra" class="btn-mini-m btn-scroll-fijo-real" onclick="alternarAutoScrollLetraMovil()" style="font-weight:800;" title="Auto-Scroll en vivo">📜 Scroll</button>
-
-          <div class="grupo-triple-fijo">
+          <div id="grupoScrollCompletoLetra" class="grupo-triple-fijo">
+            <button type="button" id="btnPlayScrollLetra" class="btn-mini-m btn-scroll-fijo-real" onclick="alternarAutoScrollLetraMovil()" style="font-weight:800;" title="Auto-Scroll en vivo">📜 Scroll</button>
             <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarVelScrollLetraDelta(-1)" title="Reducir velocidad scroll">-</button>
             <button type="button" class="btn-mini-m btn-centro-4c" onclick="resetearVelScrollLetra()" title="Resetear velocidad 1.0x" style="font-weight:800; color:var(--geo-acento);"><span id="lblVelScrollLetra">1.0x</span></button>
             <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarVelScrollLetraDelta(1)" title="Aumentar velocidad scroll">+</button>
+            <button type="button" class="btn-mini-m btn-ico-real" onclick="reiniciarScrollLetraMovil()" title="Volver al principio de la canción">⏮</button>
           </div>
-
-          <button type="button" class="btn-mini-m btn-ico-real" onclick="reiniciarScrollLetraMovil()" title="Volver al principio de la canción">⏮</button>
         </div>
 
         <!-- FILA 3: TONO (-1 | 0 st | +1) + TAMAÑO LETRA (A- | 14px | A+) -->
@@ -1932,27 +1945,11 @@
             <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarPanelesFlotantesLetras()" style="font-weight:900;">✕</button>
           </div>
 
-          <div class="fila-compacta-izq" style="margin-bottom:6px;">
+          <div class="fila-compacta-izq">
             <button type="button" class="btn-mini-m btn-modo-letra-fijo" id="btnModoSoloLetra" onclick="alternarSoloLetraMovil()" style="font-weight:800;">🎸 Letra y acordes</button>
             <button type="button" class="btn-mini-m btn-cifrado-letra-fijo" id="btnCifradoLetraMovil" onclick="convertirCifradoLetraMovil()" title="Cambiar nomenclatura de acordes">🔄 Cifrado: ABC</button>
             <button type="button" class="btn-mini-m btn-ico-real" onclick="exportarLetraTxtMovil()" title="Exportar archivo .txt">⬇️</button>
-            <button type="button" class="btn-mini-m btn-ico-real" onclick="alternarAyudaIconosLetras()" title="Ayuda: qué significa cada ícono" style="font-weight:900;">❓</button>
-          </div>
-
-          <div id="boxAyudaIconosLetras" style="display:none; background:var(--geo-celda); border:1px solid var(--geo-acento); border-radius:8px; padding:8px; font-size:13px; line-height:1.5; color:var(--geo-texto);">
-            <div style="font-weight:800; color:var(--geo-acento); margin-bottom:4px;">📖 Guía de Íconos del Cancionero:</div>
-            <div><strong>📄 Nuevo</strong> : Limpia la hoja y abre el editor directo para escribir una canción nueva.</div>
-            <div><strong>📂 Abrir</strong> : Carga un archivo de canción (.txt o .cho) desde tu teléfono.</div>
-            <div><strong>🌍 Comunidad</strong> : Abre la biblioteca en la nube para descargar canciones o publicar las tuyas (☁️).</div>
-            <div><strong>✏️ Editar</strong> : Permite editar título, artista o letra/acordes directo en la hoja (✅ aplica).</div>
-            <div><strong>🛠️ Ajustes</strong> : Abre las opciones de lectura, cifrado y esta guía de ayuda.</div>
-            <div><strong>📜 Scroll</strong> : Desplaza la letra automáticamente mientras cantas.</div>
-            <div><strong>- / 1.0x / +</strong> : Baja o sube la velocidad del scroll (1.0x restaura).</div>
-            <div><strong>⏮ Inicio</strong> : Vuelve al principio de la canción.</div>
-            <div><strong>-1 / 0 st / +1</strong> : Baja o sube el tono por semitonos (0 st restaura).</div>
-            <div><strong>A− / 14px / A+</strong> : Reduce o aumenta el tamaño de letra (14px restaura).</div>
-            <div><strong>⬇️ Exportar</strong> : Descarga la canción actual en formato .txt.</div>
-            <div><strong>⛶ Pantalla completa</strong> : Oculta las barras para aprovechar toda la pantalla.</div>
+            <button type="button" class="btn-mini-m btn-ico-real" onclick="abrirModalAyudaIconosLetras()" title="Ayuda: qué significa cada ícono" style="font-weight:900;">❓</button>
           </div>
         </div>
       </div>
@@ -1967,6 +1964,10 @@
 
     <!-- HOJA EDITABLE DIRECTA EN EL MISMO ATRIL -->
     <div class="hoja-letras-edit-directa" id="hojaLetrasEditDirecta">
+      <div class="fila-compacta-izq" style="margin-bottom:5px; flex-shrink:0;">
+        <button type="button" class="btn-mini-m" onclick="insertarTablaturaEnHojaLetra()" title="Agregar bloque de tablatura de 6 cuerdas" style="width:58px; flex:0 0 58px; font-weight:900; letter-spacing:0.3px;">TAB+</button>
+        <button type="button" class="btn-mini-m" onclick="eliminarTablaturaEnHojaLetra()" title="Eliminar bloque de tablatura donde está el cursor" style="width:58px; flex:0 0 58px; font-weight:900; letter-spacing:0.3px;">TAB−</button>
+      </div>
       <input type="text" id="inpEditTituloLetraM" class="inp-linea-hoja-directa" placeholder="Nombre de la canción..." autocomplete="off" />
       <input type="text" id="inpEditArtistaLetraM" class="inp-linea-hoja-directa" placeholder="Nombre del artista o banda..." autocomplete="off" />
       <div style="height:1.55em;"></div>
@@ -2045,6 +2046,31 @@
       <div class="grid-2-m">
         <button type="button" class="btn-m" style="min-height:38px;" onclick="cerrarModalTabId('modalPublicarLetraMovil')">Cancelar</button>
         <button type="button" id="btnEnviarPubLetraM" class="btn-m" style="min-height:38px; border-color:var(--geo-acento);" onclick="enviarCancionNubeDesdeMovil()">☁️ Enviar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL GUÍA DE AYUDA DE ÍCONOS (CANCIONERO) -->
+  <div id="modalAyudaIconosLetras" class="modal-tab-overlay">
+    <div class="modal-tab-card" style="max-width:440px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; padding-bottom:5px; border-bottom:1px solid var(--geo-borde-sutil);">
+        <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">❓ Guía de Íconos del Cancionero</span>
+        <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarModalTabId('modalAyudaIconosLetras')" style="font-weight:900;">✕</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:6px; font-size:13px; line-height:1.45; color:var(--geo-texto);">
+        <div><strong>📄 Nuevo</strong> : Limpia la hoja y abre el editor directo para escribir una canción nueva.</div>
+        <div><strong>📂 Abrir</strong> : Carga un archivo de canción (.txt o .cho) desde tu teléfono.</div>
+        <div><strong>🌍 Comunidad</strong> : Abre la biblioteca en la nube para descargar canciones o publicar las tuyas (☁️).</div>
+        <div><strong>✏️ Editar</strong> : Permite editar título, artista, letra/acordes o tablatura directo en la hoja (✅ aplica).</div>
+        <div><strong>TAB+ / TAB−</strong> : Agrega o elimina un bloque de tablatura de 6 cuerdas (e B G D A E) en modo edición.</div>
+        <div><strong>🛠️ Ajustes</strong> : Abre las opciones de lectura, nomenclatura de cifrado y esta guía de ayuda.</div>
+        <div><strong>📜 Scroll</strong> : Desplaza la letra automáticamente mientras cantas (también disponible en pantalla completa).</div>
+        <div><strong>- / 1.0x / +</strong> : Baja o sube la velocidad del scroll (toca el centro para restaurar 1.0x).</div>
+        <div><strong>⏮ Inicio</strong> : Vuelve instantáneamente al principio de la canción.</div>
+        <div><strong>-1 / 0 st / +1</strong> : Baja o sube el tono por semitonos (toca el centro para restaurar).</div>
+        <div><strong>A− / 14px / A+</strong> : Reduce o aumenta el tamaño de letra del visor (14px restaura).</div>
+        <div><strong>⬇️ Exportar</strong> : Descarga la canción actual en formato .txt.</div>
+        <div><strong>⛶ Pantalla completa</strong> : Oculta las barras para aprovechar toda la pantalla con control de scroll arriba.</div>
       </div>
     </div>
   </div>
@@ -5267,7 +5293,12 @@
             return;
           }
           if (document.body.classList.contains("tabs-fullscreen")) { document.body.classList.remove("tabs-fullscreen"); history.pushState({ geoAppActive: true }, ""); return; }
-          if (document.body.classList.contains("letras-fullscreen")) { document.body.classList.remove("letras-fullscreen"); history.pushState({ geoAppActive: true }, ""); return; }
+          if (document.body.classList.contains("letras-fullscreen")) {
+            if (typeof alternarPantallaCompletaLetras === "function") alternarPantallaCompletaLetras();
+            else document.body.classList.remove("letras-fullscreen");
+            history.pushState({ geoAppActive: true }, "");
+            return;
+          }
           if (typeof modoEdicionHojaLetraActivo !== "undefined" && modoEdicionHojaLetraActivo && typeof aplicarEdicionLetraMovil === "function") {
             aplicarEdicionLetraMovil();
             history.pushState({ geoAppActive: true }, "");
@@ -5278,7 +5309,8 @@
             "modalConfigAlphaTab", "modalDinamicaTab", "modalMarcadorTab",
             "modalSpeedTrainerTab", "modalCompasesGridTab", "modalAfinacionTab",
             "modalExportarTab", "modalEditorNotaTab",
-            "modalComunidadMovil", "modalConfirmarNuevoDoc", "modalPublicarLetraMovil"
+            "modalComunidadMovil", "modalConfirmarNuevoDoc", "modalPublicarLetraMovil",
+            "modalAyudaIconosLetras"
           ];
           for (let i = 0; i < modalesTabsIds.length; i++) {
             const mt = document.getElementById(modalesTabsIds[i]);
@@ -8354,7 +8386,12 @@
       establecerTamanoLetraBloc(14);
     }
 
+    function esLineaTablaturaAsciiBloc(texto) {
+      return /^\s*[eBGDAE#b]{1,2}\s*\|/.test(String(texto || ""));
+    }
+
     function esLineaAcordesBloc(texto) {
+      if (esLineaTablaturaAsciiBloc(texto)) return false;
       let limpio = String(texto || "").replace(/\u200B/g, "").trim();
       if (!limpio) return false;
       limpio = limpio.replace(/^\[?[A-Za-zÁÉÍÓÚáéíóúÑñ0-9\s-]{1,22}\]?:\s*/, "").trim();
@@ -8526,12 +8563,11 @@
 // ========== INICIO BLOQUE M12H2A ==========
     let scrollLetraActivo = false, animScrollLetra = null, tsScrollLetra = 0, acumScrollLetra = 0;
     let velScrollLetraActual = 5;
+    let padreOriginalGrupoScrollLetra = null;
 
     function cerrarPanelesFlotantesLetras() {
       const el = document.getElementById("panelHerramientasLetras");
       if (el) el.style.display = "none";
-      const ay = document.getElementById("boxAyudaIconosLetras");
-      if (ay) ay.style.display = "none";
     }
 
     function alternarPanelHerramientasLetras() {
@@ -8542,16 +8578,26 @@
       if (!abierto) p.style.display = "block";
     }
 
-    function alternarAyudaIconosLetras() {
-      const ay = document.getElementById("boxAyudaIconosLetras");
-      if (!ay) return;
-      ay.style.display = (ay.style.display === "block") ? "none" : "block";
+    function abrirModalAyudaIconosLetras() {
+      cerrarPanelesFlotantesLetras();
+      const m = document.getElementById("modalAyudaIconosLetras");
+      if (m) m.style.display = "flex";
     }
 
     function alternarPantallaCompletaLetras() {
       const activo = document.body.classList.toggle("letras-fullscreen");
       const btn = document.getElementById("btnFullscreenLetras");
+      const grupoScroll = document.getElementById("grupoScrollCompletoLetra");
+      const barraFs = document.getElementById("barraScrollFullscreenLetras");
       if (btn) btn.innerText = activo ? "✕" : "⛶";
+      if (grupoScroll && barraFs) {
+        if (activo) {
+          if (!padreOriginalGrupoScrollLetra) padreOriginalGrupoScrollLetra = grupoScroll.parentElement;
+          barraFs.appendChild(grupoScroll);
+        } else if (padreOriginalGrupoScrollLetra) {
+          padreOriginalGrupoScrollLetra.appendChild(grupoScroll);
+        }
+      }
     }
 
     function actualizarEtiquetaVelScrollLetra(val) {
@@ -8957,6 +9003,64 @@
       if (modoEdicionHojaLetraActivo) aplicarEdicionLetraMovil();
       else activarModoEdicionHojaLetra(false);
     }
+
+    function insertarTablaturaEnHojaLetra() {
+      const ta = document.getElementById("txtAreaEditorLetraM");
+      if (!ta) return;
+      const plantilla = [
+        "e|----------------------------------------|",
+        "B|----------------------------------------|",
+        "G|----------------------------------------|",
+        "D|----------------------------------------|",
+        "A|----------------------------------------|",
+        "E|----------------------------------------|"
+      ].join("\n");
+      const ini = ta.selectionStart ?? ta.value.length;
+      const fin = ta.selectionEnd ?? ini;
+      const antes = ta.value.slice(0, ini);
+      const despues = ta.value.slice(fin);
+      const pref = (antes && !antes.endsWith("\n")) ? "\n" : "";
+      const suf = (despues && !despues.startsWith("\n")) ? "\n" : "";
+      ta.value = antes + pref + plantilla + suf + despues;
+      const posCursor = (antes + pref).length + 2;
+      ta.focus();
+      ta.selectionStart = ta.selectionEnd = posCursor;
+      actualizarTonoAutomaticoHojaDirecta();
+      elEstado.innerText = "🎸 Tablatura agregada";
+    }
+
+    function eliminarTablaturaEnHojaLetra() {
+      const ta = document.getElementById("txtAreaEditorLetraM");
+      if (!ta) return;
+      const lineas = ta.value.replace(/\r\n/g, "\n").split("\n");
+      const pos = ta.selectionStart ?? 0;
+      const lineaCursor = ta.value.slice(0, pos).split("\n").length - 1;
+      const esTab = (idx) => idx >= 0 && idx < lineas.length && esLineaTablaturaAsciiBloc(lineas[idx]);
+
+      let idxObjetivo = -1;
+      if (esTab(lineaCursor)) idxObjetivo = lineaCursor;
+      else if (esTab(lineaCursor - 1)) idxObjetivo = lineaCursor - 1;
+      else if (esTab(lineaCursor + 1)) idxObjetivo = lineaCursor + 1;
+      else {
+        for (let i = lineas.length - 1; i >= 0; i--) {
+          if (esTab(i)) { idxObjetivo = i; break; }
+        }
+      }
+
+      if (idxObjetivo === -1) {
+        elEstado.innerText = "ℹ️ No hay tablatura para eliminar";
+        return;
+      }
+      let inicio = idxObjetivo;
+      let fin = idxObjetivo;
+      while (inicio > 0 && esTab(inicio - 1)) inicio--;
+      while (fin < lineas.length - 1 && esTab(fin + 1)) fin++;
+
+      lineas.splice(inicio, fin - inicio + 1);
+      ta.value = lineas.join("\n");
+      actualizarTonoAutomaticoHojaDirecta();
+      elEstado.innerText = "🗑️ Tablatura eliminada";
+    }
 // ========== FIN BLOQUE M12H2B2 ==========
 
 // ========== INICIO BLOQUE M12H3A ==========
@@ -9286,6 +9390,8 @@
 
     function obtenerPiezaMovibleDesdeToque(target) {
       if (!target || target.closest("#panelModoDisenoVisual") || target.closest(".nav-bottom-m")) return null;
+      const grupoScroll = target.closest("#grupoScrollCompletoLetra");
+      if (grupoScroll) return grupoScroll;
       const grupo = target.closest(".grupo-triple-fijo, .tabs-grupo-inline, .grupo-bucle-cab");
       if (grupo && !grupo.closest(".modal-tab-overlay") && !grupo.closest("#modalAjustesSkin")) return grupo;
       const btn = target.closest("button");
@@ -9297,7 +9403,9 @@
       quitarFantasmaArrastreDiseno();
       const g = document.createElement("div");
       g.style.cssText = "position:fixed; pointer-events:none; z-index:9999; background:var(--geo-acento); color:#0f172a; font-size:13px; font-weight:900; padding:5px 10px; border-radius:8px; box-shadow:0 6px 18px rgba(0,0,0,0.6); transform:translate(-50%, -130%); white-space:nowrap;";
-      const txt = (pieza.innerText || pieza.getAttribute("title") || pieza.getAttribute("data-geo-btn-id") || "Botón").trim().replace(/\s+/g, " ").slice(0, 22);
+      const txt = pieza.id === "grupoScrollCompletoLetra"
+        ? "Bloque Scroll"
+        : (pieza.innerText || pieza.getAttribute("title") || pieza.getAttribute("data-geo-btn-id") || "Botón").trim().replace(/\s+/g, " ").slice(0, 22);
       g.textContent = `✋ ${txt || "Elemento"}`;
       g.style.left = x + "px";
       g.style.top = y + "px";
