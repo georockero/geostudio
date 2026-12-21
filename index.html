@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.20.V70";
+    window.APP_BUILD_ID = "2026.12.21.V71";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -752,6 +752,13 @@
 /* ========== FIN BLOQUE M2B3 ========== */
 
 /* ========== INICIO BLOQUE M2B4 ========== */
+    body.modo-pantalla-fija {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+    }
     #tabLetras.activo {
       flex: 1;
       min-height: 0;
@@ -796,6 +803,13 @@
       text-align: center;
       white-space: nowrap;
     }
+    .btn-hoja-dia-fijo {
+      width: 122px !important;
+      flex: 0 0 122px !important;
+      padding: 3px 6px !important;
+      text-align: center;
+      white-space: nowrap;
+    }
     .barra-scroll-fullscreen-letras {
       display: none;
       flex-shrink: 0;
@@ -825,6 +839,20 @@
       user-select: text;
       -webkit-user-select: text;
     }
+    .visor-letras-bloc.hoja-dia-letra,
+    .hoja-letras-edit-directa.hoja-dia-letra {
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+    .visor-letras-bloc.hoja-dia-letra .acorde-bloc,
+    .hoja-letras-edit-directa.hoja-dia-letra .linea-tono-bloqueada-hoja {
+      color: #0056b3 !important;
+    }
+    .hoja-letras-edit-directa.hoja-dia-letra .inp-linea-hoja-directa,
+    .hoja-letras-edit-directa.hoja-dia-letra .textarea-hoja-directa {
+      color: #0f172a !important;
+      border-bottom-color: #cbd5e1 !important;
+    }
     .linea-bloc-letra {
       min-height: 1.55em;
       white-space: pre;
@@ -834,7 +862,8 @@
       color: var(--geo-acorde-letra, #38bdf8);
       font-weight: 800;
     }
-    .visor-letras-bloc.solo-letra .linea-es-acorde {
+    .visor-letras-bloc.solo-letra .linea-es-acorde,
+    .visor-letras-bloc.solo-letra .linea-es-tab {
       display: none !important;
     }
     body.letras-fullscreen .header-movil,
@@ -878,7 +907,7 @@
     .textarea-hoja-directa {
       width: 100%;
       flex: 1;
-      min-height: 120px;
+      min-height: 90px;
       background: transparent;
       border: none;
       color: var(--geo-texto);
@@ -1115,6 +1144,17 @@
       <div class="grid-2-m">
         <button type="button" class="btn-m" onclick="cancelarSalidaApp()">Cancelar</button>
         <button type="button" class="btn-m" onclick="confirmarSalidaApp()">Salir</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalConfirmarExportarGlobal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.84); z-index:994; align-items:center; justify-content:center; padding:14px;">
+    <div style="background:var(--geo-card); border:1.5px solid var(--geo-acento); border-radius:14px; width:100%; max-width:360px; padding:16px; text-align:center;">
+      <div style="font-size:14px; font-weight:800; color:var(--geo-acento); margin-bottom:6px;">⬇️ Confirmar Exportación</div>
+      <div id="txtConfirmarExportarGlobal" style="font-size:14px; color:var(--geo-texto); margin-bottom:14px; line-height:1.45;">¿Deseas exportar este archivo?</div>
+      <div class="grid-2-m">
+        <button type="button" class="btn-m" onclick="cancelarExportacionGlobal()">Cancelar</button>
+        <button type="button" class="btn-m" style="border-color:var(--geo-acento);" onclick="confirmarExportacionGlobal()">✅ Exportar</button>
       </div>
     </div>
   </div>
@@ -1901,13 +1941,14 @@
 
     <div class="barra-fija-tabs" id="barraFijaLetras">
       <div class="tabs-filas-wrap">
-        <!-- FILA 1: BOTONES JUNTOS DESDE LA IZQUIERDA (40px CADA UNO) -->
+        <!-- FILA 1: BOTONES JUNTOS DESDE LA IZQUIERDA (40px CADA UNO) + DESHACER -->
         <div class="letras-fila-1-grid" id="fila1LetrasGrid">
           <input type="file" id="archivoLetraLocal" accept=".txt,.cho,.chordpro,text/plain" style="display:none;" onchange="cargarArchivoLetraMovil(this)" />
           <button type="button" class="btn-mini-m btn-ico-real" onclick="solicitarNuevaLetraMovil()" title="Nuevo / Limpiar hoja">📄</button>
           <button type="button" class="btn-mini-m btn-ico-real" onclick="document.getElementById('archivoLetraLocal').click()" title="Abrir .txt o .cho">📂</button>
           <button type="button" id="btnGuardarNativoLetra" class="btn-mini-m btn-ico-real solo-apk-nativo" style="display:none;" onclick="guardarArchivoLetraNativoApk()" title="Guardar / Sobrescribir en carpeta">💾</button>
           <button type="button" class="btn-mini-m btn-ico-real" onclick="abrirModalComunidadMovil()" title="Biblioteca Comunitaria y Publicar">🌍</button>
+          <button type="button" class="btn-mini-m btn-ico-real" id="btnDeshacerLetra" onclick="deshacerPasoLetraMovil()" title="Deshacer último cambio paso a paso">↩</button>
           <button type="button" class="btn-mini-m btn-ico-real" id="btnEditarHojaLetra" onclick="alternarEdicionDirectaLetraMovil()" title="Editar o aplicar cambios en la hoja">✏️</button>
           <button type="button" class="btn-mini-m btn-ico-real" onclick="alternarPanelHerramientasLetras()" title="Ajustes y Herramientas">🛠️</button>
         </div>
@@ -1923,7 +1964,7 @@
           </div>
         </div>
 
-        <!-- FILA 3: TONO (-1 | 0 st | +1) + TAMAÑO LETRA (A- | 14px | A+) -->
+        <!-- FILA 3: TONO (-1 | 0 st | +1) + TAMAÑO LETRA (14px | A+) -->
         <div class="letras-fila-2-bar">
           <div class="grupo-triple-fijo">
             <button type="button" class="btn-mini-m btn-paso-2c" onclick="transponerLetraMovil(-1)" title="Bajar 1 semitono">-1</button>
@@ -1932,7 +1973,6 @@
           </div>
 
           <div class="grupo-triple-fijo">
-            <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarTamanoLetraBloc(-1)" title="Reducir letra">A−</button>
             <button type="button" id="btnTamanoLetraBlocVal" class="btn-mini-m btn-centro-4c" onclick="restaurarTamanoLetraBloc()" title="Resetear tamaño 14px" style="font-weight:800;">14px</button>
             <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarTamanoLetraBloc(1)" title="Aumentar letra">A+</button>
           </div>
@@ -1940,14 +1980,16 @@
 
         <!-- DESPLEGABLE FLOTANTE AJUSTES Y AYUDA DE LECTURA -->
         <div id="panelHerramientasLetras" class="panel-flotante-tab-drop" style="font-size:14px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; padding-bottom:4px; border-bottom:1px solid var(--geo-borde-sutil);">
+          <div style="display:flex; justify-content:space-between; align-items:center; width:100%; margin-bottom:6px; padding-bottom:4px; border-bottom:1px solid var(--geo-borde-sutil);">
             <span style="font-weight:800; color:var(--geo-acento);">🛠️ Ajustes de Lectura</span>
-            <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarPanelesFlotantesLetras()" style="font-weight:900;">✕</button>
+            <button type="button" class="btn-mini-m btn-ico-real" data-geo-no-drag="1" onclick="cerrarPanelesFlotantesLetras()" style="font-weight:900; margin-left:auto;">✕</button>
           </div>
 
           <div class="fila-compacta-izq">
             <button type="button" class="btn-mini-m btn-modo-letra-fijo" id="btnModoSoloLetra" onclick="alternarSoloLetraMovil()" style="font-weight:800;">🎸 Letra y acordes</button>
             <button type="button" class="btn-mini-m btn-cifrado-letra-fijo" id="btnCifradoLetraMovil" onclick="convertirCifradoLetraMovil()" title="Cambiar nomenclatura de acordes">🔄 Cifrado: ABC</button>
+            <button type="button" class="btn-mini-m" id="btnAlternarSostBemLetra" onclick="alternarSostenidosBemolesLetraMovil()" title="Alternar entre Sostenidos (♯) y Bemoles (♭)" style="width:58px; flex:0 0 58px; font-weight:900;">♯ / ♭</button>
+            <button type="button" class="btn-mini-m btn-hoja-dia-fijo" id="btnHojaDiaNocheLetra" onclick="alternarHojaDiaNocheLetra()" title="Cambiar fondo de hoja entre blanco (Día) y oscuro (Noche)">☀️ Hoja Día</button>
             <button type="button" class="btn-mini-m btn-ico-real" onclick="exportarLetraTxtMovil()" title="Exportar archivo .txt">⬇️</button>
             <button type="button" class="btn-mini-m btn-ico-real" onclick="abrirModalAyudaIconosLetras()" title="Ayuda: qué significa cada ícono" style="font-weight:900;">❓</button>
           </div>
@@ -1968,12 +2010,12 @@
         <button type="button" class="btn-mini-m" onclick="insertarTablaturaEnHojaLetra()" title="Agregar bloque de tablatura de 6 cuerdas" style="width:58px; flex:0 0 58px; font-weight:900; letter-spacing:0.3px;">TAB+</button>
         <button type="button" class="btn-mini-m" onclick="eliminarTablaturaEnHojaLetra()" title="Eliminar bloque de tablatura donde está el cursor" style="width:58px; flex:0 0 58px; font-weight:900; letter-spacing:0.3px;">TAB−</button>
       </div>
-      <input type="text" id="inpEditTituloLetraM" class="inp-linea-hoja-directa" placeholder="Nombre de la canción..." autocomplete="off" />
-      <input type="text" id="inpEditArtistaLetraM" class="inp-linea-hoja-directa" placeholder="Nombre del artista o banda..." autocomplete="off" />
+      <input type="text" id="inpEditTituloLetraM" class="inp-linea-hoja-directa" placeholder="Nombre de la canción..." autocomplete="off" oninput="registrarPasoEdicionHojaLetra()" />
+      <input type="text" id="inpEditArtistaLetraM" class="inp-linea-hoja-directa" placeholder="Nombre del artista o banda..." autocomplete="off" oninput="registrarPasoEdicionHojaLetra()" />
       <div style="height:1.55em;"></div>
       <div id="lblTonoAutoHojaEdit" class="linea-tono-bloqueada-hoja">[Tono Original: 0 | Tono Actual: 0 (0)]</div>
       <div style="height:1.55em;"></div>
-      <textarea id="txtAreaEditorLetraM" class="textarea-hoja-directa" placeholder="Escribe o pega aquí la letra de la canción con los acordes encima..." spellcheck="false" oninput="actualizarTonoAutomaticoHojaDirecta()"></textarea>
+      <textarea id="txtAreaEditorLetraM" class="textarea-hoja-directa" placeholder="Escribe o pega aquí la letra de la canción con los acordes encima..." spellcheck="false" oninput="actualizarTonoAutomaticoHojaDirecta(); registrarPasoEdicionHojaLetra();"></textarea>
     </div>
 
     <div class="flotante-tab-bar" id="flotanteLetrasBar">
@@ -2061,15 +2103,20 @@
         <div><strong>📄 Nuevo</strong> : Limpia la hoja y abre el editor directo para escribir una canción nueva.</div>
         <div><strong>📂 Abrir</strong> : Carga un archivo de canción (.txt o .cho) desde tu teléfono.</div>
         <div><strong>🌍 Comunidad</strong> : Abre la biblioteca en la nube para descargar canciones o publicar las tuyas (☁️).</div>
+        <div><strong>↩ Deshacer</strong> : Revierte paso a paso el último cambio (letra por letra al escribir, transporte, cifrado o edición).</div>
         <div><strong>✏️ Editar</strong> : Permite editar título, artista, letra/acordes o tablatura directo en la hoja (✅ aplica).</div>
-        <div><strong>TAB+ / TAB−</strong> : Agrega o elimina un bloque de tablatura de 6 cuerdas (e B G D A E) en modo edición.</div>
-        <div><strong>🛠️ Ajustes</strong> : Abre las opciones de lectura, nomenclatura de cifrado y esta guía de ayuda.</div>
+        <div><strong>TAB+ / TAB−</strong> : Agrega o elimina un bloque de tablatura (e B G D A E) en modo edición.</div>
+        <div><strong>🛠️ Ajustes</strong> : Abre las opciones de lectura, cifrado, alteraciones, modo día/noche y ayuda.</div>
         <div><strong>📜 Scroll</strong> : Desplaza la letra automáticamente mientras cantas (también disponible en pantalla completa).</div>
-        <div><strong>- / 1.0x / +</strong> : Baja o sube la velocidad del scroll (toca el centro para restaurar 1.0x).</div>
+        <div><strong>- / 1.0x / +</strong> : Baja o sube la velocidad del scroll desde 0.1x (toca el centro para restaurar 1.0x).</div>
         <div><strong>⏮ Inicio</strong> : Vuelve instantáneamente al principio de la canción.</div>
-        <div><strong>-1 / 0 st / +1</strong> : Baja o sube el tono por semitonos (toca el centro para restaurar).</div>
-        <div><strong>A− / 14px / A+</strong> : Reduce o aumenta el tamaño de letra del visor (14px restaura).</div>
-        <div><strong>⬇️ Exportar</strong> : Descarga la canción actual en formato .txt.</div>
+        <div><strong>-1 / 0 st / +1</strong> : Baja o sube el tono por semitonos en acordes y tablaturas (0 st restaura).</div>
+        <div><strong>14px / A+</strong> : Aumenta el tamaño de letra del visor (toca el número para restaurar a 14px).</div>
+        <div><strong>🎸 Letra y acordes / 🎤 Solo letra</strong> : Muestra todo o deja solo la letra ocultando acordes y tablaturas.</div>
+        <div><strong>🔄 Cifrado: ABC / Do-Re</strong> : Alterna entre cifrado americano (C, D, E) y latino (Do, Re, Mi).</div>
+        <div><strong>♯ / ♭</strong> : Alterna las alteraciones de los acordes entre sostenidos (♯) y bemoles (♭).</div>
+        <div><strong>☀️ Hoja Día / 🌙 Hoja Noche</strong> : Cambia el fondo de la hoja entre blanco (Día) y oscuro (Noche).</div>
+        <div><strong>⬇️ Exportar</strong> : Descarga la canción actual en formato .txt previa confirmación.</div>
         <div><strong>⛶ Pantalla completa</strong> : Oculta las barras para aprovechar toda la pantalla con control de scroll arriba.</div>
       </div>
     </div>
@@ -4532,7 +4579,15 @@
       });
     }
 
-    async function bajarBlob(blob, nom, subcarpetaApk = "") {
+    let exportacionGlobalPendiente = null;
+
+    function cancelarExportacionGlobal() {
+      exportacionGlobalPendiente = null;
+      const m = document.getElementById("modalConfirmarExportarGlobal");
+      if (m) m.style.display = "none";
+    }
+
+    async function ejecutarDescargaRealBlob(blob, nom, subcarpetaApk = "") {
       const capFs = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem;
       if (capFs && typeof capFs.writeFile === "function") {
         try {
@@ -4575,18 +4630,40 @@
       setTimeout(() => URL.revokeObjectURL(u), 10000);
     }
 
+    async function confirmarExportacionGlobal() {
+      const pend = exportacionGlobalPendiente;
+      cancelarExportacionGlobal();
+      if (!pend) return;
+      await ejecutarDescargaRealBlob(pend.blob, pend.nom, pend.subcarpetaApk);
+      if (typeof pend.onDone === "function") pend.onDone();
+    }
+
+    function bajarBlob(blob, nom, subcarpetaApk = "", onDone = null) {
+      const m = document.getElementById("modalConfirmarExportarGlobal");
+      const txt = document.getElementById("txtConfirmarExportarGlobal");
+      if (!m || !txt) {
+        ejecutarDescargaRealBlob(blob, nom, subcarpetaApk);
+        return;
+      }
+      exportacionGlobalPendiente = { blob, nom, subcarpetaApk, onDone };
+      txt.innerText = `¿Deseas exportar "${nom}"?`;
+      m.style.display = "flex";
+    }
+
     async function descargarAudioOfflineTranspuesto() {
       if (!audioBufferActual) return;
       if (typeof lamejs === "undefined") {
         elEstado.innerText = "⚠️ El conversor MP3 aún no cargó. Verifica tu conexión a internet e intenta de nuevo.";
         return;
       }
-      elEstado.innerText = "⏳ Exportando MP3 con Tono/Velocidad...";
+      elEstado.innerText = "⏳ Preparando MP3 con Tono/Velocidad...";
       await new Promise(r => setTimeout(r, 40));
       try {
         const blobMp3 = exportarMp3Movil(audioBufferActual);
-        bajarBlob(blobMp3, `${nombreActual}${sufijoExportacionActual() || "_Original"}.mp3`, "MP3");
-        elEstado.innerText = "✅ ¡Exportado!";
+        elEstado.innerText = "";
+        bajarBlob(blobMp3, `${nombreActual}${sufijoExportacionActual() || "_Original"}.mp3`, "MP3", () => {
+          elEstado.innerText = "✅ ¡MP3 exportado!";
+        });
       } catch (err) {
         elEstado.innerText = "❌ Error al generar el MP3. Intenta nuevamente.";
       }
@@ -5280,6 +5357,7 @@
           const mSkin = document.getElementById("modalAjustesSkin");
           const mSub = document.getElementById("modalSubcarpetas");
           const mNew = document.getElementById("modalNuevaLista");
+          const mExp = document.getElementById("modalConfirmarExportarGlobal");
           const pLis = document.getElementById("panelListasCreadas");
           const pMez = document.getElementById("panelMezclaTab");
           const pRec = document.getElementById("panelRecientesTab");
@@ -5287,6 +5365,7 @@
           const pHerLet = document.getElementById("panelHerramientasLetras");
           const mSal = document.getElementById("modalConfirmarSalida");
 
+          if (mExp && mExp.style.display === "flex") { cancelarExportacionGlobal(); history.pushState({ geoAppActive: true }, ""); return; }
           if (typeof modoDisenoEnVivoActivo !== "undefined" && modoDisenoEnVivoActivo && typeof cerrarPanelModoDisenoVisual === "function") {
             cerrarPanelModoDisenoVisual();
             history.pushState({ geoAppActive: true }, "");
@@ -8330,8 +8409,8 @@
 // ========== FIN BLOQUE M12G1 ==========
 
 // ========== INICIO BLOQUE M12H1A ==========
-    const REGEX_ACORDE_BLOC = /\b([A-G]|Do|Re|Mi|Fa|Sol|La|Si)(?:#|b)?(?:m|maj|min|dim|aug|sus|add)?[0-9]*(?:\/([A-G]|Do|Re|Mi|Fa|Sol|La|Si)(?:#|b)?)?(?=\s|$|\)|\]|,|\.|-|:)/g;
-    const REGEX_LINEA_ACORDE_BLOC = /^(?:\s*(?:\[?(?:[A-G]|Do|Re|Mi|Fa|Sol|La|Si)(?:#|b)?(?:m|maj|min|dim|aug|sus|add)?[0-9]*(?:\/(?:[A-G]|Do|Re|Mi|Fa|Sol|La|Si)(?:#|b)?)?\]?|\|+|\/+|-+|x\d+|\(\s*x?\d+x?\s*\))(?:\s+|$))+$/i;
+    const REGEX_ACORDE_BLOC = /(^|[\s(\[|\/-])(Do|Re|Mi|Fa|Sol|La|Si|[A-G])(#|b)?((?:m|maj|min|dim|aug|sus|add|M)?[0-9]*(?:sus[0-9]|add[0-9])?)(?=$|[\s)\]|\/,.:-])/g;
+    const REGEX_LINEA_ACORDE_BLOC = /^(?:\s*(?:\[?(?:Do|Re|Mi|Fa|Sol|La|Si|[A-G])(?:#|b)?(?:m|maj|min|dim|aug|sus|add|M)?[0-9]*(?:\/(?:Do|Re|Mi|Fa|Sol|La|Si|[A-G])(?:#|b)?)?\]?|\|+|\/+|-+|x\d+|\(\s*x?\d+x?\s*\))(?:\s+|$))+$/;
 
     const MAPA_BASE_BLOC = { 'C':0, 'Do':0, 'D':2, 'Re':2, 'E':4, 'Mi':4, 'F':5, 'Fa':5, 'G':7, 'Sol':7, 'A':9, 'La':9, 'B':11, 'Si':11 };
     const ESCALA_SOST_BLOC = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -8339,13 +8418,15 @@
     const ESCALA_LAT_SOST_BLOC = ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
     const ESCALA_LAT_BEM_BLOC = ['Do', 'Reb', 'Re', 'Mib', 'Mi', 'Fa', 'Solb', 'Sol', 'Lab', 'La', 'Sib', 'Si'];
 
-    let letraActualMovil = { id: "", titulo: "", artista: "", tonoOriginal: "", semitonos: 0, lineas: [], rutaNativaApk: "" };
+    let letraActualMovil = { id: "", titulo: "", artista: "", tonoOriginal: "", semitonos: 0, lineas: [], lineasOriginalesBase: [], rutaNativaApk: "" };
     let soloLetraActivoMovil = false;
+    let cifradoLatinoActivoMovil = false;
+    let preferirBemolesLetra = false;
     let letraTieneCambiosSinExportar = false;
     let tabTieneCambiosSinExportar = false;
     let tabRutaNativaApk = "";
     let modoEdicionHojaLetraActivo = false;
-    let tamanoLetraBlocPx = Number(localStorage.getItem("geostudio_fs_letras_v2") || 14);
+    let tamanoLetraBlocPx = Math.max(14, Number(localStorage.getItem("geostudio_fs_letras_v2") || 14));
 
     function esEntornoApkConFilesystem() {
       return Boolean(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem);
@@ -8369,7 +8450,7 @@
 
     function establecerTamanoLetraBloc(nuevoPx) {
       if (modoEdicionHojaLetraActivo) return;
-      const clamped = Math.max(12, Math.min(32, Math.round(Number(nuevoPx) || 14)));
+      const clamped = Math.max(14, Math.min(32, Math.round(Number(nuevoPx) || 14)));
       if (clamped === tamanoLetraBlocPx) return;
       tamanoLetraBlocPx = clamped;
       try { localStorage.setItem("geostudio_fs_letras_v2", String(tamanoLetraBlocPx)); } catch (e) {}
@@ -8413,29 +8494,12 @@
       return usarBemol ? ESCALA_BEM_BLOC[idx] : ESCALA_SOST_BLOC[idx];
     }
 
-    function transponerAcordeIndividualBloc(acordeStr, delta) {
-      return acordeStr.replace(/^([A-G]|Do|Re|Mi|Fa|Sol|La|Si)(#|b)?(.*?)(?:\/([A-G]|Do|Re|Mi|Fa|Sol|La|Si)(#|b)?)?$/, (m, r1, a1, medio, r2, a2) => {
-        const s1 = notaASemitonoBloc(r1, a1);
-        if (s1 === -1) return m;
-        const esLat1 = r1.length > 1;
-        const usarBem = (a1 === "b") || (delta < 0 && a1 !== "#");
-        let res = semitonoANotaBloc(s1 + delta, esLat1, usarBem) + (medio || "");
-        if (r2) {
-          const s2 = notaASemitonoBloc(r2, a2);
-          const esLat2 = r2.length > 1;
-          const usarBem2 = (a2 === "b") || (delta < 0 && a2 !== "#");
-          res += "/" + semitonoANotaBloc(s2 + delta, esLat2, usarBem2);
-        }
-        return res;
-      });
-    }
-
     function detectarPrimerAcordeBloc(lineas) {
       for (let i = 0; i < lineas.length; i++) {
         if (!esLineaAcordesBloc(lineas[i])) continue;
         REGEX_ACORDE_BLOC.lastIndex = 0;
         const m = REGEX_ACORDE_BLOC.exec(lineas[i]);
-        if (m) return m[0];
+        if (m) return (m[2] || "") + (m[3] || "") + (m[4] || "");
       }
       return "";
     }
@@ -8445,7 +8509,7 @@
     }
 // ========== FIN BLOQUE M12H1A ==========
 
-// ========== INICIO BLOQUE M12H1B ==========
+// ========== INICIO BLOQUE M12H1B1 ==========
     function renderizarVisorLetraBloc() {
       const visor = document.getElementById("visorLetrasBloc");
       if (!visor) return;
@@ -8462,7 +8526,7 @@
       }
 
       const tonoAct = detectarPrimerAcordeBloc(letraActualMovil.lineas) || "0";
-      const tonoOrig = letraActualMovil.tonoOriginal || (tonoAct !== "0" ? transponerAcordeIndividualBloc(tonoAct, -delta) : "0");
+      const tonoOrig = letraActualMovil.tonoOriginal || (tonoAct !== "0" ? transformarTokenAcordeBloc(tonoAct, -delta, cifradoLatinoActivoMovil, preferirBemolesLetra) : "0");
 
       const encabezado = [];
       if (letraActualMovil.titulo) encabezado.push(letraActualMovil.titulo);
@@ -8471,9 +8535,13 @@
 
       let html = encabezado.map(l => `<div class="linea-bloc-letra">${escaparHtmlBloc(l) || "&nbsp;"}</div>`).join("");
       letraActualMovil.lineas.forEach(linea => {
-        if (esLineaAcordesBloc(linea)) {
+        if (esLineaTablaturaAsciiBloc(linea)) {
+          html += `<div class="linea-bloc-letra linea-es-tab">${escaparHtmlBloc(linea) || "&nbsp;"}</div>`;
+        } else if (esLineaAcordesBloc(linea)) {
           REGEX_ACORDE_BLOC.lastIndex = 0;
-          const esc = escaparHtmlBloc(linea).replace(REGEX_ACORDE_BLOC, m => `<span class="acorde-bloc">${m}</span>`);
+          const esc = escaparHtmlBloc(linea).replace(REGEX_ACORDE_BLOC, (_, pre, raiz, alt, suf) => {
+            return `${pre}<span class="acorde-bloc">${raiz}${alt || ""}${suf || ""}</span>`;
+          });
           html += `<div class="linea-bloc-letra linea-es-acorde">${esc || "&nbsp;"}</div>`;
         } else {
           html += `<div class="linea-bloc-letra">${escaparHtmlBloc(linea) || "&nbsp;"}</div>`;
@@ -8482,20 +8550,26 @@
       visor.innerHTML = html;
     }
 
-    function transponerLetraMovil(delta) {
-      if (!delta || !letraActualMovil.lineas.length) return;
-      if (!letraActualMovil.tonoOriginal && (letraActualMovil.semitonos || 0) === 0) {
-        letraActualMovil.tonoOriginal = detectarPrimerAcordeBloc(letraActualMovil.lineas);
-      }
-      letraActualMovil.lineas = letraActualMovil.lineas.map(linea => {
+    function transformarTokenAcordeBloc(token, delta, aLatino, usarBemol) {
+      const m = String(token || "").match(/^(Do|Re|Mi|Fa|Sol|La|Si|[A-G])(#|b)?(.*)$/);
+      if (!m) return token;
+      const s = notaASemitonoBloc(m[1], m[2]);
+      if (s === -1) return token;
+      return semitonoANotaBloc(s + delta, aLatino, usarBemol) + (m[3] || "");
+    }
+
+    function transformarAcordesEnLineasBloc(lineasOrigen, delta, aLatino, usarBemol) {
+      return lineasOrigen.map(linea => {
         if (!esLineaAcordesBloc(linea)) return linea;
         let txt = linea, nuevo = "", lastIdx = 0, match;
         REGEX_ACORDE_BLOC.lastIndex = 0;
         while ((match = REGEX_ACORDE_BLOC.exec(txt)) !== null) {
-          const orig = match[0];
-          const transp = transponerAcordeIndividualBloc(orig, delta);
-          const pre = txt.slice(lastIdx, match.index);
-          const post = txt.slice(match.index + orig.length);
+          const preSep = match[1] || "";
+          const orig = (match[2] || "") + (match[3] || "") + (match[4] || "");
+          const inicioAc = match.index + preSep.length;
+          const transp = transformarTokenAcordeBloc(orig, delta, aLatino, usarBemol);
+          const pre = txt.slice(lastIdx, inicioAc);
+          const post = txt.slice(inicioAc + orig.length);
           let ajuste = "";
           const diff = orig.length - transp.length;
           if (diff > 0 && /^\s/.test(post)) ajuste = " ".repeat(diff);
@@ -8503,67 +8577,230 @@
             const espSig = post.match(/^( +)/);
             if (espSig && espSig[1].length > 1) {
               const rec = Math.min(-diff, espSig[1].length - 1);
-              txt = txt.slice(0, match.index + orig.length) + post.slice(rec);
-              REGEX_ACORDE_BLOC.lastIndex = match.index + orig.length;
+              txt = txt.slice(0, inicioAc + orig.length) + post.slice(rec);
+              REGEX_ACORDE_BLOC.lastIndex = inicioAc + orig.length;
             }
           }
           nuevo += pre + transp + ajuste;
-          lastIdx = match.index + orig.length;
+          lastIdx = inicioAc + orig.length;
         }
         return nuevo + txt.slice(lastIdx);
       });
-      letraActualMovil.semitonos = (letraActualMovil.semitonos || 0) + delta;
-      if (letraActualMovil.semitonos === 0) letraActualMovil.tonoOriginal = "";
-      letraTieneCambiosSinExportar = true;
-      renderizarVisorLetraBloc();
-    }
-
-    function restaurarTonoLetraMovil() {
-      if (letraActualMovil.semitonos) transponerLetraMovil(-letraActualMovil.semitonos);
     }
 
     function convertirCifradoLetraMovil() {
       if (!letraActualMovil.lineas.length) return;
-      const aLatino = letraActualMovil.lineas.some(l => esLineaAcordesBloc(l) && /\b[A-G](?:#|b)?/.test(l));
-      letraActualMovil.lineas = letraActualMovil.lineas.map(linea => {
-        if (!esLineaAcordesBloc(linea)) return linea;
-        REGEX_ACORDE_BLOC.lastIndex = 0;
-        return linea.replace(REGEX_ACORDE_BLOC, m => m.replace(/^([A-G]|Do|Re|Mi|Fa|Sol|La|Si)(#|b)?(.*?)(?:\/([A-G]|Do|Re|Mi|Fa|Sol|La|Si)(#|b)?)?$/, (_, r1, a1, medio, r2, a2) => {
-          const s1 = notaASemitonoBloc(r1, a1);
-          if (s1 === -1) return _;
-          let res = semitonoANotaBloc(s1, aLatino, a1 === "b") + (medio || "");
-          if (r2) {
-            const s2 = notaASemitonoBloc(r2, a2);
-            if (s2 !== -1) res += "/" + semitonoANotaBloc(s2, aLatino, a2 === "b");
-          }
-          return res;
-        }));
-      });
+      if (typeof registrarHistorialLetra === "function") registrarHistorialLetra();
+      cifradoLatinoActivoMovil = !cifradoLatinoActivoMovil;
+      letraActualMovil.lineas = transformarAcordesEnLineasBloc(letraActualMovil.lineas, 0, cifradoLatinoActivoMovil, preferirBemolesLetra);
       if (letraActualMovil.tonoOriginal) {
-        letraActualMovil.tonoOriginal = letraActualMovil.tonoOriginal.replace(/^([A-G]|Do|Re|Mi|Fa|Sol|La|Si)(#|b)?(.*)$/, (_, r1, a1, resto) => {
-          const s1 = notaASemitonoBloc(r1, a1);
-          return s1 === -1 ? _ : semitonoANotaBloc(s1, aLatino, a1 === "b") + (resto || "");
-        });
+        letraActualMovil.tonoOriginal = transformarTokenAcordeBloc(letraActualMovil.tonoOriginal, 0, cifradoLatinoActivoMovil, preferirBemolesLetra);
       }
       const btnCif = document.getElementById("btnCifradoLetraMovil");
-      if (btnCif) btnCif.innerText = aLatino ? "🔄 Cifrado: Do-Re" : "🔄 Cifrado: ABC";
+      if (btnCif) btnCif.innerText = cifradoLatinoActivoMovil ? "🔄 Cifrado: Do-Re" : "🔄 Cifrado: ABC";
       letraTieneCambiosSinExportar = true;
       renderizarVisorLetraBloc();
-      elEstado.innerText = aLatino ? "🔄 Cifrado Latino (Do-Re-Mi)" : "🔄 Cifrado Americano (ABC)";
+      elEstado.innerText = cifradoLatinoActivoMovil ? "🔄 Cifrado Latino (Do-Re-Mi)" : "🔄 Cifrado Americano (ABC)";
+    }
+
+    function alternarSostenidosBemolesLetraMovil() {
+      if (!letraActualMovil.lineas.length) return;
+      if (typeof registrarHistorialLetra === "function") registrarHistorialLetra();
+      preferirBemolesLetra = !preferirBemolesLetra;
+      letraActualMovil.lineas = transformarAcordesEnLineasBloc(letraActualMovil.lineas, 0, cifradoLatinoActivoMovil, preferirBemolesLetra);
+      if (letraActualMovil.tonoOriginal) {
+        letraActualMovil.tonoOriginal = transformarTokenAcordeBloc(letraActualMovil.tonoOriginal, 0, cifradoLatinoActivoMovil, preferirBemolesLetra);
+      }
+      const btnSB = document.getElementById("btnAlternarSostBemLetra");
+      if (btnSB) btnSB.innerText = preferirBemolesLetra ? "♭ Activo" : "♯ Activo";
+      letraTieneCambiosSinExportar = true;
+      renderizarVisorLetraBloc();
+      elEstado.innerText = preferirBemolesLetra ? "♭ Alteraciones en Bemoles" : "♯ Alteraciones en Sostenidos";
     }
 
     function alternarSoloLetraMovil() {
+      if (typeof registrarHistorialLetra === "function") registrarHistorialLetra();
       soloLetraActivoMovil = !soloLetraActivoMovil;
       const btn = document.getElementById("btnModoSoloLetra");
       if (btn) btn.innerText = soloLetraActivoMovil ? "🎤 Solo letra" : "🎸 Letra y acordes";
       renderizarVisorLetraBloc();
     }
-// ========== FIN BLOQUE M12H1B ==========
+// ========== FIN BLOQUE M12H1B1 ==========
 
-// ========== INICIO BLOQUE M12H2A ==========
+// ========== INICIO BLOQUE M12H1B2A ==========
+    const ORDEN_CUERDAS_TAB_ASCII = [
+      { id: "e", etiqueta: "e|", midi: 64, maxTraste: 24 },
+      { id: "B", etiqueta: "B|", midi: 59, maxTraste: 24 },
+      { id: "G", etiqueta: "G|", midi: 55, maxTraste: 24 },
+      { id: "D", etiqueta: "D|", midi: 50, maxTraste: 20 },
+      { id: "A", etiqueta: "A|", midi: 45, maxTraste: 20 },
+      { id: "E", etiqueta: "E|", midi: 40, maxTraste: 20 }
+    ];
+
+    function identificarIndiceCuerdaTab(linea) {
+      const m = String(linea || "").match(/^\s*([eBGDAE])\|/);
+      if (!m) return -1;
+      return ORDEN_CUERDAS_TAB_ASCII.findIndex(c => c.id === m[1]);
+    }
+
+    function transponerBloqueTablaturaAscii(bloqueLineas, delta) {
+      if (!delta || !bloqueLineas.length) return bloqueLineas.slice();
+
+      const mapaCuerdas = new Map();
+      let anchoContenido = 40;
+      bloqueLineas.forEach(l => {
+        const idxC = identificarIndiceCuerdaTab(l);
+        const posBar = l.indexOf("|");
+        if (idxC === -1 || posBar === -1) return;
+        let cuerpo = l.slice(posBar + 1);
+        const tieneCierre = cuerpo.endsWith("|");
+        if (tieneCierre) cuerpo = cuerpo.slice(0, -1);
+        anchoContenido = Math.max(anchoContenido, cuerpo.length);
+        mapaCuerdas.set(idxC, { chars: cuerpo.split(""), tieneCierre });
+      });
+
+      if (!mapaCuerdas.size) return bloqueLineas.slice();
+
+      const asegurarCuerda = (idxC) => {
+        if (!mapaCuerdas.has(idxC)) {
+          mapaCuerdas.set(idxC, { chars: new Array(anchoContenido).fill("-"), tieneCierre: true });
+        }
+        return mapaCuerdas.get(idxC);
+      };
+
+      const notasExtraidas = [];
+      mapaCuerdas.forEach((obj, idxC) => {
+        const str = obj.chars.join("");
+        const regexNum = /\d+/g;
+        let m;
+        while ((m = regexNum.exec(str)) !== null) {
+          const valOrig = parseInt(m[0], 10);
+          const colIni = m.index;
+          const lenOrig = m[0].length;
+          for (let k = 0; k < lenOrig; k++) obj.chars[colIni + k] = "-";
+          notasExtraidas.push({ idxC, colIni, valOrig });
+        }
+      });
+
+      notasExtraidas.forEach(nt => {
+        const cOrigen = ORDEN_CUERDAS_TAB_ASCII[nt.idxC];
+        const midiDestino = cOrigen.midi + nt.valOrig + delta;
+        let idxDest = nt.idxC;
+        let trasteDest = nt.valOrig + delta;
+
+        if (trasteDest < 0) {
+          idxDest = -1;
+          for (let c = nt.idxC + 1; c < ORDEN_CUERDAS_TAB_ASCII.length; c++) {
+            const cand = midiDestino - ORDEN_CUERDAS_TAB_ASCII[c].midi;
+            if (cand >= 0 && cand <= ORDEN_CUERDAS_TAB_ASCII[c].maxTraste) {
+              idxDest = c;
+              trasteDest = cand;
+              break;
+            }
+          }
+        } else if (trasteDest > cOrigen.maxTraste) {
+          idxDest = -1;
+          for (let c = nt.idxC - 1; c >= 0; c--) {
+            const cand = midiDestino - ORDEN_CUERDAS_TAB_ASCII[c].midi;
+            if (cand >= 0 && cand <= ORDEN_CUERDAS_TAB_ASCII[c].maxTraste) {
+              idxDest = c;
+              trasteDest = cand;
+              break;
+            }
+          }
+        }
+
+        if (idxDest >= 0 && idxDest < ORDEN_CUERDAS_TAB_ASCII.length && trasteDest >= 0 && trasteDest <= ORDEN_CUERDAS_TAB_ASCII[idxDest].maxTraste) {
+          const filaDest = asegurarCuerda(idxDest);
+          const txtNum = String(trasteDest);
+          while (filaDest.chars.length < nt.colIni + txtNum.length) filaDest.chars.push("-");
+          for (let k = 0; k < txtNum.length; k++) {
+            filaDest.chars[nt.colIni + k] = txtNum[k];
+          }
+        }
+      });
+
+      const resultado = [];
+      for (let c = 0; c < ORDEN_CUERDAS_TAB_ASCII.length; c++) {
+        if (!mapaCuerdas.has(c)) continue;
+        const info = mapaCuerdas.get(c);
+        const pref = ORDEN_CUERDAS_TAB_ASCII[c].etiqueta;
+        resultado.push(`${pref}${info.chars.join("")}${info.tieneCierre ? "|" : ""}`);
+      }
+      return resultado;
+    }
+// ========== FIN BLOQUE M12H1B2A ==========
+
+// ========== INICIO BLOQUE M12H1B2B ==========
+    function aplicarTransporteCompletoDesdeBase(nuevoSemitono) {
+      if (!Array.isArray(letraActualMovil.lineasOriginalesBase) || !letraActualMovil.lineasOriginalesBase.length) {
+        letraActualMovil.lineasOriginalesBase = letraActualMovil.lineas.slice();
+      }
+      letraActualMovil.semitonos = nuevoSemitono;
+
+      if (nuevoSemitono === 0) {
+        letraActualMovil.lineas = transformarAcordesEnLineasBloc(
+          letraActualMovil.lineasOriginalesBase.slice(),
+          0,
+          cifradoLatinoActivoMovil,
+          preferirBemolesLetra
+        );
+        letraActualMovil.tonoOriginal = "";
+        return;
+      }
+
+      if (!letraActualMovil.tonoOriginal) {
+        letraActualMovil.tonoOriginal = detectarPrimerAcordeBloc(letraActualMovil.lineasOriginalesBase);
+      }
+
+      const base = letraActualMovil.lineasOriginalesBase;
+      const procesadas = [];
+      let i = 0;
+      while (i < base.length) {
+        if (esLineaTablaturaAsciiBloc(base[i])) {
+          const bloqueTab = [];
+          while (i < base.length && esLineaTablaturaAsciiBloc(base[i])) {
+            bloqueTab.push(base[i]);
+            i++;
+          }
+          procesadas.push(...transponerBloqueTablaturaAscii(bloqueTab, nuevoSemitono));
+        } else {
+          procesadas.push(base[i]);
+          i++;
+        }
+      }
+
+      letraActualMovil.lineas = transformarAcordesEnLineasBloc(
+        procesadas,
+        nuevoSemitono,
+        cifradoLatinoActivoMovil,
+        preferirBemolesLetra
+      );
+    }
+
+    function transponerLetraMovil(delta) {
+      if (!delta || !letraActualMovil.lineas.length) return;
+      if (typeof registrarHistorialLetra === "function") registrarHistorialLetra();
+      const destino = (letraActualMovil.semitonos || 0) + delta;
+      aplicarTransporteCompletoDesdeBase(destino);
+      letraTieneCambiosSinExportar = true;
+      renderizarVisorLetraBloc();
+    }
+
+    function restaurarTonoLetraMovil() {
+      if (!letraActualMovil.semitonos) return;
+      if (typeof registrarHistorialLetra === "function") registrarHistorialLetra();
+      aplicarTransporteCompletoDesdeBase(0);
+      letraTieneCambiosSinExportar = true;
+      renderizarVisorLetraBloc();
+    }
+// ========== FIN BLOQUE M12H1B2B ==========
+
+// ========== INICIO BLOQUE M12H2A1 ==========
     let scrollLetraActivo = false, animScrollLetra = null, tsScrollLetra = 0, acumScrollLetra = 0;
-    let velScrollLetraActual = 5;
+    let velScrollLetraActual = 10;
     let padreOriginalGrupoScrollLetra = null;
+    let hojaDiaLetraActiva = false;
 
     function cerrarPanelesFlotantesLetras() {
       const el = document.getElementById("panelHerramientasLetras");
@@ -8584,6 +8821,16 @@
       if (m) m.style.display = "flex";
     }
 
+    function alternarHojaDiaNocheLetra() {
+      hojaDiaLetraActiva = !hojaDiaLetraActiva;
+      const visor = document.getElementById("visorLetrasBloc");
+      const hoja = document.getElementById("hojaLetrasEditDirecta");
+      const btn = document.getElementById("btnHojaDiaNocheLetra");
+      if (visor) visor.classList.toggle("hoja-dia-letra", hojaDiaLetraActiva);
+      if (hoja) hoja.classList.toggle("hoja-dia-letra", hojaDiaLetraActiva);
+      if (btn) btn.innerText = hojaDiaLetraActiva ? "🌙 Hoja Noche" : "☀️ Hoja Día";
+    }
+
     function alternarPantallaCompletaLetras() {
       const activo = document.body.classList.toggle("letras-fullscreen");
       const btn = document.getElementById("btnFullscreenLetras");
@@ -8601,8 +8848,8 @@
     }
 
     function actualizarEtiquetaVelScrollLetra(val) {
-      velScrollLetraActual = Math.max(1, Math.min(20, Number(val) || 5));
-      const factor = (velScrollLetraActual / 5).toFixed(1);
+      velScrollLetraActual = Math.max(1, Math.min(40, Number(val) || 10));
+      const factor = (velScrollLetraActual / 10).toFixed(1);
       const lbl = document.getElementById("lblVelScrollLetra");
       if (lbl) lbl.innerText = factor + "x";
     }
@@ -8612,7 +8859,7 @@
     }
 
     function resetearVelScrollLetra() {
-      actualizarEtiquetaVelScrollLetra(5);
+      actualizarEtiquetaVelScrollLetra(10);
     }
 
     function alternarAutoScrollLetraMovil() {
@@ -8660,7 +8907,7 @@
         detenerAutoScrollLetraMovil();
         return;
       }
-      acumScrollLetra += (velScrollLetraActual * 5.5) * dt;
+      acumScrollLetra += (velScrollLetraActual * 2.8) * dt;
       if (acumScrollLetra >= 1) {
         const mov = Math.floor(acumScrollLetra);
         visor.scrollTop += mov;
@@ -8668,7 +8915,9 @@
       }
       animScrollLetra = requestAnimationFrame(pasoAutoScrollLetraMovil);
     }
+// ========== FIN BLOQUE M12H2A1 ==========
 
+// ========== INICIO BLOQUE M12H2A2 ==========
     (function vincularGestosVisorLetras() {
       const visor = document.getElementById("visorLetrasBloc");
       if (!visor) return;
@@ -8697,6 +8946,18 @@
       visor.addEventListener("touchend", () => { distPinchIni = 0; }, { passive: true });
     })();
 
+    function restablecerVistaCompletaPorDefectoLetra() {
+      soloLetraActivoMovil = false;
+      const btnSolo = document.getElementById("btnModoSoloLetra");
+      if (btnSolo) btnSolo.innerText = "🎸 Letra y acordes";
+      cifradoLatinoActivoMovil = letraActualMovil.lineas.some(l => esLineaAcordesBloc(l) && /\b(?:Do|Re|Mi|Fa|Sol|La|Si)\b/.test(l));
+      const btnCif = document.getElementById("btnCifradoLetraMovil");
+      if (btnCif) btnCif.innerText = cifradoLatinoActivoMovil ? "🔄 Cifrado: Do-Re" : "🔄 Cifrado: ABC";
+      preferirBemolesLetra = letraActualMovil.lineas.some(l => esLineaAcordesBloc(l) && /(?:Db|Eb|Gb|Ab|Bb|Reb|Mib|Solb|Lab|Sib)/.test(l));
+      const btnSB = document.getElementById("btnAlternarSostBemLetra");
+      if (btnSB) btnSB.innerText = preferirBemolesLetra ? "♭ Activo" : "♯ Activo";
+    }
+
     function parsearTextoCancionParaAtril(nombreArchivo, textoCrudo) {
       let titulo = "", artista = "", tonoOriginal = "", semitonos = 0, tieneCho = false;
       const cuerpo = [];
@@ -8715,7 +8976,7 @@
         if (mSub) { artista = mSub[1].trim(); tieneCho = true; return; }
         if (/^\{[^}]+\}$/.test(l.trim())) return;
 
-        if (/\[(?:[A-G]|Do|Re|Mi|Fa|Sol|La|Si)(?:#|b)?[^\]]*\]/.test(l)) {
+        if (!esLineaTablaturaAsciiBloc(l) && /\[(?:[A-G]|Do|Re|Mi|Fa|Sol|La|Si)(?:#|b)?[^\]]*\]/.test(l)) {
           let lAc = "", lLet = "", i = 0;
           while (i < l.length) {
             if (l[i] === "[") {
@@ -8741,12 +9002,12 @@
 
       if (!tieneCho) {
         while (cuerpo.length && !cuerpo[0].trim()) cuerpo.shift();
-        if (cuerpo.length && !esLineaAcordesBloc(cuerpo[0])) titulo = cuerpo.shift().trim();
-        if (cuerpo.length && cuerpo[0].trim() && !esLineaAcordesBloc(cuerpo[0])) artista = cuerpo.shift().trim();
+        if (cuerpo.length && !esLineaAcordesBloc(cuerpo[0]) && !esLineaTablaturaAsciiBloc(cuerpo[0])) titulo = cuerpo.shift().trim();
+        if (cuerpo.length && cuerpo[0].trim() && !esLineaAcordesBloc(cuerpo[0]) && !esLineaTablaturaAsciiBloc(cuerpo[0])) artista = cuerpo.shift().trim();
         while (cuerpo.length && !cuerpo[0].trim()) cuerpo.shift();
       }
       if (!titulo && nombreArchivo) titulo = nombreArchivo.replace(/\.[^/.]+$/, "");
-      return { titulo, artista, tonoOriginal, semitonos, lineas: cuerpo };
+      return { titulo, artista, tonoOriginal, semitonos, lineas: cuerpo, lineasOriginalesBase: cuerpo.slice() };
     }
 
     function cargarArchivoLetraMovil(inp) {
@@ -8757,6 +9018,8 @@
         if (typeof activarModoLecturaHojaLetra === "function") activarModoLecturaHojaLetra();
         const parsed = parsearTextoCancionParaAtril(f.name, reader.result || "");
         letraActualMovil = { id: "file_" + Date.now(), ...parsed, rutaNativaApk: "" };
+        if (typeof limpiarHistorialLetra === "function") limpiarHistorialLetra();
+        restablecerVistaCompletaPorDefectoLetra();
         letraTieneCambiosSinExportar = false;
         reiniciarScrollLetraMovil();
         renderizarVisorLetraBloc();
@@ -8765,7 +9028,7 @@
       reader.readAsText(f, "UTF-8");
       inp.value = "";
     }
-// ========== FIN BLOQUE M12H2A ==========
+// ========== FIN BLOQUE M12H2A2 ==========
 
 // ========== INICIO BLOQUE M12H2B1 ==========
     let contextoNuevoDocPendiente = "";
@@ -8778,7 +9041,7 @@
       const delta = letraActualMovil.semitonos || 0;
       const signo = delta > 0 ? `+${delta}` : `${delta}`;
       const tonoAct = detectarPrimerAcordeBloc(letraActualMovil.lineas) || "0";
-      const tonoOrig = letraActualMovil.tonoOriginal || (tonoAct !== "0" ? transponerAcordeIndividualBloc(tonoAct, -delta) : "0");
+      const tonoOrig = letraActualMovil.tonoOriginal || (tonoAct !== "0" ? transformarTokenAcordeBloc(tonoAct, -delta, cifradoLatinoActivoMovil, preferirBemolesLetra) : "0");
       const out = [tit];
       if (letraActualMovil.artista) out.push(letraActualMovil.artista);
       out.push("", `[Tono Original: ${tonoOrig} | Tono Actual: ${tonoAct} (${signo})]`, "", ...letraActualMovil.lineas);
@@ -8796,9 +9059,10 @@
       }
       const tit = letraActualMovil.titulo || "Cancion";
       const blob = new Blob([construirTextoArchivoLetraActual()], { type: "text/plain;charset=utf-8" });
-      bajarBlob(blob, `${tit.replace(/[^a-z0-9áéíóúñ\s_-]/gi, "_")}.txt`, "Cancionero");
-      letraTieneCambiosSinExportar = false;
-      elEstado.innerText = "✅ Archivo .txt exportado";
+      bajarBlob(blob, `${tit.replace(/[^a-z0-9áéíóúñ\s_-]/gi, "_")}.txt`, "Cancionero", () => {
+        letraTieneCambiosSinExportar = false;
+        elEstado.innerText = "✅ Archivo .txt exportado";
+      });
     }
 
     async function guardarArchivoLetraNativoApk() {
@@ -8841,7 +9105,9 @@
 
     function ejecutarLimpiezaHojaLetra() {
       detenerAutoScrollLetraMovil();
-      letraActualMovil = { id: "", titulo: "", artista: "", tonoOriginal: "", semitonos: 0, lineas: [], rutaNativaApk: "" };
+      if (typeof registrarHistorialLetra === "function") registrarHistorialLetra();
+      letraActualMovil = { id: "", titulo: "", artista: "", tonoOriginal: "", semitonos: 0, lineas: [], lineasOriginalesBase: [], rutaNativaApk: "" };
+      restablecerVistaCompletaPorDefectoLetra();
       letraTieneCambiosSinExportar = false;
       const visor = document.getElementById("visorLetrasBloc");
       if (visor) visor.scrollTop = 0;
@@ -8870,7 +9136,7 @@
     }
 // ========== FIN BLOQUE M12H2B1 ==========
 
-// ========== INICIO BLOQUE M12H2B2 ==========
+// ========== INICIO BLOQUE M12H2B2A ==========
     async function ejecutarNuevaTablaturaEnBlanco() {
       detenerTablatura();
       tabTieneCambiosSinExportar = false;
@@ -8947,8 +9213,96 @@
         tonoOriginal: "",
         semitonos: 0,
         lineas,
+        lineasOriginalesBase: lineas.slice(),
         rutaNativaApk: letraActualMovil.rutaNativaApk || ""
       };
+    }
+
+    (function vincularTecladoInmovilAndroid() {
+      if (!window.visualViewport) return;
+      const ajustarAltoViewport = () => {
+        if (document.body.classList.contains("modo-pantalla-fija")) {
+          document.body.style.height = window.visualViewport.height + "px";
+          window.scrollTo(0, 0);
+        }
+      };
+      window.visualViewport.addEventListener("resize", ajustarAltoViewport);
+      window.visualViewport.addEventListener("scroll", () => window.scrollTo(0, 0));
+    })();
+// ========== FIN BLOQUE M12H2B2A ==========
+
+// ========== INICIO BLOQUE M12H2B2B ==========
+    let historialDeshacerLetra = [];
+    let historialEdicionHojaSteps = [];
+
+    function limpiarHistorialLetra() {
+      historialDeshacerLetra = [];
+      historialEdicionHojaSteps = [];
+    }
+
+    function registrarHistorialLetra() {
+      try {
+        historialDeshacerLetra.push({
+          letra: JSON.parse(JSON.stringify(letraActualMovil)),
+          soloLetra: soloLetraActivoMovil,
+          cifLatino: cifradoLatinoActivoMovil,
+          prefBemol: preferirBemolesLetra
+        });
+        if (historialDeshacerLetra.length > 60) historialDeshacerLetra.shift();
+      } catch (e) {}
+    }
+
+    function registrarPasoEdicionHojaLetra() {
+      const tit = document.getElementById("inpEditTituloLetraM")?.value || "";
+      const art = document.getElementById("inpEditArtistaLetraM")?.value || "";
+      const ta = document.getElementById("txtAreaEditorLetraM");
+      const txt = ta ? ta.value : "";
+      const pos = ta ? (ta.selectionStart ?? txt.length) : 0;
+      const ult = historialEdicionHojaSteps[historialEdicionHojaSteps.length - 1];
+      if (ult && ult.tit === tit && ult.art === art && ult.txt === txt) return;
+      historialEdicionHojaSteps.push({ tit, art, txt, pos });
+      if (historialEdicionHojaSteps.length > 150) historialEdicionHojaSteps.shift();
+    }
+
+    function deshacerPasoLetraMovil() {
+      if (modoEdicionHojaLetraActivo) {
+        if (historialEdicionHojaSteps.length <= 1) {
+          elEstado.innerText = "ℹ️ No hay más cambios que deshacer";
+          return;
+        }
+        historialEdicionHojaSteps.pop();
+        const prev = historialEdicionHojaSteps[historialEdicionHojaSteps.length - 1];
+        const inpTit = document.getElementById("inpEditTituloLetraM");
+        const inpArt = document.getElementById("inpEditArtistaLetraM");
+        const ta = document.getElementById("txtAreaEditorLetraM");
+        if (inpTit) inpTit.value = prev.tit;
+        if (inpArt) inpArt.value = prev.art;
+        if (ta) {
+          ta.value = prev.txt;
+          ta.focus();
+          ta.selectionStart = ta.selectionEnd = Math.min(prev.pos, prev.txt.length);
+        }
+        actualizarTonoAutomaticoHojaDirecta();
+        return;
+      }
+
+      if (!historialDeshacerLetra.length) {
+        elEstado.innerText = "ℹ️ No hay más cambios que deshacer";
+        return;
+      }
+      const snap = historialDeshacerLetra.pop();
+      letraActualMovil = snap.letra;
+      soloLetraActivoMovil = snap.soloLetra;
+      cifradoLatinoActivoMovil = snap.cifLatino;
+      preferirBemolesLetra = snap.prefBemol;
+      const btnSolo = document.getElementById("btnModoSoloLetra");
+      if (btnSolo) btnSolo.innerText = soloLetraActivoMovil ? "🎤 Solo letra" : "🎸 Letra y acordes";
+      const btnCif = document.getElementById("btnCifradoLetraMovil");
+      if (btnCif) btnCif.innerText = cifradoLatinoActivoMovil ? "🔄 Cifrado: Do-Re" : "🔄 Cifrado: ABC";
+      const btnSB = document.getElementById("btnAlternarSostBemLetra");
+      if (btnSB) btnSB.innerText = preferirBemolesLetra ? "♭ Activo" : "♯ Activo";
+      renderizarVisorLetraBloc();
+      elEstado.innerText = "↩ Cambio deshecho";
     }
 
     function activarModoEdicionHojaLetra(esNuevaEnBlanco = false) {
@@ -8967,6 +9321,13 @@
       if (ta) ta.value = esNuevaEnBlanco ? "" : (letraActualMovil.lineas || []).join("\n");
       actualizarTonoAutomaticoHojaDirecta();
       if (esNuevaEnBlanco) letraTieneCambiosSinExportar = false;
+
+      historialEdicionHojaSteps = [{
+        tit: inpTit ? inpTit.value : "",
+        art: inpArt ? inpArt.value : "",
+        txt: ta ? ta.value : "",
+        pos: 0
+      }];
 
       if (visor) visor.style.display = "none";
       if (hoja) hoja.style.display = "flex";
@@ -8993,7 +9354,9 @@
     }
 
     function aplicarEdicionLetraMovil() {
+      registrarHistorialLetra();
       sincronizarMemoriaDesdeHojaEdit();
+      restablecerVistaCompletaPorDefectoLetra();
       activarModoLecturaHojaLetra();
       reiniciarScrollLetraMovil();
       renderizarVisorLetraBloc();
@@ -9026,6 +9389,7 @@
       ta.focus();
       ta.selectionStart = ta.selectionEnd = posCursor;
       actualizarTonoAutomaticoHojaDirecta();
+      registrarPasoEdicionHojaLetra();
       elEstado.innerText = "🎸 Tablatura agregada";
     }
 
@@ -9059,9 +9423,10 @@
       lineas.splice(inicio, fin - inicio + 1);
       ta.value = lineas.join("\n");
       actualizarTonoAutomaticoHojaDirecta();
+      registrarPasoEdicionHojaLetra();
       elEstado.innerText = "🗑️ Tablatura eliminada";
     }
-// ========== FIN BLOQUE M12H2B2 ==========
+// ========== FIN BLOQUE M12H2B2B ==========
 
 // ========== INICIO BLOQUE M12H3A ==========
     let dbComunidadMovil = null;
@@ -9228,8 +9593,11 @@
         tonoOriginal: song.tonoOriginal || "",
         semitonos: song.semitonos || 0,
         lineas,
+        lineasOriginalesBase: lineas.slice(),
         rutaNativaApk: ""
       };
+      if (typeof limpiarHistorialLetra === "function") limpiarHistorialLetra();
+      restablecerVistaCompletaPorDefectoLetra();
       letraTieneCambiosSinExportar = false;
       cerrarModalTabId("modalComunidadMovil");
       reiniciarScrollLetraMovil();
@@ -9557,6 +9925,11 @@
       if (!mapa || !mapa.contenedores) return;
       inicializarPiezasDisenoMoviles();
 
+      const idsGuardados = new Set();
+      Object.values(mapa.contenedores).forEach(arr => {
+        if (Array.isArray(arr)) arr.forEach(id => idsGuardados.add(id));
+      });
+
       document.querySelectorAll(".fila-diseno-extra").forEach(f => f.remove());
       (mapa.filasExtra || []).forEach(info => {
         const raiz = document.getElementById(info.sec);
@@ -9571,10 +9944,15 @@
       Object.keys(mapa.contenedores).forEach(cId => {
         const cont = document.querySelector(`[data-geo-cont-id="${cId}"]`);
         if (!cont) return;
+        const nuevosEnEsteCont = Array.from(cont.children).filter(h => {
+          const bId = h.getAttribute("data-geo-btn-id");
+          return bId && !idsGuardados.has(bId);
+        });
         (mapa.contenedores[cId] || []).forEach(bId => {
           const pieza = document.querySelector(`[data-geo-btn-id="${bId}"]`);
           if (pieza) cont.appendChild(pieza);
         });
+        nuevosEnEsteCont.forEach(piezaNueva => cont.appendChild(piezaNueva));
       });
 
       if (!modoDisenoEnVivoActivo) limpiarFilasExtraVaciasDiseno();
@@ -9678,7 +10056,6 @@
     function exportarPlanoDisenoJson() {
       const blob = new Blob([JSON.stringify(capturarMapaDistribucionBotones(), null, 2)], { type: "application/json;charset=utf-8" });
       bajarBlob(blob, "diseno_botones_geostudio.json");
-      elEstado.innerText = "⬇️ Diseño .json exportado";
     }
 
     window.addEventListener("DOMContentLoaded", () => {
@@ -9687,8 +10064,12 @@
         if (rawLista) listaLayoutsGuardadosUsuario = JSON.parse(rawLista) || [];
         nombreLayoutGuardadoActivo = localStorage.getItem("geostudio_layout_activo_nom_v1") || "";
         const rawAct = localStorage.getItem("geostudio_layout_actual_v1");
-        if (rawAct) aplicarMapaDistribucionBotones(JSON.parse(rawAct));
-        else inicializarPiezasDisenoMoviles();
+        if (rawAct) {
+          aplicarMapaDistribucionBotones(JSON.parse(rawAct));
+          guardarDistribucionBotonesAuto();
+        } else {
+          inicializarPiezasDisenoMoviles();
+        }
       } catch (e) {
         inicializarPiezasDisenoMoviles();
       }
