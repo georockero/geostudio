@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.21.V81";
+    window.APP_BUILD_ID = "2026.12.21.V83";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -232,7 +232,7 @@
       cursor: pointer;
     }
     .btn-mini-m svg { width: clamp(15px, 4.2vw, 20px); height: clamp(15px, 4.2vw, 20px); fill: currentColor; display: block; }
-    .panel-tab { display: none; padding: 0 clamp(10px, 2.8vw, 14px) 8px clamp(10px, 2.8vw, 14px); }
+    .panel-tab { display: none; padding: 0 clamp(10px, 2.8vw, 14px) 8px clamp(10px, 2.8vw, 14px); width: 100%; }
     .panel-tab.activo { display: block; }
     #tabPistas.activo, #tabRadio.activo {
       flex: 1;
@@ -240,6 +240,7 @@
       display: flex;
       flex-direction: column;
       padding: 0 clamp(10px, 2.8vw, 14px) 6px clamp(10px, 2.8vw, 14px);
+      width: 100%;
     }
     #modalSelectorCanciones, #cardEmisorasGuardadas {
       flex: 1;
@@ -327,17 +328,23 @@
       gap: 6px;
       width: 100%;
     }
+    body.botones-grandes-activo {
+      --geo-btn-ico-w: 48px;
+      --geo-btn-ico-h: 48px;
+    }
     .btn-ico-real {
-      width: 40px !important;
-      min-width: 40px !important;
-      max-width: 40px !important;
-      flex: 0 0 40px !important;
+      width: var(--geo-btn-ico-w, clamp(42px, 11.2vw, 48px)) !important;
+      min-width: var(--geo-btn-ico-w, clamp(42px, 11.2vw, 48px)) !important;
+      max-width: var(--geo-btn-ico-w, clamp(42px, 11.2vw, 48px)) !important;
+      min-height: var(--geo-btn-ico-h, clamp(34px, 9.2vw, 44px)) !important;
+      flex: 0 0 var(--geo-btn-ico-w, clamp(42px, 11.2vw, 48px)) !important;
       padding: 0 !important;
       text-align: center;
     }
     .btn-texto-real {
       width: fit-content !important;
       flex: 0 0 auto !important;
+      min-height: var(--geo-btn-ico-h, clamp(34px, 9.2vw, 44px)) !important;
       padding-left: 11px !important;
       padding-right: 11px !important;
       white-space: nowrap !important;
@@ -546,7 +553,10 @@
     }
     .tabs-filas-wrap {
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-start;
       gap: clamp(5px, 1.5vw, 8px);
       width: 100%;
     }
@@ -556,7 +566,8 @@
       align-items: center;
       justify-content: flex-start;
       gap: 6px;
-      width: 100%;
+      width: auto;
+      max-width: 100%;
     }
     .tabs-grupo-inline {
       display: inline-flex;
@@ -761,7 +772,15 @@
       overflow: hidden;
     }
     .letras-fila-1-grid,
-    .letras-fila-2-bar,
+    .letras-fila-2-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 6px;
+      width: auto;
+      max-width: 100%;
+    }
     .fila-diseno-extra {
       display: flex;
       flex-wrap: wrap;
@@ -769,8 +788,6 @@
       justify-content: flex-start;
       gap: 6px;
       width: 100%;
-    }
-    .fila-diseno-extra {
       min-height: 36px;
       margin-top: 4px;
     }
@@ -1143,6 +1160,14 @@
             <option value="siempre">Siempre encendida</option>
           </select>
         </div>
+      </div>
+
+      <div style="margin-bottom:8px;">
+        <div style="font-size:14px; color:var(--geo-texto); margin-bottom:2px;">Tamaño de botones:</div>
+        <select id="selectTamanoBotonesSkin" class="select-m" style="padding:7px;" onchange="cambiarTamanoBotonesSkin(this.value)">
+          <option value="normal" selected>Normal (Adaptable 42px - 48px)</option>
+          <option value="grande">Grande (48px para alta resolución)</option>
+        </select>
       </div>
 
       <!-- RESPALDO GENERAL DE TODA LA CONFIGURACIÓN -->
@@ -3430,7 +3455,7 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.style.cssText = `display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; text-align:left; background:${esActiva ? "var(--geo-card)" : "var(--geo-celda)"}; border:1px solid ${esActiva ? "var(--geo-acento)" : "var(--geo-borde-btn)"}; color:var(--geo-texto); border-radius:9px; padding:8px 10px; font-size:14px; font-weight:800; cursor:pointer;`;
-        btn.innerHTML = `<span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📁 ${nom}</span>` +
+        btn.innerHTML = `<span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📁 ${escaparHtmlBloc(nom)}</span>` +
           `<span style="color:var(--geo-texto-sub); font-size:14px;">(${listasReproduccionMap[nom].length})</span>`;
         btn.onclick = () => {
           cerrarPanelListasCreadas();
@@ -4227,7 +4252,7 @@
         const btnC = document.createElement("button");
         btnC.type = "button";
         btnC.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:6px; flex:1; min-width:0; background:transparent; border:none; text-align:left; color:var(--geo-texto); font-size:var(--geo-fs-lista, 14px); font-weight:800; padding:0; cursor:pointer; overflow:hidden;";
-        btnC.innerHTML = `<span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📁 ${nomSub}</span>` +
+        btnC.innerHTML = `<span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📁 ${escaparHtmlBloc(nomSub)}</span>` +
           `<span style="color:var(--geo-texto-sub); font-size:14px; flex-shrink:0;">(${indicesCarpeta.length}) ▶</span>`;
         btnC.onclick = () => entrarSubcarpetaModal(nomSub);
 
@@ -5181,6 +5206,12 @@
       wakeLockActivadoUsuario = (modo === "siempre");
       try { localStorage.setItem("georockero_wl_v2", modo); } catch (e) {}
       if (typeof mantenerPantallaEncendidaMovil === "function") mantenerPantallaEncendidaMovil();
+    }
+
+    function cambiarTamanoBotonesSkin(modo) {
+      const esGrande = (modo === "grande");
+      document.body.classList.toggle("botones-grandes-activo", esGrande);
+      try { localStorage.setItem("georockero_btn_sz_v1", esGrande ? "grande" : "normal"); } catch (e) {}
     }
 
     let listaTemasGuardadosUsuario = [];
@@ -6699,12 +6730,26 @@
       });
     }
 
+    function aplicarEstadoNocheTab(activo) {
+      const v = document.getElementById("contenedorAlphaTab");
+      const btn = document.getElementById("btnNocheTab");
+      if (v) v.classList.toggle("modo-noche-tab", Boolean(activo));
+      if (btn) btn.innerText = activo ? "☀️" : "🌙";
+    }
+
     function alternarNocheTab() {
       const v = document.getElementById("contenedorAlphaTab");
       if (!v) return;
-      const activo = v.classList.toggle("modo-noche-tab");
-      const btn = document.getElementById("btnNocheTab");
-      if (btn) btn.innerText = activo ? "☀️" : "🌙";
+      const activo = !v.classList.contains("modo-noche-tab");
+      aplicarEstadoNocheTab(activo);
+      try { localStorage.setItem("geostudio_tab_noche_v1", activo ? "1" : "0"); } catch (e) {}
+    }
+
+    function restaurarNocheTabGuardada() {
+      try {
+        const guardado = localStorage.getItem("geostudio_tab_noche_v1") === "1";
+        aplicarEstadoNocheTab(guardado);
+      } catch (e) {}
     }
 
     let tabTimerCountIn = null;
@@ -8816,14 +8861,26 @@
       if (m) m.style.display = "flex";
     }
 
-    function alternarHojaDiaNocheLetra() {
-      hojaDiaLetraActiva = !hojaDiaLetraActiva;
+    function aplicarEstadoHojaDiaNocheLetra(esDia) {
+      hojaDiaLetraActiva = Boolean(esDia);
       const visor = document.getElementById("visorLetrasBloc");
       const hoja = document.getElementById("hojaLetrasEditDirecta");
       const btn = document.getElementById("btnHojaDiaNocheLetra");
       if (visor) visor.classList.toggle("hoja-dia-letra", hojaDiaLetraActiva);
       if (hoja) hoja.classList.toggle("hoja-dia-letra", hojaDiaLetraActiva);
       if (btn) btn.innerText = hojaDiaLetraActiva ? "🌙" : "☀️";
+    }
+
+    function alternarHojaDiaNocheLetra() {
+      aplicarEstadoHojaDiaNocheLetra(!hojaDiaLetraActiva);
+      try { localStorage.setItem("geostudio_letras_dia_v1", hojaDiaLetraActiva ? "1" : "0"); } catch (e) {}
+    }
+
+    function restaurarHojaDiaNocheLetraGuardada() {
+      try {
+        const raw = localStorage.getItem("geostudio_letras_dia_v1");
+        if (raw !== null) aplicarEstadoHojaDiaNocheLetra(raw === "1");
+      } catch (e) {}
     }
 
     function alternarPantallaCompletaLetras() {
@@ -10067,10 +10124,11 @@
 // ========== INICIO BLOQUE 73 | JS-RESPALDO-CONFIG-TOTAL ==========
     const CLAVES_RESPALDO_COMPLETO_GEO = [
       "georockero_skin_v2", "georockero_temas_lista_v1", "georockero_tema_activo_nom_v1",
-      "georockero_fs_v2", "georockero_wl_v2", "geostudio_layout_actual_v2",
+      "georockero_fs_v2", "georockero_wl_v2", "georockero_btn_sz_v1", "geostudio_layout_actual_v2",
       "geostudio_layouts_lista_v2", "geostudio_layout_activo_nom_v2", "georockero_radios_v1",
       "geostudio_afinaciones_custom_v1", "geostudio_alphatab_visual_v1", "geostudio_fs_letras_v2",
-      "geostudio_tab_sync_ms", "geostudio_tab_expr_v1", "georockero_aleatorio_v1", "georockero_repetir_v1"
+      "geostudio_tab_sync_ms", "geostudio_tab_expr_v1", "georockero_aleatorio_v1", "georockero_repetir_v1",
+      "geostudio_tab_noche_v1", "geostudio_letras_dia_v1"
     ];
 
     function exportarConfiguracionCompletaJson() {
@@ -10080,7 +10138,7 @@
         const v = localStorage.getItem(k);
         if (v !== null) datos[k] = v;
       });
-      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V80", fecha: new Date().toISOString(), datos };
+      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V83", fecha: new Date().toISOString(), datos };
       bajarBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), "respaldo_total_geostudio.json", "", () => {
         elEstado.innerText = "✅ Configuración completa exportada";
       });
@@ -10115,7 +10173,13 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       try {
-        localStorage.removeItem("geostudio_layout_actual_v1");
+        ["geostudio_layout_actual_v1", "georockero_skin_v1", "georockero_fs_v1", "georockero_wl_v1", "geostudio_fs_letras_v1"].forEach(k => localStorage.removeItem(k));
+        if (typeof restaurarNocheTabGuardada === "function") restaurarNocheTabGuardada();
+        if (typeof restaurarHojaDiaNocheLetraGuardada === "function") restaurarHojaDiaNocheLetraGuardada();
+        const btnSz = localStorage.getItem("georockero_btn_sz_v1") || "normal";
+        if (typeof cambiarTamanoBotonesSkin === "function") cambiarTamanoBotonesSkin(btnSz);
+        const selBtnSz = document.getElementById("selectTamanoBotonesSkin");
+        if (selBtnSz) selBtnSz.value = btnSz;
         const rawLista = localStorage.getItem("geostudio_layouts_lista_v2");
         if (rawLista) listaLayoutsGuardadosUsuario = JSON.parse(rawLista) || [];
         nombreLayoutGuardadoActivo = localStorage.getItem("geostudio_layout_activo_nom_v2") || "";
