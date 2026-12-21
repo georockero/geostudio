@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.21.V73";
+    window.APP_BUILD_ID = "2026.12.21.V76";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -840,10 +840,17 @@
       -webkit-user-select: text;
     }
     .visor-letras-bloc.hoja-dia-letra,
-    .hoja-letras-edit-directa.hoja-dia-letra {
+    .hoja-letras-edit-directa.hoja-dia-letra,
+    .visor-letras-bloc.hoja-dia-letra div {
       background: #ffffff !important;
       color: #000000 !important;
-      font-weight: 600 !important;
+      font-weight: 500;
+    }
+    .visor-letras-bloc.hoja-negrita-letra,
+    .visor-letras-bloc.hoja-negrita-letra div,
+    .hoja-letras-edit-directa.hoja-negrita-letra .inp-linea-hoja-directa,
+    .hoja-letras-edit-directa.hoja-negrita-letra .textarea-hoja-directa {
+      font-weight: 800 !important;
     }
     .visor-letras-bloc.hoja-dia-letra .acorde-bloc,
     .hoja-letras-edit-directa.hoja-dia-letra .linea-tono-bloqueada-hoja {
@@ -853,8 +860,12 @@
     .hoja-letras-edit-directa.hoja-dia-letra .inp-linea-hoja-directa,
     .hoja-letras-edit-directa.hoja-dia-letra .textarea-hoja-directa {
       color: #000000 !important;
-      font-weight: 600 !important;
-      border-bottom-color: #94a3b8 !important;
+      border-bottom-color: #64748b !important;
+    }
+    .hoja-letras-edit-directa.hoja-dia-letra .inp-linea-hoja-directa::placeholder,
+    .hoja-letras-edit-directa.hoja-dia-letra .textarea-hoja-directa::placeholder {
+      color: #334155 !important;
+      opacity: 1 !important;
     }
     .linea-bloc-letra {
       min-height: 1.55em;
@@ -1944,22 +1955,23 @@
 
     <div class="barra-fija-tabs" id="barraFijaLetras">
       <div class="tabs-filas-wrap">
-        <!-- FILA 1: BOTONES JUNTOS DESDE LA IZQUIERDA (40px CADA UNO) + DESHACER SVG GRANDE -->
+        <!-- FILA 1: ACCIONES PRINCIPALES DIRECTAS (40px CADA UNA) -->
         <div class="letras-fila-1-grid" id="fila1LetrasGrid">
           <input type="file" id="archivoLetraLocal" accept=".txt,.cho,.chordpro,text/plain" style="display:none;" onchange="cargarArchivoLetraMovil(this)" />
-          <button type="button" class="btn-mini-m btn-ico-real" onclick="solicitarNuevaLetraMovil()" title="Nuevo / Limpiar hoja">📄</button>
           <button type="button" class="btn-mini-m btn-ico-real" onclick="document.getElementById('archivoLetraLocal').click()" title="Abrir .txt o .cho">📂</button>
-          <button type="button" id="btnGuardarNativoLetra" class="btn-mini-m btn-ico-real solo-apk-nativo" style="display:none;" onclick="guardarArchivoLetraNativoApk()" title="Guardar / Sobrescribir en carpeta">💾</button>
           <button type="button" class="btn-mini-m btn-ico-real" onclick="abrirModalComunidadMovil()" title="Biblioteca Comunitaria y Publicar">🌍</button>
           <button type="button" class="btn-mini-m btn-ico-real" id="btnDeshacerLetra" onclick="deshacerPasoLetraMovil()" title="Deshacer último cambio paso a paso" aria-label="Deshacer">
             <svg viewBox="0 0 24 24" style="width:22px; height:22px;"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg>
           </button>
           <button type="button" class="btn-mini-m btn-ico-real" id="btnEditarHojaLetra" onclick="alternarEdicionDirectaLetraMovil()" title="Editar o aplicar cambios en la hoja">✏️</button>
-          <button type="button" class="btn-mini-m btn-ico-real" onclick="alternarPanelHerramientasLetras()" title="Ajustes y Herramientas">🛠️</button>
+          <button type="button" id="btnGuardarNativoLetra" class="btn-mini-m btn-ico-real solo-apk-nativo" style="display:none;" onclick="guardarArchivoLetraNativoApk()" title="Guardar / Sobrescribir en carpeta">💾</button>
+          <button type="button" class="btn-mini-m btn-ico-real" id="btnHojaDiaNocheLetra" onclick="alternarHojaDiaNocheLetra()" title="Cambiar fondo de hoja entre blanco (Día) y oscuro (Noche)">🌙</button>
+          <button type="button" class="btn-mini-m btn-ico-real" onclick="exportarLetraTxtMovil()" title="Exportar archivo .txt">⬇️</button>
+          <button type="button" class="btn-mini-m btn-ico-real" onclick="abrirModalAyudaIconosLetras()" title="Ayuda: qué significa cada ícono" style="font-weight:900;">❓</button>
         </div>
 
         <!-- FILA 2: BLOQUE UNIFICADO DE SCROLL (INICIO -> SCROLL -> VELOCIDAD) -->
-        <div class="letras-fila-2-bar">
+        <div class="letras-fila-2-bar" id="fila2LetrasScroll">
           <div id="grupoScrollCompletoLetra" class="grupo-triple-fijo">
             <button type="button" class="btn-mini-m btn-ico-real" onclick="reiniciarScrollLetraMovil()" title="Volver al principio de la canción">⏮</button>
             <button type="button" id="btnPlayScrollLetra" class="btn-mini-m btn-scroll-fijo-real" onclick="alternarAutoScrollLetraMovil()" style="font-weight:800;" title="Auto-Scroll en vivo">📜 Scroll</button>
@@ -1970,7 +1982,7 @@
         </div>
 
         <!-- FILA 3: TONO (-1 | 0 st | +1) + TAMAÑO LETRA (14px | A+) -->
-        <div class="letras-fila-2-bar">
+        <div class="letras-fila-2-bar" id="fila3LetrasTonoTam">
           <div class="grupo-triple-fijo">
             <button type="button" class="btn-mini-m btn-paso-2c" onclick="transponerLetraMovil(-1)" title="Bajar 1 semitono">-1</button>
             <button type="button" id="btnResetTonoLetra" class="btn-mini-m btn-centro-6c" onclick="restaurarTonoLetraMovil()" title="Resetear tono original" style="font-weight:800;"><span id="lblTonoLetraMovil">0 st</span></button>
@@ -1983,35 +1995,29 @@
           </div>
         </div>
 
-        <!-- DESPLEGABLE FLOTANTE AJUSTES Y AYUDA DE LECTURA -->
-        <div id="panelHerramientasLetras" class="panel-flotante-tab-drop" style="font-size:14px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; width:100%; margin-bottom:6px; padding-bottom:4px; border-bottom:1px solid var(--geo-borde-sutil);">
-            <span style="font-weight:800; color:var(--geo-acento);">🛠️ Ajustes de Lectura</span>
-            <button type="button" class="btn-mini-m btn-ico-real" data-geo-no-drag="1" onclick="cerrarPanelesFlotantesLetras()" style="font-weight:900; margin-left:auto;">✕</button>
-          </div>
-
-          <div class="fila-compacta-izq">
-            <button type="button" class="btn-mini-m btn-modo-letra-fijo" id="btnModoSoloLetra" onclick="alternarSoloLetraMovil()" style="font-weight:800;">🎸 Letra y acordes</button>
-            <button type="button" class="btn-mini-m btn-cifrado-letra-fijo" id="btnCifradoLetraMovil" onclick="convertirCifradoLetraMovil()" title="Cambiar nomenclatura de acordes">🔄 Cifrado: ABC</button>
+        <!-- FILA 4: MODO LECTURA + SECCIÓN UNIFICADA [ CIFRADO | ♯/♭ ] + NEGRITA [ B ] -->
+        <div class="letras-fila-2-bar" id="fila4LetrasNotacion">
+          <button type="button" class="btn-mini-m btn-modo-letra-fijo" id="btnModoSoloLetra" onclick="alternarSoloLetraMovil()" style="font-weight:800;">🎸 Letra y acordes</button>
+          <div id="grupoCifradoSostBemLetra" class="grupo-triple-fijo">
+            <button type="button" class="btn-mini-m" id="btnCifradoLetraMovil" onclick="convertirCifradoLetraMovil()" title="Cambiar nomenclatura de acordes (ABC / Do-Re)" style="width:64px; flex:0 0 64px; padding:3px 4px; font-weight:800; text-align:center;">ABC</button>
             <button type="button" class="btn-mini-m btn-ico-real" id="btnAlternarSostBemLetra" onclick="alternarSostenidosBemolesLetraMovil()" title="Alternar entre Sostenidos (♯) y Bemoles (♭)" style="font-size:24px; line-height:1; font-weight:900;">♯</button>
-            <button type="button" class="btn-mini-m btn-hoja-dia-fijo" id="btnHojaDiaNocheLetra" onclick="alternarHojaDiaNocheLetra()" title="Cambiar fondo de hoja entre blanco (Día) y oscuro (Noche)">☀️ Hoja Día</button>
-            <button type="button" class="btn-mini-m btn-ico-real" onclick="exportarLetraTxtMovil()" title="Exportar archivo .txt">⬇️</button>
-            <button type="button" class="btn-mini-m btn-ico-real" onclick="abrirModalAyudaIconosLetras()" title="Ayuda: qué significa cada ícono" style="font-weight:900;">❓</button>
           </div>
+          <button type="button" class="btn-mini-m btn-ico-real" id="btnNegritaLetraMovil" onclick="alternarNegritaLetraMovil()" title="Activar o quitar negrita en la hoja" style="font-size:18px; font-weight:900;">B</button>
         </div>
       </div>
     </div>
 
-    <!-- VISOR MODO SOLO LECTURA (CON PELLIZCO PINCH-TO-ZOOM) -->
-    <div class="visor-letras-bloc" id="visorLetrasBloc">
-      <div style="white-space:normal; color:var(--geo-texto-sub); padding:24px 4px; line-height:1.6;">
-        Toca <strong>📄</strong> para crear una canción nueva, <strong>📂</strong> para abrir un archivo o <strong>🌍</strong> para descargar de la Comunidad.
+    <!-- VISOR MODO SOLO LECTURA (HOJA BLANCA POR DEFECTO CON LETRA NEGRO PURO) -->
+    <div class="visor-letras-bloc hoja-dia-letra" id="visorLetrasBloc">
+      <div style="white-space:normal; padding:24px 4px; line-height:1.6;">
+        Toca <strong>✏️</strong> para crear o editar una canción, <strong>📂</strong> para abrir un archivo o <strong>🌍</strong> para descargar de la Comunidad.
       </div>
     </div>
 
-    <!-- HOJA EDITABLE DIRECTA EN EL MISMO ATRIL -->
-    <div class="hoja-letras-edit-directa" id="hojaLetrasEditDirecta">
+    <!-- HOJA EDITABLE DIRECTA EN EL MISMO ATRIL: [ 📄 ] [ TAB+ ] [ TAB− ] -->
+    <div class="hoja-letras-edit-directa hoja-dia-letra" id="hojaLetrasEditDirecta">
       <div class="fila-compacta-izq" style="margin-bottom:5px; flex-shrink:0;">
+        <button type="button" class="btn-mini-m btn-ico-real" onclick="solicitarNuevaLetraMovil()" title="Nuevo / Limpiar hoja">📄</button>
         <button type="button" class="btn-mini-m" onclick="insertarTablaturaEnHojaLetra()" title="Agregar bloque de tablatura de 6 cuerdas" style="width:58px; flex:0 0 58px; font-weight:900; letter-spacing:0.3px;">TAB+</button>
         <button type="button" class="btn-mini-m" onclick="eliminarTablaturaEnHojaLetra()" title="Eliminar bloque de tablatura donde está el cursor" style="width:58px; flex:0 0 58px; font-weight:900; letter-spacing:0.3px;">TAB−</button>
       </div>
@@ -2105,23 +2111,19 @@
         <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarModalTabId('modalAyudaIconosLetras')" style="font-weight:900;">✕</button>
       </div>
       <div style="display:flex; flex-direction:column; gap:6px; font-size:13px; line-height:1.45; color:var(--geo-texto);">
-        <div><strong>📄 Nuevo</strong> : Limpia la hoja y abre el editor directo para escribir una canción nueva.</div>
         <div><strong>📂 Abrir</strong> : Carga un archivo de canción (.txt o .cho) desde tu teléfono.</div>
         <div><strong>🌍 Comunidad</strong> : Abre la biblioteca en la nube para descargar canciones o publicar las tuyas (☁️).</div>
         <div><strong>↩ Deshacer</strong> : Revierte paso a paso el último cambio (letra por letra al escribir, transporte, cifrado o edición).</div>
-        <div><strong>✏️ Editar</strong> : Permite editar título, artista, letra/acordes o tablatura directo en la hoja (✅ aplica).</div>
-        <div><strong>TAB+ / TAB−</strong> : Agrega o elimina un bloque de tablatura (e B G D A E) en modo edición.</div>
-        <div><strong>🛠️ Ajustes</strong> : Abre las opciones de lectura, cifrado, alteraciones, modo día/noche y ayuda.</div>
+        <div><strong>✏️ Editar</strong> : Abre el editor directo en la hoja con <strong>📄 Nuevo</strong>, <strong>TAB+</strong> y <strong>TAB−</strong> (✅ aplica).</div>
+        <div><strong>☀️ / 🌙</strong> : Cambia el fondo de la hoja entre blanco (Día) y oscuro (Noche).</div>
+        <div><strong>⬇️ Exportar</strong> : Descarga la canción actual en formato .txt previa confirmación.</div>
+        <div><strong>⏮ Inicio</strong> : Vuelve instantáneamente al principio de la canción.</div>
         <div><strong>📜 Scroll</strong> : Desplaza la letra automáticamente mientras cantas (también disponible en pantalla completa).</div>
         <div><strong>- / 1.0x / +</strong> : Baja o sube la velocidad del scroll desde 0.1x (toca el centro para restaurar 1.0x).</div>
-        <div><strong>⏮ Inicio</strong> : Vuelve instantáneamente al principio de la canción.</div>
         <div><strong>-1 / 0 st / +1</strong> : Baja o sube el tono por semitonos en acordes y tablaturas (0 st restaura).</div>
         <div><strong>14px / A+</strong> : Aumenta el tamaño de letra del visor (toca el número para restaurar a 14px).</div>
         <div><strong>🎸 Letra y acordes / 🎤 Solo letra</strong> : Muestra todo o deja solo la letra ocultando acordes y tablaturas.</div>
-        <div><strong>🔄 Cifrado: ABC / Do-Re</strong> : Alterna entre cifrado americano (C, D, E) y latino (Do, Re, Mi).</div>
-        <div><strong>♯ / ♭</strong> : Alterna las alteraciones de los acordes entre sostenidos (♯) y bemoles (♭).</div>
-        <div><strong>☀️ Hoja Día / 🌙 Hoja Noche</strong> : Cambia el fondo de la hoja entre blanco (Día) y oscuro (Noche).</div>
-        <div><strong>⬇️ Exportar</strong> : Descarga la canción actual en formato .txt previa confirmación.</div>
+        <div><strong>ABC / Do-Re | ♯ / ♭</strong> : Alterna entre cifrado americano o latino y entre sostenidos (♯) o bemoles (♭).</div>
         <div><strong>⛶ Pantalla completa</strong> : Oculta las barras para aprovechar toda la pantalla con control de scroll arriba.</div>
       </div>
     </div>
@@ -5367,7 +5369,6 @@
           const pMez = document.getElementById("panelMezclaTab");
           const pRec = document.getElementById("panelRecientesTab");
           const pHer = document.getElementById("panelHerramientasTab");
-          const pHerLet = document.getElementById("panelHerramientasLetras");
           const mSal = document.getElementById("modalConfirmarSalida");
 
           if (mExp && mExp.style.display === "flex") { cancelarExportacionGlobal(); history.pushState({ geoAppActive: true }, ""); return; }
@@ -5413,7 +5414,6 @@
           if (pMez && pMez.style.display === "block") { pMez.style.display = "none"; history.pushState({ geoAppActive: true }, ""); return; }
           if (pRec && pRec.style.display === "block") { pRec.style.display = "none"; history.pushState({ geoAppActive: true }, ""); return; }
           if (pHer && pHer.style.display === "block") { pHer.style.display = "none"; history.pushState({ geoAppActive: true }, ""); return; }
-          if (pHerLet && pHerLet.style.display === "block") { pHerLet.style.display = "none"; history.pushState({ geoAppActive: true }, ""); return; }
           if (mSal && mSal.style.display === "flex") { cancelarSalidaApp(); return; }
           if (mSal) mSal.style.display = "flex";
         });
@@ -8526,7 +8526,7 @@
       if (lblTono) lblTono.innerText = `${signo} st`;
 
       if (!letraActualMovil.titulo && !letraActualMovil.artista && !letraActualMovil.lineas.length) {
-        visor.innerHTML = `<div style="white-space:normal; color:var(--geo-texto-sub); padding:24px 4px; line-height:1.6;">Toca <strong>📄</strong> para crear una canción nueva, <strong>📂</strong> para abrir un archivo o <strong>🌍</strong> para descargar de la Comunidad.</div>`;
+        visor.innerHTML = `<div style="white-space:normal; padding:24px 4px; line-height:1.6;">Toca <strong>✏️</strong> para crear o editar una canción, <strong>📂</strong> para abrir un archivo o <strong>🌍</strong> para descargar de la Comunidad.</div>`;
         return;
       }
 
@@ -8602,7 +8602,7 @@
         letraActualMovil.tonoOriginal = transformarTokenAcordeBloc(letraActualMovil.tonoOriginal, 0, cifradoLatinoActivoMovil, preferirBemolesLetra);
       }
       const btnCif = document.getElementById("btnCifradoLetraMovil");
-      if (btnCif) btnCif.innerText = cifradoLatinoActivoMovil ? "🔄 Cifrado: Do-Re" : "🔄 Cifrado: ABC";
+      if (btnCif) btnCif.innerText = cifradoLatinoActivoMovil ? "Do-Re" : "ABC";
       letraTieneCambiosSinExportar = true;
       renderizarVisorLetraBloc();
       elEstado.innerText = cifradoLatinoActivoMovil ? "🔄 Cifrado Latino (Do-Re-Mi)" : "🔄 Cifrado Americano (ABC)";
@@ -8825,23 +8825,12 @@
     let scrollLetraActivo = false, animScrollLetra = null, tsScrollLetra = 0, acumScrollLetra = 0;
     let velScrollLetraActual = 10;
     let padreOriginalGrupoScrollLetra = null;
-    let hojaDiaLetraActiva = false;
+    let hojaDiaLetraActiva = true;
+    let negritaLetraActiva = false;
 
-    function cerrarPanelesFlotantesLetras() {
-      const el = document.getElementById("panelHerramientasLetras");
-      if (el) el.style.display = "none";
-    }
-
-    function alternarPanelHerramientasLetras() {
-      const p = document.getElementById("panelHerramientasLetras");
-      if (!p) return;
-      const abierto = (p.style.display === "block");
-      cerrarPanelesFlotantesLetras();
-      if (!abierto) p.style.display = "block";
-    }
+    function cerrarPanelesFlotantesLetras() {}
 
     function abrirModalAyudaIconosLetras() {
-      cerrarPanelesFlotantesLetras();
       const m = document.getElementById("modalAyudaIconosLetras");
       if (m) m.style.display = "flex";
     }
@@ -8853,7 +8842,18 @@
       const btn = document.getElementById("btnHojaDiaNocheLetra");
       if (visor) visor.classList.toggle("hoja-dia-letra", hojaDiaLetraActiva);
       if (hoja) hoja.classList.toggle("hoja-dia-letra", hojaDiaLetraActiva);
-      if (btn) btn.innerText = hojaDiaLetraActiva ? "🌙 Hoja Noche" : "☀️ Hoja Día";
+      if (btn) btn.innerText = hojaDiaLetraActiva ? "🌙" : "☀️";
+    }
+
+    function alternarNegritaLetraMovil() {
+      negritaLetraActiva = !negritaLetraActiva;
+      const visor = document.getElementById("visorLetrasBloc");
+      const hoja = document.getElementById("hojaLetrasEditDirecta");
+      const btn = document.getElementById("btnNegritaLetraMovil");
+      if (visor) visor.classList.toggle("hoja-negrita-letra", negritaLetraActiva);
+      if (hoja) hoja.classList.toggle("hoja-negrita-letra", negritaLetraActiva);
+      if (btn) btn.style.border = negritaLetraActiva ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)";
+      elEstado.innerText = negritaLetraActiva ? "B Negrita activada" : "B Negrita desactivada";
     }
 
     function alternarPantallaCompletaLetras() {
@@ -8920,7 +8920,6 @@
 
     function reiniciarScrollLetraMovil() {
       detenerAutoScrollLetraMovil();
-      cerrarPanelesFlotantesLetras();
       const visor = document.getElementById("visorLetrasBloc");
       if (visor) visor.scrollTop = 0;
     }
@@ -8981,7 +8980,7 @@
       if (btnSolo) btnSolo.innerText = "🎸 Letra y acordes";
       cifradoLatinoActivoMovil = letraActualMovil.lineas.some(l => esLineaAcordesBloc(l) && /\b(?:Do|Re|Mi|Fa|Sol|La|Si)\b/.test(l));
       const btnCif = document.getElementById("btnCifradoLetraMovil");
-      if (btnCif) btnCif.innerText = cifradoLatinoActivoMovil ? "🔄 Cifrado: Do-Re" : "🔄 Cifrado: ABC";
+      if (btnCif) btnCif.innerText = cifradoLatinoActivoMovil ? "Do-Re" : "ABC";
       preferirBemolesLetra = letraActualMovil.lineas.some(l => esLineaAcordesBloc(l) && /(?:Db|Eb|Gb|Ab|Bb|Reb|Mib|Solb|Lab|Sib)/.test(l));
       const btnSB = document.getElementById("btnAlternarSostBemLetra");
       if (btnSB) btnSB.innerText = preferirBemolesLetra ? "♭" : "♯";
@@ -9365,7 +9364,7 @@
       const btnSolo = document.getElementById("btnModoSoloLetra");
       if (btnSolo) btnSolo.innerText = soloLetraActivoMovil ? "🎤 Solo letra" : "🎸 Letra y acordes";
       const btnCif = document.getElementById("btnCifradoLetraMovil");
-      if (btnCif) btnCif.innerText = cifradoLatinoActivoMovil ? "🔄 Cifrado: Do-Re" : "🔄 Cifrado: ABC";
+      if (btnCif) btnCif.innerText = cifradoLatinoActivoMovil ? "Do-Re" : "ABC";
       const btnSB = document.getElementById("btnAlternarSostBemLetra");
       if (btnSB) btnSB.innerText = preferirBemolesLetra ? "♭" : "♯";
       renderizarVisorLetraBloc();
@@ -9810,7 +9809,7 @@
     let listaLayoutsGuardadosUsuario = [];
     let nombreLayoutGuardadoActivo = "";
 
-    const SEL_CONTENEDORES_DISENO = ".fila-play-6-m, .grupo-bucle-cab, .letras-fila-1-grid, .letras-fila-2-bar, .tabs-fila-1, .tabs-fila-2, .tabs-fila-3, .fila-compacta-izq, .grid-2-m, .grid-3-m, .fila-diseno-extra, #panelHerramientasLetras, #panelHerramientasTab, #panelListasCreadas";
+    const SEL_CONTENEDORES_DISENO = ".fila-play-6-m, .grupo-bucle-cab, .letras-fila-1-grid, .letras-fila-2-bar, .tabs-fila-1, .tabs-fila-2, .tabs-fila-3, .fila-compacta-izq, .grid-2-m, .grid-3-m, .fila-diseno-extra, #panelHerramientasTab, #panelListasCreadas";
     const SEL_MODALES_EXCLUIDOS_DISENO = ".modal-tab-overlay, #modalAjustesSkin, #modalNuevaLista, #modalSubcarpetas, #modalConfirmarSalida, #modalConfirmarExportarGlobal, #panelModoDisenoVisual, .nav-bottom-m";
 
     function esElementoDentroDeModalExcluido(el) {
@@ -9843,6 +9842,8 @@
       if (!target || esElementoDentroDeModalExcluido(target)) return null;
       const grupoScroll = target.closest("#grupoScrollCompletoLetra");
       if (grupoScroll) return grupoScroll;
+      const grupoCif = target.closest("#grupoCifradoSostBemLetra");
+      if (grupoCif) return grupoCif;
       const grupo = target.closest(".grupo-triple-fijo, .tabs-grupo-inline, .grupo-bucle-cab");
       if (grupo && !esElementoDentroDeModalExcluido(grupo)) return grupo;
       const btn = target.closest("button");
@@ -9856,7 +9857,9 @@
       g.style.cssText = "position:fixed; pointer-events:none; z-index:9999; background:var(--geo-acento); color:#0f172a; font-size:13px; font-weight:900; padding:5px 10px; border-radius:8px; box-shadow:0 6px 18px rgba(0,0,0,0.6); transform:translate(-50%, -130%); white-space:nowrap;";
       const txt = pieza.id === "grupoScrollCompletoLetra"
         ? "Bloque Scroll"
-        : (pieza.innerText || pieza.getAttribute("title") || pieza.getAttribute("data-geo-btn-id") || "Botón").trim().replace(/\s+/g, " ").slice(0, 22);
+        : (pieza.id === "grupoCifradoSostBemLetra"
+          ? "Cifrado / Alter."
+          : (pieza.innerText || pieza.getAttribute("title") || pieza.getAttribute("data-geo-btn-id") || "Botón").trim().replace(/\s+/g, " ").slice(0, 22));
       g.textContent = `✋ ${txt || "Elemento"}`;
       g.style.left = x + "px";
       g.style.top = y + "px";
@@ -9899,8 +9902,7 @@
     }
 
     function alternarMenusEnModoDiseno() {
-      if (tabActivaActualId === "tabLetras") alternarPanelHerramientasLetras();
-      else if (tabActivaActualId === "tabTabs") alternarPanelHerramientasTab();
+      if (tabActivaActualId === "tabTabs") alternarPanelHerramientasTab();
       else if (tabActivaActualId === "tabPistas") abrirPanelListasCreadas();
     }
 // ========== FIN BLOQUE DISENO-01A ==========
