@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.21.V71";
+    window.APP_BUILD_ID = "2026.12.21.V72";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -9736,16 +9736,24 @@
     let nombreLayoutGuardadoActivo = "";
 
     const SEL_CONTENEDORES_DISENO = ".fila-play-6-m, .grupo-bucle-cab, .letras-fila-1-grid, .letras-fila-2-bar, .tabs-fila-1, .tabs-fila-2, .tabs-fila-3, .fila-compacta-izq, .grid-2-m, .grid-3-m, .fila-diseno-extra, #panelHerramientasLetras, #panelHerramientasTab, #panelListasCreadas";
+    const SEL_MODALES_EXCLUIDOS_DISENO = ".modal-tab-overlay, #modalAjustesSkin, #modalNuevaLista, #modalSubcarpetas, #modalConfirmarSalida, #modalConfirmarExportarGlobal, #panelModoDisenoVisual, .nav-bottom-m";
+
+    function esElementoDentroDeModalExcluido(el) {
+      return Boolean(el && el.closest && el.closest(SEL_MODALES_EXCLUIDOS_DISENO));
+    }
 
     function inicializarPiezasDisenoMoviles() {
-      document.querySelectorAll(SEL_CONTENEDORES_DISENO).forEach((cont, cIdx) => {
+      let cIdx = 0;
+      document.querySelectorAll(SEL_CONTENEDORES_DISENO).forEach((cont) => {
+        if (esElementoDentroDeModalExcluido(cont)) return;
+        const curIdx = cIdx++;
         if (!cont.getAttribute("data-geo-cont-id")) {
-          cont.setAttribute("data-geo-cont-id", cont.id || `geo_cont_${cIdx}`);
+          cont.setAttribute("data-geo-cont-id", cont.id || `geo_cont_${curIdx}`);
         }
         Array.from(cont.children).forEach((el, bIdx) => {
           if (el.tagName === "INPUT" && el.type === "file") return;
           if (!el.getAttribute("data-geo-btn-id")) {
-            const baseId = el.id || `geo_pieza_${cIdx}_${bIdx}`;
+            const baseId = el.id || `geo_pieza_${curIdx}_${bIdx}`;
             el.setAttribute("data-geo-btn-id", baseId);
           }
         });
@@ -9753,17 +9761,17 @@
     }
 
     function esContenedorFilaDiseno(el) {
-      return Boolean(el && el.matches && el.matches(SEL_CONTENEDORES_DISENO));
+      return Boolean(el && !esElementoDentroDeModalExcluido(el) && el.matches && el.matches(SEL_CONTENEDORES_DISENO));
     }
 
     function obtenerPiezaMovibleDesdeToque(target) {
-      if (!target || target.closest("#panelModoDisenoVisual") || target.closest(".nav-bottom-m")) return null;
+      if (!target || esElementoDentroDeModalExcluido(target)) return null;
       const grupoScroll = target.closest("#grupoScrollCompletoLetra");
       if (grupoScroll) return grupoScroll;
       const grupo = target.closest(".grupo-triple-fijo, .tabs-grupo-inline, .grupo-bucle-cab");
-      if (grupo && !grupo.closest(".modal-tab-overlay") && !grupo.closest("#modalAjustesSkin")) return grupo;
+      if (grupo && !esElementoDentroDeModalExcluido(grupo)) return grupo;
       const btn = target.closest("button");
-      if (btn && !btn.closest(".modal-tab-overlay") && !btn.closest("#modalAjustesSkin")) return btn;
+      if (btn && !esElementoDentroDeModalExcluido(btn)) return btn;
       return null;
     }
 
@@ -9910,6 +9918,7 @@
 
       const contenedores = {};
       document.querySelectorAll(SEL_CONTENEDORES_DISENO).forEach(cont => {
+        if (esElementoDentroDeModalExcluido(cont)) return;
         const cId = cont.getAttribute("data-geo-cont-id");
         if (!cId) return;
         const hijosIds = Array.from(cont.children)
@@ -9943,14 +9952,14 @@
 
       Object.keys(mapa.contenedores).forEach(cId => {
         const cont = document.querySelector(`[data-geo-cont-id="${cId}"]`);
-        if (!cont) return;
+        if (!cont || esElementoDentroDeModalExcluido(cont)) return;
         const nuevosEnEsteCont = Array.from(cont.children).filter(h => {
           const bId = h.getAttribute("data-geo-btn-id");
           return bId && !idsGuardados.has(bId);
         });
         (mapa.contenedores[cId] || []).forEach(bId => {
           const pieza = document.querySelector(`[data-geo-btn-id="${bId}"]`);
-          if (pieza) cont.appendChild(pieza);
+          if (pieza && !esElementoDentroDeModalExcluido(pieza)) cont.appendChild(pieza);
         });
         nuevosEnEsteCont.forEach(piezaNueva => cont.appendChild(piezaNueva));
       });
@@ -9962,7 +9971,7 @@
       try {
         if (!modoDisenoEnVivoActivo) limpiarFilasExtraVaciasDiseno();
         const mapa = capturarMapaDistribucionBotones();
-        localStorage.setItem("geostudio_layout_actual_v1", JSON.stringify(mapa));
+        localStorage.setItem("geostudio_layout_actual_v2", JSON.stringify(mapa));
       } catch (e) {}
     }
 
@@ -9991,8 +10000,8 @@
       else listaLayoutsGuardadosUsuario.unshift({ nombre: nom, mapa });
       nombreLayoutGuardadoActivo = nom;
       try {
-        localStorage.setItem("geostudio_layouts_lista_v1", JSON.stringify(listaLayoutsGuardadosUsuario));
-        localStorage.setItem("geostudio_layout_activo_nom_v1", nom);
+        localStorage.setItem("geostudio_layouts_lista_v2", JSON.stringify(listaLayoutsGuardadosUsuario));
+        localStorage.setItem("geostudio_layout_activo_nom_v2", nom);
       } catch (e) {}
       renderizarListaLayoutsGuardados();
       elEstado.innerText = `✅ Diseño "${nom}" guardado`;
@@ -10028,7 +10037,7 @@
         del.onclick = () => {
           listaLayoutsGuardadosUsuario.splice(idx, 1);
           if (nombreLayoutGuardadoActivo === it.nombre) nombreLayoutGuardadoActivo = "";
-          try { localStorage.setItem("geostudio_layouts_lista_v1", JSON.stringify(listaLayoutsGuardadosUsuario)); } catch (e) {}
+          try { localStorage.setItem("geostudio_layouts_lista_v2", JSON.stringify(listaLayoutsGuardadosUsuario)); } catch (e) {}
           renderizarListaLayoutsGuardados();
         };
         row.appendChild(btn);
@@ -10039,7 +10048,10 @@
 
     function restaurarLayoutFabricaCompleto() {
       if (!confirm("¿Restaurar el orden original de fábrica de todos los botones?")) return;
-      try { localStorage.removeItem("geostudio_layout_actual_v1"); } catch (e) {}
+      try {
+        localStorage.removeItem("geostudio_layout_actual_v1");
+        localStorage.removeItem("geostudio_layout_actual_v2");
+      } catch (e) {}
       window.location.reload();
     }
 
@@ -10060,10 +10072,11 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       try {
-        const rawLista = localStorage.getItem("geostudio_layouts_lista_v1");
+        localStorage.removeItem("geostudio_layout_actual_v1");
+        const rawLista = localStorage.getItem("geostudio_layouts_lista_v2");
         if (rawLista) listaLayoutsGuardadosUsuario = JSON.parse(rawLista) || [];
-        nombreLayoutGuardadoActivo = localStorage.getItem("geostudio_layout_activo_nom_v1") || "";
-        const rawAct = localStorage.getItem("geostudio_layout_actual_v1");
+        nombreLayoutGuardadoActivo = localStorage.getItem("geostudio_layout_activo_nom_v2") || "";
+        const rawAct = localStorage.getItem("geostudio_layout_actual_v2");
         if (rawAct) {
           aplicarMapaDistribucionBotones(JSON.parse(rawAct));
           guardarDistribucionBotonesAuto();
