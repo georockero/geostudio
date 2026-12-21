@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.20.V66";
+    window.APP_BUILD_ID = "2026.12.20.V68";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -754,17 +754,11 @@
       overflow: hidden;
     }
     .letras-fila-1-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: clamp(5px, 1.5vw, 8px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(4px, 1.3vw, 7px);
       width: 100%;
-    }
-    .letras-fila-1-grid.con-apk-save {
-      grid-template-columns: repeat(6, 1fr);
-    }
-    .letras-fila-1-grid > button {
-      width: 100%;
-      padding: 4px !important;
     }
     .letras-fila-2-bar {
       display: flex;
@@ -772,6 +766,15 @@
       justify-content: space-between;
       gap: clamp(4px, 1.3vw, 7px);
       width: 100%;
+    }
+    .fila-diseno-extra {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(4px, 1.3vw, 7px);
+      width: 100%;
+      min-height: 36px;
+      margin-top: 4px;
     }
     .visor-letras-bloc {
       flex: 1;
@@ -859,9 +862,18 @@
     body.modo-diseno-activo .btn-m,
     body.modo-diseno-activo .btn-mini-m,
     body.modo-diseno-activo .btn-modo-fila,
-    body.modo-diseno-activo .btn-modo-cab {
+    body.modo-diseno-activo .btn-modo-cab,
+    body.modo-diseno-activo .grupo-triple-fijo,
+    body.modo-diseno-activo .tabs-grupo-inline,
+    body.modo-diseno-activo .grupo-bucle-cab {
       outline: 1.5px dashed var(--geo-acento);
       outline-offset: -2px;
+    }
+    body.modo-diseno-activo .fila-diseno-extra {
+      border: 1.5px dashed var(--geo-acento);
+      border-radius: 8px;
+      padding: 3px;
+      background: var(--geo-celda);
     }
 /* ========== FIN BLOQUE M2B4 ========== */
   </style>
@@ -1110,10 +1122,28 @@
 
       <div id="bloqueTemasGuardadosSkin" style="background:var(--geo-bg); border:1px solid var(--geo-borde-sutil); border-radius:9px; padding:8px; margin-bottom:8px;">
         <div style="font-size:14px; font-weight:800; color:var(--geo-texto); margin-bottom:5px;">📂 Mis Temas Guardados:</div>
-        <div id="contenedorListaTemasGuardados" style="display:flex; flex-direction:column; gap:5px; max-height:22vh; overflow-y:auto;"></div>
+        <div id="contenedorListaTemasGuardados" style="display:flex; flex-direction:column; gap:5px; max-height:18vh; overflow-y:auto;"></div>
       </div>
 
-      <div class="grid-2-m" style="margin-bottom:8px;">
+      <!-- SECCIÓN APARTE: PERSONALIZAR BOTONES Y DISTRIBUCIÓN (ESTILO GP5) -->
+      <div style="background:var(--geo-bg); border:1.5px solid var(--geo-acento); border-radius:9px; padding:8px; margin-bottom:8px;">
+        <div style="font-size:14px; font-weight:800; color:var(--geo-acento); margin-bottom:6px;">📐 Personalizar Botones (Por Pantalla)</div>
+        <div class="grid-3-m" style="margin-bottom:6px;">
+          <button type="button" class="btn-mini-m" onclick="abrirPanelModoDisenoVisual()" style="border-color:var(--geo-acento); font-weight:800;">✋ Arrastrar</button>
+          <button type="button" class="btn-mini-m" onclick="abrirCajaGuardarLayoutNombre()">💾 Guardar</button>
+          <button type="button" class="btn-mini-m" onclick="restaurarLayoutFabricaCompleto()">↺ Fábrica</button>
+        </div>
+        <div id="cajaGuardarLayoutNombre" style="display:none; margin-bottom:6px;">
+          <div style="display:flex; gap:5px;">
+            <input type="text" id="inputNombreLayoutGuardar" class="input-m" maxlength="32" placeholder="Ej. Mi Celular, Pantalla Grande..." autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmarGuardarLayoutNombre();}" style="flex:1;" />
+            <button type="button" class="btn-m btn-ico-real" onclick="confirmarGuardarLayoutNombre()">✅</button>
+            <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarCajaGuardarLayoutNombre()">✕</button>
+          </div>
+        </div>
+        <div id="contenedorListaLayoutsGuardados" style="display:flex; flex-direction:column; gap:5px; max-height:18vh; overflow-y:auto;"></div>
+      </div>
+
+      <div class="grid-2-m">
         <div>
           <div style="font-size:14px; color:var(--geo-texto); margin-bottom:2px;">Letra de listas:</div>
           <select id="selectTamanoLetraSkin" class="select-m" style="padding:7px;" onchange="cambiarTamanoLetraSkin(this.value)">
@@ -1129,34 +1159,18 @@
           </select>
         </div>
       </div>
-
-      <button type="button" class="btn-m" style="width:100%; min-height:38px; border-color:var(--geo-acento);" onclick="abrirPanelModoDisenoVisual()">📐 Modo Diseño (Reubicar Botones)</button>
     </div>
   </div>
 
-  <div id="panelModoDisenoVisual" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:992; align-items:center; justify-content:center; padding:8px;">
-    <div style="background:var(--geo-card); border:1.5px solid var(--geo-acento); border-radius:13px; width:100%; max-width:440px; max-height:90vh; display:flex; flex-direction:column; padding:10px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
-        <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">📐 Modo Diseño de Botones</span>
-        <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarPanelModoDisenoVisual()">✕</button>
-      </div>
-      <div style="display:flex; gap:5px; margin-bottom:6px;">
-        <select id="selSeccionDisenoVisual" class="select-m" style="flex:1; padding:5px;" onchange="cambiarSeccionDisenoVisual(this.value)">
-          <option value="reproductor">🎧 Reproductor Superior</option>
-          <option value="musica">🎵 Pestaña Música</option>
-          <option value="ensayo">🎸 Pestaña Ensayo</option>
-          <option value="letras" selected>🎤 Pestaña Letras</option>
-          <option value="tabs">🎼 Pestaña Tablaturas</option>
-          <option value="radio">📻 Pestaña Radio FM</option>
-        </select>
-        <button type="button" class="btn-mini-m" onclick="agregarFilaDisenoVisual()">+ Fila</button>
-        <button type="button" class="btn-mini-m" onclick="resetearDisenoVisualSeccion()">↺</button>
-      </div>
-      <div id="contenedorFilasDisenoVisual" style="flex:1; min-height:120px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; margin-bottom:8px;"></div>
-      <div class="grid-2-m">
-        <button type="button" class="btn-m" style="min-height:38px;" onclick="copiarPlanoDisenoAlPortapapeles()">📋 Copiar Plano</button>
-        <button type="button" class="btn-m" style="min-height:38px; border-color:var(--geo-acento);" onclick="exportarPlanoDisenoJson()">⬇️ Plano .json</button>
-      </div>
+  <!-- MINIBARRA FLOTANTE DISCRETA PARA ARRASTRAR BOTONES EN VIVO -->
+  <div id="panelModoDisenoVisual" style="display:none; position:fixed; bottom:58px; left:10px; right:10px; z-index:992; background:var(--geo-card); border:2px solid var(--geo-acento); border-radius:11px; padding:6px 8px; align-items:center; justify-content:space-between; gap:5px; box-shadow:0 4px 16px rgba(0,0,0,0.65);">
+    <span style="font-size:13px; font-weight:800; color:var(--geo-acento); white-space:nowrap;">📐 Diseño</span>
+    <div style="display:flex; gap:4px; align-items:center;">
+      <button type="button" class="btn-mini-m" onclick="agregarFilaDisenoVisual()" title="Crear fila nueva">+ Fila</button>
+      <button type="button" class="btn-mini-m" onclick="alternarMenusEnModoDiseno()" title="Abrir/cerrar menús 🛠️">🛠️ Menú</button>
+      <button type="button" class="btn-mini-m btn-ico-real" onclick="copiarPlanoDisenoAlPortapapeles()" title="Copiar plano">📋</button>
+      <button type="button" class="btn-mini-m btn-ico-real" onclick="exportarPlanoDisenoJson()" title="Descargar .json">⬇️</button>
+      <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarPanelModoDisenoVisual()" title="Terminar edición">✅</button>
     </div>
   </div>
 <!-- ========== FIN BLOQUE M4B2 ========== -->
@@ -1855,12 +1869,12 @@
         <!-- FILA 1: NUEVO + ABRIR + GUARDAR APK + COMUNIDAD + EDITAR + HERRAMIENTAS -->
         <div class="letras-fila-1-grid" id="fila1LetrasGrid">
           <input type="file" id="archivoLetraLocal" accept=".txt,.cho,.chordpro,text/plain" style="display:none;" onchange="cargarArchivoLetraMovil(this)" />
-          <button type="button" class="btn-mini-m" onclick="solicitarNuevaLetraMovil()" title="Nuevo / Limpiar hoja">📄</button>
-          <button type="button" class="btn-mini-m" onclick="document.getElementById('archivoLetraLocal').click()" title="Abrir .txt o .cho">📂</button>
-          <button type="button" id="btnGuardarNativoLetra" class="btn-mini-m solo-apk-nativo" style="display:none;" onclick="guardarArchivoLetraNativoApk()" title="Guardar / Sobrescribir en carpeta">💾</button>
-          <button type="button" class="btn-mini-m" onclick="abrirModalComunidadMovil()" title="Biblioteca Comunitaria y Publicar">🌍</button>
-          <button type="button" class="btn-mini-m" id="btnEditarHojaLetra" onclick="alternarEdicionDirectaLetraMovil()" title="Editar o aplicar cambios en la hoja">✏️</button>
-          <button type="button" class="btn-mini-m" onclick="alternarPanelHerramientasLetras()" title="Ajustes y Herramientas">🛠️</button>
+          <button type="button" class="btn-mini-m btn-ico-real" onclick="solicitarNuevaLetraMovil()" title="Nuevo / Limpiar hoja">📄</button>
+          <button type="button" class="btn-mini-m btn-ico-real" onclick="document.getElementById('archivoLetraLocal').click()" title="Abrir .txt o .cho">📂</button>
+          <button type="button" id="btnGuardarNativoLetra" class="btn-mini-m btn-ico-real solo-apk-nativo" style="display:none;" onclick="guardarArchivoLetraNativoApk()" title="Guardar / Sobrescribir en carpeta">💾</button>
+          <button type="button" class="btn-mini-m btn-ico-real" onclick="abrirModalComunidadMovil()" title="Biblioteca Comunitaria y Publicar">🌍</button>
+          <button type="button" class="btn-mini-m btn-ico-real" id="btnEditarHojaLetra" onclick="alternarEdicionDirectaLetraMovil()" title="Editar o aplicar cambios en la hoja">✏️</button>
+          <button type="button" class="btn-mini-m btn-ico-real" onclick="alternarPanelHerramientasLetras()" title="Ajustes y Herramientas">🛠️</button>
         </div>
 
         <!-- FILA 2: TONO (-1 | 0 st | +1) + SCROLL + TAMAÑO LETRA (A- | 14px | A+) -->
@@ -5178,13 +5192,16 @@
 
     function abrirModalAjustesSkin() {
       cerrarCajaGuardarTemaNombre();
+      if (typeof cerrarCajaGuardarLayoutNombre === "function") cerrarCajaGuardarLayoutNombre();
       renderizarEditorPaletaSkin();
       renderizarListaTemasGuardados();
+      if (typeof renderizarListaLayoutsGuardados === "function") renderizarListaLayoutsGuardados();
       const m = document.getElementById("modalAjustesSkin");
       if (m) m.style.display = "flex";
     }
     function cerrarModalAjustesSkin() {
       cerrarCajaGuardarTemaNombre();
+      if (typeof cerrarCajaGuardarLayoutNombre === "function") cerrarCajaGuardarLayoutNombre();
       const m = document.getElementById("modalAjustesSkin");
       if (m) m.style.display = "none";
     }
@@ -5206,6 +5223,11 @@
           const pHerLet = document.getElementById("panelHerramientasLetras");
           const mSal = document.getElementById("modalConfirmarSalida");
 
+          if (typeof modoDisenoEnVivoActivo !== "undefined" && modoDisenoEnVivoActivo && typeof cerrarPanelModoDisenoVisual === "function") {
+            cerrarPanelModoDisenoVisual();
+            history.pushState({ geoAppActive: true }, "");
+            return;
+          }
           if (document.body.classList.contains("tabs-fullscreen")) { document.body.classList.remove("tabs-fullscreen"); history.pushState({ geoAppActive: true }, ""); return; }
           if (document.body.classList.contains("letras-fullscreen")) { document.body.classList.remove("letras-fullscreen"); history.pushState({ geoAppActive: true }, ""); return; }
           if (typeof modoEdicionHojaLetraActivo !== "undefined" && modoEdicionHojaLetraActivo && typeof aplicarEdicionLetraMovil === "function") {
@@ -9187,201 +9209,325 @@
 // ========== FIN BLOQUE M12H3B ==========
 
 // ========== INICIO BLOQUE DISENO-01A ==========
-    const PLANO_DISENO_DEFECTO = {
-      reproductor: [
-        { nombre: "Cabecera Bucle", botones: ["btnPuntoA (Inicio A)", "btnPuntoB (Fin B)", "btnLimpiarBucle (Borrar Bucle)"] },
-        { nombre: "Fila Principal", botones: ["btnRepetir (Repetir)", "btnAntCancion (Anterior)", "btnToggleMix (Play/Pausa)", "btnStopMix (Stop)", "btnSigCancion (Siguiente)", "btnAleatorio (Aleatorio)"] }
-      ],
-      musica: [
-        { nombre: "Fila Buscador", botones: ["inputBuscarCancion (Buscar)", "btnOrdenRecientes (Recientes 🕒)", "btnOrdenCarpeta (Carpetas 📁)"] },
-        { nombre: "Fila Listas", botones: ["btnAbrirSelectorListas (Selector Lista)", "Nueva Lista (+)", "Borrar Lista (🗑️)"] },
-        { nombre: "Menu Mis Listas", botones: ["Sincronizar (🔄)", "Exportar .json (⬇️)", "Importar .json (⬆️)"] },
-        { nombre: "Fila Carga Inferior", botones: ["btnOffline (Abrir Pistas 📂)", "btnCarpetaOffline (Abrir Carpeta 📁)"] }
-      ],
-      ensayo: [
-        { nombre: "Fila Metronomo", botones: ["btnMetronomo (Metro ON/OFF)", "btnTapTempo (TAP TEMPO)"] },
-        { nombre: "Fila Tono y Vel", botones: ["Tono (-1 | 0 st | +1)", "Velocidad (-5% | 100% | +5%)"] },
-        { nombre: "Fila Exportar", botones: ["btnDescargarOffline (Exportar MP3 ⬇️)"] }
-      ],
-      letras: [
-        { nombre: "Fila 1 Superior", botones: ["Nuevo (📄)", "Abrir (📂)", "Guardar APK (💾)", "Comunidad (🌍)", "Editar/Listo (✏️)", "Ajustes (🛠️)"] },
-        { nombre: "Fila 2 Superior", botones: ["Tono (-1 | 0 st | +1)", "btnPlayScrollLetra (Scroll 📜)", "Tamano Letra (A- | 14px | A+)"] },
-        { nombre: "Menu Ajustes 🛠️", botones: ["btnModoSoloLetra (Acordes/Solo Letra)", "Cifrado (C ↔ Do)", "Vel. Scroll (- | 1.0x | +)", "Inicio (⏮)", "Exportar .txt (⬇️)"] }
-      ],
-      tabs: [
-        { nombre: "Fila 1 Superior", botones: ["Nueva Tab (📄)", "Abrir GP/MID (📂)", "Guardar APK (💾)", "Recientes (🕒)", "BPM (-5 | 120 BPM | +5)", "Herramientas (🛠️)"] },
-        { nombre: "Fila 2 Superior", botones: ["btnPlayTab (Play ▶)", "btnStopTab (Stop ⏹️)", "btnContadorCompasVivo (Compas)", "Bucle (🔁 Ini - Fin)"] },
-        { nombre: "Fila 3 Pista", botones: ["btnDesplegablePistasTab (Selector Pista)"] },
-        { nombre: "Menu Herramientas 🛠️", botones: ["Mostrar Partitura", "Ajustes Hoja (⚙️)", "Noche (🌙)", "Mastil (🎸)", "Tono (-1 | 0 st | +1)", "Count-In (⏳)", "Metro (🥁)", "Expr (🎸)", "Dinamica (🎚️)", "Afinacion (🎛️)", "Editar (✏️)", "Speed (🚀)", "Compases (🔢)", "Exportar (⬇️)", "Marcador (🏷️)", "Sync BT (-5 | 0 ms | +5)"] }
-      ],
-      radio: [
-        { nombre: "Cabecera Emisoras", botones: ["Importar .m3u (⬆️)", "Exportar .m3u (⬇️)", "Limpiar Todo (🗑️)"] },
-        { nombre: "Fila Agregar", botones: ["inputNombreRadio", "inputCategoriaRadio", "inputUrlRadio", "Agregar (➕)"] }
-      ]
-    };
+    let modoDisenoEnVivoActivo = false;
+    let elementoArrastradoDiseno = null;
+    let fantasmaArrastreDiseno = null;
+    let listaLayoutsGuardadosUsuario = [];
+    let nombreLayoutGuardadoActivo = "";
 
-    let planoDisenoActual = (() => {
-      try {
-        const raw = localStorage.getItem("geostudio_plano_diseno_v1");
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return JSON.parse(JSON.stringify(PLANO_DISENO_DEFECTO));
-    })();
-    let seccionDisenoActiva = "letras";
+    const SEL_CONTENEDORES_DISENO = ".fila-play-6-m, .grupo-bucle-cab, .letras-fila-1-grid, .letras-fila-2-bar, .tabs-fila-1, .tabs-fila-2, .tabs-fila-3, .grid-2-m, .grid-3-m, .fila-diseno-extra, #panelHerramientasLetras, #panelHerramientasTab, #panelListasCreadas";
 
-    function guardarPlanoDisenoLocal() {
-      try { localStorage.setItem("geostudio_plano_diseno_v1", JSON.stringify(planoDisenoActual)); } catch (e) {}
+    function inicializarPiezasDisenoMoviles() {
+      document.querySelectorAll(SEL_CONTENEDORES_DISENO).forEach((cont, cIdx) => {
+        if (!cont.getAttribute("data-geo-cont-id")) {
+          cont.setAttribute("data-geo-cont-id", cont.id || `geo_cont_${cIdx}`);
+        }
+        Array.from(cont.children).forEach((el, bIdx) => {
+          if (el.tagName === "INPUT" && el.type === "file") return;
+          if (!el.getAttribute("data-geo-btn-id")) {
+            const baseId = el.id || `geo_pieza_${cIdx}_${bIdx}`;
+            el.setAttribute("data-geo-btn-id", baseId);
+          }
+        });
+      });
+    }
+
+    function esContenedorFilaDiseno(el) {
+      return Boolean(el && el.matches && el.matches(SEL_CONTENEDORES_DISENO));
+    }
+
+    function obtenerPiezaMovibleDesdeToque(target) {
+      if (!target || target.closest("#panelModoDisenoVisual") || target.closest(".nav-bottom-m")) return null;
+      const piezaConId = target.closest("[data-geo-btn-id]");
+      if (piezaConId && !piezaConId.closest(".modal-tab-overlay") && !piezaConId.closest("#modalAjustesSkin")) return piezaConId;
+      const grupo = target.closest(".grupo-triple-fijo, .tabs-grupo-inline, .grupo-bucle-cab");
+      if (grupo) return grupo;
+      const btn = target.closest("button");
+      if (btn && !btn.closest(".modal-tab-overlay") && !btn.closest("#modalAjustesSkin")) return btn;
+      return null;
+    }
+
+    function crearFantasmaArrastreDiseno(pieza, x, y) {
+      quitarFantasmaArrastreDiseno();
+      const g = document.createElement("div");
+      g.style.cssText = "position:fixed; pointer-events:none; z-index:9999; background:var(--geo-acento); color:#0f172a; font-size:13px; font-weight:900; padding:5px 10px; border-radius:8px; box-shadow:0 6px 18px rgba(0,0,0,0.6); transform:translate(-50%, -130%); white-space:nowrap;";
+      const txt = (pieza.innerText || pieza.getAttribute("title") || pieza.getAttribute("data-geo-btn-id") || "Botón").trim().replace(/\s+/g, " ").slice(0, 22);
+      g.textContent = `✋ ${txt || "Elemento"}`;
+      g.style.left = x + "px";
+      g.style.top = y + "px";
+      document.body.appendChild(g);
+      fantasmaArrastreDiseno = g;
+    }
+
+    function quitarFantasmaArrastreDiseno() {
+      if (fantasmaArrastreDiseno) {
+        fantasmaArrastreDiseno.remove();
+        fantasmaArrastreDiseno = null;
+      }
     }
 
     function abrirPanelModoDisenoVisual() {
+      inicializarPiezasDisenoMoviles();
       cerrarModalAjustesSkin();
+      modoDisenoEnVivoActivo = true;
       document.body.classList.add("modo-diseno-activo");
       const p = document.getElementById("panelModoDisenoVisual");
       if (p) p.style.display = "flex";
-      renderizarEditorDisenoVisual();
+      elEstado.innerText = "📐 Arrastra cualquier botón o grupo entre filas o menús";
     }
 
     function cerrarPanelModoDisenoVisual() {
+      modoDisenoEnVivoActivo = false;
+      elementoArrastradoDiseno = null;
+      quitarFantasmaArrastreDiseno();
       document.body.classList.remove("modo-diseno-activo");
       const p = document.getElementById("panelModoDisenoVisual");
       if (p) p.style.display = "none";
+      guardarDistribucionBotonesAuto();
     }
 
-    function cambiarSeccionDisenoVisual(sec) {
-      seccionDisenoActiva = sec || "letras";
-      renderizarEditorDisenoVisual();
+    function alternarMenusEnModoDiseno() {
+      if (tabActivaActualId === "tabLetras") alternarPanelHerramientasLetras();
+      else if (tabActivaActualId === "tabTabs") alternarPanelHerramientasTab();
+      else if (tabActivaActualId === "tabPistas") abrirPanelListasCreadas();
     }
 // ========== FIN BLOQUE DISENO-01A ==========
 
-// ========== INICIO BLOQUE DISENO-01B ==========
-    function moverBotonEnPlanoDiseno(filaIdx, btnIdx, dir) {
-      const filas = planoDisenoActual[seccionDisenoActiva];
-      if (!filas || !filas[filaIdx]) return;
-      const lista = filas[filaIdx].botones;
-      if (dir === "izq" && btnIdx > 0) {
-        [lista[btnIdx - 1], lista[btnIdx]] = [lista[btnIdx], lista[btnIdx - 1]];
-      } else if (dir === "der" && btnIdx < lista.length - 1) {
-        [lista[btnIdx + 1], lista[btnIdx]] = [lista[btnIdx], lista[btnIdx + 1]];
-      } else if (dir === "arr" && filaIdx > 0) {
-        const [item] = lista.splice(btnIdx, 1);
-        filas[filaIdx - 1].botones.push(item);
-      } else if (dir === "aba" && filaIdx < filas.length - 1) {
-        const [item] = lista.splice(btnIdx, 1);
-        filas[filaIdx + 1].botones.unshift(item);
+// ========== INICIO BLOQUE DISENO-01B1 ==========
+    document.addEventListener("pointerdown", (e) => {
+      if (!modoDisenoEnVivoActivo) return;
+      const pieza = obtenerPiezaMovibleDesdeToque(e.target);
+      if (!pieza) return;
+      e.preventDefault();
+      e.stopPropagation();
+      elementoArrastradoDiseno = pieza;
+      pieza.style.opacity = "0.45";
+      crearFantasmaArrastreDiseno(pieza, e.clientX, e.clientY);
+    }, true);
+
+    document.addEventListener("pointermove", (e) => {
+      if (!modoDisenoEnVivoActivo || !elementoArrastradoDiseno || !fantasmaArrastreDiseno) return;
+      fantasmaArrastreDiseno.style.left = e.clientX + "px";
+      fantasmaArrastreDiseno.style.top = e.clientY + "px";
+    }, true);
+
+    document.addEventListener("pointerup", (e) => {
+      if (!modoDisenoEnVivoActivo || !elementoArrastradoDiseno) return;
+      const pieza = elementoArrastradoDiseno;
+      pieza.style.opacity = "";
+      elementoArrastradoDiseno = null;
+      quitarFantasmaArrastreDiseno();
+
+      const destinoEl = document.elementFromPoint(e.clientX, e.clientY);
+      if (!destinoEl || destinoEl.closest("#panelModoDisenoVisual")) return;
+
+      const piezaDestino = obtenerPiezaMovibleDesdeToque(destinoEl);
+      if (piezaDestino && piezaDestino !== pieza && piezaDestino.parentElement) {
+        const rect = piezaDestino.getBoundingClientRect();
+        const despues = (e.clientX > rect.left + rect.width / 2);
+        piezaDestino.parentElement.insertBefore(pieza, despues ? piezaDestino.nextSibling : piezaDestino);
+        guardarDistribucionBotonesAuto();
+        elEstado.innerText = "✅ Botón reubicado y guardado";
+        return;
       }
-      guardarPlanoDisenoLocal();
-      renderizarEditorDisenoVisual();
-    }
+
+      let cont = destinoEl;
+      while (cont && cont !== document.body && !esContenedorFilaDiseno(cont)) {
+        cont = cont.parentElement;
+      }
+      if (cont && esContenedorFilaDiseno(cont) && cont !== pieza) {
+        cont.appendChild(pieza);
+        guardarDistribucionBotonesAuto();
+        elEstado.innerText = "✅ Movido a nueva fila/menú";
+      }
+    }, true);
+
+    document.addEventListener("click", (e) => {
+      if (!modoDisenoEnVivoActivo) return;
+      if (obtenerPiezaMovibleDesdeToque(e.target)) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
 
     function agregarFilaDisenoVisual() {
-      const filas = planoDisenoActual[seccionDisenoActiva];
-      if (!filas) return;
-      filas.push({ nombre: `Nueva Fila ${filas.length + 1}`, botones: [] });
-      guardarPlanoDisenoLocal();
-      renderizarEditorDisenoVisual();
+      const panelActivo = document.querySelector(".panel-tab.activo") || document.getElementById("zonaReproductorFija");
+      if (!panelActivo) return;
+      const wrap = panelActivo.querySelector(".tabs-filas-wrap") || panelActivo.querySelector(".card-m") || panelActivo;
+      const nuevaFila = document.createElement("div");
+      const idFila = `fila_extra_${Date.now()}`;
+      nuevaFila.className = "fila-diseno-extra";
+      nuevaFila.setAttribute("data-geo-cont-id", idFila);
+      wrap.appendChild(nuevaFila);
+      guardarDistribucionBotonesAuto();
+      elEstado.innerText = "➕ Nueva fila creada (arrastra botones aquí)";
+    }
+// ========== FIN BLOQUE DISENO-01B1 ==========
+
+// ========== INICIO BLOQUE DISENO-01B2 ==========
+    function capturarMapaDistribucionBotones() {
+      inicializarPiezasDisenoMoviles();
+      const filasExtra = [];
+      document.querySelectorAll(".fila-diseno-extra").forEach(f => {
+        const padre = f.parentElement;
+        const sec = f.closest(".panel-tab")?.id || "zonaReproductorFija";
+        filasExtra.push({
+          id: f.getAttribute("data-geo-cont-id"),
+          sec,
+          enWrap: Boolean(padre && padre.classList.contains("tabs-filas-wrap"))
+        });
+      });
+
+      const contenedores = {};
+      document.querySelectorAll(SEL_CONTENEDORES_DISENO).forEach(cont => {
+        const cId = cont.getAttribute("data-geo-cont-id");
+        if (!cId) return;
+        const hijosIds = Array.from(cont.children)
+          .map(h => h.getAttribute("data-geo-btn-id"))
+          .filter(Boolean);
+        contenedores[cId] = hijosIds;
+      });
+
+      return { filasExtra, contenedores };
     }
 
-    function eliminarFilaVaciaDiseno(filaIdx) {
-      const filas = planoDisenoActual[seccionDisenoActiva];
-      if (!filas || !filas[filaIdx] || filas[filaIdx].botones.length > 0) return;
-      filas.splice(filaIdx, 1);
-      guardarPlanoDisenoLocal();
-      renderizarEditorDisenoVisual();
+    function aplicarMapaDistribucionBotones(mapa) {
+      if (!mapa || !mapa.contenedores) return;
+      inicializarPiezasDisenoMoviles();
+
+      document.querySelectorAll(".fila-diseno-extra").forEach(f => f.remove());
+      (mapa.filasExtra || []).forEach(info => {
+        const raiz = document.getElementById(info.sec);
+        if (!raiz) return;
+        const wrap = (info.enWrap ? raiz.querySelector(".tabs-filas-wrap") : raiz.querySelector(".card-m")) || raiz;
+        const nf = document.createElement("div");
+        nf.className = "fila-diseno-extra";
+        nf.setAttribute("data-geo-cont-id", info.id);
+        wrap.appendChild(nf);
+      });
+
+      Object.keys(mapa.contenedores).forEach(cId => {
+        const cont = document.querySelector(`[data-geo-cont-id="${cId}"]`);
+        if (!cont) return;
+        (mapa.contenedores[cId] || []).forEach(bId => {
+          const pieza = document.querySelector(`[data-geo-btn-id="${bId}"]`);
+          if (pieza) cont.appendChild(pieza);
+        });
+      });
     }
 
-    function resetearDisenoVisualSeccion() {
-      planoDisenoActual[seccionDisenoActiva] = JSON.parse(JSON.stringify(PLANO_DISENO_DEFECTO[seccionDisenoActiva] || []));
-      guardarPlanoDisenoLocal();
-      renderizarEditorDisenoVisual();
+    function guardarDistribucionBotonesAuto() {
+      try {
+        const mapa = capturarMapaDistribucionBotones();
+        localStorage.setItem("geostudio_layout_actual_v1", JSON.stringify(mapa));
+      } catch (e) {}
     }
 
-    function renderizarEditorDisenoVisual() {
-      const cont = document.getElementById("contenedorFilasDisenoVisual");
+    function abrirCajaGuardarLayoutNombre() {
+      const box = document.getElementById("cajaGuardarLayoutNombre");
+      const inp = document.getElementById("inputNombreLayoutGuardar");
+      if (!box || !inp) return;
+      box.style.display = box.style.display === "block" ? "none" : "block";
+      if (box.style.display === "block") { inp.value = nombreLayoutGuardadoActivo || ""; inp.focus(); }
+    }
+
+    function cerrarCajaGuardarLayoutNombre() {
+      const box = document.getElementById("cajaGuardarLayoutNombre");
+      if (box) box.style.display = "none";
+    }
+
+    function confirmarGuardarLayoutNombre() {
+      const inp = document.getElementById("inputNombreLayoutGuardar");
+      const nom = (inp ? inp.value : "").trim().slice(0, 32);
+      cerrarCajaGuardarLayoutNombre();
+      if (!nom) return;
+      const mapa = capturarMapaDistribucionBotones();
+      const idx = listaLayoutsGuardadosUsuario.findIndex(x => x.nombre.toLowerCase() === nom.toLowerCase());
+      if (idx >= 0) listaLayoutsGuardadosUsuario[idx] = { nombre: nom, mapa };
+      else listaLayoutsGuardadosUsuario.unshift({ nombre: nom, mapa });
+      nombreLayoutGuardadoActivo = nom;
+      try {
+        localStorage.setItem("geostudio_layouts_lista_v1", JSON.stringify(listaLayoutsGuardadosUsuario));
+        localStorage.setItem("geostudio_layout_activo_nom_v1", nom);
+      } catch (e) {}
+      renderizarListaLayoutsGuardados();
+      elEstado.innerText = `✅ Diseño "${nom}" guardado`;
+    }
+
+    function renderizarListaLayoutsGuardados() {
+      const cont = document.getElementById("contenedorListaLayoutsGuardados");
       if (!cont) return;
-      const filas = planoDisenoActual[seccionDisenoActiva] || [];
       cont.innerHTML = "";
-
-      filas.forEach((f, fIdx) => {
-        const box = document.createElement("div");
-        box.style.cssText = "background:var(--geo-bg); border:1px solid var(--geo-borde-btn); border-radius:9px; padding:7px;";
-
-        const head = document.createElement("div");
-        head.style.cssText = "display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; font-size:13px; font-weight:800; color:var(--geo-acento);";
-        head.innerHTML = `<span>${f.nombre} (${f.botones.length})</span>`;
-        if (f.botones.length === 0) {
-          const btnDelF = document.createElement("button");
-          btnDelF.type = "button";
-          btnDelF.className = "btn-mini-m";
-          btnDelF.textContent = "🗑️";
-          btnDelF.onclick = () => eliminarFilaVaciaDiseno(fIdx);
-          head.appendChild(btnDelF);
-        }
-        box.appendChild(head);
-
-        if (!f.botones.length) {
-          const vac = document.createElement("div");
-          vac.style.cssText = "font-size:12px; color:var(--geo-texto-sub); text-align:center; padding:6px;";
-          vac.textContent = "Fila vacía (usa ⬆️ o ⬇️ en otro botón para moverlo aquí)";
-          box.appendChild(vac);
-        }
-
-        f.botones.forEach((bNom, bIdx) => {
-          const row = document.createElement("div");
-          row.style.cssText = "display:flex; align-items:center; gap:4px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:7px; padding:4px 6px; margin-bottom:4px;";
-          const lbl = document.createElement("span");
-          lbl.style.cssText = "flex:1; min-width:0; font-size:13px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;";
-          lbl.textContent = bNom;
-          row.appendChild(lbl);
-
-          const dirs = [
-            { id: "izq", ico: "⬅️", ok: bIdx > 0 },
-            { id: "der", ico: "➡️", ok: bIdx < f.botones.length - 1 },
-            { id: "arr", ico: "⬆️", ok: fIdx > 0 },
-            { id: "aba", ico: "⬇️", ok: fIdx < filas.length - 1 }
-          ];
-          dirs.forEach(d => {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "btn-mini-m";
-            btn.style.cssText = "min-width:30px; min-height:28px; padding:2px;";
-            btn.textContent = d.ico;
-            btn.disabled = !d.ok;
-            btn.onclick = () => moverBotonEnPlanoDiseno(fIdx, bIdx, d.id);
-            row.appendChild(btn);
-          });
-          box.appendChild(row);
-        });
-        cont.appendChild(box);
+      if (!listaLayoutsGuardadosUsuario.length) {
+        cont.innerHTML = `<div style="font-size:13px; color:var(--geo-texto-sub); text-align:center; padding:4px;">Sin diseños guardados aún.</div>`;
+        return;
+      }
+      listaLayoutsGuardadosUsuario.forEach((it, idx) => {
+        const activo = it.nombre === nombreLayoutGuardadoActivo;
+        const row = document.createElement("div");
+        row.style.cssText = `display:flex; align-items:center; gap:5px; background:var(--geo-celda); border:${activo ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)"}; border-radius:7px; padding:5px 7px;`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.style.cssText = "flex:1; min-width:0; background:transparent; border:none; text-align:left; color:var(--geo-texto); font-size:13px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer;";
+        btn.textContent = `${activo ? "✓ " : "📐 "}${it.nombre}`;
+        btn.onclick = () => {
+          nombreLayoutGuardadoActivo = it.nombre;
+          aplicarMapaDistribucionBotones(it.mapa);
+          guardarDistribucionBotonesAuto();
+          renderizarListaLayoutsGuardados();
+          elEstado.innerText = `📐 Diseño "${it.nombre}" aplicado`;
+        };
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "btn-mini-m";
+        del.textContent = "🗑️";
+        del.onclick = () => {
+          listaLayoutsGuardadosUsuario.splice(idx, 1);
+          if (nombreLayoutGuardadoActivo === it.nombre) nombreLayoutGuardadoActivo = "";
+          try { localStorage.setItem("geostudio_layouts_lista_v1", JSON.stringify(listaLayoutsGuardadosUsuario)); } catch (e) {}
+          renderizarListaLayoutsGuardados();
+        };
+        row.appendChild(btn);
+        row.appendChild(del);
+        cont.appendChild(row);
       });
     }
 
-    function generarTextoPlanoDiseno() {
-      const lineas = ["=== PLANO DE DISENO GEOSTUDIO ==="];
-      Object.keys(planoDisenoActual).forEach(sec => {
-        lineas.push(`\n[${sec.toUpperCase()}]`);
-        (planoDisenoActual[sec] || []).forEach((f, idx) => {
-          lineas.push(`  Fila ${idx + 1} (${f.nombre}): ${f.botones.join(" | ") || "(Vacía)"}`);
-        });
-      });
-      return lineas.join("\n");
+    function restaurarLayoutFabricaCompleto() {
+      if (!confirm("¿Restaurar el orden original de fábrica de todos los botones?")) return;
+      try { localStorage.removeItem("geostudio_layout_actual_v1"); } catch (e) {}
+      window.location.reload();
     }
 
     async function copiarPlanoDisenoAlPortapapeles() {
-      const txt = generarTextoPlanoDiseno();
+      const txt = JSON.stringify(capturarMapaDistribucionBotones(), null, 2);
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(txt);
-          elEstado.innerText = "📋 Plano de diseño copiado al portapapeles";
+          elEstado.innerText = "📋 Diseño copiado al portapapeles";
         }
       } catch (e) {}
     }
 
     function exportarPlanoDisenoJson() {
-      const blob = new Blob([JSON.stringify(planoDisenoActual, null, 2)], { type: "application/json;charset=utf-8" });
-      bajarBlob(blob, "plano_diseno_geostudio.json");
-      elEstado.innerText = "⬇️ Plano .json exportado";
+      const blob = new Blob([JSON.stringify(capturarMapaDistribucionBotones(), null, 2)], { type: "application/json;charset=utf-8" });
+      bajarBlob(blob, "diseno_botones_geostudio.json");
+      elEstado.innerText = "⬇️ Diseño .json exportado";
     }
-// ========== FIN BLOQUE DISENO-01B ==========
+
+    window.addEventListener("DOMContentLoaded", () => {
+      try {
+        const rawLista = localStorage.getItem("geostudio_layouts_lista_v1");
+        if (rawLista) listaLayoutsGuardadosUsuario = JSON.parse(rawLista) || [];
+        nombreLayoutGuardadoActivo = localStorage.getItem("geostudio_layout_activo_nom_v1") || "";
+        const rawAct = localStorage.getItem("geostudio_layout_actual_v1");
+        if (rawAct) aplicarMapaDistribucionBotones(JSON.parse(rawAct));
+        else inicializarPiezasDisenoMoviles();
+      } catch (e) {
+        inicializarPiezasDisenoMoviles();
+      }
+    });
+// ========== FIN BLOQUE DISENO-01B2 ==========
   </script>
 </body>
 </html>
