@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.21.V72";
+    window.APP_BUILD_ID = "2026.12.21.V73";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -842,16 +842,19 @@
     .visor-letras-bloc.hoja-dia-letra,
     .hoja-letras-edit-directa.hoja-dia-letra {
       background: #ffffff !important;
-      color: #0f172a !important;
+      color: #000000 !important;
+      font-weight: 600 !important;
     }
     .visor-letras-bloc.hoja-dia-letra .acorde-bloc,
     .hoja-letras-edit-directa.hoja-dia-letra .linea-tono-bloqueada-hoja {
-      color: #0056b3 !important;
+      color: #003380 !important;
+      font-weight: 900 !important;
     }
     .hoja-letras-edit-directa.hoja-dia-letra .inp-linea-hoja-directa,
     .hoja-letras-edit-directa.hoja-dia-letra .textarea-hoja-directa {
-      color: #0f172a !important;
-      border-bottom-color: #cbd5e1 !important;
+      color: #000000 !important;
+      font-weight: 600 !important;
+      border-bottom-color: #94a3b8 !important;
     }
     .linea-bloc-letra {
       min-height: 1.55em;
@@ -1941,26 +1944,28 @@
 
     <div class="barra-fija-tabs" id="barraFijaLetras">
       <div class="tabs-filas-wrap">
-        <!-- FILA 1: BOTONES JUNTOS DESDE LA IZQUIERDA (40px CADA UNO) + DESHACER -->
+        <!-- FILA 1: BOTONES JUNTOS DESDE LA IZQUIERDA (40px CADA UNO) + DESHACER SVG GRANDE -->
         <div class="letras-fila-1-grid" id="fila1LetrasGrid">
           <input type="file" id="archivoLetraLocal" accept=".txt,.cho,.chordpro,text/plain" style="display:none;" onchange="cargarArchivoLetraMovil(this)" />
           <button type="button" class="btn-mini-m btn-ico-real" onclick="solicitarNuevaLetraMovil()" title="Nuevo / Limpiar hoja">📄</button>
           <button type="button" class="btn-mini-m btn-ico-real" onclick="document.getElementById('archivoLetraLocal').click()" title="Abrir .txt o .cho">📂</button>
           <button type="button" id="btnGuardarNativoLetra" class="btn-mini-m btn-ico-real solo-apk-nativo" style="display:none;" onclick="guardarArchivoLetraNativoApk()" title="Guardar / Sobrescribir en carpeta">💾</button>
           <button type="button" class="btn-mini-m btn-ico-real" onclick="abrirModalComunidadMovil()" title="Biblioteca Comunitaria y Publicar">🌍</button>
-          <button type="button" class="btn-mini-m btn-ico-real" id="btnDeshacerLetra" onclick="deshacerPasoLetraMovil()" title="Deshacer último cambio paso a paso">↩</button>
+          <button type="button" class="btn-mini-m btn-ico-real" id="btnDeshacerLetra" onclick="deshacerPasoLetraMovil()" title="Deshacer último cambio paso a paso" aria-label="Deshacer">
+            <svg viewBox="0 0 24 24" style="width:22px; height:22px;"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg>
+          </button>
           <button type="button" class="btn-mini-m btn-ico-real" id="btnEditarHojaLetra" onclick="alternarEdicionDirectaLetraMovil()" title="Editar o aplicar cambios en la hoja">✏️</button>
           <button type="button" class="btn-mini-m btn-ico-real" onclick="alternarPanelHerramientasLetras()" title="Ajustes y Herramientas">🛠️</button>
         </div>
 
-        <!-- FILA 2: BLOQUE UNIFICADO DE SCROLL (ARRASTRABLE COMO UNA SOLA PIEZA) -->
+        <!-- FILA 2: BLOQUE UNIFICADO DE SCROLL (INICIO -> SCROLL -> VELOCIDAD) -->
         <div class="letras-fila-2-bar">
           <div id="grupoScrollCompletoLetra" class="grupo-triple-fijo">
+            <button type="button" class="btn-mini-m btn-ico-real" onclick="reiniciarScrollLetraMovil()" title="Volver al principio de la canción">⏮</button>
             <button type="button" id="btnPlayScrollLetra" class="btn-mini-m btn-scroll-fijo-real" onclick="alternarAutoScrollLetraMovil()" style="font-weight:800;" title="Auto-Scroll en vivo">📜 Scroll</button>
             <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarVelScrollLetraDelta(-1)" title="Reducir velocidad scroll">-</button>
             <button type="button" class="btn-mini-m btn-centro-4c" onclick="resetearVelScrollLetra()" title="Resetear velocidad 1.0x" style="font-weight:800; color:var(--geo-acento);"><span id="lblVelScrollLetra">1.0x</span></button>
             <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarVelScrollLetraDelta(1)" title="Aumentar velocidad scroll">+</button>
-            <button type="button" class="btn-mini-m btn-ico-real" onclick="reiniciarScrollLetraMovil()" title="Volver al principio de la canción">⏮</button>
           </div>
         </div>
 
@@ -1988,7 +1993,7 @@
           <div class="fila-compacta-izq">
             <button type="button" class="btn-mini-m btn-modo-letra-fijo" id="btnModoSoloLetra" onclick="alternarSoloLetraMovil()" style="font-weight:800;">🎸 Letra y acordes</button>
             <button type="button" class="btn-mini-m btn-cifrado-letra-fijo" id="btnCifradoLetraMovil" onclick="convertirCifradoLetraMovil()" title="Cambiar nomenclatura de acordes">🔄 Cifrado: ABC</button>
-            <button type="button" class="btn-mini-m" id="btnAlternarSostBemLetra" onclick="alternarSostenidosBemolesLetraMovil()" title="Alternar entre Sostenidos (♯) y Bemoles (♭)" style="width:58px; flex:0 0 58px; font-weight:900;">♯ / ♭</button>
+            <button type="button" class="btn-mini-m btn-ico-real" id="btnAlternarSostBemLetra" onclick="alternarSostenidosBemolesLetraMovil()" title="Alternar entre Sostenidos (♯) y Bemoles (♭)" style="font-size:24px; line-height:1; font-weight:900;">♯</button>
             <button type="button" class="btn-mini-m btn-hoja-dia-fijo" id="btnHojaDiaNocheLetra" onclick="alternarHojaDiaNocheLetra()" title="Cambiar fondo de hoja entre blanco (Día) y oscuro (Noche)">☀️ Hoja Día</button>
             <button type="button" class="btn-mini-m btn-ico-real" onclick="exportarLetraTxtMovil()" title="Exportar archivo .txt">⬇️</button>
             <button type="button" class="btn-mini-m btn-ico-real" onclick="abrirModalAyudaIconosLetras()" title="Ayuda: qué significa cada ícono" style="font-weight:900;">❓</button>
@@ -2015,7 +2020,7 @@
       <div style="height:1.55em;"></div>
       <div id="lblTonoAutoHojaEdit" class="linea-tono-bloqueada-hoja">[Tono Original: 0 | Tono Actual: 0 (0)]</div>
       <div style="height:1.55em;"></div>
-      <textarea id="txtAreaEditorLetraM" class="textarea-hoja-directa" placeholder="Escribe o pega aquí la letra de la canción con los acordes encima..." spellcheck="false" oninput="actualizarTonoAutomaticoHojaDirecta(); registrarPasoEdicionHojaLetra();"></textarea>
+      <textarea id="txtAreaEditorLetraM" class="textarea-hoja-directa" placeholder="Escribe o pega aquí la letra de la canción con los acordes encima..." spellcheck="false" oninput="normalizarTrastesTablaturaAlEscribir(this); actualizarTonoAutomaticoHojaDirecta(); registrarPasoEdicionHojaLetra();"></textarea>
     </div>
 
     <div class="flotante-tab-bar" id="flotanteLetrasBar">
@@ -8612,7 +8617,7 @@
         letraActualMovil.tonoOriginal = transformarTokenAcordeBloc(letraActualMovil.tonoOriginal, 0, cifradoLatinoActivoMovil, preferirBemolesLetra);
       }
       const btnSB = document.getElementById("btnAlternarSostBemLetra");
-      if (btnSB) btnSB.innerText = preferirBemolesLetra ? "♭ Activo" : "♯ Activo";
+      if (btnSB) btnSB.innerText = preferirBemolesLetra ? "♭" : "♯";
       letraTieneCambiosSinExportar = true;
       renderizarVisorLetraBloc();
       elEstado.innerText = preferirBemolesLetra ? "♭ Alteraciones en Bemoles" : "♯ Alteraciones en Sostenidos";
@@ -8641,6 +8646,24 @@
       const m = String(linea || "").match(/^\s*([eBGDAE])\|/);
       if (!m) return -1;
       return ORDEN_CUERDAS_TAB_ASCII.findIndex(c => c.id === m[1]);
+    }
+
+    function dividirCadenaTrastesValidos(numStr, colBase) {
+      const res = [];
+      let i = 0;
+      while (i < numStr.length) {
+        if (i + 1 < numStr.length) {
+          const par = parseInt(numStr.slice(i, i + 2), 10);
+          if (par >= 10 && par <= 24) {
+            res.push({ colIni: colBase + i, valOrig: par });
+            i += 2;
+            continue;
+          }
+        }
+        res.push({ colIni: colBase + i, valOrig: parseInt(numStr[i], 10) });
+        i += 1;
+      }
+      return res;
     }
 
     function transponerBloqueTablaturaAscii(bloqueLineas, delta) {
@@ -8674,11 +8697,13 @@
         const regexNum = /\d+/g;
         let m;
         while ((m = regexNum.exec(str)) !== null) {
-          const valOrig = parseInt(m[0], 10);
           const colIni = m.index;
           const lenOrig = m[0].length;
           for (let k = 0; k < lenOrig; k++) obj.chars[colIni + k] = "-";
-          notasExtraidas.push({ idxC, colIni, valOrig });
+          const subNotas = dividirCadenaTrastesValidos(m[0], colIni);
+          subNotas.forEach((sn, sIdx) => {
+            notasExtraidas.push({ idxC, colIni: sn.colIni + sIdx, valOrig: sn.valOrig });
+          });
         }
       });
 
@@ -8870,9 +8895,13 @@
     function iniciarAutoScrollLetraMovil() {
       if (modoEdicionHojaLetraActivo) return;
       const visor = document.getElementById("visorLetrasBloc");
-      if (!visor || (visor.scrollHeight - visor.clientHeight) <= 5) {
+      const maxS = visor ? (visor.scrollHeight - visor.clientHeight) : 0;
+      if (!visor || maxS <= 5) {
         elEstado.innerText = "ℹ️ Toda la canción ya cabe en pantalla.";
         return;
+      }
+      if (visor.scrollTop >= maxS - 2) {
+        visor.scrollTop = 0;
       }
       scrollLetraActivo = true;
       tsScrollLetra = performance.now();
@@ -8955,7 +8984,7 @@
       if (btnCif) btnCif.innerText = cifradoLatinoActivoMovil ? "🔄 Cifrado: Do-Re" : "🔄 Cifrado: ABC";
       preferirBemolesLetra = letraActualMovil.lineas.some(l => esLineaAcordesBloc(l) && /(?:Db|Eb|Gb|Ab|Bb|Reb|Mib|Solb|Lab|Sib)/.test(l));
       const btnSB = document.getElementById("btnAlternarSostBemLetra");
-      if (btnSB) btnSB.innerText = preferirBemolesLetra ? "♭ Activo" : "♯ Activo";
+      if (btnSB) btnSB.innerText = preferirBemolesLetra ? "♭" : "♯";
     }
 
     function parsearTextoCancionParaAtril(nombreArchivo, textoCrudo) {
@@ -9218,26 +9247,61 @@
       };
     }
 
+    function fijarViewportInmovilAhora() {
+      if (!document.body.classList.contains("modo-pantalla-fija")) return;
+      if (window.visualViewport) {
+        document.body.style.top = (window.visualViewport.offsetTop || 0) + "px";
+        document.body.style.height = window.visualViewport.height + "px";
+      }
+      window.scrollTo(0, 0);
+    }
+
     (function vincularTecladoInmovilAndroid() {
       if (!window.visualViewport) return;
-      const ajustarAltoViewport = () => {
-        if (document.body.classList.contains("modo-pantalla-fija")) {
-          document.body.style.height = window.visualViewport.height + "px";
-          window.scrollTo(0, 0);
-        }
-      };
-      window.visualViewport.addEventListener("resize", ajustarAltoViewport);
-      window.visualViewport.addEventListener("scroll", () => window.scrollTo(0, 0));
+      window.visualViewport.addEventListener("resize", fijarViewportInmovilAhora);
+      window.visualViewport.addEventListener("scroll", fijarViewportInmovilAhora);
     })();
 // ========== FIN BLOQUE M12H2B2A ==========
 
-// ========== INICIO BLOQUE M12H2B2B ==========
+// ========== INICIO BLOQUE M12H2B2B1 ==========
     let historialDeshacerLetra = [];
     let historialEdicionHojaSteps = [];
 
     function limpiarHistorialLetra() {
       historialDeshacerLetra = [];
       historialEdicionHojaSteps = [];
+    }
+
+    function normalizarTrastesTablaturaAlEscribir(ta) {
+      if (!ta) return;
+      const valOrig = ta.value;
+      const posCursor = ta.selectionStart ?? valOrig.length;
+      const antesCursor = valOrig.slice(0, posCursor);
+      const lineas = valOrig.split("\n");
+      let modificado = false;
+
+      const nuevasLineas = lineas.map(l => {
+        if (!esLineaTablaturaAsciiBloc(l)) return l;
+        const idxBar = l.indexOf("|");
+        if (idxBar === -1) return l;
+        const pref = l.slice(0, idxBar + 1);
+        const cuerpo = l.slice(idxBar + 1);
+        const nuevoCuerpo = cuerpo.replace(/\d{2,}/g, (sec) => {
+          const partes = dividirCadenaTrastesValidos(sec, 0);
+          return partes.map(p => String(p.valOrig)).join("-");
+        });
+        if (nuevoCuerpo !== cuerpo) modificado = true;
+        return pref + nuevoCuerpo;
+      });
+
+      if (!modificado) return;
+      const scrollPrev = ta.scrollTop;
+      const nuevoVal = nuevasLineas.join("\n");
+      const diffLen = nuevoVal.length - valOrig.length;
+      ta.value = nuevoVal;
+      const nuevaPos = Math.max(0, Math.min(nuevoVal.length, antesCursor.length + diffLen));
+      ta.selectionStart = ta.selectionEnd = nuevaPos;
+      ta.scrollTop = scrollPrev;
     }
 
     function registrarHistorialLetra() {
@@ -9278,11 +9342,14 @@
         if (inpTit) inpTit.value = prev.tit;
         if (inpArt) inpArt.value = prev.art;
         if (ta) {
+          const scrollPrev = ta.scrollTop;
           ta.value = prev.txt;
-          ta.focus();
+          try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); }
           ta.selectionStart = ta.selectionEnd = Math.min(prev.pos, prev.txt.length);
+          ta.scrollTop = scrollPrev;
         }
         actualizarTonoAutomaticoHojaDirecta();
+        if (typeof fijarViewportInmovilAhora === "function") fijarViewportInmovilAhora();
         return;
       }
 
@@ -9300,11 +9367,13 @@
       const btnCif = document.getElementById("btnCifradoLetraMovil");
       if (btnCif) btnCif.innerText = cifradoLatinoActivoMovil ? "🔄 Cifrado: Do-Re" : "🔄 Cifrado: ABC";
       const btnSB = document.getElementById("btnAlternarSostBemLetra");
-      if (btnSB) btnSB.innerText = preferirBemolesLetra ? "♭ Activo" : "♯ Activo";
+      if (btnSB) btnSB.innerText = preferirBemolesLetra ? "♭" : "♯";
       renderizarVisorLetraBloc();
       elEstado.innerText = "↩ Cambio deshecho";
     }
+// ========== FIN BLOQUE M12H2B2B1 ==========
 
+// ========== INICIO BLOQUE M12H2B2B2 ==========
     function activarModoEdicionHojaLetra(esNuevaEnBlanco = false) {
       cerrarPanelesFlotantesLetras();
       detenerAutoScrollLetraMovil();
@@ -9336,7 +9405,7 @@
         btnEd.style.border = "2px solid var(--geo-acento)";
         btnEd.title = "Aplicar y volver a modo lectura";
       }
-      if (esNuevaEnBlanco && inpTit) setTimeout(() => inpTit.focus(), 40);
+      if (esNuevaEnBlanco && inpTit) setTimeout(() => { inpTit.focus({ preventScroll: true }); fijarViewportInmovilAhora(); }, 40);
     }
 
     function activarModoLecturaHojaLetra() {
@@ -9370,6 +9439,7 @@
     function insertarTablaturaEnHojaLetra() {
       const ta = document.getElementById("txtAreaEditorLetraM");
       if (!ta) return;
+      const scrollPrev = ta.scrollTop;
       const plantilla = [
         "e|----------------------------------------|",
         "B|----------------------------------------|",
@@ -9386,16 +9456,19 @@
       const suf = (despues && !despues.startsWith("\n")) ? "\n" : "";
       ta.value = antes + pref + plantilla + suf + despues;
       const posCursor = (antes + pref).length + 2;
-      ta.focus();
+      try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); }
       ta.selectionStart = ta.selectionEnd = posCursor;
+      ta.scrollTop = scrollPrev;
       actualizarTonoAutomaticoHojaDirecta();
       registrarPasoEdicionHojaLetra();
+      if (typeof fijarViewportInmovilAhora === "function") fijarViewportInmovilAhora();
       elEstado.innerText = "🎸 Tablatura agregada";
     }
 
     function eliminarTablaturaEnHojaLetra() {
       const ta = document.getElementById("txtAreaEditorLetraM");
       if (!ta) return;
+      const scrollPrev = ta.scrollTop;
       const lineas = ta.value.replace(/\r\n/g, "\n").split("\n");
       const pos = ta.selectionStart ?? 0;
       const lineaCursor = ta.value.slice(0, pos).split("\n").length - 1;
@@ -9422,11 +9495,13 @@
 
       lineas.splice(inicio, fin - inicio + 1);
       ta.value = lineas.join("\n");
+      ta.scrollTop = scrollPrev;
       actualizarTonoAutomaticoHojaDirecta();
       registrarPasoEdicionHojaLetra();
+      if (typeof fijarViewportInmovilAhora === "function") fijarViewportInmovilAhora();
       elEstado.innerText = "🗑️ Tablatura eliminada";
     }
-// ========== FIN BLOQUE M12H2B2B ==========
+// ========== FIN BLOQUE M12H2B2B2 ==========
 
 // ========== INICIO BLOQUE M12H3A ==========
     let dbComunidadMovil = null;
