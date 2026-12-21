@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.21.V80";
+    window.APP_BUILD_ID = "2026.12.21.V81";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -558,8 +558,6 @@
       gap: 6px;
       width: 100%;
     }
-    .tabs-btn-abrir { flex: 0 0 auto; }
-    .tabs-btn-ico-compacto { flex: 0 0 clamp(36px, 9.8vw, 44px); padding: 4px !important; }
     .tabs-grupo-inline {
       display: inline-flex;
       align-items: center;
@@ -570,8 +568,6 @@
       gap: 3px;
       flex-shrink: 0;
     }
-    .tabs-btn-bpm-paso { flex: 0 0 clamp(30px, 8.2vw, 38px) !important; padding: 3px 2px !important; }
-    .tabs-btn-bpm-centro { flex: 1 1 auto !important; padding: 3px 6px !important; white-space: nowrap; }
     .tabs-fila-3 { width: 100%; }
     .tabs-ico-pista-land { display: none; }
     .panel-flotante-tab-drop {
@@ -788,20 +784,6 @@
     .btn-modo-letra-fijo {
       width: 158px !important;
       flex: 0 0 158px !important;
-      padding: 3px 6px !important;
-      text-align: center;
-      white-space: nowrap;
-    }
-    .btn-cifrado-letra-fijo {
-      width: 152px !important;
-      flex: 0 0 152px !important;
-      padding: 3px 6px !important;
-      text-align: center;
-      white-space: nowrap;
-    }
-    .btn-hoja-dia-fijo {
-      width: 122px !important;
-      flex: 0 0 122px !important;
       padding: 3px 6px !important;
       text-align: center;
       white-space: nowrap;
@@ -1263,7 +1245,7 @@
       </div>
 
       <input type="file" id="archivoPlaylist" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" multiple style="display:none;" />
-      <input type="file" id="carpetaPlaylist" webkitdirectory directory multiple style="display:none;" />
+      <input type="file" id="carpetaPlaylist" webkitdirectory multiple style="display:none;" />
       <div class="grid-2-m">
         <button type="button" class="btn-m" id="btnOffline" onclick="abrirSelectorPlaylistMovil()" style="width:100%; min-height:38px;" title="Abrir pistas de audio">📂 Abrir pistas</button>
         <button type="button" class="btn-m" id="btnCarpetaOffline" onclick="abrirSelectorCarpetaMovil()" style="width:100%; min-height:38px;" title="Abrir carpeta de música">📁 Abrir carpeta</button>
@@ -1447,7 +1429,7 @@
 
           <div class="fila-compacta-izq" style="margin-bottom:6px;">
             <button type="button" class="btn-mini-m btn-texto-real" onclick="abrirModalConfigAlphaTab()" style="border-color:var(--geo-acento); font-weight:800;">⚙️ Ajustes Hoja</button>
-            <button type="button" class="btn-mini-m btn-texto-real" id="btnNocheTab" onclick="alternarNocheTab()">🌙 Noche</button>
+            <button type="button" class="btn-mini-m btn-ico-real" id="btnNocheTab" onclick="alternarNocheTab()" title="Cambiar fondo de hoja entre blanco (Día) y oscuro (Noche)">🌙</button>
             <button type="button" class="btn-mini-m btn-texto-real" id="btnDiapasonTab" onclick="alternarDiapasonTab()">🎸 Mástil</button>
           </div>
 
@@ -3793,10 +3775,10 @@
       claves.forEach((carpeta) => {
         const cant = grupos[carpeta].length;
         const row = document.createElement("label");
-        row.style.cssText = "display:flex; align-items:center; gap:10px; background:#262626; border:1px solid #3f3f46; border-radius:8px; padding:10px; font-size:13px; font-weight:700; cursor:pointer;";
-        row.innerHTML = `<input type="checkbox" class="chk-subcarpeta" data-carpeta="${carpeta.replace(/"/g, '&quot;')}" checked style="width:18px; height:18px; accent-color:#4ade80;" />` +
+        row.style.cssText = "display:flex; align-items:center; gap:10px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); color:var(--geo-texto); border-radius:8px; padding:10px; font-size:13px; font-weight:700; cursor:pointer;";
+        row.innerHTML = `<input type="checkbox" class="chk-subcarpeta" data-carpeta="${carpeta.replace(/"/g, '&quot;')}" checked style="width:18px; height:18px; accent-color:var(--geo-acento);" />` +
           `<span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📁 ${carpeta}</span>` +
-          `<span style="color:#4ade80; font-size:11px;">(${cant})</span>`;
+          `<span style="color:var(--geo-acento); font-size:11px;">(${cant})</span>`;
         cont.appendChild(row);
       });
       document.getElementById("modalSubcarpetas").style.display = "flex";
@@ -6414,8 +6396,6 @@
 
     function ajustarLatenciaSyncTab(ms) {
       tabLatenciaSyncMs = Math.max(-150, Math.min(150, Number(ms) || 0));
-      const sl = document.getElementById("sliderLatenciaTab");
-      if (sl) sl.value = tabLatenciaSyncMs;
       const lbl = document.getElementById("lblLatenciaTab");
       if (lbl) lbl.innerText = `${tabLatenciaSyncMs > 0 ? "+" : ""}${tabLatenciaSyncMs} ms`;
       try { localStorage.setItem("geostudio_tab_sync_ms", String(tabLatenciaSyncMs)); } catch (e) {}
@@ -6724,7 +6704,7 @@
       if (!v) return;
       const activo = v.classList.toggle("modo-noche-tab");
       const btn = document.getElementById("btnNocheTab");
-      if (btn) btn.innerText = activo ? "☀️ Día" : "🌙 Noche";
+      if (btn) btn.innerText = activo ? "☀️" : "🌙";
     }
 
     let tabTimerCountIn = null;
@@ -7104,8 +7084,8 @@
       tabSubmodoDinamica = modo;
       document.getElementById("subpanelDinFija").style.display = (modo === "fija") ? "block" : "none";
       document.getElementById("subpanelDinGroove").style.display = (modo === "groove") ? "block" : "none";
-      document.getElementById("btnModoDinFija").style.background = (modo === "fija") ? "var(--geo-btn)" : "#262626";
-      document.getElementById("btnModoDinGroove").style.background = (modo === "groove") ? "var(--geo-btn)" : "#262626";
+      document.getElementById("btnModoDinFija").style.borderColor = (modo === "fija") ? "var(--geo-acento)" : "var(--geo-borde-btn)";
+      document.getElementById("btnModoDinGroove").style.borderColor = (modo === "groove") ? "var(--geo-acento)" : "var(--geo-borde-btn)";
     }
 
     function fijarRangoDinamicaTodo() {
@@ -7118,14 +7098,13 @@
       document.getElementById("inpDinCompIni").value = document.getElementById("selCompasIniTab")?.value || "1";
       document.getElementById("inpDinCompFin").value = document.getElementById("selCompasFinTab")?.value || "1";
     }
-
     function renderizarFilasCuerdasDinamica(numCuerdas, esBat) {
       const cont = document.getElementById("contenedorCuerdasDinamica");
       cont.innerHTML = "";
       for (let c = numCuerdas; c >= 1; c--) {
         const valAct = tabValoresCuerdasDin[c] || 95;
         const row = document.createElement("div");
-        row.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:4px; background:#262626; border:1px solid #3f3f46; border-radius:6px; padding:5px 6px;";
+        row.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:4px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); color:var(--geo-texto); border-radius:6px; padding:5px 6px;";
         const left = document.createElement("label");
         left.style.cssText = "display:flex; align-items:center; gap:5px; font-size:11px; font-weight:700; flex:1; min-width:0; cursor:pointer;";
         left.innerHTML = `<input type="checkbox" id="chkDinCuerda_${c}" checked style="accent-color:var(--geo-acento);" /><span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${obtenerEtiquetaCuerdaTab(c, esBat)}</span>`;
@@ -7158,9 +7137,9 @@
       for (let i = 0; i < subdiv; i++) {
         const valAct = tabPasosGrooveDin[i];
         const row = document.createElement("div");
-        row.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:4px; background:#262626; border:1px solid #3f3f46; border-radius:6px; padding:4px 6px;";
+        row.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:4px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); color:var(--geo-texto); border-radius:6px; padding:4px 6px;";
         const lbl = document.createElement("span");
-        lbl.style.cssText = "font-size:11px; font-weight:800; color:#93c5fd; min-width:54px;";
+        lbl.style.cssText = "font-size:11px; font-weight:800; color:var(--geo-acento); min-width:54px;";
         lbl.textContent = `Golpe ${i + 1}`;
         const btns = document.createElement("div");
         btns.style.cssText = "display:flex; gap:2px;";
@@ -7468,7 +7447,7 @@
       cont.innerHTML = "";
       tuningArr.forEach((midiVal, idx) => {
         const row = document.createElement("div");
-        row.style.cssText = "display:flex; align-items:center; justify-content:space-between; background:#262626; border:1px solid #3f3f46; border-radius:6px; padding:4px 8px; font-size:11px;";
+        row.style.cssText = "display:flex; align-items:center; justify-content:space-between; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); color:var(--geo-texto); border-radius:6px; padding:4px 8px; font-size:11px;";
         row.innerHTML = `<span>Cuerda ${idx + 1}:</span>`;
         const sel = document.createElement("select");
         sel.className = "select-m sel-cuerda-afinacion";
@@ -7769,7 +7748,7 @@
       pistasTabActuales.forEach((tr, idx) => {
         const esBat = Boolean(tr._esBateriaGeo || tr.isPercussion);
         const row = document.createElement("div");
-        row.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:6px; background:#262626; border:1px solid #3f3f46; border-radius:7px; padding:6px 8px; font-size:11px;";
+        row.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:6px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); color:var(--geo-texto); border-radius:7px; padding:6px 8px; font-size:11px;";
         row.innerHTML = `
           <label style="display:flex; align-items:center; gap:6px; flex:1; min-width:0; cursor:pointer; font-weight:800;">
             <input type="checkbox" class="chk-export-midi-track" data-idx="${idx}" checked style="width:16px; height:16px; accent-color:var(--geo-acento);" />
@@ -8387,14 +8366,14 @@
         const visor = document.getElementById("contenedorAlphaTab");
         if (visor) {
           visor.innerHTML = `
-            <div style="background:#18181b; color:#f8fafc; border:1.5px solid var(--geo-acento); border-radius:14px; padding:18px 14px; margin:14px 8px;">
+            <div style="background:var(--geo-card); color:var(--geo-texto); border:1.5px solid var(--geo-acento); border-radius:14px; padding:18px 14px; margin:14px 8px;">
               <div style="font-size:15px; font-weight:900; color:var(--geo-acento); margin-bottom:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">🎹 ${nombre}</div>
-              <div style="font-size:12px; color:#94a3b8; margin-bottom:14px;">Reproductor MIDI Directo • ${parsed.tracksMeta.length} canales • ${tabBpmOriginalArchivo} BPM</div>
+              <div style="font-size:12px; color:var(--geo-texto-sub); opacity:0.85; margin-bottom:14px;">Reproductor MIDI Directo • ${parsed.tracksMeta.length} canales • ${tabBpmOriginalArchivo} BPM</div>
               <input type="range" id="sliderSeekSoloMidi" min="0" max="1000" value="0" style="width:100%; height:26px; accent-color:var(--geo-acento); cursor:pointer;"
                 onpointerdown="this._arrastrando=true"
                 onpointerup="this._arrastrando=false; saltarATiempoEnTablatura((Number(this.value)/1000)*tabDuracionTotal); actualizarSliderSeekMidiSoloUI(tabTiempoPausa);"
                 oninput="const t=(Number(this.value)/1000)*tabDuracionTotal; document.getElementById('lblTiempoSoloMidi').innerText=formatearTiempo(t)+' / '+formatearTiempo(tabDuracionTotal);" />
-              <div id="lblTiempoSoloMidi" style="text-align:right; font-size:12px; font-weight:800; color:#cbd5e1; margin-top:4px;">00:00 / ${formatearTiempo(tabDuracionTotal)}</div>
+              <div id="lblTiempoSoloMidi" style="text-align:right; font-size:12px; font-weight:800; color:var(--geo-texto); margin-top:4px;">00:00 / ${formatearTiempo(tabDuracionTotal)}</div>
             </div>
           `;
         }
@@ -8439,8 +8418,6 @@
       document.querySelectorAll(".solo-apk-nativo").forEach(el => {
         el.style.display = esApk ? "inline-flex" : "none";
       });
-      const fila1 = document.getElementById("fila1LetrasGrid");
-      if (fila1) fila1.classList.toggle("con-apk-save", esApk);
     }
 
     function aplicarTamanoLetraBlocUI() {
