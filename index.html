@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.21.V77";
+    window.APP_BUILD_ID = "2026.12.21.V78";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -8913,7 +8913,7 @@
         elEstado.innerText = "ℹ️ Toda la canción ya cabe en pantalla.";
         return;
       }
-      if (visor.scrollTop >= maxS - 2) {
+      if (visor.scrollTop >= maxS - 4) {
         visor.scrollTop = 0;
       }
       scrollLetraActivo = true;
@@ -8945,15 +8945,22 @@
       const visor = document.getElementById("visorLetrasBloc");
       if (!visor) { detenerAutoScrollLetraMovil(); return; }
       const maxS = visor.scrollHeight - visor.clientHeight;
-      if (maxS <= 0 || visor.scrollTop >= maxS - 1) {
+      if (maxS <= 0 || visor.scrollTop >= maxS - 2) {
+        visor.scrollTop = 0;
         detenerAutoScrollLetraMovil();
         return;
       }
       acumScrollLetra += (velScrollLetraActual * 2.8) * dt;
       if (acumScrollLetra >= 1) {
         const mov = Math.floor(acumScrollLetra);
+        const antes = visor.scrollTop;
         visor.scrollTop += mov;
         acumScrollLetra -= mov;
+        if (visor.scrollTop <= antes || visor.scrollTop >= maxS - 2) {
+          visor.scrollTop = 0;
+          detenerAutoScrollLetraMovil();
+          return;
+        }
       }
       animScrollLetra = requestAnimationFrame(pasoAutoScrollLetraMovil);
     }
@@ -9394,6 +9401,7 @@
       const visor = document.getElementById("visorLetrasBloc");
       const hoja = document.getElementById("hojaLetrasEditDirecta");
       const btnEd = document.getElementById("btnEditarHojaLetra");
+      const filaScroll = document.getElementById("fila3LetrasScroll");
       const inpTit = document.getElementById("inpEditTituloLetraM");
       const inpArt = document.getElementById("inpEditArtistaLetraM");
       const ta = document.getElementById("txtAreaEditorLetraM");
@@ -9411,6 +9419,7 @@
         pos: 0
       }];
 
+      if (filaScroll) filaScroll.style.display = "none";
       if (visor) visor.style.display = "none";
       if (hoja) hoja.style.display = "flex";
       if (btnEd) {
@@ -9426,6 +9435,8 @@
       const visor = document.getElementById("visorLetrasBloc");
       const hoja = document.getElementById("hojaLetrasEditDirecta");
       const btnEd = document.getElementById("btnEditarHojaLetra");
+      const filaScroll = document.getElementById("fila3LetrasScroll");
+      if (filaScroll) filaScroll.style.display = "flex";
       if (hoja) hoja.style.display = "none";
       if (visor) visor.style.display = "block";
       if (btnEd) {
