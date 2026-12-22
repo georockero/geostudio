@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.21.V95";
+    window.APP_BUILD_ID = "2026.12.21.V96";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -108,11 +108,11 @@
     .btn-m:active:not(:disabled) { transform: scale(0.94); }
     .btn-m:disabled { opacity: 0.48; }
     button, .btn-m, .btn-modo-fila, .btn-modo-cab, .btn-mini-m,
-    .nav-btn-m, .nav-btn-m .ico, .btn-flotante-tab, .select-m, .check-box-m, .card-titulo-m {
-      filter: drop-shadow(1px 0 0 var(--geo-ico-sombra, rgba(0, 0, 0, 0.92)))
-              drop-shadow(-1px 0 0 var(--geo-ico-sombra, rgba(0, 0, 0, 0.92)))
-              drop-shadow(0 1px 0 var(--geo-ico-sombra, rgba(0, 0, 0, 0.92)))
-              drop-shadow(0 -1px 0 var(--geo-ico-sombra, rgba(0, 0, 0, 0.92)));
+    .nav-btn-m, .nav-btn-m .ico, .btn-flotante-tab, .select-m, .check-box-m, .card-titulo-m, .chip-m {
+      filter: drop-shadow(1px 0 0 var(--geo-ico-sombra, rgba(0, 0, 0, 0.95)))
+              drop-shadow(-1px 0 0 var(--geo-ico-sombra, rgba(0, 0, 0, 0.95)))
+              drop-shadow(0 1px 0 var(--geo-ico-sombra, rgba(0, 0, 0, 0.95)))
+              drop-shadow(0 -1px 0 var(--geo-ico-sombra, rgba(0, 0, 0, 0.95)));
     }
     .btn-m svg, .btn-modo-fila svg, .btn-modo-cab svg, .btn-mini-m svg { fill: currentColor; display: block; }
     .btn-m svg { width: clamp(20px, 5.4vw, 25px); height: clamp(20px, 5.4vw, 25px); }
@@ -1286,11 +1286,11 @@
     </div>
   </div>
 
-  <!-- MINIBARRA FLOTANTE PARA PINTAR BOTONES UNO POR UNO EN VIVO -->
+  <!-- MINIBARRA FLOTANTE ARRASTRABLE PARA PINTAR BOTONES UNO POR UNO EN VIVO -->
   <div id="panelModoPintarVisual" style="display:none; position:fixed; bottom:58px; left:10px; right:10px; z-index:992; background:var(--geo-card); border:2px solid var(--geo-acento); border-radius:11px; padding:6px 8px; flex-direction:column; gap:5px; box-shadow:0 4px 16px rgba(0,0,0,0.65);">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-      <span id="txtColorPincelActivo" style="font-size:13px; font-weight:800; color:var(--geo-acento);">🖌️ Toca un botón para pintarlo</span>
-      <div style="display:flex; gap:3px;">
+    <div id="handleArrastrarPanelPintar" style="display:flex; justify-content:space-between; align-items:center; gap:6px; touch-action:none; cursor:grab;">
+      <span id="txtColorPincelActivo" style="font-size:13px; font-weight:800; color:var(--geo-acento); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">⠿ 🖌️ Toca un botón para pintarlo</span>
+      <div style="display:flex; gap:3px; flex-shrink:0;">
         <button type="button" class="btn-mini-m" onclick="abrirModalAjustesSkin()" style="padding:3px 7px; font-size:12px;">🎨 Paleta</button>
         <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarPanelModoPintarVisual()" title="Terminar de pintar">✅</button>
       </div>
@@ -4144,8 +4144,6 @@
         const b = document.getElementById(mapa[k]);
         if (!b) return;
         const activo = (modoOrdenPlaylist === k && !textoBusquedaCancion);
-        b.style.background = "var(--geo-btn)";
-        b.style.color = "var(--geo-texto-btn)";
         b.style.border = activo ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)";
       });
     }
@@ -5267,7 +5265,19 @@
       return `#${mix(0)}${mix(2)}${mix(4)}`;
     }
 
+    function asegurarIdsTodosLosBotonesPintables() {
+      let autoIdx = 0;
+      document.querySelectorAll("button").forEach(btn => {
+        if (btn.closest(".modal-tab-overlay, #modalAjustesSkin, #modalNuevaLista, #modalSubcarpetas, #modalConfirmarSalida, #modalConfirmarExportarGlobal, #panelModoDisenoVisual, #panelOcultosDiseno, #panelModoPintarVisual, .nav-bottom-m, .grupo-triple-fijo, #contenedorItemsExplorador, #contenedorListaRadios, #listaComunidadMovilCont")) return;
+        if (!btn.getAttribute("data-geo-btn-id")) {
+          const clave = btn.id || `geo_btn_global_${autoIdx++}`;
+          btn.setAttribute("data-geo-btn-id", clave);
+        }
+      });
+    }
+
     function aplicarColoresIndividualesEnDOM(mapaInd) {
+      asegurarIdsTodosLosBotonesPintables();
       const mapa = (mapaInd && typeof mapaInd === "object") ? mapaInd : {};
       document.querySelectorAll("[data-geo-btn-id]").forEach(el => {
         if (el.closest(".grupo-triple-fijo")) return;
@@ -5275,7 +5285,7 @@
         const hex = bId ? mapa[bId] : "";
         if (hex) {
           el.style.setProperty("background", hex, "important");
-          el.style.setProperty("color", calcularContrasteTextoHex(hex), "important");
+          el.style.setProperty("color", "#ffffff", "important");
         } else {
           el.style.removeProperty("background");
           el.style.removeProperty("color");
@@ -5293,12 +5303,12 @@
       const bordeSutil = esDia ? "#cbd5e1" : "#3f3f46";
       const textoAuto = esDia ? "#0f172a" : "#ffffff";
       const textoFinal = temaSkinActual.textoCustom || textoAuto;
-      const textoBtn = calcularContrasteTextoHex(temaSkinActual.btn);
+      const textoBtn = esDia ? calcularContrasteTextoHex(temaSkinActual.btn) : "#ffffff";
       const textoAcento = calcularContrasteTextoHex(temaSkinActual.acento);
       const baseAnclaAcento = esDia ? "#f8fafc" : "#121212";
       const acentoTenue = mezclarHexColores(temaSkinActual.acento, baseAnclaAcento, 0.32);
-      const textoAcentoTenue = calcularContrasteTextoHex(acentoTenue);
-      const icoSombra = textoBtn === "#0f172a" ? "rgba(255, 255, 255, 0.9)" : "rgba(0, 0, 0, 0.9)";
+      const textoAcentoTenue = "#ffffff";
+      const icoSombra = (!esDia || textoBtn === "#ffffff") ? "rgba(0, 0, 0, 0.95)" : "rgba(255, 255, 255, 0.92)";
       const colorAcordeLetra = obtenerLuminanciaHex(temaSkinActual.bg) > 0.52 ? "#0056b3" : "#38bdf8";
 
       const lumAcento = obtenerLuminanciaHex(temaSkinActual.acento);
@@ -5544,6 +5554,43 @@
 
     let modoPintarIndividualActivo = false;
 
+    function vincularArrastrePanelPintar() {
+      const panel = document.getElementById("panelModoPintarVisual");
+      const handle = document.getElementById("handleArrastrarPanelPintar");
+      if (!panel || !handle || handle._dragVinculado) return;
+      handle._dragVinculado = true;
+
+      let arrastrando = false, offsetX = 0, offsetY = 0;
+
+      handle.addEventListener("pointerdown", (e) => {
+        if (e.target && e.target.closest("button")) return;
+        arrastrando = true;
+        handle.setPointerCapture(e.pointerId);
+        const rect = panel.getBoundingClientRect();
+        panel.style.bottom = "auto";
+        panel.style.right = "auto";
+        panel.style.left = rect.left + "px";
+        panel.style.top = rect.top + "px";
+        panel.style.width = rect.width + "px";
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+      });
+
+      handle.addEventListener("pointermove", (e) => {
+        if (!arrastrando) return;
+        const maxLeft = Math.max(4, window.innerWidth - panel.offsetWidth - 4);
+        const maxTop = Math.max(4, window.innerHeight - panel.offsetHeight - 4);
+        const nx = Math.max(4, Math.min(maxLeft, e.clientX - offsetX));
+        const ny = Math.max(4, Math.min(maxTop, e.clientY - offsetY));
+        panel.style.left = nx + "px";
+        panel.style.top = ny + "px";
+      });
+
+      const soltar = () => { arrastrando = false; };
+      handle.addEventListener("pointerup", soltar);
+      handle.addEventListener("pointercancel", soltar);
+    }
+
     function renderizarSwatchesRapidosPintar() {
       const cont = document.getElementById("filaSwatchesRapidosPintar");
       const lbl = document.getElementById("txtColorPincelActivo");
@@ -5552,8 +5599,8 @@
       const hit = todos.find(x => x.hex.toLowerCase() === String(colorPincelIndividualActivo || "").toLowerCase());
       if (lbl) {
         lbl.innerText = colorPincelIndividualActivo
-          ? `🖌️ Pincel: ${hit ? hit.nom : colorPincelIndividualActivo}`
-          : "🧹 Borrador: Toca botón para restaurar";
+          ? `⠿ 🖌️ Pincel: ${hit ? hit.nom : colorPincelIndividualActivo}`
+          : "⠿ 🧹 Borrador: Toca para despintar";
       }
 
       cont.innerHTML = "";
@@ -5562,7 +5609,7 @@
       btnBorrador.className = "btn-mini-m";
       btnBorrador.style.cssText = `min-width:34px; height:30px; padding:0 6px; font-size:13px; flex-shrink:0; border:${!colorPincelIndividualActivo ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)"};`;
       btnBorrador.textContent = "🧹";
-      btnBorrador.title = "Quitar color individual";
+      btnBorrador.title = "Despintar botón";
       btnBorrador.onclick = () => {
         colorPincelIndividualActivo = "";
         renderizarSwatchesRapidosPintar();
@@ -5573,7 +5620,7 @@
         const sel = colorPincelIndividualActivo && colorPincelIndividualActivo.toLowerCase() === item.hex.toLowerCase();
         const b = document.createElement("button");
         b.type = "button";
-        b.style.cssText = `width:28px; min-width:28px; height:28px; border-radius:6px; background:${item.hex}; color:${calcularContrasteTextoHex(item.hex)}; border:${sel ? "2px solid #ffffff" : "1px solid #71717a"}; outline:${sel ? "2px solid var(--geo-acento)" : "none"}; font-size:12px; font-weight:900; flex-shrink:0; cursor:pointer; padding:0;`;
+        b.style.cssText = `width:28px; min-width:28px; height:28px; border-radius:6px; background:${item.hex}; color:#ffffff; border:${sel ? "2px solid #ffffff" : "1px solid #71717a"}; outline:${sel ? "2px solid var(--geo-acento)" : "none"}; font-size:12px; font-weight:900; flex-shrink:0; cursor:pointer; padding:0;`;
         b.textContent = sel ? "✓" : "";
         b.title = item.nom;
         b.onclick = () => {
@@ -5586,13 +5633,15 @@
 
     function abrirPanelModoPintarVisual() {
       if (typeof inicializarPiezasDisenoMoviles === "function") inicializarPiezasDisenoMoviles();
+      if (typeof asegurarIdsTodosLosBotonesPintables === "function") asegurarIdsTodosLosBotonesPintables();
       cerrarModalAjustesSkin();
       modoPintarIndividualActivo = true;
       if (!colorPincelIndividualActivo) colorPincelIndividualActivo = "#0284c7";
       renderizarSwatchesRapidosPintar();
+      vincularArrastrePanelPintar();
       const p = document.getElementById("panelModoPintarVisual");
       if (p) p.style.display = "flex";
-      elEstado.innerText = "🖌️ Toca cualquier botón individual para pintarlo";
+      elEstado.innerText = "🖌️ Mueve la barra ⠿ y toca cualquier botón";
     }
 
     function cerrarPanelModoPintarVisual() {
@@ -5607,6 +5656,7 @@
       if (e.target && e.target.closest("#panelModoPintarVisual, #modalAjustesSkin")) return;
       const btn = e.target && e.target.closest("button");
       if (!btn || btn.closest(".nav-bottom-m")) return;
+      if (btn.closest("#contenedorItemsExplorador, #contenedorListaRadios, #listaComunidadMovilCont")) return;
 
       e.preventDefault();
       e.stopPropagation();
@@ -5617,6 +5667,7 @@
       }
 
       if (typeof inicializarPiezasDisenoMoviles === "function") inicializarPiezasDisenoMoviles();
+      if (typeof asegurarIdsTodosLosBotonesPintables === "function") asegurarIdsTodosLosBotonesPintables();
       const bId = btn.getAttribute("data-geo-btn-id");
       if (!bId) return;
 
@@ -5630,7 +5681,6 @@
       persistirTemasGuardadosUsuario();
     }, true);
 // ========== FIN BLOQUE 42 | JS-AUDIO-TEMAS-GUARDAR ==========
-
 
 // ========== INICIO BLOQUE 43 | JS-AUDIO-PROTECCION-ATRAS ==========
     function restaurarPreferenciasSkin() {
