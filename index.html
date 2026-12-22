@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.22.V99";
+    window.APP_BUILD_ID = "2026.12.22.V101";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -842,7 +842,7 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: flex-start;
-      gap: 1px;
+      gap: 3px;
       width: 100%;
       min-height: 36px;
       margin-top: 3px;
@@ -1034,9 +1034,17 @@
     body.modo-diseno-activo .btn-modo-cab,
     body.modo-diseno-activo .grupo-triple-fijo,
     body.modo-diseno-activo .tabs-grupo-inline,
-    body.modo-diseno-activo .grupo-bucle-cab {
+    body.modo-diseno-activo .grupo-bucle-cab,
+    body.modo-diseno-activo .select-m,
+    body.modo-diseno-activo .input-m,
+    body.modo-diseno-activo .check-box-m,
+    body.modo-diseno-activo .chip-m {
       outline: 1.5px dashed var(--geo-acento);
       outline-offset: -2px;
+    }
+    body.modo-diseno-activo .card-m:not(.card-reproductor-fija) {
+      outline: 2px dotted var(--geo-acento);
+      outline-offset: -3px;
     }
     body.modo-diseno-activo .letras-fila-1-grid,
     body.modo-diseno-activo .letras-fila-2-bar,
@@ -1052,7 +1060,7 @@
     }
   </style>
 </head>
-<!-- ========== FIN BLOQUE 06 | CSS-CANCIONERO-DISENO ========== -->
+/* ========== FIN BLOQUE 06 | CSS-CANCIONERO-DISENO ========== */
 
 <!-- ========== INICIO BLOQUE 07 | HTML-REP-CABECERA ========== -->
 <body class="modo-pantalla-fija">
@@ -4244,7 +4252,7 @@
       const marcada = indicesSeleccionadosModal.has(idxOriginal);
       const fila = document.createElement("div");
       if (esActual) fila.setAttribute("data-pista-sonando", "1");
-      fila.style.cssText = `display:flex; align-items:center; gap:10px; width:100%; max-width:100%; min-height:40px; box-sizing:border-box; background:${marcada ? "var(--geo-card)" : "var(--geo-celda)"}; border:1px solid ${(marcada || esActual) ? "var(--geo-acento)" : "var(--geo-borde-btn)"}; border-radius:9px; padding:9px 11px; overflow:hidden;`;
+      fila.style.cssText = `display:flex; align-items:center; gap:10px; width:100%; max-width:100%; min-height:40px; box-sizing:border-box; background:${marcada ? "var(--geo-card)" : "var(--geo-celda)"}; border:1px solid ${(marcada || esActual) ? "var(--geo-acento)" : "var(--geo-borde-sutil)"}; border-radius:9px; padding:9px 11px; overflow:hidden;`;
 
       const btnPlay = document.createElement("button");
       btnPlay.type = "button";
@@ -4404,7 +4412,7 @@
         const todasMarcadas = indicesCarpeta.length > 0 && indicesCarpeta.every(i => indicesSeleccionadosModal.has(i));
 
         const filaC = document.createElement("div");
-        filaC.style.cssText = `display:flex; align-items:center; gap:10px; width:100%; max-width:100%; min-height:40px; box-sizing:border-box; background:${todasMarcadas ? "var(--geo-card)" : "var(--geo-celda)"}; border:1px solid ${todasMarcadas ? "var(--geo-acento)" : "var(--geo-borde-btn)"}; border-radius:9px; padding:9px 11px; overflow:hidden;`;
+        filaC.style.cssText = `display:flex; align-items:center; gap:10px; width:100%; max-width:100%; min-height:40px; box-sizing:border-box; background:${todasMarcadas ? "var(--geo-card)" : "var(--geo-celda)"}; border:1px solid ${todasMarcadas ? "var(--geo-acento)" : "var(--geo-borde-sutil)"}; border-radius:9px; padding:9px 11px; overflow:hidden;`;
 
         const btnC = document.createElement("button");
         btnC.type = "button";
@@ -4420,7 +4428,7 @@
         chkC.style.cssText = "width:18px; min-width:18px; height:18px; margin:0; accent-color:var(--geo-acento); flex-shrink:0; cursor:pointer;";
         chkC.onchange = () => {
           if (chkC.checked) indicesCarpeta.forEach(i => indicesSeleccionadosModal.add(i));
-          else indicesCarpeta.forEach(i => indicesSeleccionadosModal.delete(i));
+          else indicesSeleccionadosModal.delete(i);
           renderizarContenidoModalCanciones(false);
         };
 
@@ -5082,7 +5090,7 @@
         const activa = (modoFuenteActual === "radio" && indiceRadioActual === i && modoReproduccion === "radio");
         const esHttp = /^http:\/\//i.test(rad.url);
         const row = document.createElement("div");
-        row.style.cssText = `display:flex; align-items:center; gap:10px; min-height:40px; background:${activa ? "var(--geo-card)" : "var(--geo-celda)"}; border:1px solid ${activa ? "var(--geo-acento)" : "var(--geo-borde-btn)"}; border-radius:9px; padding:9px 11px;`;
+        row.style.cssText = `display:flex; align-items:center; gap:10px; min-height:40px; background:${activa ? "var(--geo-card)" : "var(--geo-celda)"}; border:1px solid ${activa ? "var(--geo-acento)" : "var(--geo-borde-sutil)"}; border-radius:9px; padding:9px 11px;`;
 
         const btn = document.createElement("button");
         btn.type = "button";
@@ -10618,6 +10626,13 @@
           }
         });
       });
+      let sIdx = 0;
+      document.querySelectorAll(".panel-tab > .card-m").forEach((card) => {
+        const curS = sIdx++;
+        if (!card.getAttribute("data-geo-card-id")) {
+          card.setAttribute("data-geo-card-id", card.id || `geo_card_${curS}`);
+        }
+      });
       if (typeof actualizarContadorOcultosDiseno === "function") actualizarContadorOcultosDiseno();
     }
 
@@ -10627,25 +10642,40 @@
 
     function obtenerPiezaMovibleDesdeToque(target) {
       if (!target || esElementoDentroDeModalExcluido(target)) return null;
+      if (target.closest("#contenedorItemsExplorador, #contenedorListaRadios, #listaComunidadMovilCont")) return null;
       const grupoScroll = target.closest("#grupoScrollCompletoLetra");
       if (grupoScroll) return grupoScroll;
       const grupoCif = target.closest("#grupoCifradoSostBemLetra");
       if (grupoCif) return grupoCif;
       const grupo = target.closest(".grupo-triple-fijo, .tabs-grupo-inline, .grupo-bucle-cab");
       if (grupo && !esElementoDentroDeModalExcluido(grupo)) return grupo;
-      const btn = target.closest("button");
-      if (btn && !esElementoDentroDeModalExcluido(btn)) return btn;
+      const ctrl = target.closest("button, select, input:not([type='file']), label.check-box-m, .chip-m");
+      if (ctrl && !esElementoDentroDeModalExcluido(ctrl)) {
+        const enCont = ctrl.closest(SEL_CONTENEDORES_DISENO);
+        if (enCont) return ctrl;
+      }
+      const card = target.closest(".panel-tab > .card-m");
+      if (card) return card;
       return null;
+    }
+
+    function esPiezaSeccionCard(pieza) {
+      return Boolean(pieza && pieza.matches && pieza.matches(".panel-tab > .card-m"));
     }
 
     function obtenerEtiquetaPiezaDiseno(pieza) {
       if (!pieza) return "Elemento";
+      if (esPiezaSeccionCard(pieza)) {
+        const titEl = pieza.querySelector(".card-titulo-m span, .card-titulo-m");
+        const t = titEl ? titEl.innerText.trim().replace(/\s+/g, " ") : "Sección";
+        return `Sección: ${t.slice(0, 22)}`;
+      }
       if (pieza.id === "grupoScrollCompletoLetra") return "Bloque Scroll";
       if (pieza.id === "grupoCifradoSostBemLetra") return "Cifrado (ABC / ♯)";
       if (pieza.id === "grupoTamanoLetraFijo") return "Tamaño Letra (A- / A+)";
-      const raw = (pieza.innerText || pieza.getAttribute("title") || pieza.getAttribute("data-geo-btn-id") || "Botón").trim().replace(/\s+/g, " ");
+      const raw = (pieza.innerText || pieza.getAttribute("placeholder") || pieza.getAttribute("title") || pieza.getAttribute("data-geo-btn-id") || "Control").trim().replace(/\s+/g, " ");
       const tit = pieza.getAttribute("title") ? ` (${pieza.getAttribute("title").slice(0, 18)})` : "";
-      return (raw.slice(0, 16) + (raw.length <= 4 ? tit : "")).trim() || "Botón";
+      return (raw.slice(0, 18) + (raw.length <= 4 ? tit : "")).trim() || "Control";
     }
 
     function crearFantasmaArrastreDiseno(pieza, x, y) {
@@ -10675,11 +10705,16 @@
 
     function ocultarPiezaEnDiseno(pieza) {
       if (!pieza) return;
+      if (esPiezaSeccionCard(pieza)) {
+        elEstado.innerText = "⚠️ Las secciones completas solo se reordenan, no se ocultan";
+        return;
+      }
       pieza.classList.add("geo-pieza-oculta-diseno");
       actualizarContadorOcultosDiseno();
       guardarDistribucionBotonesAuto();
       elEstado.innerText = `🙈 "${obtenerEtiquetaPiezaDiseno(pieza)}" guardado en Ocultos`;
     }
+
     function alternarPanelOcultosDiseno() {
       const panel = document.getElementById("panelOcultosDiseno");
       const lista = document.getElementById("listaPiezasOcultasDiseno");
@@ -10689,7 +10724,7 @@
       const ocultos = Array.from(document.querySelectorAll(".geo-pieza-oculta-diseno"));
       lista.innerHTML = "";
       if (!ocultos.length) {
-        lista.innerHTML = `<div style="font-size:13px; color:var(--geo-texto-sub); text-align:center; padding:8px;">Arrastra cualquier botón sobre "👁️ Ocultos" para guardarlo aquí.</div>`;
+        lista.innerHTML = `<div style="font-size:13px; color:var(--geo-texto-sub); text-align:center; padding:8px;">Arrastra cualquier control o selector sobre "👁️ Ocultos" para guardarlo aquí.</div>`;
       } else {
         ocultos.forEach(p => {
           const row = document.createElement("div");
@@ -10778,7 +10813,7 @@
         p.style.width = "";
         p.style.display = "flex";
       }
-      elEstado.innerText = "📐 Arrastra entre filas, mueve esta barra o suelta en 👁️ Ocultos";
+      elEstado.innerText = "📐 Arrastra secciones, controles o suelta controles en 👁️ Ocultos";
     }
 
     function cerrarPanelModoDisenoVisual() {
@@ -10846,13 +10881,25 @@
       }
       if (!destinoEl || destinoEl.closest("#panelModoDisenoVisual") || destinoEl.closest("#panelOcultosDiseno")) return;
 
+      if (esPiezaSeccionCard(pieza)) {
+        const cardDestino = destinoEl.closest(".panel-tab > .card-m");
+        if (cardDestino && cardDestino !== pieza && cardDestino.parentElement === pieza.parentElement) {
+          const rect = cardDestino.getBoundingClientRect();
+          const despues = (e.clientY > rect.top + rect.height / 2);
+          cardDestino.parentElement.insertBefore(pieza, despues ? cardDestino.nextSibling : cardDestino);
+          guardarDistribucionBotonesAuto();
+          elEstado.innerText = "✅ Sección reubicada y guardada";
+        }
+        return;
+      }
+
       const piezaDestino = obtenerPiezaMovibleDesdeToque(destinoEl);
-      if (piezaDestino && piezaDestino !== pieza && piezaDestino.parentElement && !pieza.contains(piezaDestino)) {
+      if (piezaDestino && !esPiezaSeccionCard(piezaDestino) && piezaDestino !== pieza && piezaDestino.parentElement && !pieza.contains(piezaDestino)) {
         const rect = piezaDestino.getBoundingClientRect();
         const despues = (e.clientX > rect.left + rect.width / 2);
         piezaDestino.parentElement.insertBefore(pieza, despues ? piezaDestino.nextSibling : piezaDestino);
         guardarDistribucionBotonesAuto();
-        elEstado.innerText = "✅ Botón reubicado y guardado";
+        elEstado.innerText = "✅ Control reubicado y guardado";
         return;
       }
 
@@ -10908,10 +10955,16 @@
         const cId = cont.getAttribute("data-geo-cont-id");
         if (cId) contenedores[cId] = Array.from(cont.children).map(h => h.getAttribute("data-geo-btn-id")).filter(Boolean);
       });
+      const seccionesTabs = {};
+      document.querySelectorAll(".panel-tab").forEach(tab => {
+        if (!tab.id) return;
+        const cards = Array.from(tab.children).filter(el => el.matches && el.matches(".card-m")).map(el => el.getAttribute("data-geo-card-id")).filter(Boolean);
+        if (cards.length > 1) seccionesTabs[tab.id] = cards;
+      });
       const ocultos = Array.from(document.querySelectorAll(".geo-pieza-oculta-diseno"))
         .map(p => p.getAttribute("data-geo-btn-id"))
         .filter(Boolean);
-      return { filasExtra, contenedores, ocultos };
+      return { filasExtra, contenedores, seccionesTabs, ocultos };
     }
 
     function aplicarMapaDistribucionBotones(mapa) {
@@ -10936,6 +10989,16 @@
         (mapa.contenedores[cId] || []).forEach(bId => { const p = document.querySelector(`[data-geo-btn-id="${bId}"]`); if (p && !esElementoDentroDeModalExcluido(p)) cont.appendChild(p); });
         nuevos.forEach(pn => cont.appendChild(pn));
       });
+      if (mapa.seccionesTabs && typeof mapa.seccionesTabs === "object") {
+        Object.keys(mapa.seccionesTabs).forEach(tabId => {
+          const tabEl = document.getElementById(tabId);
+          if (!tabEl) return;
+          (mapa.seccionesTabs[tabId] || []).forEach(cardId => {
+            const cardEl = tabEl.querySelector(`[data-geo-card-id="${cardId}"]`);
+            if (cardEl && cardEl.parentElement === tabEl) tabEl.appendChild(cardEl);
+          });
+        });
+      }
       if (Array.isArray(mapa.ocultos)) {
         const setOcultos = new Set(mapa.ocultos);
         document.querySelectorAll("[data-geo-btn-id]").forEach(el => {
