@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.21.V96";
+    window.APP_BUILD_ID = "2026.12.21.V97";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -108,7 +108,11 @@
     .btn-m:active:not(:disabled) { transform: scale(0.94); }
     .btn-m:disabled { opacity: 0.48; }
     button, .btn-m, .btn-modo-fila, .btn-modo-cab, .btn-mini-m,
-    .nav-btn-m, .nav-btn-m .ico, .btn-flotante-tab, .select-m, .check-box-m, .card-titulo-m, .chip-m {
+    .check-box-m, .select-m, .input-m, .pista-card-m, .card-titulo-m {
+      text-shadow: -1px -1px 0 #000000, 1px -1px 0 #000000, -1px 1px 0 #000000, 1px 1px 0 #000000, 0 1px 2px rgba(0, 0, 0, 0.92);
+    }
+    .btn-m svg, .btn-modo-fila svg, .btn-modo-cab svg, .btn-mini-m svg,
+    .btn-ico-real, .nav-btn-m .ico, .btn-flotante-tab {
       filter: drop-shadow(1px 0 0 var(--geo-ico-sombra, rgba(0, 0, 0, 0.95)))
               drop-shadow(-1px 0 0 var(--geo-ico-sombra, rgba(0, 0, 0, 0.95)))
               drop-shadow(0 1px 0 var(--geo-ico-sombra, rgba(0, 0, 0, 0.95)))
@@ -414,15 +418,9 @@
     .grupo-triple-fijo > .btn-centro-4c,
     .grupo-triple-fijo > .btn-centro-6c,
     .grupo-triple-fijo > .btn-centro-7c,
-    .btn-centro-2c,
-    .btn-centro-4c,
-    .btn-centro-6c,
-    .btn-centro-7c,
     #btnCifradoLetraMovil {
       background: var(--geo-acento) !important;
-      color: var(--geo-texto-acento, #0f172a) !important;
-      filter: none !important;
-      text-shadow: none !important;
+      color: #ffffff !important;
     }
     .btn-centro-2c {
       width: 40px !important;
@@ -492,7 +490,7 @@
       cursor: pointer;
     }
     .chip-m {
-      background: var(--geo-celda);
+      background: var(--geo-rep-inner, #27272a) !important;
       border: 1px solid var(--geo-borde-sutil);
       border-radius: 8px;
       padding: clamp(5px, 1.5vw, 8px) clamp(6px, 1.8vw, 10px);
@@ -1459,10 +1457,12 @@
         </div>
       </div>
       <div class="fila-master-m">
-        <span>🔊 Metro:</span>
+        <span>Metrónomo:</span>
         <input type="range" id="sliderVolMetro" min="0" max="150" value="100" oninput="actualizarVolumenMetro(this.value)" />
-        <span id="textoVolMetro" style="font-weight:800; width:46px; text-align:center; font-variant-numeric:tabular-nums;">100%</span>
-        <button type="button" class="btn-mini-m btn-centro-4c" onclick="resetearVolumenMetro()" title="Restaurar 100%">100%</button>
+        <span id="textoVolMetro" style="font-weight:800; min-width:42px; text-align:center; font-variant-numeric:tabular-nums;">100%</span>
+        <button type="button" class="btn-mini-m" onclick="resetearVolumenMetro()" title="Restaurar volumen normal" aria-label="Restaurar volumen">
+          <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+        </button>
       </div>
     </div>
 
