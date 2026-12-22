@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.21.V97";
+    window.APP_BUILD_ID = "2026.12.22.V98";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -58,8 +58,7 @@
       margin: 0;
       font-size: var(--geo-fs-titulo, clamp(14px, 4.1vw, 18px));
       color: var(--geo-acento, #e4e4e7);
-      paint-order: stroke fill;
-      -webkit-text-stroke: var(--geo-acento-stroke, 0px transparent);
+      text-shadow: -1px -1px 0 #000000, 1px -1px 0 #000000, -1px 1px 0 #000000, 1px 1px 0 #000000, 0 1px 3px rgba(0, 0, 0, 0.95);
       letter-spacing: 0.4px;
       font-weight: 800;
     }
@@ -74,8 +73,7 @@
     }
     .texto-acento-marco {
       color: var(--geo-acento, #e4e4e7);
-      paint-order: stroke fill;
-      -webkit-text-stroke: var(--geo-acento-stroke, 0px transparent);
+      text-shadow: -1px -1px 0 #000000, 1px -1px 0 #000000, -1px 1px 0 #000000, 1px 1px 0 #000000, 0 1px 3px rgba(0, 0, 0, 0.95);
       letter-spacing: 0.4px;
     }
 <!-- ========== FIN BLOQUE 01 | CSS-CABECERA ========== -->
@@ -374,8 +372,8 @@
     .grupo-triple-fijo {
       display: inline-flex;
       align-items: stretch;
-      background: var(--geo-acento-tenue, #27272a);
-      border: 1px solid var(--geo-acento);
+      background: var(--geo-grupo-tenue, #27272a);
+      border: 1px solid var(--geo-grupo, var(--geo-borde-btn));
       border-radius: 6px;
       overflow: hidden;
       padding: 0;
@@ -385,13 +383,13 @@
     }
     .grupo-triple-fijo > .btn-mini-m {
       min-height: calc(var(--geo-btn-ico-h, clamp(34px, 9.2vw, 44px)) - 2px) !important;
-      background: var(--geo-acento-tenue, #27272a) !important;
-      color: var(--geo-texto-acento-tenue, #ffffff) !important;
+      background: var(--geo-grupo-tenue, #27272a) !important;
+      color: #ffffff !important;
       border: none !important;
       border-radius: 0 !important;
     }
     .grupo-triple-fijo > .btn-mini-m + .btn-mini-m {
-      border-left: 1px solid var(--geo-acento) !important;
+      border-left: 1px solid var(--geo-grupo, var(--geo-borde-btn)) !important;
     }
     .tabs-grupo-inline > .btn-mini-m {
       min-height: var(--geo-btn-ico-h, clamp(34px, 9.2vw, 44px)) !important;
@@ -419,7 +417,7 @@
     .grupo-triple-fijo > .btn-centro-6c,
     .grupo-triple-fijo > .btn-centro-7c,
     #btnCifradoLetraMovil {
-      background: var(--geo-acento) !important;
+      background: var(--geo-grupo, var(--geo-acento)) !important;
       color: #ffffff !important;
     }
     .btn-centro-2c {
@@ -490,7 +488,7 @@
       cursor: pointer;
     }
     .chip-m {
-      background: var(--geo-rep-inner, #27272a) !important;
+      background: var(--geo-chip, var(--geo-rep-inner, #27272a)) !important;
       border: 1px solid var(--geo-borde-sutil);
       border-radius: 8px;
       padding: clamp(5px, 1.5vw, 8px) clamp(6px, 1.8vw, 10px);
@@ -5201,11 +5199,13 @@
     const BASES_TEMA_SKIN = {
       noche: {
         modo: "noche", bg: "#121212", acento: "#e4e4e7", btn: "#27272a",
+        grupo: "#52525b", chip: "#27272a",
         bordeBtn: "#52525b", bordeCard: "#52525b", celda: "#27272a", textoCustom: "",
         coloresIndividuales: {}
       },
       dia: {
         modo: "dia", bg: "#f8fafc", acento: "#0f172a", btn: "#e2e8f0",
+        grupo: "#64748b", chip: "#f1f5f9",
         bordeBtn: "#64748b", bordeCard: "#64748b", celda: "#f1f5f9", textoCustom: "",
         coloresIndividuales: {}
       }
@@ -5214,6 +5214,8 @@
     const OBJETIVOS_TEMA_LISTA = [
       { id: "acento", label: "✨ Acento" },
       { id: "btn", label: "🔘 Botones" },
+      { id: "grupo", label: "🎛️ Bloques 2/3" },
+      { id: "chip", label: "📊 Celdas Info" },
       { id: "bordeBtn", label: "🔲 Borde Bot." },
       { id: "bordeCard", label: "🖼️ Marco Rec." },
       { id: "celda", label: "📋 Celdas" },
@@ -5267,11 +5269,12 @@
 
     function asegurarIdsTodosLosBotonesPintables() {
       let autoIdx = 0;
-      document.querySelectorAll("button").forEach(btn => {
-        if (btn.closest(".modal-tab-overlay, #modalAjustesSkin, #modalNuevaLista, #modalSubcarpetas, #modalConfirmarSalida, #modalConfirmarExportarGlobal, #panelModoDisenoVisual, #panelOcultosDiseno, #panelModoPintarVisual, .nav-bottom-m, .grupo-triple-fijo, #contenedorItemsExplorador, #contenedorListaRadios, #listaComunidadMovilCont")) return;
-        if (!btn.getAttribute("data-geo-btn-id")) {
-          const clave = btn.id || `geo_btn_global_${autoIdx++}`;
-          btn.setAttribute("data-geo-btn-id", clave);
+      document.querySelectorAll("button, .chip-m, .grupo-triple-fijo").forEach(el => {
+        if (el.closest(".modal-tab-overlay, #modalAjustesSkin, #modalNuevaLista, #modalSubcarpetas, #modalConfirmarSalida, #modalConfirmarExportarGlobal, #panelModoDisenoVisual, #panelOcultosDiseno, #panelModoPintarVisual, .nav-bottom-m, #contenedorItemsExplorador, #contenedorListaRadios, #listaComunidadMovilCont")) return;
+        if (el.tagName === "BUTTON" && el.closest(".grupo-triple-fijo")) return;
+        if (!el.getAttribute("data-geo-btn-id")) {
+          const clave = el.id || `geo_pieza_pintable_${autoIdx++}`;
+          el.setAttribute("data-geo-btn-id", clave);
         }
       });
     }
@@ -5279,10 +5282,26 @@
     function aplicarColoresIndividualesEnDOM(mapaInd) {
       asegurarIdsTodosLosBotonesPintables();
       const mapa = (mapaInd && typeof mapaInd === "object") ? mapaInd : {};
+      const esDia = temaSkinActual && temaSkinActual.modo === "dia";
+      const baseAncla = esDia ? "#f8fafc" : "#121212";
+
       document.querySelectorAll("[data-geo-btn-id]").forEach(el => {
-        if (el.closest(".grupo-triple-fijo")) return;
+        if (el.tagName === "BUTTON" && el.closest(".grupo-triple-fijo")) return;
         const bId = el.getAttribute("data-geo-btn-id");
         const hex = bId ? mapa[bId] : "";
+
+        if (el.classList.contains("grupo-triple-fijo")) {
+          if (hex) {
+            const tenue = mezclarHexColores(hex, baseAncla, 0.32);
+            el.style.setProperty("--geo-grupo", hex);
+            el.style.setProperty("--geo-grupo-tenue", tenue);
+          } else {
+            el.style.removeProperty("--geo-grupo");
+            el.style.removeProperty("--geo-grupo-tenue");
+          }
+          return;
+        }
+
         if (hex) {
           el.style.setProperty("background", hex, "important");
           el.style.setProperty("color", "#ffffff", "important");
@@ -5306,8 +5325,9 @@
       const textoBtn = esDia ? calcularContrasteTextoHex(temaSkinActual.btn) : "#ffffff";
       const textoAcento = calcularContrasteTextoHex(temaSkinActual.acento);
       const baseAnclaAcento = esDia ? "#f8fafc" : "#121212";
-      const acentoTenue = mezclarHexColores(temaSkinActual.acento, baseAnclaAcento, 0.32);
-      const textoAcentoTenue = "#ffffff";
+      const grupoHex = temaSkinActual.grupo || temaSkinActual.acento;
+      const grupoTenue = mezclarHexColores(grupoHex, baseAnclaAcento, 0.32);
+      const chipHex = temaSkinActual.chip || repInnerFijo;
       const icoSombra = (!esDia || textoBtn === "#ffffff") ? "rgba(0, 0, 0, 0.95)" : "rgba(255, 255, 255, 0.92)";
       const colorAcordeLetra = obtenerLuminanciaHex(temaSkinActual.bg) > 0.52 ? "#0056b3" : "#38bdf8";
 
@@ -5322,7 +5342,9 @@
       const r = document.documentElement.style;
       r.setProperty("--geo-bg", temaSkinActual.bg);
       r.setProperty("--geo-acento", temaSkinActual.acento);
-      r.setProperty("--geo-acento-tenue", acentoTenue);
+      r.setProperty("--geo-grupo", grupoHex);
+      r.setProperty("--geo-grupo-tenue", grupoTenue);
+      r.setProperty("--geo-chip", chipHex);
       r.setProperty("--geo-acento-stroke", acentoStroke);
       r.setProperty("--geo-btn", temaSkinActual.btn);
       r.setProperty("--geo-btn-play", temaSkinActual.btn);
@@ -5339,7 +5361,6 @@
       r.setProperty("--geo-texto-play", textoBtn);
       r.setProperty("--geo-texto-stop", textoBtn);
       r.setProperty("--geo-texto-acento", textoAcento);
-      r.setProperty("--geo-texto-acento-tenue", textoAcentoTenue);
       r.setProperty("--geo-ico-sombra", icoSombra);
       r.setProperty("--geo-acorde-letra", colorAcordeLetra);
 
@@ -5450,7 +5471,7 @@
     }
 
     async function copiarResumenTemaAlPortapapeles(nom, cfg) {
-      const resumen = `TEMA GEOSTUDIO (${nom || "Personalizado"}) | Modo: ${cfg.modo} | Fondo: ${cfg.bg} | Acento: ${cfg.acento} | Botones: ${cfg.btn} | BordeBotones: ${cfg.bordeBtn} | MarcoRecuadros: ${cfg.bordeCard} | Celdas: ${cfg.celda} | Letra: ${cfg.textoCustom || "Auto"}`;
+      const resumen = `TEMA GEOSTUDIO (${nom || "Personalizado"}) | Modo: ${cfg.modo} | Fondo: ${cfg.bg} | Acento: ${cfg.acento} | Botones: ${cfg.btn} | Bloques2/3: ${cfg.grupo || cfg.acento} | Info: ${cfg.chip || ""} | BordeBotones: ${cfg.bordeBtn} | MarcoRecuadros: ${cfg.bordeCard} | Celdas: ${cfg.celda} | Letra: ${cfg.textoCustom || "Auto"}`;
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(resumen);
@@ -5609,7 +5630,7 @@
       btnBorrador.className = "btn-mini-m";
       btnBorrador.style.cssText = `min-width:34px; height:30px; padding:0 6px; font-size:13px; flex-shrink:0; border:${!colorPincelIndividualActivo ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)"};`;
       btnBorrador.textContent = "🧹";
-      btnBorrador.title = "Despintar botón";
+      btnBorrador.title = "Despintar pieza";
       btnBorrador.onclick = () => {
         colorPincelIndividualActivo = "";
         renderizarSwatchesRapidosPintar();
@@ -5641,7 +5662,7 @@
       vincularArrastrePanelPintar();
       const p = document.getElementById("panelModoPintarVisual");
       if (p) p.style.display = "flex";
-      elEstado.innerText = "🖌️ Mueve la barra ⠿ y toca cualquier botón";
+      elEstado.innerText = "🖌️ Mueve la barra ⠿ y toca botones, bloques 2/3 o celdas info";
     }
 
     function cerrarPanelModoPintarVisual() {
@@ -5654,21 +5675,16 @@
     document.addEventListener("click", (e) => {
       if (!modoPintarIndividualActivo) return;
       if (e.target && e.target.closest("#panelModoPintarVisual, #modalAjustesSkin")) return;
-      const btn = e.target && e.target.closest("button");
-      if (!btn || btn.closest(".nav-bottom-m")) return;
-      if (btn.closest("#contenedorItemsExplorador, #contenedorListaRadios, #listaComunidadMovilCont")) return;
+      const objetivo = e.target && e.target.closest(".grupo-triple-fijo, .chip-m, button");
+      if (!objetivo || objetivo.closest(".nav-bottom-m")) return;
+      if (objetivo.closest("#contenedorItemsExplorador, #contenedorListaRadios, #listaComunidadMovilCont")) return;
 
       e.preventDefault();
       e.stopPropagation();
 
-      if (btn.closest(".grupo-triple-fijo")) {
-        elEstado.innerText = "ℹ️ Los bloques de 2 y 3 botones usan el color ✨ Acento";
-        return;
-      }
-
       if (typeof inicializarPiezasDisenoMoviles === "function") inicializarPiezasDisenoMoviles();
       if (typeof asegurarIdsTodosLosBotonesPintables === "function") asegurarIdsTodosLosBotonesPintables();
-      const bId = btn.getAttribute("data-geo-btn-id");
+      const bId = objetivo.getAttribute("data-geo-btn-id");
       if (!bId) return;
 
       if (!temaSkinActual.coloresIndividuales) temaSkinActual.coloresIndividuales = {};
