@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.21.V87";
+    window.APP_BUILD_ID = "2026.12.21.V88";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -814,9 +814,9 @@
       white-space: nowrap;
     }
     .btn-modo-letra-fijo {
-      width: 158px !important;
-      flex: 0 0 158px !important;
-      padding: 3px 6px !important;
+      width: auto !important;
+      flex: 0 0 auto !important;
+      padding: 4px 12px !important;
       text-align: center;
       white-space: nowrap;
     }
@@ -984,6 +984,9 @@
       outline: none;
       padding: 0;
     }
+    .geo-pieza-oculta-diseno {
+      display: none !important;
+    }
     body.modo-diseno-activo .btn-m,
     body.modo-diseno-activo .btn-mini-m,
     body.modo-diseno-activo .btn-modo-fila,
@@ -994,11 +997,17 @@
       outline: 1.5px dashed var(--geo-acento);
       outline-offset: -2px;
     }
+    body.modo-diseno-activo .letras-fila-1-grid,
+    body.modo-diseno-activo .letras-fila-2-bar,
+    body.modo-diseno-activo .tabs-fila-1,
+    body.modo-diseno-activo .tabs-fila-2,
     body.modo-diseno-activo .fila-diseno-extra {
+      width: 100% !important;
+      min-height: 42px;
       border: 1.5px dashed var(--geo-acento);
       border-radius: 8px;
-      padding: 3px;
-      background: var(--geo-celda);
+      padding: 4px;
+      background: rgba(148, 163, 184, 0.08);
     }
   </style>
 </head>
@@ -1232,14 +1241,24 @@
     </div>
   </div>
 
-  <!-- MINIBARRA FLOTANTE DISCRETA PARA ARRASTRAR BOTONES EN VIVO -->
-  <div id="panelModoDisenoVisual" style="display:none; position:fixed; bottom:58px; left:10px; right:10px; z-index:992; background:var(--geo-card); border:2px solid var(--geo-acento); border-radius:11px; padding:6px 8px; align-items:center; justify-content:space-between; gap:5px; box-shadow:0 4px 16px rgba(0,0,0,0.65);">
-    <span style="font-size:13px; font-weight:800; color:var(--geo-acento); white-space:nowrap;">📐 Diseño</span>
-    <div style="display:flex; gap:4px; align-items:center;">
+  <!-- CAJÓN DE BOTONES OCULTOS (EN MODO DISEÑO) -->
+  <div id="panelOcultosDiseno" style="display:none; position:fixed; bottom:108px; left:10px; right:10px; z-index:993; background:var(--geo-card); border:2px solid var(--geo-acento); border-radius:11px; padding:8px; max-height:42vh; overflow-y:auto; box-shadow:0 6px 20px rgba(0,0,0,0.75);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; padding-bottom:4px; border-bottom:1px solid var(--geo-borde-sutil);">
+      <span style="font-size:13px; font-weight:800; color:var(--geo-acento);">👁️ Botones Ocultos (Toca para restaurar)</span>
+      <button type="button" class="btn-mini-m" onclick="document.getElementById('panelOcultosDiseno').style.display='none'">✕</button>
+    </div>
+    <div id="listaPiezasOcultasDiseno" style="display:flex; flex-direction:column; gap:5px;"></div>
+  </div>
+
+  <!-- MINIBARRA FLOTANTE DISCRETA PARA ARRASTRAR Y OCULTAR BOTONES EN VIVO -->
+  <div id="panelModoDisenoVisual" style="display:none; position:fixed; bottom:58px; left:10px; right:10px; z-index:992; background:var(--geo-card); border:2px solid var(--geo-acento); border-radius:11px; padding:6px 8px; align-items:center; justify-content:space-between; gap:4px; box-shadow:0 4px 16px rgba(0,0,0,0.65);">
+    <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
       <button type="button" class="btn-mini-m" onclick="agregarFilaDisenoVisual()" title="Crear fila nueva">+ Fila</button>
+      <button type="button" id="btnVerOcultosDiseno" class="btn-mini-m" onclick="alternarPanelOcultosDiseno()" title="Arrastra aquí para ocultar o toca para ver ocultos">👁️ Ocultos (0)</button>
       <button type="button" class="btn-mini-m" onclick="alternarMenusEnModoDiseno()" title="Abrir/cerrar menús 🛠️">🛠️ Menú</button>
+    </div>
+    <div style="display:flex; gap:4px; align-items:center;">
       <button type="button" class="btn-mini-m btn-ico-real" onclick="copiarPlanoDisenoAlPortapapeles()" title="Copiar plano">📋</button>
-      <button type="button" class="btn-mini-m btn-ico-real" onclick="exportarPlanoDisenoJson()" title="Descargar .json">⬇️</button>
       <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarPanelModoDisenoVisual()" title="Terminar edición">✅</button>
     </div>
   </div>
@@ -2032,24 +2051,24 @@
         <button type="button" class="btn-mini-m btn-centro-4c" onclick="resetearVelScrollLetra()" title="Resetear velocidad 1.0x" style="font-weight:800; color:var(--geo-acento);"><span id="lblVelScrollLetra">1.0x</span></button>
         <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarVelScrollLetraDelta(1)" title="Aumentar velocidad scroll">+</button>
       </div>
-      <button type="button" class="btn-mini-m btn-modo-letra-fijo" id="btnModoSoloLetra" onclick="alternarSoloLetraMovil()" style="font-weight:800;">🎸 Letra y acordes</button>
+      <button type="button" class="btn-mini-m btn-modo-letra-fijo" id="btnModoSoloLetra" onclick="alternarSoloLetraMovil()" style="font-weight:800;">Letra y acordes</button>
     </div>
 
     <div class="barra-fija-tabs" id="barraFijaLetras">
       <div class="tabs-filas-wrap">
-        <!-- FILA 1: CARPETA -> COMUNIDAD -> EDITAR -> DESCARGAR -> AJUSTES -> AYUDA -->
+        <!-- FILA 1: CARPETA -> COMUNIDAD -> EDITAR -> DESCARGAR -> AYUDA (🛠️ OCULTO EN CAJÓN POR DEFECTO) -->
         <div class="letras-fila-1-grid" id="fila1LetrasGrid">
           <input type="file" id="archivoLetraLocal" accept=".txt,.cho,.chordpro,text/plain" style="display:none;" onchange="cargarArchivoLetraMovil(this)" />
           <button type="button" class="btn-mini-m btn-ico-real" onclick="document.getElementById('archivoLetraLocal').click()" title="Abrir .txt o .cho">📂</button>
-          <button type="button" class="btn-mini-m btn-ico-real" onclick="abrirModalComunidadMovil()" title="Biblioteca Comunitaria y Publicar">🌍</button>
+          <button type="button" class="btn-mini-m btn-ico-real" onclick="abrirModalComunidadMovil()" title="Biblioteca Comunitaria y Nube">🌍</button>
           <button type="button" class="btn-mini-m btn-ico-real" id="btnEditarHojaLetra" onclick="alternarEdicionDirectaLetraMovil()" title="Editar o aplicar cambios en la hoja">✏️</button>
           <button type="button" id="btnGuardarNativoLetra" class="btn-mini-m btn-ico-real solo-apk-nativo" style="display:none;" onclick="guardarArchivoLetraNativoApk()" title="Guardar / Sobrescribir en carpeta">💾</button>
           <button type="button" class="btn-mini-m btn-ico-real" onclick="exportarLetraTxtMovil()" title="Exportar archivo .txt">⬇️</button>
-          <button type="button" class="btn-mini-m btn-ico-real" onclick="alternarPanelHerramientasLetras()" title="Ajustes y Opciones de Lectura">🛠️</button>
+          <button type="button" id="btnHerramientasLetrasToggle" class="btn-mini-m btn-ico-real geo-pieza-oculta-diseno" onclick="alternarPanelHerramientasLetras()" title="Ajustes de Lectura (Cajón)">🛠️</button>
           <button type="button" class="btn-mini-m btn-ico-real" onclick="abrirModalAyudaIconosLetras()" title="Ayuda: qué significa cada ícono" style="font-weight:900;">❓</button>
         </div>
 
-        <!-- FILA 2: TONO (-1 | 0 st | +1) + TAMAÑO LETRA (A- | 14px | A+) -->
+        <!-- FILA 2: TONO (-1 | 0 st | +1) + TAMAÑO LETRA (A- | 14px | A+) + CIFRADO [ABC | ♯] + DÍA/NOCHE 🌙 -->
         <div class="letras-fila-2-bar" id="fila2LetrasTonoTam">
           <div class="grupo-triple-fijo">
             <button type="button" class="btn-mini-m btn-paso-2c" onclick="transponerLetraMovil(-1)" title="Bajar 1 semitono">-1</button>
@@ -2062,22 +2081,22 @@
             <button type="button" id="btnTamanoLetraBlocVal" class="btn-mini-m btn-centro-4c" onclick="restaurarTamanoLetraBloc()" title="Resetear tamaño 14px" style="font-weight:800;">14px</button>
             <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarTamanoLetraBloc(1)" title="Aumentar letra">A+</button>
           </div>
+
+          <div id="grupoCifradoSostBemLetra" class="grupo-triple-fijo">
+            <button type="button" class="btn-mini-m" id="btnCifradoLetraMovil" onclick="convertirCifradoLetraMovil()" title="Cambiar nomenclatura de acordes (ABC / Do-Re)" style="width:64px; flex:0 0 64px; padding:3px 4px; font-weight:800; text-align:center;">ABC</button>
+            <button type="button" class="btn-mini-m btn-ico-real" id="btnAlternarSostBemLetra" onclick="alternarSostenidosBemolesLetraMovil()" title="Alternar entre Sostenidos (♯) y Bemoles (♭)" style="font-size:24px; line-height:1; font-weight:900;">♯</button>
+          </div>
+
+          <button type="button" class="btn-mini-m btn-ico-real" id="btnHojaDiaNocheLetra" onclick="alternarHojaDiaNocheLetra()" title="Cambiar fondo de hoja entre blanco (Día) y oscuro (Noche)">🌙</button>
         </div>
 
-        <!-- DESPLEGABLE FLOTANTE AJUSTES DE LECTURA -->
+        <!-- DESPLEGABLE FLOTANTE AJUSTES DE LECTURA (DISPONIBLE SI SACAS 🛠️ DE OCULTOS) -->
         <div id="panelHerramientasLetras" class="panel-flotante-tab-drop" style="font-size:14px;">
           <div style="display:flex; justify-content:space-between; align-items:center; width:100%; margin-bottom:6px; padding-bottom:4px; border-bottom:1px solid var(--geo-borde-sutil);">
-            <span style="font-weight:800; color:var(--geo-acento);">🛠️ Ajustes de Lectura</span>
+            <span style="font-weight:800; color:var(--geo-acento);">🛠️ Cajón de Lectura</span>
             <button type="button" class="btn-mini-m btn-ico-real" data-geo-no-drag="1" onclick="cerrarPanelesFlotantesLetras()" style="font-weight:900; margin-left:auto;">✕</button>
           </div>
-
-          <div class="fila-compacta-izq">
-            <div id="grupoCifradoSostBemLetra" class="grupo-triple-fijo">
-              <button type="button" class="btn-mini-m" id="btnCifradoLetraMovil" onclick="convertirCifradoLetraMovil()" title="Cambiar nomenclatura de acordes (ABC / Do-Re)" style="width:64px; flex:0 0 64px; padding:3px 4px; font-weight:800; text-align:center;">ABC</button>
-              <button type="button" class="btn-mini-m btn-ico-real" id="btnAlternarSostBemLetra" onclick="alternarSostenidosBemolesLetraMovil()" title="Alternar entre Sostenidos (♯) y Bemoles (♭)" style="font-size:24px; line-height:1; font-weight:900;">♯</button>
-            </div>
-            <button type="button" class="btn-mini-m btn-ico-real" id="btnHojaDiaNocheLetra" onclick="alternarHojaDiaNocheLetra()" title="Cambiar fondo de hoja entre blanco (Día) y oscuro (Noche)">🌙</button>
-          </div>
+          <div class="fila-compacta-izq" id="contenedorCajonHerramientasLetras" style="min-height:36px;"></div>
         </div>
       </div>
     </div>
@@ -8735,7 +8754,7 @@
       if (typeof registrarHistorialLetra === "function") registrarHistorialLetra();
       soloLetraActivoMovil = !soloLetraActivoMovil;
       const btn = document.getElementById("btnModoSoloLetra");
-      if (btn) btn.innerText = soloLetraActivoMovil ? "🎤 Solo letra" : "🎸 Letra y acordes";
+      if (btn) btn.innerText = soloLetraActivoMovil ? "Solo letra" : "Letra y acordes";
       renderizarVisorLetraBloc();
     }
 
@@ -9101,7 +9120,7 @@
     function restablecerVistaCompletaPorDefectoLetra() {
       soloLetraActivoMovil = false;
       const btnSolo = document.getElementById("btnModoSoloLetra");
-      if (btnSolo) btnSolo.innerText = "🎸 Letra y acordes";
+      if (btnSolo) btnSolo.innerText = "Letra y acordes";
       cifradoLatinoActivoMovil = letraActualMovil.lineas.some(l => esLineaAcordesBloc(l) && /\b(?:Do|Re|Mi|Fa|Sol|La|Si)\b/.test(l));
       const btnCif = document.getElementById("btnCifradoLetraMovil");
       if (btnCif) btnCif.innerText = cifradoLatinoActivoMovil ? "Do-Re" : "ABC";
@@ -9484,7 +9503,7 @@
       cifradoLatinoActivoMovil = snap.cifLatino;
       preferirBemolesLetra = snap.prefBemol;
       const btnSolo = document.getElementById("btnModoSoloLetra");
-      if (btnSolo) btnSolo.innerText = soloLetraActivoMovil ? "🎤 Solo letra" : "🎸 Letra y acordes";
+      if (btnSolo) btnSolo.innerText = soloLetraActivoMovil ? "Solo letra" : "Letra y acordes";
       const btnCif = document.getElementById("btnCifradoLetraMovil");
       if (btnCif) btnCif.innerText = cifradoLatinoActivoMovil ? "Do-Re" : "ABC";
       const btnSB = document.getElementById("btnAlternarSostBemLetra");
@@ -10326,8 +10345,8 @@
     let listaLayoutsGuardadosUsuario = [];
     let nombreLayoutGuardadoActivo = "";
 
-    const SEL_CONTENEDORES_DISENO = ".fila-play-6-m, .grupo-bucle-cab, .letras-fila-1-grid, .letras-fila-2-bar, .tabs-fila-1, .tabs-fila-2, .tabs-fila-3, .fila-compacta-izq, .grid-2-m, .grid-3-m, .fila-diseno-extra, #panelHerramientasLetras, #panelHerramientasTab, #panelListasCreadas";
-    const SEL_MODALES_EXCLUIDOS_DISENO = ".modal-tab-overlay, #modalAjustesSkin, #modalNuevaLista, #modalSubcarpetas, #modalConfirmarSalida, #modalConfirmarExportarGlobal, #panelModoDisenoVisual, .nav-bottom-m, [data-geo-no-drag='1']";
+    const SEL_CONTENEDORES_DISENO = ".fila-play-6-m, .grupo-bucle-cab, .letras-fila-1-grid, .letras-fila-2-bar, .tabs-fila-1, .tabs-fila-2, .tabs-fila-3, .fila-compacta-izq, .grid-2-m, .grid-3-m, .fila-diseno-extra, #contenedorCajonHerramientasLetras, #panelHerramientasTab, #panelListasCreadas";
+    const SEL_MODALES_EXCLUIDOS_DISENO = ".modal-tab-overlay, #modalAjustesSkin, #modalNuevaLista, #modalSubcarpetas, #modalConfirmarSalida, #modalConfirmarExportarGlobal, #panelModoDisenoVisual, #panelOcultosDiseno, .nav-bottom-m, [data-geo-no-drag='1']";
 
     function esElementoDentroDeModalExcluido(el) {
       return Boolean(el && el.closest && el.closest(SEL_MODALES_EXCLUIDOS_DISENO));
@@ -10349,6 +10368,7 @@
           }
         });
       });
+      if (typeof actualizarContadorOcultosDiseno === "function") actualizarContadorOcultosDiseno();
     }
 
     function esContenedorFilaDiseno(el) {
@@ -10368,16 +10388,21 @@
       return null;
     }
 
+    function obtenerEtiquetaPiezaDiseno(pieza) {
+      if (!pieza) return "Elemento";
+      if (pieza.id === "grupoScrollCompletoLetra") return "Bloque Scroll";
+      if (pieza.id === "grupoCifradoSostBemLetra") return "Cifrado (ABC / ♯)";
+      if (pieza.id === "grupoTamanoLetraFijo") return "Tamaño Letra (A- / A+)";
+      const raw = (pieza.innerText || pieza.getAttribute("title") || pieza.getAttribute("data-geo-btn-id") || "Botón").trim().replace(/\s+/g, " ");
+      const tit = pieza.getAttribute("title") ? ` (${pieza.getAttribute("title").slice(0, 18)})` : "";
+      return (raw.slice(0, 16) + (raw.length <= 4 ? tit : "")).trim() || "Botón";
+    }
+
     function crearFantasmaArrastreDiseno(pieza, x, y) {
       quitarFantasmaArrastreDiseno();
       const g = document.createElement("div");
       g.style.cssText = "position:fixed; pointer-events:none; z-index:9999; background:var(--geo-acento); color:#0f172a; font-size:13px; font-weight:900; padding:5px 10px; border-radius:8px; box-shadow:0 6px 18px rgba(0,0,0,0.6); transform:translate(-50%, -130%); white-space:nowrap;";
-      const txt = pieza.id === "grupoScrollCompletoLetra"
-        ? "Bloque Scroll"
-        : (pieza.id === "grupoCifradoSostBemLetra"
-          ? "Cifrado / Alter."
-          : (pieza.innerText || pieza.getAttribute("title") || pieza.getAttribute("data-geo-btn-id") || "Botón").trim().replace(/\s+/g, " ").slice(0, 22));
-      g.textContent = `✋ ${txt || "Elemento"}`;
+      g.textContent = `✋ ${obtenerEtiquetaPiezaDiseno(pieza)}`;
       g.style.left = x + "px";
       g.style.top = y + "px";
       document.body.appendChild(g);
@@ -10391,6 +10416,58 @@
       }
     }
 
+    function actualizarContadorOcultosDiseno() {
+      const btn = document.getElementById("btnVerOcultosDiseno");
+      if (!btn) return;
+      const ocultos = document.querySelectorAll(".geo-pieza-oculta-diseno").length;
+      btn.innerText = `👁️ Ocultos (${ocultos})`;
+    }
+
+    function ocultarPiezaEnDiseno(pieza) {
+      if (!pieza) return;
+      pieza.classList.add("geo-pieza-oculta-diseno");
+      actualizarContadorOcultosDiseno();
+      guardarDistribucionBotonesAuto();
+      elEstado.innerText = `🙈 "${obtenerEtiquetaPiezaDiseno(pieza)}" guardado en Ocultos`;
+    }
+    function alternarPanelOcultosDiseno() {
+      const panel = document.getElementById("panelOcultosDiseno");
+      const lista = document.getElementById("listaPiezasOcultasDiseno");
+      if (!panel || !lista) return;
+      if (panel.style.display === "block") { panel.style.display = "none"; return; }
+
+      const ocultos = Array.from(document.querySelectorAll(".geo-pieza-oculta-diseno"));
+      lista.innerHTML = "";
+      if (!ocultos.length) {
+        lista.innerHTML = `<div style="font-size:13px; color:var(--geo-texto-sub); text-align:center; padding:8px;">Arrastra cualquier botón sobre "👁️ Ocultos" para guardarlo aquí.</div>`;
+      } else {
+        ocultos.forEach(p => {
+          const row = document.createElement("div");
+          row.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:6px; background:var(--geo-celda); border:1px solid var(--geo-borde-btn); border-radius:7px; padding:6px 8px;";
+          const sp = document.createElement("span");
+          sp.style.cssText = "font-size:13px; font-weight:800; color:var(--geo-texto); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;";
+          sp.textContent = obtenerEtiquetaPiezaDiseno(p);
+          const btnShow = document.createElement("button");
+          btnShow.type = "button";
+          btnShow.className = "btn-mini-m";
+          btnShow.style.cssText = "border-color:var(--geo-acento); font-weight:800;";
+          btnShow.textContent = "👁️ Mostrar";
+          btnShow.onclick = () => {
+            p.classList.remove("geo-pieza-oculta-diseno");
+            actualizarContadorOcultosDiseno();
+            guardarDistribucionBotonesAuto();
+            alternarPanelOcultosDiseno();
+            alternarPanelOcultosDiseno();
+            elEstado.innerText = `👁️ "${obtenerEtiquetaPiezaDiseno(p)}" restaurado`;
+          };
+          row.appendChild(sp);
+          row.appendChild(btnShow);
+          lista.appendChild(row);
+        });
+      }
+      panel.style.display = "block";
+    }
+
     function limpiarFilasExtraVaciasDiseno() {
       document.querySelectorAll(".fila-diseno-extra").forEach(f => {
         if (f.children.length === 0) f.remove();
@@ -10402,9 +10479,10 @@
       cerrarModalAjustesSkin();
       modoDisenoEnVivoActivo = true;
       document.body.classList.add("modo-diseno-activo");
+      actualizarContadorOcultosDiseno();
       const p = document.getElementById("panelModoDisenoVisual");
       if (p) p.style.display = "flex";
-      elEstado.innerText = "📐 Arrastra cualquier botón o grupo entre filas o menús";
+      elEstado.innerText = "📐 Arrastra entre filas o suelta en 👁️ Ocultos";
     }
 
     function cerrarPanelModoDisenoVisual() {
@@ -10414,7 +10492,9 @@
       limpiarFilasExtraVaciasDiseno();
       document.body.classList.remove("modo-diseno-activo");
       const p = document.getElementById("panelModoDisenoVisual");
+      const po = document.getElementById("panelOcultosDiseno");
       if (p) p.style.display = "none";
+      if (po) po.style.display = "none";
       guardarDistribucionBotonesAuto();
     }
 
@@ -10422,6 +10502,21 @@
       if (tabActivaActualId === "tabLetras") alternarPanelHerramientasLetras();
       else if (tabActivaActualId === "tabTabs") alternarPanelHerramientasTab();
       else if (tabActivaActualId === "tabPistas") abrirPanelListasCreadas();
+    }
+
+    function buscarFilaCercanaPorCoordenadas(x, y) {
+      const candidatos = Array.from(document.querySelectorAll(SEL_CONTENEDORES_DISENO)).filter(c => {
+        if (esElementoDentroDeModalExcluido(c)) return false;
+        const r = c.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      });
+      for (let i = 0; i < candidatos.length; i++) {
+        const r = candidatos[i].getBoundingClientRect();
+        if (x >= r.left - 8 && x <= r.right + 8 && y >= r.top - 8 && y <= r.bottom + 8) {
+          return candidatos[i];
+        }
+      }
+      return null;
     }
 
     document.addEventListener("pointerdown", (e) => {
@@ -10449,10 +10544,14 @@
       quitarFantasmaArrastreDiseno();
 
       const destinoEl = document.elementFromPoint(e.clientX, e.clientY);
-      if (!destinoEl || destinoEl.closest("#panelModoDisenoVisual")) return;
+      if (destinoEl && destinoEl.closest("#btnVerOcultosDiseno")) {
+        ocultarPiezaEnDiseno(pieza);
+        return;
+      }
+      if (!destinoEl || destinoEl.closest("#panelModoDisenoVisual") || destinoEl.closest("#panelOcultosDiseno")) return;
 
       const piezaDestino = obtenerPiezaMovibleDesdeToque(destinoEl);
-      if (piezaDestino && piezaDestino !== pieza && piezaDestino.parentElement) {
+      if (piezaDestino && piezaDestino !== pieza && piezaDestino.parentElement && !pieza.contains(piezaDestino)) {
         const rect = piezaDestino.getBoundingClientRect();
         const despues = (e.clientX > rect.left + rect.width / 2);
         piezaDestino.parentElement.insertBefore(pieza, despues ? piezaDestino.nextSibling : piezaDestino);
@@ -10465,10 +10564,13 @@
       while (cont && cont !== document.body && !esContenedorFilaDiseno(cont)) {
         cont = cont.parentElement;
       }
-      if (cont && esContenedorFilaDiseno(cont) && cont !== pieza) {
+      if (!cont || !esContenedorFilaDiseno(cont)) {
+        cont = buscarFilaCercanaPorCoordenadas(e.clientX, e.clientY);
+      }
+      if (cont && esContenedorFilaDiseno(cont) && cont !== pieza && !pieza.contains(cont)) {
         cont.appendChild(pieza);
         guardarDistribucionBotonesAuto();
-        elEstado.innerText = "✅ Movido a nueva fila/menú";
+        elEstado.innerText = "✅ Movido a la fila";
       }
     }, true);
 
@@ -10510,7 +10612,10 @@
         const cId = cont.getAttribute("data-geo-cont-id");
         if (cId) contenedores[cId] = Array.from(cont.children).map(h => h.getAttribute("data-geo-btn-id")).filter(Boolean);
       });
-      return { filasExtra, contenedores };
+      const ocultos = Array.from(document.querySelectorAll(".geo-pieza-oculta-diseno"))
+        .map(p => p.getAttribute("data-geo-btn-id"))
+        .filter(Boolean);
+      return { filasExtra, contenedores, ocultos };
     }
 
     function aplicarMapaDistribucionBotones(mapa) {
@@ -10535,6 +10640,14 @@
         (mapa.contenedores[cId] || []).forEach(bId => { const p = document.querySelector(`[data-geo-btn-id="${bId}"]`); if (p && !esElementoDentroDeModalExcluido(p)) cont.appendChild(p); });
         nuevos.forEach(pn => cont.appendChild(pn));
       });
+      if (Array.isArray(mapa.ocultos)) {
+        const setOcultos = new Set(mapa.ocultos);
+        document.querySelectorAll("[data-geo-btn-id]").forEach(el => {
+          const bId = el.getAttribute("data-geo-btn-id");
+          el.classList.toggle("geo-pieza-oculta-diseno", setOcultos.has(bId));
+        });
+      }
+      if (typeof actualizarContadorOcultosDiseno === "function") actualizarContadorOcultosDiseno();
       if (!modoDisenoEnVivoActivo) limpiarFilasExtraVaciasDiseno();
     }
 
@@ -10618,7 +10731,7 @@
         const v = localStorage.getItem(k);
         if (v !== null) datos[k] = v;
       });
-      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V83", fecha: new Date().toISOString(), datos };
+      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V88", fecha: new Date().toISOString(), datos };
       bajarBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), "respaldo_total_geostudio.json", "", () => {
         elEstado.innerText = "✅ Configuración completa exportada";
       });
@@ -10670,6 +10783,7 @@
         } else {
           inicializarPiezasDisenoMoviles();
         }
+        if (typeof actualizarContadorOcultosDiseno === "function") actualizarContadorOcultosDiseno();
       } catch (e) {
         inicializarPiezasDisenoMoviles();
       }
