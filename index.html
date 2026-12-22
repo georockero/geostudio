@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.22.V98";
+    window.APP_BUILD_ID = "2026.12.22.V99";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -106,7 +106,7 @@
     .btn-m:active:not(:disabled) { transform: scale(0.94); }
     .btn-m:disabled { opacity: 0.48; }
     button, .btn-m, .btn-modo-fila, .btn-modo-cab, .btn-mini-m,
-    .check-box-m, .select-m, .input-m, .pista-card-m, .card-titulo-m {
+    .check-box-m, .select-m, .input-m, .pista-card-m, .card-titulo-m, .chip-m, .chip-m span {
       text-shadow: -1px -1px 0 #000000, 1px -1px 0 #000000, -1px 1px 0 #000000, 1px 1px 0 #000000, 0 1px 2px rgba(0, 0, 0, 0.92);
     }
     .btn-m svg, .btn-modo-fila svg, .btn-modo-cab svg, .btn-mini-m svg,
@@ -2111,7 +2111,7 @@
 
     <div class="barra-fija-tabs" id="barraFijaLetras">
       <div class="tabs-filas-wrap">
-        <!-- FILA 1: CARPETA -> COMUNIDAD -> EDITAR -> DESCARGAR -> AYUDA (🛠️ OCULTO EN CAJÓN POR DEFECTO) -->
+        <!-- FILA ÚNICA DE FÁBRICA: 📂 🌍 ✏️ (💾) ⬇️ (🛠️) ❓ [ABC | ♯] [-1 | 0 st | +1] [A- | 14px | A+] 🌙 -->
         <div class="letras-fila-1-grid" id="fila1LetrasGrid">
           <input type="file" id="archivoLetraLocal" accept=".txt,.cho,.chordpro,text/plain" style="display:none;" onchange="cargarArchivoLetraMovil(this)" />
           <button type="button" class="btn-mini-m btn-ico-real" onclick="document.getElementById('archivoLetraLocal').click()" title="Abrir .txt o .cho">📂</button>
@@ -2121,10 +2121,12 @@
           <button type="button" class="btn-mini-m btn-ico-real" onclick="exportarLetraTxtMovil()" title="Exportar archivo .txt">⬇️</button>
           <button type="button" id="btnHerramientasLetrasToggle" class="btn-mini-m btn-ico-real geo-pieza-oculta-diseno" onclick="alternarPanelHerramientasLetras()" title="Ajustes de Lectura (Cajón)">🛠️</button>
           <button type="button" class="btn-mini-m btn-ico-real" onclick="abrirModalAyudaIconosLetras()" title="Ayuda: qué significa cada ícono" style="font-weight:900;">❓</button>
-        </div>
 
-        <!-- FILA 2: TONO (-1 | 0 st | +1) + TAMAÑO LETRA (A- | 14px | A+) + CIFRADO [ABC | ♯] + DÍA/NOCHE 🌙 -->
-        <div class="letras-fila-2-bar" id="fila2LetrasTonoTam">
+          <div id="grupoCifradoSostBemLetra" class="grupo-triple-fijo">
+            <button type="button" class="btn-mini-m" id="btnCifradoLetraMovil" onclick="convertirCifradoLetraMovil()" title="Cambiar nomenclatura de acordes (ABC / Do-Re)" style="width:64px; flex:0 0 64px; padding:3px 4px; font-weight:800; text-align:center;">ABC</button>
+            <button type="button" class="btn-mini-m btn-ico-real" id="btnAlternarSostBemLetra" onclick="alternarSostenidosBemolesLetraMovil()" title="Alternar entre Sostenidos (♯) y Bemoles (♭)" style="font-size:24px; line-height:1; font-weight:900;">♯</button>
+          </div>
+
           <div class="grupo-triple-fijo">
             <button type="button" class="btn-mini-m btn-paso-2c" onclick="transponerLetraMovil(-1)" title="Bajar 1 semitono">-1</button>
             <button type="button" id="btnResetTonoLetra" class="btn-mini-m btn-centro-6c" onclick="restaurarTonoLetraMovil()" title="Resetear tono original" style="font-weight:800;"><span id="lblTonoLetraMovil">0 st</span></button>
@@ -2135,11 +2137,6 @@
             <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarTamanoLetraBloc(-1)" title="Reducir letra (mínimo 14px)">A-</button>
             <button type="button" id="btnTamanoLetraBlocVal" class="btn-mini-m btn-centro-4c" onclick="restaurarTamanoLetraBloc()" title="Resetear tamaño 14px" style="font-weight:800;">14px</button>
             <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarTamanoLetraBloc(1)" title="Aumentar letra">A+</button>
-          </div>
-
-          <div id="grupoCifradoSostBemLetra" class="grupo-triple-fijo">
-            <button type="button" class="btn-mini-m" id="btnCifradoLetraMovil" onclick="convertirCifradoLetraMovil()" title="Cambiar nomenclatura de acordes (ABC / Do-Re)" style="width:64px; flex:0 0 64px; padding:3px 4px; font-weight:800; text-align:center;">ABC</button>
-            <button type="button" class="btn-mini-m btn-ico-real" id="btnAlternarSostBemLetra" onclick="alternarSostenidosBemolesLetraMovil()" title="Alternar entre Sostenidos (♯) y Bemoles (♭)" style="font-size:24px; line-height:1; font-weight:900;">♯</button>
           </div>
 
           <button type="button" class="btn-mini-m btn-ico-real" id="btnHojaDiaNocheLetra" onclick="alternarHojaDiaNocheLetra()" title="Cambiar fondo de hoja entre blanco (Día) y oscuro (Noche)">🌙</button>
@@ -10727,15 +10724,61 @@
       });
     }
 
+    function vincularArrastrePanelDiseno() {
+      const panel = document.getElementById("panelModoDisenoVisual");
+      if (!panel || panel._dragPanelVinculado) return;
+      panel._dragPanelVinculado = true;
+      panel.style.touchAction = "none";
+      panel.style.cursor = "grab";
+
+      let arrastrando = false, offsetX = 0, offsetY = 0;
+
+      panel.addEventListener("pointerdown", (e) => {
+        if (e.target && e.target.closest("button")) return;
+        arrastrando = true;
+        panel.setPointerCapture(e.pointerId);
+        const rect = panel.getBoundingClientRect();
+        panel.style.bottom = "auto";
+        panel.style.right = "auto";
+        panel.style.left = rect.left + "px";
+        panel.style.top = rect.top + "px";
+        panel.style.width = rect.width + "px";
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+      });
+
+      panel.addEventListener("pointermove", (e) => {
+        if (!arrastrando) return;
+        const maxLeft = Math.max(4, window.innerWidth - panel.offsetWidth - 4);
+        const maxTop = Math.max(4, window.innerHeight - panel.offsetHeight - 4);
+        const nx = Math.max(4, Math.min(maxLeft, e.clientX - offsetX));
+        const ny = Math.max(4, Math.min(maxTop, e.clientY - offsetY));
+        panel.style.left = nx + "px";
+        panel.style.top = ny + "px";
+      });
+
+      const soltar = () => { arrastrando = false; };
+      panel.addEventListener("pointerup", soltar);
+      panel.addEventListener("pointercancel", soltar);
+    }
+
     function abrirPanelModoDisenoVisual() {
       inicializarPiezasDisenoMoviles();
       cerrarModalAjustesSkin();
       modoDisenoEnVivoActivo = true;
       document.body.classList.add("modo-diseno-activo");
       actualizarContadorOcultosDiseno();
+      vincularArrastrePanelDiseno();
       const p = document.getElementById("panelModoDisenoVisual");
-      if (p) p.style.display = "flex";
-      elEstado.innerText = "📐 Arrastra entre filas o suelta en 👁️ Ocultos";
+      if (p) {
+        p.style.top = "auto";
+        p.style.left = "10px";
+        p.style.right = "10px";
+        p.style.bottom = "58px";
+        p.style.width = "";
+        p.style.display = "flex";
+      }
+      elEstado.innerText = "📐 Arrastra entre filas, mueve esta barra o suelta en 👁️ Ocultos";
     }
 
     function cerrarPanelModoDisenoVisual() {
