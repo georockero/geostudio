@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.21.V88";
+    window.APP_BUILD_ID = "2026.12.21.V89";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -85,14 +85,14 @@
     .fila-play-6-m {
       display: grid;
       grid-template-columns: 0.78fr 1.35fr 1.55fr 1.35fr 1.35fr 0.78fr;
-      gap: clamp(5px, 1.5vw, 8px);
+      gap: 1px;
       margin-top: clamp(6px, 1.8vw, 9px);
       align-items: stretch;
     }
     .btn-m {
       background: var(--geo-btn, #27272a);
       border: 1px solid var(--geo-borde-btn, #52525b);
-      border-radius: 9px;
+      border-radius: 6px;
       padding: clamp(7px, 2vw, 10px) clamp(6px, 1.8vw, 10px);
       font-size: var(--geo-fs-ui, clamp(14px, 3.8vw, 17px));
       font-weight: 800;
@@ -135,7 +135,7 @@
       background: var(--geo-btn, #27272a);
       border: 1px solid var(--geo-borde-btn, #52525b);
       color: var(--geo-texto-btn, #ffffff);
-      border-radius: 9px;
+      border-radius: 6px;
       padding: 4px 2px;
       min-height: clamp(38px, 10.5vw, 48px);
       display: flex;
@@ -151,12 +151,12 @@
       border: 2px solid var(--geo-acento, #e4e4e7);
       color: var(--geo-texto-btn, #ffffff);
     }
-    .grupo-bucle-cab { display: inline-flex; align-items: center; gap: clamp(4px, 1.3vw, 7px); }
+    .grupo-bucle-cab { display: inline-flex; align-items: center; gap: 1px; }
     .btn-modo-cab {
       background: var(--geo-btn, #27272a);
       border: 1px solid var(--geo-borde-btn, #52525b);
       color: var(--geo-texto-btn, #ffffff);
-      border-radius: 7px;
+      border-radius: 5px;
       padding: clamp(4px, 1.3vw, 7px) clamp(7px, 2.1vw, 11px);
       min-height: clamp(30px, 8vw, 38px);
       display: inline-flex;
@@ -327,16 +327,17 @@
     .onda-box-m canvas { width: 100%; height: 100%; display: block; }
     .pista-vol-m { display: flex; align-items: center; gap: clamp(7px, 2vw, 10px); font-size: var(--geo-fs-ui); color: var(--geo-texto); }
     .pista-vol-m input[type="range"] { flex: 1; height: clamp(20px, 5.5vw, 26px); accent-color: var(--geo-acento); }
-    .grid-2-m { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(6px, 1.8vw, 9px); }
-    .grid-3-m { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: clamp(5px, 1.5vw, 8px); }
+    .grid-2-m { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; }
+    .grid-3-m { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px; }
     .fila-compacta-izq {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: flex-start;
-      gap: 6px;
+      gap: 1px;
       width: 100%;
     }
+    .btn-mini-m { border-radius: 5px; }
     body.botones-grandes-activo {
       --geo-btn-ico-w: 48px;
       --geo-btn-ico-h: 48px;
@@ -371,9 +372,9 @@
       align-items: center;
       background: var(--geo-celda);
       border: 1px solid var(--geo-borde-btn);
-      border-radius: 8px;
-      padding: 2px 3px;
-      gap: 2px;
+      border-radius: 6px;
+      padding: 1px 2px;
+      gap: 1px;
       flex-shrink: 0;
     }
     .btn-paso-2c {
@@ -566,7 +567,7 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: flex-start;
-      gap: clamp(5px, 1.5vw, 8px);
+      gap: 4px 3px;
       width: 100%;
     }
     .tabs-fila-1, .tabs-fila-2 {
@@ -574,18 +575,24 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: flex-start;
-      gap: 6px;
+      gap: 1px;
       width: auto;
       max-width: 100%;
+    }
+    .tabs-fila-1 > .btn-mini-m,
+    .tabs-fila-1 > .btn-m,
+    .tabs-fila-2 > .btn-mini-m,
+    .tabs-fila-2 > .btn-m {
+      border-radius: 5px;
     }
     .tabs-grupo-inline {
       display: inline-flex;
       align-items: center;
       background: var(--geo-celda);
       border: 1px solid var(--geo-borde-btn);
-      border-radius: 7px;
-      padding: 2px 3px;
-      gap: 3px;
+      border-radius: 6px;
+      padding: 1px 2px;
+      gap: 1px;
       flex-shrink: 0;
     }
     .tabs-fila-3 { width: 100%; }
@@ -634,10 +641,10 @@
       body.modo-tab-horizontal .tabs-filas-wrap {
         flex-direction: row;
         align-items: center;
-        gap: 4px;
+        gap: 2px;
       }
       body.modo-tab-horizontal .tabs-fila-1,
-      body.modo-tab-horizontal .tabs-fila-2 { width: auto; gap: 3px; }
+      body.modo-tab-horizontal .tabs-fila-2 { width: auto; gap: 1px; }
       body.modo-tab-horizontal .tabs-fila-3 { width: auto; flex: 0 0 36px; display: flex; }
       body.modo-tab-horizontal #btnDesplegablePistasTab {
         width: 100% !important;
@@ -792,19 +799,24 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: flex-start;
-      gap: 6px;
+      gap: 1px;
       width: auto;
       max-width: 100%;
+    }
+    .letras-fila-1-grid > .btn-mini-m,
+    .letras-fila-2-bar > .btn-mini-m,
+    .barra-scroll-fullscreen-letras > .btn-mini-m {
+      border-radius: 5px;
     }
     .fila-diseno-extra {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: flex-start;
-      gap: 6px;
+      gap: 1px;
       width: 100%;
       min-height: 36px;
-      margin-top: 4px;
+      margin-top: 3px;
     }
     .btn-scroll-fijo-real {
       width: 96px !important;
@@ -824,7 +836,7 @@
       display: none;
       flex-shrink: 0;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 1px;
       background: var(--geo-card);
       border-bottom: 1px solid var(--geo-borde-card);
       padding: 6px 10px;
