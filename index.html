@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.22.V102";
+    window.APP_BUILD_ID = "2026.12.22.V103";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -188,6 +188,7 @@
       --geo-card: #1e1e1e;
       --geo-borde-card: #52525b;
       --geo-borde-sutil: #3f3f46;
+      --geo-borde-celda: #3f3f46;
       --geo-rep-inner: #27272a;
       --geo-celda: #27272a;
       --geo-texto: #ffffff;
@@ -258,12 +259,13 @@
       min-height: 0;
       display: flex;
       flex-direction: column;
+      overflow: hidden;
       margin-bottom: 6px;
       padding: clamp(7px, 2vw, 11px) clamp(9px, 2.5vw, 13px);
     }
     #contenedorItemsExplorador, #contenedorListaRadios {
       flex: 1;
-      min-height: 75px;
+      min-height: 60px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -296,6 +298,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 6px;
+      flex-shrink: 0;
     }
     .pista-card-m {
       background: var(--geo-rep-inner);
@@ -372,8 +375,8 @@
     .grupo-triple-fijo {
       display: inline-flex;
       align-items: stretch;
-      background: var(--geo-grupo-tenue, #27272a);
-      border: 1px solid var(--geo-grupo, var(--geo-borde-btn));
+      background: var(--geo-grupo-tenue, var(--geo-btn, #27272a));
+      border: 1px solid var(--geo-borde-btn, #52525b);
       border-radius: 6px;
       overflow: hidden;
       padding: 0;
@@ -383,13 +386,13 @@
     }
     .grupo-triple-fijo > .btn-mini-m {
       min-height: calc(var(--geo-btn-ico-h, clamp(34px, 9.2vw, 44px)) - 2px) !important;
-      background: var(--geo-grupo-tenue, #27272a) !important;
-      color: #ffffff !important;
+      background: var(--geo-grupo-tenue, var(--geo-btn, #27272a)) !important;
+      color: var(--geo-texto-btn, #ffffff) !important;
       border: none !important;
       border-radius: 0 !important;
     }
     .grupo-triple-fijo > .btn-mini-m + .btn-mini-m {
-      border-left: 1px solid var(--geo-grupo, var(--geo-borde-btn)) !important;
+      border-left: 1px solid var(--geo-borde-btn, #52525b) !important;
     }
     .tabs-grupo-inline > .btn-mini-m {
       min-height: var(--geo-btn-ico-h, clamp(34px, 9.2vw, 44px)) !important;
@@ -417,8 +420,8 @@
     .grupo-triple-fijo > .btn-centro-6c,
     .grupo-triple-fijo > .btn-centro-7c,
     #btnCifradoLetraMovil {
-      background: var(--geo-grupo, var(--geo-acento)) !important;
-      color: #ffffff !important;
+      background: var(--geo-grupo, var(--geo-btn, #27272a)) !important;
+      color: var(--geo-texto-btn, #ffffff) !important;
     }
     .btn-centro-2c {
       width: 40px !important;
@@ -456,7 +459,7 @@
       width: 100%;
       background: var(--geo-celda);
       color: var(--geo-texto);
-      border: 1px solid var(--geo-borde-btn);
+      border: 1px solid var(--geo-borde-celda);
       border-radius: 8px;
       padding: clamp(6px, 1.8vw, 9px) clamp(8px, 2.2vw, 12px);
       min-height: clamp(34px, 9.2vw, 42px);
@@ -471,7 +474,7 @@
       gap: 7px;
       background: var(--geo-celda);
       color: var(--geo-texto);
-      border: 1px solid var(--geo-borde-btn);
+      border: 1px solid var(--geo-borde-celda);
       border-radius: 8px;
       padding: clamp(6px, 1.8vw, 9px) clamp(8px, 2.2vw, 12px);
       min-height: clamp(34px, 9.2vw, 42px);
@@ -489,7 +492,7 @@
     }
     .chip-m {
       background: var(--geo-chip, var(--geo-rep-inner, #27272a)) !important;
-      border: 1px solid var(--geo-borde-sutil);
+      border: 1px solid var(--geo-borde-celda);
       border-radius: 8px;
       padding: clamp(5px, 1.5vw, 8px) clamp(6px, 1.8vw, 10px);
       text-align: center;
@@ -1331,21 +1334,21 @@
 
     <!-- 1º VENTANA DE CANCIONES Y CARPETAS CON SCROLL INTERNO PROPIO -->
     <div class="card-m" id="modalSelectorCanciones">
-      <div class="card-titulo-m" style="margin-bottom:5px;">
-        <span id="tituloModalCanciones" style="color:var(--geo-acento);">🎵 General (0)</span>
-        <span id="badgeModoActivo" style="color:var(--geo-texto-sub); font-size:14px;">Listo</span>
+      <div class="card-titulo-m" style="margin-bottom:5px; flex-shrink:0;">
+        <span id="tituloModalCanciones" style="color:var(--geo-acento); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">🎵 General (0)</span>
+        <span id="badgeModoActivo" style="color:var(--geo-texto-sub); font-size:14px; flex-shrink:0;">Listo</span>
       </div>
 
       <!-- BUSCADOR GLOBAL + 2 BOTONES DE VISTA EN UNA SOLA FILA COMPACTA -->
-      <div style="display:flex; gap:5px; margin-bottom:6px;">
-        <input type="text" id="inputBuscarCancion" class="input-m" placeholder="🔍 Buscar canción..." autocomplete="off" autocorrect="off" spellcheck="false" oninput="filtrarCancionesBuscador(this.value)" style="flex:1; padding:6px 8px;" />
+      <div style="display:flex; align-items:center; gap:5px; margin-bottom:6px; flex-shrink:0; min-height:38px;">
+        <input type="text" id="inputBuscarCancion" class="input-m" placeholder="🔍 Buscar canción..." autocomplete="off" autocorrect="off" spellcheck="false" oninput="filtrarCancionesBuscador(this.value)" style="flex:1; min-width:0; height:38px; min-height:38px; padding:6px 8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" />
         <button type="button" id="btnLimpiarBusqueda" class="btn-mini-m btn-ico-real" onclick="limpiarBuscadorCanciones()" style="display:none;" aria-label="Borrar búsqueda">✕</button>
         <button type="button" id="btnOrdenRecientes" class="btn-mini-m btn-ico-real" onclick="cambiarOrdenPlaylistModal('recientes')" title="Recientes">🕒</button>
         <button type="button" id="btnOrdenCarpeta" class="btn-mini-m btn-ico-real" onclick="cambiarOrdenPlaylistModal('carpeta')" title="Carpetas">📁</button>
       </div>
 
       <!-- BARRA DE NAVEGACIÓN DE SUBCARPETAS: VOLVER ATRÁS + IR DIRECTO A RAÍZ -->
-      <div id="barraRutaCarpeta" style="display:none; align-items:center; gap:6px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:8px; padding:4px 8px; margin-bottom:5px; font-size:14px; font-weight:800;">
+      <div id="barraRutaCarpeta" style="display:none; align-items:center; gap:6px; flex-shrink:0; background:var(--geo-celda); border:1px solid var(--geo-borde-celda); border-radius:8px; padding:4px 8px; margin-bottom:5px; font-size:14px; font-weight:800;">
         <button type="button" class="btn-mini-m btn-ico-real" onclick="subirNivelCarpetaModal()" aria-label="Volver atrás" title="Volver un nivel">
           <svg viewBox="0 0 24 24" style="width:20px; height:20px; fill:currentColor;"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
         </button>
@@ -1359,7 +1362,7 @@
       <div id="contenedorItemsExplorador"></div>
 
       <!-- BARRA DE ACCIONES MÚLTIPLES: COPIAR, MOVER, ELIMINAR -->
-      <div id="barraAccionSeleccionMultiple" style="display:none; flex-direction:column; gap:5px; border-top:1px solid var(--geo-borde-sutil); padding-top:6px; margin-top:6px;">
+      <div id="barraAccionSeleccionMultiple" style="display:none; flex-direction:column; gap:5px; flex-shrink:0; border-top:1px solid var(--geo-borde-sutil); padding-top:6px; margin-top:6px;">
         <div style="display:flex; justify-content:space-between; align-items:center; font-size:14px; font-weight:800; color:var(--geo-texto);">
           <span id="textoContadorSeleccionadas">0 marcadas</span>
           <div style="display:flex; gap:5px;">
@@ -4252,7 +4255,7 @@
       const marcada = indicesSeleccionadosModal.has(idxOriginal);
       const fila = document.createElement("div");
       if (esActual) fila.setAttribute("data-pista-sonando", "1");
-      fila.style.cssText = `display:flex; align-items:center; gap:10px; width:100%; max-width:100%; min-height:40px; box-sizing:border-box; background:${marcada ? "var(--geo-card)" : "var(--geo-celda)"}; border:1px solid ${(marcada || esActual) ? "var(--geo-acento)" : "var(--geo-borde-sutil)"}; border-radius:9px; padding:9px 11px; overflow:hidden;`;
+      fila.style.cssText = `display:flex; align-items:center; gap:10px; width:100%; max-width:100%; min-height:40px; box-sizing:border-box; background:${marcada ? "var(--geo-card)" : "var(--geo-celda)"}; border:1px solid ${(marcada || esActual) ? "var(--geo-acento)" : "var(--geo-borde-celda)"}; border-radius:9px; padding:9px 11px; overflow:hidden;`;
 
       const btnPlay = document.createElement("button");
       btnPlay.type = "button";
@@ -4297,7 +4300,7 @@
 // ========== INICIO BLOQUE 36 | JS-AUDIO-RENDER-EXPLORADOR ==========
     let scrollListaManualHasta = 0;
 
-    function hacerAutoScrollACancionActiva() {
+    function hacerAutoScrollACancionActiva(forzar = false) {
       const cont = document.getElementById("contenedorItemsExplorador");
       if (!cont) return;
       if (!cont._touchScrollVinculado) {
@@ -4306,13 +4309,21 @@
         cont.addEventListener("touchstart", pausar, { passive: true });
         cont.addEventListener("wheel", pausar, { passive: true });
       }
-      if (performance.now() < scrollListaManualHasta) return;
+      if (!forzar && performance.now() < scrollListaManualHasta) return;
       const filaActiva = cont.querySelector("[data-pista-sonando='1']");
-      if (filaActiva) {
-        requestAnimationFrame(() => {
-          filaActiva.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        });
-      }
+      if (!filaActiva) return;
+      const centrarFila = () => {
+        const contRect = cont.getBoundingClientRect();
+        const filaRect = filaActiva.getBoundingClientRect();
+        if (contRect.height <= 0) return;
+        const deltaCentro = (filaRect.top - contRect.top) - (contRect.height / 2) + (filaRect.height / 2);
+        const destino = Math.max(0, Math.min(cont.scrollHeight - cont.clientHeight, cont.scrollTop + deltaCentro));
+        cont.scrollTop = destino;
+      };
+      requestAnimationFrame(() => {
+        centrarFila();
+        setTimeout(centrarFila, 80);
+      });
     }
 
     function buscarCoincidenciasInteligentes(palabrasBusq) {
@@ -4364,7 +4375,7 @@
         coincidencias.forEach(({ item, idx }) => {
           cont.appendChild(crearFilaPistaExplorador(item, idx, colaBusq, `Búsqueda (${colaBusq.length})`, true));
         });
-        if (conAutoScroll) hacerAutoScrollACancionActiva();
+        if (conAutoScroll) hacerAutoScrollACancionActiva(true);
         return;
       }
 
@@ -4373,7 +4384,7 @@
         listaPlaylistOffline.forEach((it, i) => {
           cont.appendChild(crearFilaPistaExplorador(it, i, listaPlaylistOffline, nombreListaActual, false));
         });
-        if (conAutoScroll) hacerAutoScrollACancionActiva();
+        if (conAutoScroll) hacerAutoScrollACancionActiva(true);
         return;
       }
 
@@ -4412,7 +4423,7 @@
         const todasMarcadas = indicesCarpeta.length > 0 && indicesCarpeta.every(i => indicesSeleccionadosModal.has(i));
 
         const filaC = document.createElement("div");
-        filaC.style.cssText = `display:flex; align-items:center; gap:10px; width:100%; max-width:100%; min-height:40px; box-sizing:border-box; background:${todasMarcadas ? "var(--geo-card)" : "var(--geo-celda)"}; border:1px solid ${todasMarcadas ? "var(--geo-acento)" : "var(--geo-borde-sutil)"}; border-radius:9px; padding:9px 11px; overflow:hidden;`;
+        filaC.style.cssText = `display:flex; align-items:center; gap:10px; width:100%; max-width:100%; min-height:40px; box-sizing:border-box; background:${todasMarcadas ? "var(--geo-card)" : "var(--geo-celda)"}; border:1px solid ${todasMarcadas ? "var(--geo-acento)" : "var(--geo-borde-celda)"}; border-radius:9px; padding:9px 11px; overflow:hidden;`;
 
         const btnC = document.createElement("button");
         btnC.type = "button";
@@ -4448,7 +4459,7 @@
       if (!Object.keys(subcarpetasMap).length && !pistasEnEsteNivel.length) {
         cont.innerHTML = `<div style="text-align:center; color:var(--geo-texto-sub); font-size:14px; padding:20px;">Carpeta vacía.</div>`;
       }
-      if (conAutoScroll) hacerAutoScrollACancionActiva();
+      if (conAutoScroll) hacerAutoScrollACancionActiva(true);
     }
 // ========== FIN BLOQUE 36 | JS-AUDIO-RENDER-EXPLORADOR ==========
 
@@ -4544,7 +4555,6 @@
 
       return { titulo: titulo || limpioSinExt, artista };
     }
-
     async function cargarCancionDePlaylist(idx, autoPlay) {
       const cola = obtenerColaActivaActual();
       if (idx < 0 || idx >= cola.length) {
@@ -4605,6 +4615,10 @@
       try { urlBlobAudioNativo = URL.createObjectURL(f); } catch (e) {}
 
       indicePlaylistActual = idx;
+      if (modoOrdenPlaylist === "carpeta" && !textoBusquedaCancion) {
+        const fRaw = (item.folder && item.folder !== "General") ? item.folder : "";
+        rutaExploradorActual = fRaw ? fRaw.split("/").filter(Boolean) : [];
+      }
       renderizarContenidoModalCanciones(true);
       nombreActual = f.name.replace(/\.[^/.]+$/, "");
       artistaActual = "";
@@ -4635,6 +4649,7 @@
         sincronizarMediaSessionMovil();
         elEstado.innerText = "";
         cambiandoCancionAutomatico = false;
+        renderizarContenidoModalCanciones(true);
         if (autoPlay) reproducirMix();
       } catch (err) {
         cambiandoCancionAutomatico = false;
@@ -5090,7 +5105,7 @@
         const activa = (modoFuenteActual === "radio" && indiceRadioActual === i && modoReproduccion === "radio");
         const esHttp = /^http:\/\//i.test(rad.url);
         const row = document.createElement("div");
-        row.style.cssText = `display:flex; align-items:center; gap:10px; min-height:40px; background:${activa ? "var(--geo-card)" : "var(--geo-celda)"}; border:1px solid ${activa ? "var(--geo-acento)" : "var(--geo-borde-sutil)"}; border-radius:9px; padding:9px 11px;`;
+        row.style.cssText = `display:flex; align-items:center; gap:10px; min-height:40px; background:${activa ? "var(--geo-card)" : "var(--geo-celda)"}; border:1px solid ${activa ? "var(--geo-acento)" : "var(--geo-borde-celda)"}; border-radius:9px; padding:9px 11px;`;
 
         const btn = document.createElement("button");
         btn.type = "button";
@@ -5204,14 +5219,14 @@
     const BASES_TEMA_SKIN = {
       noche: {
         modo: "noche", bg: "#121212", acento: "#e4e4e7", btn: "#27272a",
-        grupo: "#52525b", chip: "#27272a",
-        bordeBtn: "#52525b", bordeCard: "#52525b", celda: "#27272a", textoCustom: "",
+        grupo: "", chip: "#27272a",
+        bordeBtn: "#52525b", bordeCard: "#52525b", bordeCelda: "#3f3f46", celda: "#27272a", textoCustom: "",
         coloresIndividuales: {}
       },
       dia: {
         modo: "dia", bg: "#f8fafc", acento: "#0f172a", btn: "#e2e8f0",
-        grupo: "#64748b", chip: "#f1f5f9",
-        bordeBtn: "#64748b", bordeCard: "#64748b", celda: "#f1f5f9", textoCustom: "",
+        grupo: "", chip: "#f1f5f9",
+        bordeBtn: "#64748b", bordeCard: "#64748b", bordeCelda: "#cbd5e1", celda: "#f1f5f9", textoCustom: "",
         coloresIndividuales: {}
       }
     };
@@ -5224,6 +5239,7 @@
       { id: "bordeBtn", label: "🔲 Borde Bot." },
       { id: "bordeCard", label: "🖼️ Marco Rec." },
       { id: "celda", label: "📋 Celdas" },
+      { id: "bordeCelda", label: "📐 Borde Celdas" },
       { id: "textoCustom", label: "🔤 Letra" }
     ];
 
@@ -5316,6 +5332,7 @@
         }
       });
     }
+
     function aplicarVariablesSkin(cfg) {
       const esDia = cfg && cfg.modo === "dia";
       const baseRef = esDia ? BASES_TEMA_SKIN.dia : BASES_TEMA_SKIN.noche;
@@ -5325,13 +5342,16 @@
       const cardFijo = esDia ? "#ffffff" : "#1e1e1e";
       const repInnerFijo = esDia ? "#f1f5f9" : "#27272a";
       const bordeSutil = esDia ? "#cbd5e1" : "#3f3f46";
+      const bordeCelda = temaSkinActual.bordeCelda || bordeSutil;
       const textoAuto = esDia ? "#0f172a" : "#ffffff";
       const textoFinal = temaSkinActual.textoCustom || textoAuto;
       const textoBtn = esDia ? calcularContrasteTextoHex(temaSkinActual.btn) : "#ffffff";
       const textoAcento = calcularContrasteTextoHex(temaSkinActual.acento);
       const baseAnclaAcento = esDia ? "#f8fafc" : "#121212";
-      const grupoHex = temaSkinActual.grupo || temaSkinActual.acento;
-      const grupoTenue = mezclarHexColores(grupoHex, baseAnclaAcento, 0.32);
+      const grupoHex = temaSkinActual.grupo || temaSkinActual.btn;
+      const grupoTenue = temaSkinActual.grupo
+        ? mezclarHexColores(grupoHex, baseAnclaAcento, 0.32)
+        : mezclarHexColores(temaSkinActual.btn, baseAnclaAcento, 0.62);
       const chipHex = temaSkinActual.chip || repInnerFijo;
       const icoSombra = (!esDia || textoBtn === "#ffffff") ? "rgba(0, 0, 0, 0.95)" : "rgba(255, 255, 255, 0.92)";
       const colorAcordeLetra = obtenerLuminanciaHex(temaSkinActual.bg) > 0.52 ? "#0056b3" : "#38bdf8";
@@ -5358,6 +5378,7 @@
       r.setProperty("--geo-card", cardFijo);
       r.setProperty("--geo-borde-card", temaSkinActual.bordeCard);
       r.setProperty("--geo-borde-sutil", bordeSutil);
+      r.setProperty("--geo-borde-celda", bordeCelda);
       r.setProperty("--geo-rep-inner", repInnerFijo);
       r.setProperty("--geo-celda", temaSkinActual.celda);
       r.setProperty("--geo-texto", textoFinal);
@@ -5389,6 +5410,9 @@
 
     function seleccionarColorPaletaSkin(hex) {
       if (hex) colorPincelIndividualActivo = hex;
+      if (objetivoSkinActivo === "btn") {
+        temaSkinActual.grupo = "";
+      }
       temaSkinActual[objetivoSkinActivo] = hex;
       aplicarVariablesSkin(temaSkinActual);
       renderizarEditorPaletaSkin();
@@ -9647,6 +9671,12 @@
 
     function fijarViewportInmovilAhora() {
       if (!document.body.classList.contains("modo-pantalla-fija")) return;
+      if (!document.body.classList.contains("editando-hoja-letra")) {
+        document.body.style.top = "";
+        document.body.style.height = "";
+        window.scrollTo(0, 0);
+        return;
+      }
       if (window.visualViewport) {
         document.body.style.top = (window.visualViewport.offsetTop || 0) + "px";
         document.body.style.height = window.visualViewport.height + "px";
@@ -10292,7 +10322,7 @@
       filtradas.forEach(song => {
         const marcada = idsSeleccionadosComunidadM.has(song.id);
         const row = document.createElement("div");
-        row.style.cssText = `display:flex; align-items:center; justify-content:space-between; gap:8px; background:${marcada ? "var(--geo-card)" : "var(--geo-celda)"}; border:1px solid ${marcada ? "var(--geo-acento)" : "var(--geo-borde-btn)"}; border-radius:9px; padding:8px 10px;`;
+        row.style.cssText = `display:flex; align-items:center; justify-content:space-between; gap:8px; background:${marcada ? "var(--geo-card)" : "var(--geo-celda)"}; border:1px solid ${marcada ? "var(--geo-acento)" : "var(--geo-borde-celda)"}; border-radius:9px; padding:8px 10px;`;
 
         const info = document.createElement("div");
         info.style.cssText = "flex:1; min-width:0; cursor:pointer;";
@@ -10337,6 +10367,7 @@
         cont.appendChild(row);
       });
     }
+
     async function descargarSeleccionComunidadZipM() {
       if (!idsSeleccionadosComunidadM.size) return;
       const cache = obtenerCacheComunidadActivaM();
