@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.21.V83";
+    window.APP_BUILD_ID = "2026.12.21.V87";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -208,6 +208,15 @@
       flex-direction: column;
       padding-bottom: clamp(44px, 11.5vw, 54px);
     }
+    .zona-reproductor-fija,
+    .panel-tab,
+    #tabPistas.activo,
+    #tabRadio.activo {
+      width: 100%;
+      box-sizing: border-box;
+      padding-left: 10px !important;
+      padding-right: 10px !important;
+    }
     .fila-master-m {
       display: flex;
       align-items: center;
@@ -232,15 +241,15 @@
       cursor: pointer;
     }
     .btn-mini-m svg { width: clamp(15px, 4.2vw, 20px); height: clamp(15px, 4.2vw, 20px); fill: currentColor; display: block; }
-    .panel-tab { display: none; padding: 0 clamp(10px, 2.8vw, 14px) 8px clamp(10px, 2.8vw, 14px); width: 100%; }
+    .panel-tab { display: none; padding-top: 0; padding-bottom: 8px; }
     .panel-tab.activo { display: block; }
     #tabPistas.activo, #tabRadio.activo {
       flex: 1;
       min-height: 0;
       display: flex;
       flex-direction: column;
-      padding: 0 clamp(10px, 2.8vw, 14px) 6px clamp(10px, 2.8vw, 14px);
-      width: 100%;
+      padding-top: 0;
+      padding-bottom: 6px;
     }
     #modalSelectorCanciones, #cardEmisorasGuardadas {
       flex: 1;
@@ -609,7 +618,13 @@
       color: #111827;
       padding: 4px;
     }
-    .visor-tab-box.modo-noche-tab { filter: invert(0.92) hue-rotate(180deg); background: #121212; }
+    .visor-tab-box.modo-noche-tab {
+      background: #121212 !important;
+      color: #f8fafc !important;
+    }
+    .visor-tab-box.modo-noche-tab > * {
+      filter: invert(0.92) hue-rotate(180deg);
+    }
     .visor-tab-box.ocultar-acordes .at-chord-diagram { display: none !important; }
     @media (orientation: landscape) and (max-height: 520px) {
       body.modo-tab-horizontal .header-movil,
@@ -767,7 +782,7 @@
       min-height: 0;
       display: flex;
       flex-direction: column;
-      padding: 0;
+      padding: 0 !important;
       width: 100%;
       overflow: hidden;
     }
@@ -808,9 +823,11 @@
     .barra-scroll-fullscreen-letras {
       display: none;
       flex-shrink: 0;
+      flex-wrap: wrap;
+      gap: 6px;
       background: var(--geo-card);
       border-bottom: 1px solid var(--geo-borde-card);
-      padding: 5px 10px;
+      padding: 6px 10px;
       align-items: center;
       justify-content: flex-start;
       z-index: 710;
@@ -823,8 +840,8 @@
       min-height: 0;
       width: 100%;
       overflow: auto;
-      background: var(--geo-bg);
-      color: var(--geo-texto);
+      background: #121212;
+      color: #f8fafc;
       padding: clamp(10px, 3vw, 16px) clamp(12px, 3.2vw, 18px) clamp(64px, 16vw, 80px) clamp(12px, 3.2vw, 18px);
       font-family: 'Consolas', 'Courier New', monospace;
       font-size: var(--geo-fs-letras, 14px);
@@ -834,6 +851,16 @@
       white-space: pre;
       user-select: text;
       -webkit-user-select: text;
+    }
+    .visor-letras-bloc.solo-letra {
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    .visor-letras-bloc.solo-letra .linea-bloc-letra {
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
     }
     .visor-letras-bloc div,
     .linea-bloc-letra,
@@ -871,25 +898,43 @@
       text-align: left;
     }
     .acorde-bloc {
-      color: var(--geo-acorde-letra, #38bdf8);
+      color: #38bdf8;
       font-weight: 900 !important;
     }
     .visor-letras-bloc.solo-letra .linea-es-acorde,
     .visor-letras-bloc.solo-letra .linea-es-tab {
       display: none !important;
     }
+    #btnFullscreenLetras {
+      width: auto !important;
+      border-radius: 22px;
+      padding: 0 15px;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    body.letras-fullscreen #btnFullscreenLetras {
+      width: clamp(40px, 11vw, 50px) !important;
+      border-radius: 50%;
+      padding: 0;
+      font-size: clamp(16px, 4.4vw, 21px);
+    }
+    body.editando-hoja-letra #barraFijaLetras,
+    body.editando-hoja-letra #flotanteLetrasBar {
+      display: none !important;
+    }
     body.letras-fullscreen .header-movil,
     body.letras-fullscreen .barra-fija-tabs,
     body.letras-fullscreen .nav-bottom-m { display: none !important; }
     body.letras-fullscreen { padding-bottom: 0 !important; }
+    body.letras-fullscreen .visor-letras-bloc { height: 100dvh !important; }
     body.letras-fullscreen .flotante-tab-bar { bottom: 12px; }
     .hoja-letras-edit-directa {
       display: none;
       flex: 1;
       min-height: 0;
       flex-direction: column;
-      background: var(--geo-bg);
-      color: var(--geo-texto);
+      background: #121212;
+      color: #f8fafc;
       padding: 8px 12px 12px 12px;
       font-family: 'Consolas', 'Courier New', monospace;
       font-size: 14px;
@@ -901,16 +946,21 @@
       width: 100%;
       background: transparent;
       border: none;
-      border-bottom: 1px dashed var(--geo-borde-sutil);
-      color: var(--geo-texto);
+      border-bottom: 1px dashed #475569;
+      color: #f8fafc;
       font-family: 'Consolas', 'Courier New', monospace;
       font-size: 14px;
       font-weight: 800;
       padding: 2px 0;
       outline: none;
     }
+    .inp-linea-hoja-directa::placeholder,
+    .textarea-hoja-directa::placeholder {
+      color: #94a3b8;
+      opacity: 1;
+    }
     .linea-tono-bloqueada-hoja {
-      color: var(--geo-acorde-letra, #38bdf8);
+      color: #38bdf8;
       font-weight: 900;
       white-space: pre;
       overflow-x: auto;
@@ -923,7 +973,7 @@
       min-height: 90px;
       background: transparent;
       border: none;
-      color: var(--geo-texto);
+      color: #f8fafc;
       font-family: 'Consolas', 'Courier New', monospace;
       font-size: 14px;
       font-weight: 800;
@@ -1427,6 +1477,7 @@
           <input type="file" id="archivoGuitarPro" accept=".gp,.gp3,.gp4,.gp5,.gpx,.xml,.musicxml,.mid,.midi" style="display:none;" onchange="cargarArchivoTablatura(this)" />
           <button type="button" class="btn-mini-m btn-ico-real" onclick="solicitarNuevaTablaturaMovil()" title="Nueva tablatura en blanco">📄</button>
           <button type="button" class="btn-mini-m btn-ico-real" onclick="document.getElementById('archivoGuitarPro').click()" title="Abrir .GP o .MID">📂</button>
+          <button type="button" class="btn-mini-m btn-ico-real" onclick="abrirModalComunidadTabsMovil()" title="Comunidad de Tablaturas (.GP / .GPX / .MID)">🌍</button>
           <button type="button" id="btnGuardarNativoTab" class="btn-mini-m btn-ico-real solo-apk-nativo" style="display:none;" onclick="guardarArchivoTabNativoApk()" title="Guardar / Sobrescribir en carpeta">💾</button>
           <button type="button" class="btn-mini-m btn-ico-real" onclick="alternarPanelRecientesTab()" title="Archivos Recientes">🕒</button>
 
@@ -1972,27 +2023,33 @@
 <!-- ========== INICIO BLOQUE 21 | HTML-LETRAS-ATRIL ========== -->
   <!-- PESTAÑA 5: ATRIL DE LECTURA LINEAL DE LETRAS Y ACORDES -->
   <div class="panel-tab" id="tabLetras">
-    <!-- BARRA FIJA SUPERIOR SOLO EN PANTALLA COMPLETA (RECIBE EL BLOQUE DE SCROLL) -->
-    <div id="barraScrollFullscreenLetras" class="barra-scroll-fullscreen-letras"></div>
+    <!-- BARRA FIJA SUPERIOR EN PANTALLA COMPLETA (EN VIVO + SCROLL) -->
+    <div id="barraScrollFullscreenLetras" class="barra-scroll-fullscreen-letras">
+      <div id="grupoScrollCompletoLetra" class="grupo-triple-fijo">
+        <button type="button" class="btn-mini-m btn-ico-real" onclick="reiniciarScrollLetraMovil()" title="Volver al principio de la canción">⏮</button>
+        <button type="button" id="btnPlayScrollLetra" class="btn-mini-m btn-scroll-fijo-real" onclick="alternarAutoScrollLetraMovil()" style="font-weight:800;" title="Auto-Scroll en vivo">📜 Scroll</button>
+        <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarVelScrollLetraDelta(-1)" title="Reducir velocidad scroll">-</button>
+        <button type="button" class="btn-mini-m btn-centro-4c" onclick="resetearVelScrollLetra()" title="Resetear velocidad 1.0x" style="font-weight:800; color:var(--geo-acento);"><span id="lblVelScrollLetra">1.0x</span></button>
+        <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarVelScrollLetraDelta(1)" title="Aumentar velocidad scroll">+</button>
+      </div>
+      <button type="button" class="btn-mini-m btn-modo-letra-fijo" id="btnModoSoloLetra" onclick="alternarSoloLetraMovil()" style="font-weight:800;">🎸 Letra y acordes</button>
+    </div>
 
     <div class="barra-fija-tabs" id="barraFijaLetras">
       <div class="tabs-filas-wrap">
-        <!-- FILA 1: CARPETA -> COMUNIDAD -> EDITAR -> DESHACER -> DESCARGAR -> AJUSTES -> AYUDA -->
+        <!-- FILA 1: CARPETA -> COMUNIDAD -> EDITAR -> DESCARGAR -> AJUSTES -> AYUDA -->
         <div class="letras-fila-1-grid" id="fila1LetrasGrid">
           <input type="file" id="archivoLetraLocal" accept=".txt,.cho,.chordpro,text/plain" style="display:none;" onchange="cargarArchivoLetraMovil(this)" />
           <button type="button" class="btn-mini-m btn-ico-real" onclick="document.getElementById('archivoLetraLocal').click()" title="Abrir .txt o .cho">📂</button>
           <button type="button" class="btn-mini-m btn-ico-real" onclick="abrirModalComunidadMovil()" title="Biblioteca Comunitaria y Publicar">🌍</button>
           <button type="button" class="btn-mini-m btn-ico-real" id="btnEditarHojaLetra" onclick="alternarEdicionDirectaLetraMovil()" title="Editar o aplicar cambios en la hoja">✏️</button>
-          <button type="button" class="btn-mini-m btn-ico-real" id="btnDeshacerLetra" onclick="deshacerPasoLetraMovil()" title="Deshacer último cambio paso a paso" aria-label="Deshacer">
-            <svg viewBox="0 0 24 24" style="width:22px; height:22px;"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg>
-          </button>
           <button type="button" id="btnGuardarNativoLetra" class="btn-mini-m btn-ico-real solo-apk-nativo" style="display:none;" onclick="guardarArchivoLetraNativoApk()" title="Guardar / Sobrescribir en carpeta">💾</button>
           <button type="button" class="btn-mini-m btn-ico-real" onclick="exportarLetraTxtMovil()" title="Exportar archivo .txt">⬇️</button>
           <button type="button" class="btn-mini-m btn-ico-real" onclick="alternarPanelHerramientasLetras()" title="Ajustes y Opciones de Lectura">🛠️</button>
           <button type="button" class="btn-mini-m btn-ico-real" onclick="abrirModalAyudaIconosLetras()" title="Ayuda: qué significa cada ícono" style="font-weight:900;">❓</button>
         </div>
 
-        <!-- FILA 2: TONO (-1 | 0 st | +1) + TAMAÑO LETRA (14px | A+) -->
+        <!-- FILA 2: TONO (-1 | 0 st | +1) + TAMAÑO LETRA (A- | 14px | A+) -->
         <div class="letras-fila-2-bar" id="fila2LetrasTonoTam">
           <div class="grupo-triple-fijo">
             <button type="button" class="btn-mini-m btn-paso-2c" onclick="transponerLetraMovil(-1)" title="Bajar 1 semitono">-1</button>
@@ -2000,20 +2057,10 @@
             <button type="button" class="btn-mini-m btn-paso-2c" onclick="transponerLetraMovil(1)" title="Subir 1 semitono">+1</button>
           </div>
 
-          <div class="grupo-triple-fijo">
+          <div id="grupoTamanoLetraFijo" class="grupo-triple-fijo">
+            <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarTamanoLetraBloc(-1)" title="Reducir letra (mínimo 14px)">A-</button>
             <button type="button" id="btnTamanoLetraBlocVal" class="btn-mini-m btn-centro-4c" onclick="restaurarTamanoLetraBloc()" title="Resetear tamaño 14px" style="font-weight:800;">14px</button>
             <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarTamanoLetraBloc(1)" title="Aumentar letra">A+</button>
-          </div>
-        </div>
-
-        <!-- FILA 3: BLOQUE UNIFICADO DE SCROLL (INICIO -> SCROLL -> VELOCIDAD) -->
-        <div class="letras-fila-2-bar" id="fila3LetrasScroll">
-          <div id="grupoScrollCompletoLetra" class="grupo-triple-fijo">
-            <button type="button" class="btn-mini-m btn-ico-real" onclick="reiniciarScrollLetraMovil()" title="Volver al principio de la canción">⏮</button>
-            <button type="button" id="btnPlayScrollLetra" class="btn-mini-m btn-scroll-fijo-real" onclick="alternarAutoScrollLetraMovil()" style="font-weight:800;" title="Auto-Scroll en vivo">📜 Scroll</button>
-            <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarVelScrollLetraDelta(-1)" title="Reducir velocidad scroll">-</button>
-            <button type="button" class="btn-mini-m btn-centro-4c" onclick="resetearVelScrollLetra()" title="Resetear velocidad 1.0x" style="font-weight:800; color:var(--geo-acento);"><span id="lblVelScrollLetra">1.0x</span></button>
-            <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarVelScrollLetraDelta(1)" title="Aumentar velocidad scroll">+</button>
           </div>
         </div>
 
@@ -2030,7 +2077,6 @@
               <button type="button" class="btn-mini-m btn-ico-real" id="btnAlternarSostBemLetra" onclick="alternarSostenidosBemolesLetraMovil()" title="Alternar entre Sostenidos (♯) y Bemoles (♭)" style="font-size:24px; line-height:1; font-weight:900;">♯</button>
             </div>
             <button type="button" class="btn-mini-m btn-ico-real" id="btnHojaDiaNocheLetra" onclick="alternarHojaDiaNocheLetra()" title="Cambiar fondo de hoja entre blanco (Día) y oscuro (Noche)">🌙</button>
-            <button type="button" class="btn-mini-m btn-modo-letra-fijo" id="btnModoSoloLetra" onclick="alternarSoloLetraMovil()" style="font-weight:800;">🎸 Letra y acordes</button>
           </div>
         </div>
       </div>
@@ -2043,12 +2089,18 @@
       </div>
     </div>
 
-    <!-- HOJA EDITABLE DIRECTA EN EL MISMO ATRIL: [ 📄 ] [ TAB+ ] [ TAB− ] -->
+    <!-- HOJA EDITABLE DIRECTA EN EL MISMO ATRIL: [ 📄 ] [ TAB+ ] [ TAB− ] ... [ ↩ ] [ ✅ ] -->
     <div class="hoja-letras-edit-directa hoja-dia-letra" id="hojaLetrasEditDirecta">
       <div class="fila-compacta-izq" style="margin-bottom:5px; flex-shrink:0;">
         <button type="button" class="btn-mini-m btn-ico-real" onclick="solicitarNuevaLetraMovil()" title="Nuevo / Limpiar hoja">📄</button>
         <button type="button" class="btn-mini-m" onclick="insertarTablaturaEnHojaLetra()" title="Agregar bloque de tablatura de 6 cuerdas" style="width:58px; flex:0 0 58px; font-weight:900; letter-spacing:0.3px;">TAB+</button>
         <button type="button" class="btn-mini-m" onclick="eliminarTablaturaEnHojaLetra()" title="Eliminar bloque de tablatura donde está el cursor" style="width:58px; flex:0 0 58px; font-weight:900; letter-spacing:0.3px;">TAB−</button>
+        <div style="display:inline-flex; gap:6px; margin-left:auto;">
+          <button type="button" class="btn-mini-m btn-ico-real" id="btnDeshacerLetra" onclick="deshacerPasoLetraMovil()" title="Deshacer último cambio paso a paso" aria-label="Deshacer">
+            <svg viewBox="0 0 24 24" style="width:22px; height:22px;"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg>
+          </button>
+          <button type="button" class="btn-mini-m btn-ico-real" onclick="aplicarEdicionLetraMovil()" title="Aplicar cambios y volver a modo lectura" style="border:2px solid var(--geo-acento);">✅</button>
+        </div>
       </div>
       <input type="text" id="inpEditTituloLetraM" class="inp-linea-hoja-directa" placeholder="Nombre de la canción..." autocomplete="off" oninput="registrarPasoEdicionHojaLetra()" />
       <input type="text" id="inpEditArtistaLetraM" class="inp-linea-hoja-directa" placeholder="Nombre del artista o banda..." autocomplete="off" oninput="registrarPasoEdicionHojaLetra()" />
@@ -2059,20 +2111,32 @@
     </div>
 
     <div class="flotante-tab-bar" id="flotanteLetrasBar">
-      <button type="button" id="btnFullscreenLetras" class="btn-flotante-tab" onclick="alternarPantallaCompletaLetras()" title="Pantalla Completa">⛶</button>
+      <button type="button" id="btnFullscreenLetras" class="btn-flotante-tab" onclick="alternarPantallaCompletaLetras()" title="Abrir vista En vivo + Scroll">En vivo + Scroll</button>
     </div>
   </div>
 <!-- ========== FIN BLOQUE 21 | HTML-LETRAS-ATRIL ========== -->
 
 <!-- ========== INICIO BLOQUE 22 | HTML-LETRAS-MODAL-NUBE ========== -->
-  <!-- MODAL BIBLIOTECA COMUNITARIA GEOTABS (INCLUYE BOTÓN PUBLICAR EN NUBE) -->
+  <!-- MODAL BIBLIOTECA COMUNITARIA Y NUBE PRIVADA GEOTABS -->
   <div id="modalComunidadMovil" class="modal-tab-overlay">
-    <div class="modal-tab-card" style="max-width:520px; height:86vh; display:flex; flex-direction:column;">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:5px; margin-bottom:6px;">
-        <span style="font-size:14px; font-weight:800; color:var(--geo-acento); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">🌍 Comunidad GeoTabs</span>
-        <button type="button" class="btn-mini-m" onclick="abrirModalPublicarLetraMovil()" style="border-color:var(--geo-acento); font-weight:800;" title="Publicar mi canción en la nube">☁️ Publicar</button>
+    <div class="modal-tab-card" style="max-width:520px; height:88vh; display:flex; flex-direction:column;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:5px; margin-bottom:6px; flex-shrink:0;">
+        <span id="tituloModalComunidadM" style="font-size:14px; font-weight:800; color:var(--geo-acento); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">🌍 Comunidad GeoTabs</span>
+        <button type="button" class="btn-mini-m" onclick="abrirModalPublicarLetraMovil()" style="border-color:var(--geo-acento); font-weight:800;" title="Subir a la nube">☁️ Subir</button>
         <button type="button" class="btn-mini-m btn-ico-real" onclick="cargarCancionesComunidadMovil(true)" title="Actualizar">🔄</button>
         <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarModalTabId('modalComunidadMovil')" style="font-weight:900;">✕</button>
+      </div>
+
+      <!-- 2 PESTAÑAS: PÚBLICA VS MI NUBE PRIVADA -->
+      <div class="grid-2-m" style="margin-bottom:6px; flex-shrink:0;">
+        <button type="button" id="btnTabComunidadPublica" class="btn-mini-m" onclick="cambiarAlcanceComunidadM('publica')" style="border:2px solid var(--geo-acento); font-weight:800;">🌍 Pública (Todos)</button>
+        <button type="button" id="btnTabComunidadPrivada" class="btn-mini-m" onclick="cambiarAlcanceComunidadM('privada')" style="font-weight:800;">🔒 Mi Nube Privada</button>
+      </div>
+
+      <!-- BARRA IDENTIFICADOR DE USUARIO (SOLO EN MI NUBE PRIVADA) -->
+      <div id="barraMiIdNubePrivada" style="display:none; align-items:center; justify-content:space-between; gap:6px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:8px; padding:5px 8px; margin-bottom:6px; flex-shrink:0; font-size:12px;">
+        <span id="txtMiUidNubeM" style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--geo-texto);">🆔 ID: Conectando...</span>
+        <button type="button" class="btn-mini-m" onclick="copiarMiUidComunidadM()" style="padding:3px 8px; font-size:12px; font-weight:800;">📋 Copiar mi ID</button>
       </div>
 
       <div class="grid-2-m" style="margin-bottom:6px; flex-shrink:0;">
@@ -2084,11 +2148,28 @@
         </select>
       </div>
 
-      <input type="text" id="inpBuscarComunidadM" class="input-m" placeholder="🔍 Buscar canción, artista o autor..." oninput="renderizarListaComunidadMovil()" style="margin-bottom:6px; flex-shrink:0;" />
+      <div style="display:flex; gap:5px; margin-bottom:6px; flex-shrink:0;">
+        <input type="text" id="inpBuscarComunidadM" class="input-m" placeholder="🔍 Buscar título, artista o autor..." oninput="renderizarListaComunidadMovil()" style="flex:1;" />
+        <button type="button" id="btnSelTodasComunidadM" class="btn-mini-m" onclick="alternarSeleccionarTodasComunidadM()" title="Marcar o desmarcar todas" style="font-weight:800; white-space:nowrap;">☑️ Todas</button>
+      </div>
 
-      <div id="estadoComunidadM" style="font-size:14px; color:var(--geo-acento); margin-bottom:4px; flex-shrink:0;"></div>
+      <div id="estadoComunidadM" style="font-size:13px; color:var(--geo-acento); margin-bottom:4px; flex-shrink:0;"></div>
 
       <div id="listaComunidadMovilCont" style="flex:1; min-height:80px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;"></div>
+
+      <!-- BARRA DE ACCIONES MASIVAS AL MARCAR CHECKBOXES -->
+      <div id="barraAccionesComunidadSel" style="display:none; flex-direction:column; gap:5px; border-top:1px solid var(--geo-borde-sutil); padding-top:6px; margin-top:6px; flex-shrink:0;">
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:800; color:var(--geo-texto);">
+          <span id="txtContadorSelComunidadM">0 seleccionadas</span>
+          <button type="button" class="btn-mini-m" onclick="limpiarSeleccionComunidadM()" style="padding:2px 8px; font-size:12px;">Limpiar</button>
+        </div>
+        <div class="fila-compacta-izq">
+          <button type="button" class="btn-mini-m btn-texto-real" onclick="descargarSeleccionComunidadZipM()" style="border-color:var(--geo-acento); font-weight:800;">📦 Descargar (.zip)</button>
+          <button type="button" id="btnMoverPubPrivComunidadM" class="btn-mini-m btn-texto-real" onclick="alternarVisibilidadSeleccionComunidadM()">🌍 Hacer Públicas</button>
+          <button type="button" id="btnCompartirIdComunidadM" class="btn-mini-m btn-texto-real" onclick="compartirSeleccionConIdAmigoM()">🤝 Compartir ID</button>
+          <button type="button" id="btnEliminarSelComunidadM" class="btn-mini-m btn-ico-real" onclick="eliminarSeleccionComunidadM()" title="Eliminar seleccionadas">🗑️</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2107,14 +2188,26 @@
 <!-- ========== FIN BLOQUE 22 | HTML-LETRAS-MODAL-NUBE ========== -->
 
 <!-- ========== INICIO BLOQUE 23 | HTML-LETRAS-MODAL-PUB-AYUDA ========== -->
-  <!-- MODAL PUBLICAR CANCIÓN EN LA NUBE (FIREBASE) -->
+  <!-- MODAL PUBLICAR CANCIÓN O TABLATURA EN LA NUBE (FIREBASE) -->
   <div id="modalPublicarLetraMovil" class="modal-tab-overlay">
     <div class="modal-tab-card" style="max-width:440px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">☁️ Publicar en la Comunidad</span>
+        <span id="tituloModalPublicarM" style="font-size:14px; font-weight:800; color:var(--geo-acento);">☁️ Subir a la Nube</span>
         <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarModalTabId('modalPublicarLetraMovil')" style="font-weight:900;">✕</button>
       </div>
       <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:8px;">
+        <div id="boxArchivoTabPublicar" style="display:none; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:8px; padding:7px;">
+          <div id="lblArchivoTabPublicar" style="font-size:13px; font-weight:800; color:var(--geo-acento); margin-bottom:5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Archivo: Ninguno</div>
+          <input type="file" id="inpArchivoTabComunidadM" accept=".gp,.gp3,.gp4,.gp5,.gpx,.xml,.musicxml,.mid,.midi" style="display:none;" onchange="seleccionarArchivoTabParaPublicarM(this)" />
+          <button type="button" class="btn-mini-m btn-texto-real" onclick="document.getElementById('inpArchivoTabComunidadM').click()">📂 Elegir archivo .GP / .GPX / .MID (Máx 700 KB)</button>
+        </div>
+        <div>
+          <div style="font-size:13px; color:var(--geo-texto-sub); margin-bottom:2px;">Dónde guardar:</div>
+          <select id="selVisibilidadPublicarM" class="select-m" style="padding:6px; border-color:var(--geo-acento);">
+            <option value="privada">🔒 Mi Nube Privada (Solo yo)</option>
+            <option value="publica">🌍 Comunidad Pública (Para todos)</option>
+          </select>
+        </div>
         <input type="text" id="pubTituloLetraM" class="input-m" placeholder="Título de la canción *" autocomplete="off" />
         <input type="text" id="pubArtistaLetraM" class="input-m" placeholder="Artista o Banda *" autocomplete="off" />
         <div class="grid-2-m">
@@ -2122,14 +2215,14 @@
           <input type="text" id="pubAutorLetraM" class="input-m" placeholder="Tu apodo (Ej. GeoRockero)" autocomplete="off" />
         </div>
         <label class="check-box-m" style="font-size:14px; line-height:1.35;">
-          <span>Acepto publicar esta canción de forma gratuita y pública en GeoTabs.</span>
+          <span id="lblAceptoPublicarM">Confirmo subir este aporte a GeoTabs.</span>
           <input type="checkbox" id="pubAceptoLetraM" />
         </label>
       </div>
       <div id="pubEstadoLetraM" style="font-size:14px; color:var(--geo-acento); min-height:18px; margin-bottom:6px;"></div>
       <div class="grid-2-m">
         <button type="button" class="btn-m" style="min-height:38px;" onclick="cerrarModalTabId('modalPublicarLetraMovil')">Cancelar</button>
-        <button type="button" id="btnEnviarPubLetraM" class="btn-m" style="min-height:38px; border-color:var(--geo-acento);" onclick="enviarCancionNubeDesdeMovil()">☁️ Enviar</button>
+        <button type="button" id="btnEnviarPubLetraM" class="btn-m" style="min-height:38px; border-color:var(--geo-acento);" onclick="enviarCancionNubeDesdeMovil()">☁️ Subir ahora</button>
       </div>
     </div>
   </div>
@@ -2143,18 +2236,13 @@
       </div>
       <div style="display:flex; flex-direction:column; gap:6px; font-size:13px; line-height:1.45; color:var(--geo-texto);">
         <div><strong>📂 Abrir</strong> : Carga un archivo de canción (.txt o .cho) desde tu teléfono.</div>
-        <div><strong>🌍 Comunidad</strong> : Abre la biblioteca en la nube para descargar canciones o publicar las tuyas (☁️).</div>
-        <div><strong>✏️ Editar</strong> : Abre el editor directo en la hoja con <strong>📄 Nuevo</strong>, <strong>TAB+</strong> y <strong>TAB−</strong> (✅ aplica).</div>
-        <div><strong>↩ Deshacer</strong> : Revierte paso a paso el último cambio (letra por letra al escribir, transporte, cifrado o edición).</div>
+        <div><strong>🌍 Comunidad / Nube</strong> : Abre la Comunidad Pública y tu Nube Privada para subir, descargar en .ZIP o compartir por ID.</div>
+        <div><strong>✏️ Editar</strong> : Abre el editor directo en la hoja con <strong>📄 Nuevo</strong>, <strong>TAB+</strong>, <strong>TAB−</strong>, <strong>↩ Deshacer</strong> y <strong>✅ Aplicar</strong>.</div>
         <div><strong>⬇️ Exportar</strong> : Descarga la canción actual en formato .txt previa confirmación.</div>
-        <div><strong>🛠️ Ajustes</strong> : Abre las opciones de cifrado (<strong>ABC / Do-Re | ♯ / ♭</strong>), hoja día/noche (<strong>☀️ / 🌙</strong>) y modo lectura.</div>
+        <div><strong>🛠️ Ajustes</strong> : Abre las opciones de cifrado (<strong>ABC / Do-Re | ♯ / ♭</strong>) y hoja día/noche (<strong>☀️ / 🌙</strong>).</div>
         <div><strong>-1 / 0 st / +1</strong> : Baja o sube el tono por semitonos en acordes y tablaturas (0 st restaura).</div>
-        <div><strong>14px / A+</strong> : Aumenta el tamaño de letra del visor (toca el número para restaurar a 14px).</div>
-        <div><strong>⏮ Inicio</strong> : Vuelve instantáneamente al principio de la canción.</div>
-        <div><strong>📜 Scroll</strong> : Desplaza la letra automáticamente mientras cantas (también disponible en pantalla completa).</div>
-        <div><strong>- / 1.0x / +</strong> : Baja o sube la velocidad del scroll desde 0.1x (toca el centro para restaurar 1.0x).</div>
-        <div><strong>🎸 Letra y acordes / 🎤 Solo letra</strong> : Muestra todo o deja solo la letra ocultando acordes y tablaturas.</div>
-        <div><strong>⛶ Pantalla completa</strong> : Oculta las barras para aprovechar toda la pantalla con control de scroll arriba.</div>
+        <div><strong>A- / 14px / A+</strong> : Reduce o aumenta el tamaño de letra del visor (toca el número para restaurar a 14px).</div>
+        <div><strong>En vivo + Scroll</strong> : Abre la pantalla completa con desplazamiento automático, cambio rápido entre <strong>🎸 Letra y acordes / 🎤 Solo letra</strong> y tamaño de letra arriba.</div>
       </div>
     </div>
   </div>
@@ -8566,7 +8654,8 @@
           });
           html += `<div class="linea-bloc-letra linea-es-acorde">${esc || "&nbsp;"}</div>`;
         } else {
-          html += `<div class="linea-bloc-letra">${escaparHtmlBloc(linea) || "&nbsp;"}</div>`;
+          const lineaMostrar = soloLetraActivoMovil ? String(linea || "").replace(/^\s+/, "") : linea;
+          html += `<div class="linea-bloc-letra">${escaparHtmlBloc(lineaMostrar) || "&nbsp;"}</div>`;
         }
       });
       visor.innerHTML = html;
@@ -8839,7 +8928,7 @@
 
     let scrollLetraActivo = false, animScrollLetra = null, tsScrollLetra = 0, acumScrollLetra = 0;
     let velScrollLetraActual = 10;
-    let padreOriginalGrupoScrollLetra = null;
+    let padreOriginalGrupoTamanoLetra = null;
     let hojaDiaLetraActiva = true;
 
     function cerrarPanelesFlotantesLetras() {
@@ -8886,15 +8975,15 @@
     function alternarPantallaCompletaLetras() {
       const activo = document.body.classList.toggle("letras-fullscreen");
       const btn = document.getElementById("btnFullscreenLetras");
-      const grupoScroll = document.getElementById("grupoScrollCompletoLetra");
+      const grupoTam = document.getElementById("grupoTamanoLetraFijo");
       const barraFs = document.getElementById("barraScrollFullscreenLetras");
-      if (btn) btn.innerText = activo ? "✕" : "⛶";
-      if (grupoScroll && barraFs) {
+      if (btn) btn.innerText = activo ? "✕" : "En vivo + Scroll";
+      if (grupoTam && barraFs) {
         if (activo) {
-          if (!padreOriginalGrupoScrollLetra) padreOriginalGrupoScrollLetra = grupoScroll.parentElement;
-          barraFs.appendChild(grupoScroll);
-        } else if (padreOriginalGrupoScrollLetra) {
-          padreOriginalGrupoScrollLetra.appendChild(grupoScroll);
+          if (!padreOriginalGrupoTamanoLetra) padreOriginalGrupoTamanoLetra = grupoTam.parentElement;
+          barraFs.appendChild(grupoTam);
+        } else if (padreOriginalGrupoTamanoLetra) {
+          padreOriginalGrupoTamanoLetra.appendChild(grupoTam);
         }
       }
     }
@@ -9409,11 +9498,14 @@
     function activarModoEdicionHojaLetra(esNuevaEnBlanco = false) {
       cerrarPanelesFlotantesLetras();
       detenerAutoScrollLetraMovil();
+      if (document.body.classList.contains("letras-fullscreen")) {
+        alternarPantallaCompletaLetras();
+      }
       modoEdicionHojaLetraActivo = true;
+      document.body.classList.add("editando-hoja-letra");
       const visor = document.getElementById("visorLetrasBloc");
       const hoja = document.getElementById("hojaLetrasEditDirecta");
       const btnEd = document.getElementById("btnEditarHojaLetra");
-      const filaScroll = document.getElementById("fila3LetrasScroll");
       const inpTit = document.getElementById("inpEditTituloLetraM");
       const inpArt = document.getElementById("inpEditArtistaLetraM");
       const ta = document.getElementById("txtAreaEditorLetraM");
@@ -9431,7 +9523,6 @@
         pos: 0
       }];
 
-      if (filaScroll) filaScroll.style.display = "none";
       if (visor) visor.style.display = "none";
       if (hoja) hoja.style.display = "flex";
       if (btnEd) {
@@ -9444,11 +9535,10 @@
 
     function activarModoLecturaHojaLetra() {
       modoEdicionHojaLetraActivo = false;
+      document.body.classList.remove("editando-hoja-letra");
       const visor = document.getElementById("visorLetrasBloc");
       const hoja = document.getElementById("hojaLetrasEditDirecta");
       const btnEd = document.getElementById("btnEditarHojaLetra");
-      const filaScroll = document.getElementById("fila3LetrasScroll");
-      if (filaScroll) filaScroll.style.display = "flex";
       if (hoja) hoja.style.display = "none";
       if (visor) visor.style.display = "block";
       if (btnEd) {
@@ -9541,8 +9631,14 @@
 
 // ========== INICIO BLOQUE 69 | JS-LETRAS-COMUNIDAD-FIREBASE ==========
     let dbComunidadMovil = null;
+    let authComunidadMovil = null;
+    let uidComunidadActualM = "";
     let promesaFirebaseMovil = null;
+    let comunidadModoActual = "letras";
+    let comunidadAlcanceActual = "publica";
+    let idsSeleccionadosComunidadM = new Set();
     let cacheCancionesComunidadM = [];
+    let cacheTablaturasComunidadM = [];
     let generosComunidadM = ['Rock', 'Pop', 'Baladas', 'Salsa', 'Merengue', 'Cumbia', 'Nacional / Folklore', 'Metal', 'Acústico / Tab'];
 
     if (typeof refrezcarEdicionTab === "function") {
@@ -9554,14 +9650,14 @@
     }
 
     function asegurarFirebaseComunidadMovil() {
-      if (dbComunidadMovil) return Promise.resolve(dbComunidadMovil);
+      if (dbComunidadMovil && uidComunidadActualM) return Promise.resolve(dbComunidadMovil);
       if (promesaFirebaseMovil) return promesaFirebaseMovil;
 
       promesaFirebaseMovil = new Promise((resolve, reject) => {
         const s = "\x2f";
         const host = ["www", "gstatic", "com"].join(".");
         const base = "https:" + s + s + host + s + "firebasejs" + s + "10.12.2" + s;
-        const archivos = ["firebase-app-compat.js", "firebase-firestore-compat.js"];
+        const archivos = ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"];
 
         function cargarSig(idx) {
           if (idx >= archivos.length) {
@@ -9575,8 +9671,26 @@
                 appId: "1:31588423920:web:bc26c89b8f4d2581b58a35"
               };
               if (!firebase.apps.length) firebase.initializeApp(cfg);
+              authComunidadMovil = firebase.auth();
               dbComunidadMovil = firebase.firestore();
-              resolve(dbComunidadMovil);
+
+              const finalizarConUid = (u) => {
+                uidComunidadActualM = (u && u.uid) ? u.uid : "";
+                const lblUid = document.getElementById("txtMiUidNubeM");
+                if (lblUid && uidComunidadActualM) lblUid.innerText = `🆔 Mi ID: ${uidComunidadActualM}`;
+                resolve(dbComunidadMovil);
+              };
+
+              if (authComunidadMovil.currentUser) {
+                finalizarConUid(authComunidadMovil.currentUser);
+              } else {
+                authComunidadMovil.signInAnonymously()
+                  .then((cred) => finalizarConUid(cred.user))
+                  .catch(() => {
+                    promesaFirebaseMovil = null;
+                    resolve(dbComunidadMovil);
+                  });
+              }
             } catch (err) {
               promesaFirebaseMovil = null;
               reject(err);
@@ -9594,25 +9708,73 @@
       return promesaFirebaseMovil;
     }
 
+    function obtenerCacheComunidadActivaM() {
+      return comunidadModoActual === "tabs" ? cacheTablaturasComunidadM : cacheCancionesComunidadM;
+    }
+
+    function actualizarEstiloTabsComunidadM() {
+      const esPriv = (comunidadAlcanceActual === "privada");
+      const bPub = document.getElementById("btnTabComunidadPublica");
+      const bPri = document.getElementById("btnTabComunidadPrivada");
+      const barId = document.getElementById("barraMiIdNubePrivada");
+      if (bPub) bPub.style.border = !esPriv ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)";
+      if (bPri) bPri.style.border = esPriv ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)";
+      if (barId) barId.style.display = esPriv ? "flex" : "none";
+      const lblUid = document.getElementById("txtMiUidNubeM");
+      if (lblUid && uidComunidadActualM) lblUid.innerText = `🆔 Mi ID: ${uidComunidadActualM}`;
+    }
+
+    async function cambiarAlcanceComunidadM(alcance) {
+      comunidadAlcanceActual = alcance || "publica";
+      idsSeleccionadosComunidadM.clear();
+      actualizarEstiloTabsComunidadM();
+      await cargarCancionesComunidadMovil(true);
+    }
+
+    async function copiarMiUidComunidadM() {
+      if (!uidComunidadActualM) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(uidComunidadActualM);
+          elEstado.innerText = "📋 Tu ID privado fue copiado. Pásalo por WhatsApp para recibir aportes exclusivos.";
+        }
+      } catch (e) {}
+    }
     async function abrirModalComunidadMovil() {
+      comunidadModoActual = "letras";
+      idsSeleccionadosComunidadM.clear();
       cerrarPanelesFlotantesLetras();
       detenerAutoScrollLetraMovil();
+      const titEl = document.getElementById("tituloModalComunidadM");
+      if (titEl) titEl.innerText = "🌍 Nube Letras";
+      actualizarEstiloTabsComunidadM();
       document.getElementById("modalComunidadMovil").style.display = "flex";
-      await cargarCancionesComunidadMovil(cacheCancionesComunidadM.length === 0);
+      await cargarCancionesComunidadMovil(true);
+    }
+
+    async function abrirModalComunidadTabsMovil() {
+      comunidadModoActual = "tabs";
+      idsSeleccionadosComunidadM.clear();
+      cerrarPanelesFlotantesTab();
+      detenerTablatura();
+      const titEl = document.getElementById("tituloModalComunidadM");
+      if (titEl) titEl.innerText = "🌍 Nube Tabs (.GP)";
+      actualizarEstiloTabsComunidadM();
+      document.getElementById("modalComunidadMovil").style.display = "flex";
+      await cargarCancionesComunidadMovil(true);
     }
 
     async function cargarCancionesComunidadMovil(forzarRed = false) {
       const est = document.getElementById("estadoComunidadM");
       const cont = document.getElementById("listaComunidadMovilCont");
-      if (!forzarRed && cacheCancionesComunidadM.length > 0) {
-        poblarFiltrosComunidadMovil();
-        renderizarListaComunidadMovil();
-        return;
-      }
-      if (est) est.innerText = "⏳ Conectando con la Biblioteca de GeoTabs...";
+      const esTabs = (comunidadModoActual === "tabs");
+      const esPriv = (comunidadAlcanceActual === "privada");
+
+      if (est) est.innerText = esPriv ? "⏳ Cargando tu nube privada..." : "⏳ Cargando comunidad pública...";
       if (cont) cont.innerHTML = "";
       try {
         const db = await asegurarFirebaseComunidadMovil();
+        actualizarEstiloTabsComunidadM();
         try {
           const docGen = await db.collection("configuracion").doc("generos").get();
           if (docGen.exists && Array.isArray(docGen.data().lista) && docGen.data().lista.length) {
@@ -9620,10 +9782,37 @@
           }
         } catch (e) {}
 
-        const snap = await db.collection("canciones").where("estado", "==", "aprobada").get();
-        cacheCancionesComunidadM = [];
-        snap.forEach(d => cacheCancionesComunidadM.push({ id: d.id, ...d.data() }));
-        if (est) est.innerText = `${cacheCancionesComunidadM.length} canciones disponibles en la nube`;
+        const coleccion = esTabs ? "tablaturas" : "canciones";
+        const mapaUnicos = new Map();
+
+        if (esPriv) {
+          if (uidComunidadActualM) {
+            const snapMios = await db.collection(coleccion).where("ownerUid", "==", uidComunidadActualM).get();
+            snapMios.forEach(d => mapaUnicos.set(d.id, { id: d.id, ...d.data() }));
+            try {
+              const snapComp = await db.collection(coleccion).where("compartidoCon", "array-contains", uidComunidadActualM).get();
+              snapComp.forEach(d => {
+                if (!mapaUnicos.has(d.id)) mapaUnicos.set(d.id, { id: d.id, _esCompartidoConmigo: true, ...d.data() });
+              });
+            } catch (e) {}
+          }
+        } else {
+          const snapPub = await db.collection(coleccion).where("visibilidad", "==", "publica").get();
+          snapPub.forEach(d => mapaUnicos.set(d.id, { id: d.id, ...d.data() }));
+          const snapLeg = await db.collection(coleccion).where("estado", "==", "aprobada").get();
+          snapLeg.forEach(d => {
+            const dat = d.data();
+            if (dat.visibilidad !== "privada" && !mapaUnicos.has(d.id)) {
+              mapaUnicos.set(d.id, { id: d.id, ...dat });
+            }
+          });
+        }
+
+        const items = Array.from(mapaUnicos.values());
+        if (esTabs) cacheTablaturasComunidadM = items;
+        else cacheCancionesComunidadM = items;
+
+        if (est) est.innerText = `${items.length} ${esTabs ? "tablaturas" : "canciones"} en ${esPriv ? "tu nube privada" : "comunidad pública"}`;
         poblarFiltrosComunidadMovil();
         renderizarListaComunidadMovil();
       } catch (e) {
@@ -9636,7 +9825,7 @@
       if (!selGen) return;
       const genPrev = selGen.value || "Todos";
       const setGen = new Set(generosComunidadM);
-      cacheCancionesComunidadM.forEach(c => { if (c.genero) setGen.add(c.genero.trim()); });
+      obtenerCacheComunidadActivaM().forEach(c => { if (c.genero) setGen.add(c.genero.trim()); });
 
       selGen.innerHTML = `<option value="Todos">📚 Todos los géneros</option>`;
       Array.from(setGen).sort().forEach(g => {
@@ -9660,7 +9849,7 @@
       if (!selArt) return;
       const genAct = selGen ? selGen.value : "Todos";
       const setArt = new Set();
-      cacheCancionesComunidadM.forEach(c => {
+      obtenerCacheComunidadActivaM().forEach(c => {
         if (genAct !== "Todos" && (c.genero || "General").trim() !== genAct) return;
         if (c.artista && c.artista.trim()) setArt.add(c.artista.trim());
       });
@@ -9694,15 +9883,48 @@
       return lineas.length ? lineas : (temp.innerText || "").replace(/\r\n/g, "\n").split("\n");
     }
 
-    function abrirCancionComunidadEnAtrilM(song) {
+    function uint8ArrayABase64Comunidad(u8) {
+      let bin = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < u8.length; i += chunk) {
+        bin += String.fromCharCode.apply(null, u8.subarray(i, i + chunk));
+      }
+      return btoa(bin);
+    }
+
+    function base64AUint8ArrayComunidad(b64) {
+      const bin = atob(String(b64 || ""));
+      const u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      return u8;
+    }
+
+    async function abrirCancionComunidadEnAtrilM(item) {
+      if (comunidadModoActual === "tabs") {
+        if (!item || !item.datosBase64) {
+          elEstado.innerText = "⚠️ Esta tablatura no tiene archivo válido.";
+          return;
+        }
+        cerrarModalTabId("modalComunidadMovil");
+        try {
+          const bytes = base64AUint8ArrayComunidad(item.datosBase64);
+          const nomArchivo = item.nombreArchivo || `${(item.titulo || "Tablatura").replace(/[^a-z0-9áéíóúñ\s_-]/gi, "_")}.gp5`;
+          await abrirBytesTablatura(nomArchivo, bytes);
+          elEstado.innerText = `✅ "${item.titulo || nomArchivo}" abierta desde la nube`;
+        } catch (e) {
+          elEstado.innerText = "❌ No se pudo abrir la tablatura.";
+        }
+        return;
+      }
+
       if (typeof activarModoLecturaHojaLetra === "function") activarModoLecturaHojaLetra();
-      const lineas = convertirHtmlComunidadALineasBloc(song.contenido || "");
+      const lineas = convertirHtmlComunidadALineasBloc(item.contenido || "");
       letraActualMovil = {
-        id: song.id || ("com_" + Date.now()),
-        titulo: song.titulo || "Sin título",
-        artista: song.artista || "",
-        tonoOriginal: song.tonoOriginal || "",
-        semitonos: song.semitonos || 0,
+        id: item.id || ("com_" + Date.now()),
+        titulo: item.titulo || "Sin título",
+        artista: item.artista || "",
+        tonoOriginal: item.tonoOriginal || "",
+        semitonos: item.semitonos || 0,
         lineas,
         lineasOriginalesBase: lineas.slice(),
         rutaNativaApk: ""
@@ -9713,47 +9935,104 @@
       cerrarModalTabId("modalComunidadMovil");
       reiniciarScrollLetraMovil();
       renderizarVisorLetraBloc();
-      elEstado.innerText = `✅ "${letraActualMovil.titulo}" abierta desde la Comunidad`;
+      elEstado.innerText = `✅ "${letraActualMovil.titulo}" abierta desde la nube`;
     }
-
-    function renderizarListaComunidadMovil() {
-      const cont = document.getElementById("listaComunidadMovilCont");
-      if (!cont) return;
+    function obtenerFiltradasComunidadM() {
       const gen = document.getElementById("selGeneroComunidadM")?.value || "Todos";
       const art = document.getElementById("selArtistaComunidadM")?.value || "";
       const busq = normalizarTextoBusqueda(document.getElementById("inpBuscarComunidadM")?.value || "").trim();
 
-      const filtradas = cacheCancionesComunidadM.filter(c => {
+      return obtenerCacheComunidadActivaM().filter(c => {
         const gSong = (c.genero || "General").trim();
         const aSong = (c.artista || "Sin artista").trim();
         if (gen !== "Todos" && gSong !== gen) return false;
         if (art && aSong !== art) return false;
         if (!busq) return true;
-        return normalizarTextoBusqueda(`${c.titulo || ""} ${aSong} ${gSong} ${c.autorAporte || ""}`).includes(busq);
+        return normalizarTextoBusqueda(`${c.titulo || ""} ${aSong} ${gSong} ${c.autorAporte || ""} ${c.nombreArchivo || ""}`).includes(busq);
       });
+    }
+
+    function actualizarBarraAccionesComunidadM() {
+      const barra = document.getElementById("barraAccionesComunidadSel");
+      const txtCnt = document.getElementById("txtContadorSelComunidadM");
+      const btnVis = document.getElementById("btnMoverPubPrivComunidadM");
+      const btnComp = document.getElementById("btnCompartirIdComunidadM");
+      const btnDel = document.getElementById("btnEliminarSelComunidadM");
+      if (!barra) return;
+
+      const cant = idsSeleccionadosComunidadM.size;
+      if (cant === 0) {
+        barra.style.display = "none";
+        return;
+      }
+      barra.style.display = "flex";
+      if (txtCnt) txtCnt.innerText = `${cant} ${cant === 1 ? "seleccionada" : "seleccionadas"}`;
+
+      const esPriv = (comunidadAlcanceActual === "privada");
+      const cache = obtenerCacheComunidadActivaM();
+      const todasMias = Array.from(idsSeleccionadosComunidadM).every(id => {
+        const it = cache.find(x => x.id === id);
+        return it && it.ownerUid === uidComunidadActualM;
+      });
+
+      if (btnVis) {
+        btnVis.style.display = todasMias ? "inline-flex" : "none";
+        btnVis.innerText = esPriv ? "🌍 Hacer Públicas" : "🔒 Hacer Privadas";
+      }
+      if (btnComp) btnComp.style.display = todasMias ? "inline-flex" : "none";
+      if (btnDel) btnDel.style.display = todasMias ? "inline-flex" : "none";
+    }
+
+    function limpiarSeleccionComunidadM() {
+      idsSeleccionadosComunidadM.clear();
+      renderizarListaComunidadMovil();
+    }
+
+    function alternarSeleccionarTodasComunidadM() {
+      const filtradas = obtenerFiltradasComunidadM();
+      if (!filtradas.length) return;
+      const todasYa = filtradas.every(f => idsSeleccionadosComunidadM.has(f.id));
+      if (todasYa) {
+        filtradas.forEach(f => idsSeleccionadosComunidadM.delete(f.id));
+      } else {
+        filtradas.forEach(f => idsSeleccionadosComunidadM.add(f.id));
+      }
+      renderizarListaComunidadMovil();
+    }
+
+    function renderizarListaComunidadMovil() {
+      actualizarBarraAccionesComunidadM();
+      const cont = document.getElementById("listaComunidadMovilCont");
+      if (!cont) return;
+      const filtradas = obtenerFiltradasComunidadM();
 
       cont.innerHTML = "";
       if (!filtradas.length) {
-        cont.innerHTML = `<div style="text-align:center; color:var(--geo-texto-sub); font-size:14px; padding:20px;">No hay canciones con ese filtro.</div>`;
+        cont.innerHTML = `<div style="text-align:center; color:var(--geo-texto-sub); font-size:14px; padding:20px;">No hay elementos en esta sección.</div>`;
         return;
       }
 
       filtradas.forEach(song => {
+        const marcada = idsSeleccionadosComunidadM.has(song.id);
         const row = document.createElement("div");
-        row.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--geo-celda); border:1px solid var(--geo-borde-btn); border-radius:9px; padding:8px 10px;";
+        row.style.cssText = `display:flex; align-items:center; justify-content:space-between; gap:8px; background:${marcada ? "var(--geo-card)" : "var(--geo-celda)"}; border:1px solid ${marcada ? "var(--geo-acento)" : "var(--geo-borde-btn)"}; border-radius:9px; padding:8px 10px;`;
 
         const info = document.createElement("div");
         info.style.cssText = "flex:1; min-width:0; cursor:pointer;";
         info.onclick = () => abrirCancionComunidadEnAtrilM(song);
 
-        const corona = song.esOficial ? "👑 " : "";
+        const prefijo = song._esCompartidoConmigo
+          ? "🤝 "
+          : (song.esOficial ? "👑 " : (comunidadModoActual === "tabs" ? "🎼 " : ""));
         const tit = document.createElement("div");
         tit.style.cssText = "font-size:14px; font-weight:800; color:var(--geo-texto); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;";
-        tit.textContent = `${corona}${song.titulo || "Sin título"}`;
+        tit.textContent = `${prefijo}${song.titulo || "Sin título"}`;
 
         const meta = document.createElement("div");
-        meta.style.cssText = "font-size:14px; color:var(--geo-texto-sub); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:2px;";
-        meta.textContent = `${song.artista || "Sin artista"} · 📁 ${song.genero || "General"}`;
+        meta.style.cssText = "font-size:13px; color:var(--geo-texto-sub); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:2px;";
+        const extBadge = (comunidadModoActual === "tabs" && song.nombreArchivo) ? ` · ${song.nombreArchivo.split(".").pop().toUpperCase()}` : "";
+        const compBadge = (Array.isArray(song.compartidoCon) && song.compartidoCon.length > 0) ? ` · 🤝 (${song.compartidoCon.length})` : "";
+        meta.textContent = `${song.artista || "Sin artista"} · 📁 ${song.genero || "General"}${extBadge}${compBadge}`;
         info.appendChild(tit);
         info.appendChild(meta);
 
@@ -9761,28 +10040,191 @@
         btnAbrir.type = "button";
         btnAbrir.className = "btn-mini-m";
         btnAbrir.style.cssText = "border-color:var(--geo-acento); font-weight:800; flex-shrink:0;";
-        btnAbrir.textContent = "📖 Abrir";
+        btnAbrir.textContent = "📖";
+        btnAbrir.title = "Abrir";
         btnAbrir.onclick = () => abrirCancionComunidadEnAtrilM(song);
+
+        const chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.checked = marcada;
+        chk.style.cssText = "width:18px; min-width:18px; height:18px; margin:0; accent-color:var(--geo-acento); flex-shrink:0; cursor:pointer;";
+        chk.onchange = () => {
+          if (chk.checked) idsSeleccionadosComunidadM.add(song.id);
+          else idsSeleccionadosComunidadM.delete(song.id);
+          renderizarListaComunidadMovil();
+        };
 
         row.appendChild(info);
         row.appendChild(btnAbrir);
+        row.appendChild(chk);
         cont.appendChild(row);
       });
     }
+    async function descargarSeleccionComunidadZipM() {
+      if (!idsSeleccionadosComunidadM.size) return;
+      const cache = obtenerCacheComunidadActivaM();
+      const elegidos = cache.filter(x => idsSeleccionadosComunidadM.has(x.id));
+      if (!elegidos.length) return;
 
-    async function abrirModalPublicarLetraMovil() {
-      cerrarPanelesFlotantesLetras();
-      detenerAutoScrollLetraMovil();
-      if (modoEdicionHojaLetraActivo && typeof sincronizarMemoriaDesdeHojaEdit === "function") {
-        sincronizarMemoriaDesdeHojaEdit();
+      elEstado.innerText = "⏳ Empacando archivos en .ZIP...";
+      try {
+        if (typeof window.JSZip === "undefined") {
+          const cdnZip = ["https:", "", "cdn.jsdelivr.net", "npm", "jszip@3.10.1/dist/jszip.min.js"].join("/");
+          try { await cargarScriptDinamico("libs/jszip.min.js"); }
+          catch (e) { await cargarScriptDinamico(cdnZip); }
+        }
+        const zip = new window.JSZip();
+        const esTabs = (comunidadModoActual === "tabs");
+
+        elegidos.forEach((it, idx) => {
+          const baseNom = (it.titulo || `Item_${idx + 1}`).replace(/[^a-z0-9áéíóúñ\s_-]/gi, "_");
+          if (esTabs && it.datosBase64) {
+            const nomArch = it.nombreArchivo || `${baseNom}.gp5`;
+            zip.file(nomArch, base64AUint8ArrayComunidad(it.datosBase64));
+          } else {
+            const lineas = convertirHtmlComunidadALineasBloc(it.contenido || "");
+            const txtFinal = [it.titulo || baseNom, it.artista || "", "", ...lineas].join("\n");
+            zip.file(`${baseNom}.txt`, txtFinal);
+          }
+        });
+
+        const blobZip = await zip.generateAsync({ type: "blob" });
+        const nombreZip = esTabs ? "GeoStudio_Tablaturas.zip" : "GeoStudio_Cancionero.zip";
+        elEstado.innerText = "";
+        bajarBlob(blobZip, nombreZip, "Respaldos", () => {
+          elEstado.innerText = `✅ ${elegidos.length} archivos descargados en ${nombreZip}`;
+        });
+      } catch (e) {
+        elEstado.innerText = "❌ No se pudo crear el archivo .ZIP.";
       }
-      if (!letraActualMovil.lineas.some(l => l.trim() !== "")) {
-        elEstado.innerText = "⚠️ Escribe o abre una canción antes de publicarla.";
+    }
+
+    async function alternarVisibilidadSeleccionComunidadM() {
+      if (!idsSeleccionadosComunidadM.size) return;
+      const esPriv = (comunidadAlcanceActual === "privada");
+      const nuevaVis = esPriv ? "publica" : "privada";
+      const nuevoEst = esPriv ? "aprobada" : "privada";
+      const coleccion = (comunidadModoActual === "tabs") ? "tablaturas" : "canciones";
+
+      elEstado.innerText = "⏳ Actualizando visibilidad...";
+      try {
+        const db = await asegurarFirebaseComunidadMovil();
+        const promesas = Array.from(idsSeleccionadosComunidadM).map(id =>
+          db.collection(coleccion).doc(id).update({ visibilidad: nuevaVis, estado: nuevoEst })
+        );
+        await Promise.all(promesas);
+        idsSeleccionadosComunidadM.clear();
+        await cargarCancionesComunidadMovil(true);
+        elEstado.innerText = esPriv ? "🌍 Movidas a Comunidad Pública" : "🔒 Movidas a Mi Nube Privada";
+      } catch (e) {
+        elEstado.innerText = "❌ Solo puedes cambiar visibilidad de tus propios aportes.";
+      }
+    }
+
+    async function compartirSeleccionConIdAmigoM() {
+      if (!idsSeleccionadosComunidadM.size) return;
+      const uidAmigo = prompt("Pega el ID del amigo con quien deseas compartir en privado:");
+      if (!uidAmigo || !uidAmigo.trim()) return;
+      const limpioUid = uidAmigo.trim();
+      const coleccion = (comunidadModoActual === "tabs") ? "tablaturas" : "canciones";
+
+      elEstado.innerText = "⏳ Compartiendo con tu amigo...";
+      try {
+        const db = await asegurarFirebaseComunidadMovil();
+        const promesas = Array.from(idsSeleccionadosComunidadM).map(id =>
+          db.collection(coleccion).doc(id).update({
+            compartidoCon: firebase.firestore.FieldValue.arrayUnion(limpioUid)
+          })
+        );
+        await Promise.all(promesas);
+        idsSeleccionadosComunidadM.clear();
+        await cargarCancionesComunidadMovil(true);
+        elEstado.innerText = "🤝 Compartido exclusivamente con ese ID";
+      } catch (e) {
+        elEstado.innerText = "❌ Error al compartir. Verifica el ID.";
+      }
+    }
+
+    async function eliminarSeleccionComunidadM() {
+      if (!idsSeleccionadosComunidadM.size) return;
+      if (!confirm(`¿Eliminar permanentemente ${idsSeleccionadosComunidadM.size} elementos seleccionados de la nube?`)) return;
+      const coleccion = (comunidadModoActual === "tabs") ? "tablaturas" : "canciones";
+
+      elEstado.innerText = "⏳ Eliminando de la nube...";
+      try {
+        const db = await asegurarFirebaseComunidadMovil();
+        const promesas = Array.from(idsSeleccionadosComunidadM).map(id =>
+          db.collection(coleccion).doc(id).delete()
+        );
+        await Promise.all(promesas);
+        idsSeleccionadosComunidadM.clear();
+        await cargarCancionesComunidadMovil(true);
+        elEstado.innerText = "🗑️ Eliminados de la nube";
+      } catch (e) {
+        elEstado.innerText = "❌ Solo puedes eliminar tus propios aportes.";
+      }
+    }
+    let tabArchivoPendientePublicarM = null;
+
+    async function seleccionarArchivoTabParaPublicarM(inp) {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      if (f.size > 716800) {
+        document.getElementById("pubEstadoLetraM").innerText = "⚠️ El archivo supera el límite gratuito de 700 KB.";
+        inp.value = "";
         return;
       }
-      document.getElementById("pubTituloLetraM").value = letraActualMovil.titulo || "";
-      document.getElementById("pubArtistaLetraM").value = letraActualMovil.artista || "";
-      document.getElementById("pubAceptoLetraM").checked = false;
+      const buf = await f.arrayBuffer();
+      tabArchivoPendientePublicarM = { nombre: f.name, bytes: new Uint8Array(buf) };
+      document.getElementById("lblArchivoTabPublicar").innerText = `🎼 Archivo: ${f.name} (${Math.round(f.size / 1024)} KB)`;
+      const inpTit = document.getElementById("pubTituloLetraM");
+      if (inpTit && !inpTit.value.trim()) {
+        inpTit.value = f.name.replace(/\.[^/.]+$/, "");
+      }
+      document.getElementById("pubEstadoLetraM").innerText = "";
+      inp.value = "";
+    }
+
+    async function abrirModalPublicarLetraMovil() {
+      const esTabs = (comunidadModoActual === "tabs");
+      const boxTab = document.getElementById("boxArchivoTabPublicar");
+      const titModal = document.getElementById("tituloModalPublicarM");
+      const selVis = document.getElementById("selVisibilidadPublicarM");
+      if (selVis) selVis.value = comunidadAlcanceActual || "privada";
+
+      if (esTabs) {
+        cerrarPanelesFlotantesTab();
+        detenerTablatura();
+        if (titModal) titModal.innerText = "☁️ Subir Tablatura a la Nube";
+        if (boxTab) boxTab.style.display = "block";
+
+        if (tabBytesArchivoActual && tabBytesArchivoActual.length > 0 && tabNombreArchivoActual) {
+          tabArchivoPendientePublicarM = { nombre: tabNombreArchivoActual, bytes: tabBytesArchivoActual };
+          document.getElementById("lblArchivoTabPublicar").innerText = `🎼 Archivo: ${tabNombreArchivoActual} (${Math.round(tabBytesArchivoActual.length / 1024)} KB)`;
+          document.getElementById("pubTituloLetraM").value = tabNombreArchivoActual.replace(/\.[^/.]+$/, "");
+        } else {
+          tabArchivoPendientePublicarM = null;
+          document.getElementById("lblArchivoTabPublicar").innerText = "🎼 Archivo: Ninguno seleccionado";
+          document.getElementById("pubTituloLetraM").value = "";
+        }
+        document.getElementById("pubArtistaLetraM").value = "";
+      } else {
+        cerrarPanelesFlotantesLetras();
+        detenerAutoScrollLetraMovil();
+        if (modoEdicionHojaLetraActivo && typeof sincronizarMemoriaDesdeHojaEdit === "function") {
+          sincronizarMemoriaDesdeHojaEdit();
+        }
+        if (!letraActualMovil.lineas.some(l => l.trim() !== "")) {
+          elEstado.innerText = "⚠️ Escribe o abre una canción antes de subirla.";
+          return;
+        }
+        if (titModal) titModal.innerText = "☁️ Subir Canción a la Nube";
+        if (boxTab) boxTab.style.display = "none";
+        document.getElementById("pubTituloLetraM").value = letraActualMovil.titulo || "";
+        document.getElementById("pubArtistaLetraM").value = letraActualMovil.artista || "";
+      }
+
+      document.getElementById("pubAceptoLetraM").checked = true;
       document.getElementById("pubEstadoLetraM").innerText = "";
 
       const sel = document.getElementById("pubGeneroLetraM");
@@ -9797,42 +10239,80 @@
     }
 
     async function enviarCancionNubeDesdeMovil() {
+      const esTabs = (comunidadModoActual === "tabs");
       const tit = document.getElementById("pubTituloLetraM").value.trim();
       const art = document.getElementById("pubArtistaLetraM").value.trim();
       const gen = document.getElementById("pubGeneroLetraM").value || "General";
       const autor = document.getElementById("pubAutorLetraM").value.trim() || "Músico GeoStudio";
+      const vis = document.getElementById("selVisibilidadPublicarM")?.value || "privada";
       const acepto = document.getElementById("pubAceptoLetraM").checked;
       const msg = document.getElementById("pubEstadoLetraM");
       const btn = document.getElementById("btnEnviarPubLetraM");
 
       if (!tit || !art) { msg.innerText = "⚠️ Completa Título y Artista."; return; }
-      if (!acepto) { msg.innerText = "⚠️ Marca la casilla de aceptación pública."; return; }
+      if (!acepto) { msg.innerText = "⚠️ Marca la casilla de confirmación."; return; }
+
+      if (esTabs) {
+        if (!tabArchivoPendientePublicarM || !tabArchivoPendientePublicarM.bytes || !tabArchivoPendientePublicarM.bytes.length) {
+          msg.innerText = "⚠️ Selecciona primero un archivo .gp / .gp5 / .gpx / .mid.";
+          return;
+        }
+        if (tabArchivoPendientePublicarM.bytes.length > 716800) {
+          msg.innerText = "⚠️ El archivo supera el límite gratuito de 700 KB.";
+          return;
+        }
+      }
 
       btn.disabled = true;
-      msg.innerText = "⏳ Enviando a revisión en la nube...";
+      msg.innerText = "⏳ Guardando en la nube...";
       try {
         const db = await asegurarFirebaseComunidadMovil();
-        const htmlContenido = letraActualMovil.lineas.map(l => `<div>${escaparHtmlBloc(l) || "<br>"}</div>`).join("");
-        await db.collection("canciones").add({
-          titulo: tit,
-          artista: art,
-          genero: gen,
-          esOficial: false,
-          autorAporte: autor,
-          youtubeId: "",
-          tonoOriginal: letraActualMovil.tonoOriginal || "",
-          tonoActual: detectarPrimerAcordeBloc(letraActualMovil.lineas) || "",
-          semitonos: letraActualMovil.semitonos || 0,
-          columnas: 1,
-          afinacion: { nombre: "Estándar", cuerdas: ["e", "B", "G", "D", "A", "E"] },
-          contenido: htmlContenido,
-          estado: "pendiente",
-          fechaEnvio: firebase.firestore.FieldValue.serverTimestamp()
-        });
+        const estadoDoc = (vis === "publica") ? "aprobada" : "privada";
+        if (esTabs) {
+          const b64 = uint8ArrayABase64Comunidad(tabArchivoPendientePublicarM.bytes);
+          await db.collection("tablaturas").add({
+            titulo: tit,
+            artista: art,
+            genero: gen,
+            esOficial: false,
+            autorAporte: autor,
+            ownerUid: uidComunidadActualM || "",
+            compartidoCon: new Array(),
+            visibilidad: vis,
+            nombreArchivo: tabArchivoPendientePublicarM.nombre,
+            datosBase64: b64,
+            estado: estadoDoc,
+            fechaEnvio: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        } else {
+          const htmlContenido = letraActualMovil.lineas.map(l => `<div>${escaparHtmlBloc(l) || "<br>"}</div>`).join("");
+          await db.collection("canciones").add({
+            titulo: tit,
+            artista: art,
+            genero: gen,
+            esOficial: false,
+            autorAporte: autor,
+            ownerUid: uidComunidadActualM || "",
+            compartidoCon: new Array(),
+            visibilidad: vis,
+            youtubeId: "",
+            tonoOriginal: letraActualMovil.tonoOriginal || "",
+            tonoActual: detectarPrimerAcordeBloc(letraActualMovil.lineas) || "",
+            semitonos: letraActualMovil.semitonos || 0,
+            columnas: 1,
+            afinacion: { nombre: "Estándar", cuerdas: ["e", "B", "G", "D", "A", "E"] },
+            contenido: htmlContenido,
+            estado: estadoDoc,
+            fechaEnvio: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        }
         cerrarModalTabId("modalPublicarLetraMovil");
-        elEstado.innerText = "✅ Enviada a revisión en la Comunidad";
+        comunidadAlcanceActual = vis;
+        actualizarEstiloTabsComunidadM();
+        await cargarCancionesComunidadMovil(true);
+        elEstado.innerText = vis === "publica" ? "✅ Publicado en Comunidad Pública" : "✅ Guardado en Mi Nube Privada";
       } catch (e) {
-        msg.innerText = "❌ Error de conexión al enviar.";
+        msg.innerText = "❌ Error de conexión al subir.";
       } finally {
         btn.disabled = false;
       }
