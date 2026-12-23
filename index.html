@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.23.V109";
+    window.APP_BUILD_ID = "2026.12.23.V110";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -1268,14 +1268,18 @@
 
       <div id="contenedorPaletasFijasSkin" style="background:var(--geo-bg); border:1px solid var(--geo-borde-sutil); border-radius:9px; padding:8px; margin-bottom:8px;"></div>
 
-      <div class="grid-3-m" style="margin-bottom:8px;">
-        <button type="button" class="btn-m" style="min-height:38px;" onclick="restaurarBaseActualSkin()">↺ Limpiar</button>
-        <button type="button" class="btn-m" style="min-height:38px; border-color:var(--geo-acento);" onclick="abrirPanelModoPintarVisual()">🖌️ Pintar 1x1</button>
-        <button type="button" class="btn-m" style="min-height:38px;" onclick="abrirCajaGuardarTemaNombre()">💾 Guardar</button>
+      <div style="background:var(--geo-bg); border:1px solid var(--geo-borde-sutil); border-radius:9px; padding:8px; margin-bottom:8px;">
+        <div style="font-size:14px; font-weight:800; color:var(--geo-acento); margin-bottom:6px;">📐 Organizar Botones</div>
+        <div class="grid-2-m">
+          <button type="button" class="btn-mini-m" onclick="abrirPanelModoDisenoVisual()" style="min-height:36px; border-color:var(--geo-acento); font-weight:800;">✋ Arrastrar Botones</button>
+          <button type="button" class="btn-mini-m" onclick="restaurarLayoutFabricaCompleto()" style="min-height:36px;">↺ Orden Fábrica</button>
+        </div>
       </div>
 
+      <button type="button" class="btn-m" style="width:100%; min-height:40px; margin-bottom:8px; border:1.5px solid var(--geo-acento); font-weight:800;" onclick="abrirCajaGuardarTemaNombre()">💾 Guardar Tema (Colores + Botones)</button>
+
       <div id="cajaGuardarTemaNombre" style="display:none; background:var(--geo-bg); border:1px solid var(--geo-acento); border-radius:9px; padding:8px; margin-bottom:8px;">
-        <div style="font-size:14px; color:var(--geo-texto); margin-bottom:5px;">Nombre del tema:</div>
+        <div style="font-size:14px; color:var(--geo-texto); margin-bottom:5px;">Nombre del tema completo:</div>
         <div style="display:flex; gap:5px;">
           <input type="text" id="inputNombreTemaGuardar" class="input-m" maxlength="32" placeholder="Ej. Tema Morado..." autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmarGuardarTemaNombre();}" style="flex:1;" />
           <button type="button" class="btn-m btn-ico-real" onclick="confirmarGuardarTemaNombre()" title="Confirmar">✅</button>
@@ -1286,22 +1290,6 @@
       <div id="bloqueTemasGuardadosSkin" style="background:var(--geo-bg); border:1px solid var(--geo-borde-sutil); border-radius:9px; padding:8px; margin-bottom:8px;">
         <div style="font-size:14px; font-weight:800; color:var(--geo-texto); margin-bottom:5px;">📂 Mis Temas Guardados:</div>
         <div id="contenedorListaTemasGuardados" style="display:flex; flex-direction:column; gap:5px; max-height:18vh; overflow-y:auto;"></div>
-      </div>
-      <div style="background:var(--geo-bg); border:1.5px solid var(--geo-acento); border-radius:9px; padding:8px; margin-bottom:8px;">
-        <div style="font-size:14px; font-weight:800; color:var(--geo-acento); margin-bottom:6px;">📐 Personalizar Botones (Por Pantalla)</div>
-        <div class="grid-3-m" style="margin-bottom:6px;">
-          <button type="button" class="btn-mini-m" onclick="abrirPanelModoDisenoVisual()" style="border-color:var(--geo-acento); font-weight:800;">✋ Arrastrar</button>
-          <button type="button" class="btn-mini-m" onclick="abrirCajaGuardarLayoutNombre()">💾 Guardar</button>
-          <button type="button" class="btn-mini-m" onclick="restaurarLayoutFabricaCompleto()">↺ Fábrica</button>
-        </div>
-        <div id="cajaGuardarLayoutNombre" style="display:none; margin-bottom:6px;">
-          <div style="display:flex; gap:5px;">
-            <input type="text" id="inputNombreLayoutGuardar" class="input-m" maxlength="32" placeholder="Ej. Mi Celular, Pantalla Grande..." autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmarGuardarLayoutNombre();}" style="flex:1;" />
-            <button type="button" class="btn-m btn-ico-real" onclick="confirmarGuardarLayoutNombre()">✅</button>
-            <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarCajaGuardarLayoutNombre()">✕</button>
-          </div>
-        </div>
-        <div id="contenedorListaLayoutsGuardados" style="display:flex; flex-direction:column; gap:5px; max-height:18vh; overflow-y:auto;"></div>
       </div>
 
       <div class="grid-2-m" style="margin-bottom:8px;">
@@ -1380,13 +1368,19 @@
   <div class="panel-tab activo" id="tabPistas">
     <div class="card-m" id="modalSelectorCanciones" style="margin-bottom:0;">
       <div class="card-titulo-m" style="margin-bottom:5px; flex-shrink:0;">
-        <span id="tituloModalCanciones" style="color:var(--geo-texto-acento, var(--geo-acento)); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">🎵 General (0)</span>
+        <span id="tituloModalCanciones" style="color:var(--geo-texto-acento, var(--geo-acento)); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">🎵 Biblioteca (0)</span>
         <span id="badgeModoActivo" style="color:var(--geo-texto-sub); font-size:14px; flex-shrink:0;">Listo</span>
+      </div>
+
+      <!-- AVISO ACTIVO CUANDO ESTÁS MARCANDO CANCIONES PARA UNA LISTA -->
+      <div id="barraDestinoAgregandoLista" style="display:none; align-items:center; justify-content:space-between; gap:6px; flex-shrink:0; background:var(--geo-celda); border:1.5px solid var(--geo-acento); border-radius:8px; padding:5px 8px; margin-bottom:5px; font-size:13px;">
+        <span id="txtDestinoAgregandoLista" style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:800; color:var(--geo-texto-acento, var(--geo-acento));">➕ Agregando a lista...</span>
+        <button type="button" class="btn-mini-m btn-ico-real" onclick="cancelarModoAgregarALista()" title="Salir de modo agregar">✕</button>
       </div>
 
       <!-- BUSCADOR GLOBAL + 3 BOTONES DE VISTA (RECIENTES / CARPETAS / LISTAS) -->
       <div style="display:flex; align-items:center; gap:5px; margin-bottom:6px; flex-shrink:0; min-height:38px;">
-        <input type="text" id="inputBuscarCancion" class="input-m" placeholder="🔍 Buscar canción..." autocomplete="off" autocorrect="off" spellcheck="false" oninput="filtrarCancionesBuscador(this.value)" style="flex:1; min-width:0; height:38px; min-height:38px; padding:6px 8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" />
+        <input type="text" id="inputBuscarCancion" class="input-m" placeholder="🔍 Buscar canción o artista..." autocomplete="off" autocorrect="off" spellcheck="false" oninput="filtrarCancionesBuscador(this.value)" style="flex:1; min-width:0; height:38px; min-height:38px; padding:6px 8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" />
         <button type="button" id="btnLimpiarBusqueda" class="btn-mini-m btn-ico-real" onclick="limpiarBuscadorCanciones()" style="display:none;" aria-label="Borrar búsqueda">✕</button>
         <button type="button" id="btnOrdenRecientes" class="btn-mini-m btn-ico-real" onclick="cambiarOrdenPlaylistModal('recientes')" title="Canciones Recientes">🕒</button>
         <button type="button" id="btnOrdenCarpeta" class="btn-mini-m btn-ico-real" onclick="cambiarOrdenPlaylistModal('carpeta')" title="Explorar Carpetas">📁</button>
@@ -1411,7 +1405,7 @@
       <!-- LISTA SCROLLEABLE INTERNA (CANCIONES, CARPETAS O LISTAS) -->
       <div id="contenedorItemsExplorador"></div>
 
-      <!-- BARRA DE ACCIONES MÚLTIPLES: COPIAR, MOVER, ELIMINAR -->
+      <!-- BARRA DE ACCIONES MÚLTIPLES -->
       <div id="barraAccionSeleccionMultiple" style="display:none; flex-direction:column; gap:5px; flex-shrink:0; border-top:1px solid var(--geo-borde-sutil); padding-top:6px; margin-top:6px;">
         <div style="display:flex; justify-content:space-between; align-items:center; font-size:14px; font-weight:800; color:var(--geo-texto);">
           <span id="textoContadorSeleccionadas">0 marcadas</span>
@@ -1420,12 +1414,8 @@
             <button type="button" class="btn-mini-m btn-texto-real" onclick="seleccionarTodasVisiblesModal()">Todas</button>
           </div>
         </div>
-        <select id="selectDestinoListaMultiple" class="select-m" style="padding:6px; font-size:14px;"></select>
-        <div class="fila-compacta-izq">
-          <button type="button" class="btn-m btn-texto-real" style="min-height:36px;" onclick="accionMultiplePlaylist('copiar')">➕ Copiar</button>
-          <button type="button" class="btn-m btn-texto-real" style="min-height:36px;" onclick="accionMultiplePlaylist('mover')">📦 Mover</button>
-          <button type="button" class="btn-m btn-texto-real" style="min-height:36px;" onclick="accionMultiplePlaylist('eliminar')">🗑️ Quitar</button>
-        </div>
+        <select id="selectDestinoListaMultiple" class="select-m" style="padding:6px; font-size:14px;" onchange="alCambiarSelectDestinoMultiple(this.value)"></select>
+        <div id="filaBotonesAccionMultiple" class="fila-compacta-izq"></div>
       </div>
     </div>
   </div>
@@ -3142,7 +3132,7 @@
       }
       const ahora = performance.now();
       const posActual = obtenerTiempoActualReproduccion();
-      const esDobleToque = (ahora - ultimoToqueBotonAnteriorMs) < 2500;
+      const esDobleToque = (ahora - ultimoToqueBotonAnteriorMs) < 2800;
       ultimoToqueBotonAnteriorMs = ahora;
 
       if (esDobleToque || posActual <= 3.0) {
@@ -3151,15 +3141,22 @@
         return;
       }
 
+      const estabaSonando = (modoReproduccion === "mix");
       offsetPausa = 0;
       ultimoBeatProgramado = -1;
       ultimoBeatMetroProgramado = -1;
       ultimoBeatBaseProgramado = -1;
-      if (modoReproduccion === "mix") {
-        dispararPistaUnica(0);
-      } else {
-        actualizarProgresoVisual();
+      if (estabaSonando) {
+        if (usandoMotorNativoBg && audioNativoEl) {
+          try {
+            audioNativoEl.currentTime = 0;
+            audioNativoEl.play().catch(() => {});
+          } catch (e) {}
+        } else {
+          dispararPistaUnica(0);
+        }
       }
+      actualizarProgresoVisual();
       elEstado.innerText = "⏮️ Canción reiniciada (toca de nuevo para ir a la anterior)";
     }
 
@@ -3725,6 +3722,28 @@
 // ========== FIN BLOQUE 31 | JS-AUDIO-PLAY-ONDA ==========
 
 // ========== INICIO BLOQUE 32 | JS-AUDIO-DB-LISTAS ==========
+    let listaDestinoAgregandoPendiente = "";
+
+    function iniciarModoAgregarALista(nomLista) {
+      if (!nomLista || nomLista === "General") return;
+      listaDestinoAgregandoPendiente = nomLista;
+      indicesSeleccionadosModal.clear();
+      const bar = document.getElementById("barraDestinoAgregandoLista");
+      const txt = document.getElementById("txtDestinoAgregandoLista");
+      if (bar) bar.style.display = "flex";
+      if (txt) txt.innerText = `➕ Marca canciones para agregar a: "${nomLista}"`;
+      cambiarListaActivaMovil("General", true);
+      if (modoOrdenPlaylist === "listas") modoOrdenPlaylist = "recientes";
+      renderizarContenidoModalCanciones();
+    }
+
+    function cancelarModoAgregarALista() {
+      listaDestinoAgregandoPendiente = "";
+      const bar = document.getElementById("barraDestinoAgregandoLista");
+      if (bar) bar.style.display = "none";
+      actualizarBarraSeleccionMultiple();
+    }
+
     function abrirDBPlaylistMovil() {
       return new Promise((res, rej) => {
         const req = indexedDB.open("GeoRockeroPlaylistDB", 2);
@@ -3749,7 +3768,15 @@
           Object.keys(listasReproduccionMap).forEach(nom => {
             const itemsLigeros = (listasReproduccionMap[nom] || [])
               .filter(it => it.handle)
-              .map(it => ({ name: it.name, folder: it.folder || "", addedAt: it.addedAt || 0, handle: it.handle, file: null }));
+              .map(it => ({
+                name: it.name,
+                title: it.title || "",
+                artist: it.artist || "",
+                folder: it.folder || "",
+                addedAt: it.addedAt || 0,
+                handle: it.handle,
+                file: null
+              }));
             st.put({ nombre: nom, items: itemsLigeros });
           });
           tx.oncomplete = () => res();
@@ -3761,8 +3788,8 @@
     function actualizarSelectNombresListas() {
       const tituloModal = document.getElementById("tituloModalCanciones");
       if (tituloModal && modoOrdenPlaylist !== "listas") {
-        const cant = (listasReproduccionMap[nombreListaActual] || []).length;
-        tituloModal.innerText = `🎵 ${nombreListaActual} (${cant})`;
+        const etq = nombreListaActual === "General" ? "Biblioteca" : nombreListaActual;
+        tituloModal.innerText = `🎵 ${etq} (${listaPlaylistOffline.length})`;
       }
     }
 
@@ -3781,11 +3808,11 @@
     }
 
     function confirmarNuevaListaModal() {
-      const inp = document.getElementById("inputNuevaListaDirecta") || document.getElementById("inputNombreNuevaLista");
+      const inp = document.getElementById("inputNuevaListaDirecta");
       const raw = inp ? inp.value : "";
       const nom = raw.trim().slice(0, 32);
-      if (!nom) {
-        elEstado.innerText = "⚠️ Escribe un nombre para la lista";
+      if (!nom || nom.toLowerCase() === "general") {
+        elEstado.innerText = "⚠️ Escribe otro nombre para tu lista";
         if (inp) inp.focus();
         return;
       }
@@ -3793,37 +3820,26 @@
       if (!listasReproduccionMap[nom]) {
         listasReproduccionMap[nom] = [];
       }
-      nombreListaActual = nom;
-      listaPlaylistOffline = listasReproduccionMap[nom];
-      colaReproduccionActiva = listaPlaylistOffline;
-      nombreColaActiva = nom;
       guardarListaPersistenteMovil();
-      renderizarContenidoModalCanciones();
-      elEstado.innerText = `✅ Lista "${nom}" creada`;
+      if ((listasReproduccionMap["General"] || []).length > 0) {
+        iniciarModoAgregarALista(nom);
+        elEstado.innerText = `✅ Lista "${nom}" creada. Marca las canciones que quieras agregar`;
+      } else {
+        renderizarContenidoModalCanciones();
+        elEstado.innerText = `✅ Lista "${nom}" creada`;
+      }
     }
 
     async function eliminarListaPorNombreMovil(nomBorrar) {
-      if (!nomBorrar || !listasReproduccionMap[nomBorrar]) return;
-      const totalListas = Object.keys(listasReproduccionMap).length;
-      if (totalListas <= 1 && nomBorrar === "General") {
-        if (!listasReproduccionMap["General"].length) return;
-        if (!confirm("¿Vaciar todas las canciones de la lista General?")) return;
-        listasReproduccionMap["General"] = [];
-        if (nombreListaActual === "General") cambiarListaActivaMovil("General", true);
-        await guardarListaPersistenteMovil();
-        renderizarContenidoModalCanciones();
-        elEstado.innerText = "🗑️ Lista General vaciada";
-        return;
-      }
-      if (!confirm(`¿Eliminar la lista "${nomBorrar}"?`)) return;
+      if (!nomBorrar || nomBorrar === "General" || !listasReproduccionMap[nomBorrar]) return;
+      if (!confirm(`¿Eliminar la lista "${nomBorrar}"? (Tus canciones en Recientes y Carpetas no se borrarán)`)) return;
       delete listasReproduccionMap[nomBorrar];
-      if (!Object.keys(listasReproduccionMap).length) listasReproduccionMap["General"] = [];
+      if (listaDestinoAgregandoPendiente === nomBorrar) cancelarModoAgregarALista();
       if (nombreListaActual === nomBorrar) {
-        const primera = Object.keys(listasReproduccionMap)[0];
-        nombreListaActual = primera;
-        listaPlaylistOffline = listasReproduccionMap[primera];
+        nombreListaActual = "General";
+        listaPlaylistOffline = listasReproduccionMap["General"] || [];
         colaReproduccionActiva = listaPlaylistOffline;
-        nombreColaActiva = primera;
+        nombreColaActiva = "Biblioteca";
       }
       await guardarListaPersistenteMovil();
       renderizarContenidoModalCanciones();
@@ -3832,11 +3848,14 @@
 
     function cambiarListaActivaMovil(nom, mantenerVista = false) {
       if (!listasReproduccionMap[nom]) listasReproduccionMap[nom] = [];
+      if (nom !== "General" && listasReproduccionMap[nom].length === 0) {
+        iniciarModoAgregarALista(nom);
+        return;
+      }
       nombreListaActual = nom;
       listaPlaylistOffline = listasReproduccionMap[nom];
       colaReproduccionActiva = listaPlaylistOffline;
-      nombreColaActiva = nom;
-      indicePlaylistActual = listaPlaylistOffline.length > 0 ? 0 : -1;
+      nombreColaActiva = nom === "General" ? "Biblioteca" : nom;
       rutaExploradorActual = [];
       textoBusquedaCancion = "";
       const inpB = document.getElementById("inputBuscarCancion");
@@ -3913,6 +3932,18 @@
 // ========== FIN BLOQUE 32 | JS-AUDIO-DB-LISTAS ==========
 
 // ========== INICIO BLOQUE 33 | JS-AUDIO-RESPALDO-CARPETAS ==========
+    function limpiarDuplicadosDeLista(arr) {
+      if (!Array.isArray(arr)) return [];
+      const vistos = new Set();
+      return arr.filter(it => {
+        if (!it || !it.name) return false;
+        const clave = `${String(it.folder || "").toLowerCase()}||${String(it.name).toLowerCase()}`;
+        if (vistos.has(clave)) return false;
+        vistos.add(clave);
+        return true;
+      });
+    }
+
     async function sincronizarListasPistasMovil(silencioso = true) {
       let eliminadas = 0;
       const nombres = Object.keys(listasReproduccionMap);
@@ -3936,7 +3967,7 @@
             }
           }
         }
-        listasReproduccionMap[nom] = limpias;
+        listasReproduccionMap[nom] = limpiarDuplicadosDeLista(limpias);
       }
       if (eliminadas > 0) {
         listaPlaylistOffline = listasReproduccionMap[nombreListaActual] || [];
@@ -3958,13 +3989,14 @@
       const datos = {};
       let total = 0;
       Object.keys(listasReproduccionMap).forEach(nom => {
+        if (nom === "General") return;
         datos[nom] = (listasReproduccionMap[nom] || []).map(it => {
           total++;
-          return { name: it.name, folder: it.folder || "", addedAt: it.addedAt || 0 };
+          return { name: it.name, title: it.title || "", artist: it.artist || "", folder: it.folder || "", addedAt: it.addedAt || 0 };
         });
       });
       if (total === 0) {
-        elEstado.innerText = "⚠️ No hay canciones en tus listas para exportar.";
+        elEstado.innerText = "⚠️ No hay canciones en tus listas personalizadas para exportar.";
         return;
       }
       const payload = { app: "GeoStudio", tipo: "listas_mp3", fecha: new Date().toISOString(), listas: datos };
@@ -3972,7 +4004,6 @@
       bajarBlob(blob, "mis_listas_geostudio.json");
       elEstado.innerText = `✅ Respaldo exportado (${total} pistas)`;
     }
-
     async function importarRespaldoListasMp3(inp) {
       const f = inp.files && inp.files[0];
       if (!f) return;
@@ -4012,7 +4043,7 @@
         });
 
         let reconectadas = 0, omitidas = 0;
-        const nuevoMapa = {};
+        const nuevoMapa = { "General": listasReproduccionMap["General"] || [] };
         Object.keys(listasObj).forEach(nomLista => {
           const itemsRes = Array.isArray(listasObj[nomLista]) ? listasObj[nomLista] : [];
           nuevoMapa[nomLista] = [];
@@ -4023,6 +4054,8 @@
             if (hit) {
               nuevoMapa[nomLista].push({
                 name: hit.name,
+                title: reg.title || "",
+                artist: reg.artist || "",
                 folder: hit.folder || "",
                 addedAt: reg.addedAt || Date.now(),
                 handle: hit.handle,
@@ -4035,9 +4068,8 @@
           });
         });
 
-        if (!Object.keys(nuevoMapa).length) nuevoMapa["General"] = [];
         listasReproduccionMap = nuevoMapa;
-        cambiarListaActivaMovil(Object.keys(listasReproduccionMap)[0]);
+        cambiarListaActivaMovil("General");
         await guardarListaPersistenteMovil();
         elEstado.innerText = omitidas > 0
           ? `✅ Listas restauradas: ${reconectadas} reconectadas · ${omitidas} omitidas`
@@ -4065,16 +4097,23 @@
           }
           listasReproduccionMap = {};
           rows.forEach(r => {
-            listasReproduccionMap[r.nombre] = (r.items || []).filter(it => it.handle).map(it => ({
-              name: it.name, folder: it.folder || "", addedAt: it.addedAt || 0, handle: it.handle, file: null
+            const limpias = limpiarDuplicadosDeLista((r.items || []).filter(it => it.handle));
+            listasReproduccionMap[r.nombre] = limpias.map(it => ({
+              name: it.name,
+              title: it.title || "",
+              artist: it.artist || "",
+              folder: it.folder || "",
+              addedAt: it.addedAt || 0,
+              handle: it.handle,
+              file: null
             }));
           });
-          if (!Object.keys(listasReproduccionMap).length) listasReproduccionMap["General"] = [];
-          const primera = Object.keys(listasReproduccionMap)[0];
-          cambiarListaActivaMovil(primera);
+          if (!listasReproduccionMap["General"]) listasReproduccionMap["General"] = [];
+          cambiarListaActivaMovil("General");
           await sincronizarListasPistasMovil(true);
+          await guardarListaPersistenteMovil();
           if (listaPlaylistOffline.length > 0) {
-            elEstado.innerText = "📂 Listas restauradas. Toca una pista o ▶.";
+            elEstado.innerText = "📂 Biblioteca restaurada. Toca una pista o ▶.";
           }
           mostrarBannerReanudarSesionMp3();
         };
@@ -4211,6 +4250,10 @@
       textoBusquedaCancion = normalizarTextoBusqueda(val).trim();
       const btnClr = document.getElementById("btnLimpiarBusqueda");
       if (btnClr) btnClr.style.display = textoBusquedaCancion ? "inline-flex" : "none";
+      if (textoBusquedaCancion && nombreListaActual !== "General") {
+        nombreListaActual = "General";
+        listaPlaylistOffline = listasReproduccionMap["General"] || [];
+      }
       renderizarContenidoModalCanciones();
     }
 
@@ -4233,8 +4276,12 @@
       rutaExploradorActual = [];
       indicesSeleccionadosModal.clear();
       if (nuevoOrden !== "listas") {
+        nombreListaActual = "General";
+        listaPlaylistOffline = listasReproduccionMap["General"] || [];
         aplicarOrdenActualALista();
         guardarListaPersistenteMovil();
+      } else {
+        cancelarModoAgregarALista();
       }
       renderizarContenidoModalCanciones();
     }
@@ -4270,21 +4317,47 @@
 // ========== FIN BLOQUE 34 | JS-AUDIO-ESCANER-BUSCADOR ==========
 
 // ========== INICIO BLOQUE 35 | JS-AUDIO-EXPLORADOR-UI ==========
+    function pedirYCrearListaDesdeChecks() {
+      const raw = prompt("Nombre de la nueva lista (Ej. Metal Suave, Rock, Baladas):");
+      const nom = (raw || "").trim().slice(0, 32);
+      if (!nom || nom.toLowerCase() === "general") return "";
+      if (!listasReproduccionMap[nom]) listasReproduccionMap[nom] = [];
+      return nom;
+    }
+
+    function alCambiarSelectDestinoMultiple(val) {
+      if (val !== "__NUEVA__") return;
+      const nom = pedirYCrearListaDesdeChecks();
+      const selDest = document.getElementById("selectDestinoListaMultiple");
+      if (!nom) {
+        if (selDest && selDest.options.length > 0) selDest.selectedIndex = 0;
+        return;
+      }
+      actualizarBarraSeleccionMultiple();
+      if (selDest) selDest.value = nom;
+      accionMultiplePlaylist("copiar");
+    }
+
     function actualizarBarraSeleccionMultiple() {
       const barra = document.getElementById("barraAccionSeleccionMultiple");
       const txtCant = document.getElementById("textoContadorSeleccionadas");
       const selDest = document.getElementById("selectDestinoListaMultiple");
+      const filaBtns = document.getElementById("filaBotonesAccionMultiple");
       if (!barra) return;
       if (indicesSeleccionadosModal.size === 0) { barra.style.display = "none"; return; }
       barra.style.display = "flex";
       if (txtCant) txtCant.innerText = `${indicesSeleccionadosModal.size} marcadas`;
+
+      const enBiblioteca = (nombreListaActual === "General");
+      const listasCustom = Object.keys(listasReproduccionMap).filter(n => n !== "General");
+
       if (selDest) {
-        const prev = selDest.value;
+        const prev = listaDestinoAgregandoPendiente || selDest.value;
         selDest.innerHTML = "";
-        Object.keys(listasReproduccionMap).forEach(nom => {
+        listasCustom.forEach(nom => {
           const o = document.createElement("option");
           o.value = nom;
-          o.textContent = `📁 Destino: ${nom}`;
+          o.textContent = `📋 Lista: ${nom}`;
           selDest.appendChild(o);
         });
         const oNew = document.createElement("option");
@@ -4292,6 +4365,18 @@
         oNew.textContent = "➕ Crear nueva lista...";
         selDest.appendChild(oNew);
         if (prev && Array.from(selDest.options).some(op => op.value === prev)) selDest.value = prev;
+        else if (listasCustom.length > 0) selDest.value = listasCustom[0];
+        else selDest.value = "__NUEVA__";
+      }
+
+      if (filaBtns) {
+        if (enBiblioteca) {
+          filaBtns.innerHTML = `<button type="button" class="btn-m btn-texto-real" style="min-height:36px; border-color:var(--geo-acento); font-weight:800;" onclick="accionMultiplePlaylist('copiar')">➕ Agregar a lista</button>`;
+        } else {
+          filaBtns.innerHTML = `<button type="button" class="btn-m btn-texto-real" style="min-height:36px;" onclick="accionMultiplePlaylist('copiar')">➕ Copiar</button>` +
+            `<button type="button" class="btn-m btn-texto-real" style="min-height:36px;" onclick="accionMultiplePlaylist('mover')">📦 Mover</button>` +
+            `<button type="button" class="btn-m btn-texto-real" style="min-height:36px;" onclick="accionMultiplePlaylist('eliminar')">🗑️ Quitar</button>`;
+        }
       }
     }
 
@@ -4311,7 +4396,7 @@
       const indicesOrdenados = Array.from(indicesSeleccionadosModal).filter(i => listaPlaylistOffline[i]);
       if (!indicesOrdenados.length) return;
 
-      if (tipo === "eliminar") {
+      if (tipo === "eliminar" && nombreListaActual !== "General") {
         if (!confirm(`¿Quitar ${indicesOrdenados.length} ${indicesOrdenados.length === 1 ? "canción" : "canciones"} de "${nombreListaActual}"?`)) return;
         const setBorrar = new Set(indicesOrdenados);
         listasReproduccionMap[nombreListaActual] = listaPlaylistOffline.filter((_, i) => !setBorrar.has(i));
@@ -4328,38 +4413,37 @@
       }
 
       const selDest = document.getElementById("selectDestinoListaMultiple");
-      const destino = selDest ? selDest.value : "General";
-      if (destino === "__NUEVA__") {
-        abrirModalNuevaLista();
-        return;
+      let destino = listaDestinoAgregandoPendiente || (selDest ? selDest.value : "");
+      if (!destino || destino === "__NUEVA__" || destino === "General") {
+        destino = pedirYCrearListaDesdeChecks();
+        if (!destino) return;
       }
       if (!listasReproduccionMap[destino]) listasReproduccionMap[destino] = [];
       const baseT = Date.now();
       const copias = indicesOrdenados.map((i, k) => ({
         name: listaPlaylistOffline[i].name,
+        title: listaPlaylistOffline[i].title || "",
+        artist: listaPlaylistOffline[i].artist || "",
         folder: listaPlaylistOffline[i].folder || "",
         handle: listaPlaylistOffline[i].handle || null,
         file: listaPlaylistOffline[i].file || null,
         addedAt: baseT + k
       }));
-      listasReproduccionMap[destino] = copias.concat(listasReproduccionMap[destino]);
+      listasReproduccionMap[destino] = limpiarDuplicadosDeLista(copias.concat(listasReproduccionMap[destino]));
 
-      if (tipo === "mover" && destino !== nombreListaActual) {
+      if (tipo === "mover" && nombreListaActual !== "General" && destino !== nombreListaActual) {
         const setMover = new Set(indicesOrdenados);
         listasReproduccionMap[nombreListaActual] = listaPlaylistOffline.filter((_, i) => !setMover.has(i));
-        listaPlaylistOffline = listasReproduccionMap[nombreListaActual];
-        colaReproduccionActiva = listaPlaylistOffline;
-        indicePlaylistActual = listaPlaylistOffline.length > 0 ? 0 : -1;
       }
 
       indicesSeleccionadosModal.clear();
-      actualizarSelectNombresListas();
+      cancelarModoAgregarALista();
       await guardarListaPersistenteMovil();
-      renderizarContenidoModalCanciones();
-      actualizarBotonesVisuales();
+      modoOrdenPlaylist = "recientes";
+      cambiarListaActivaMovil(destino, true);
       elEstado.innerText = tipo === "mover"
         ? `📦 +${copias.length} movidas a "${destino}"`
-        : `✅ +${copias.length} copiadas a "${destino}"`;
+        : `✅ +${copias.length} agregadas a "${destino}"`;
     }
 
     function crearFilaPistaExplorador(it, idxOriginal, colaContexto, nombreContexto, mostrarSubtituloCarpeta = false) {
@@ -4379,13 +4463,16 @@
 
       const tituloSpan = document.createElement("div");
       tituloSpan.style.cssText = "overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:inherit; color:inherit; text-shadow:inherit;";
-      tituloSpan.textContent = it.name;
+      tituloSpan.textContent = it.title || it.name;
       btnPlay.appendChild(tituloSpan);
 
-      if (mostrarSubtituloCarpeta && it.folder && it.folder !== "General") {
+      const subPartes = [];
+      if (it.artist) subPartes.push(`🎤 ${it.artist}`);
+      if (mostrarSubtituloCarpeta && it.folder && it.folder !== "General") subPartes.push(`📁 ${it.folder}`);
+      if (subPartes.length) {
         const subSpan = document.createElement("div");
-        subSpan.style.cssText = "font-size:14px; color:inherit; opacity:0.85; font-weight:inherit; text-shadow:inherit; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:2px;";
-        subSpan.textContent = `📁 ${it.folder}`;
+        subSpan.style.cssText = "font-size:13px; color:inherit; opacity:0.85; font-weight:inherit; text-shadow:inherit; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:2px;";
+        subSpan.textContent = subPartes.join(" · ");
         btnPlay.appendChild(subSpan);
       }
 
@@ -4445,8 +4532,9 @@
     function buscarCoincidenciasInteligentes(palabrasBusq) {
       const exactas = [], parciales = [];
       const minAciertos = palabrasBusq.length <= 1 ? 1 : Math.ceil(palabrasBusq.length * 0.5);
-      listaPlaylistOffline.forEach((it, idxOriginal) => {
-        const combinado = normalizarTextoBusqueda(`${it.name} ${it.folder || ""}`);
+      const biblio = listasReproduccionMap["General"] || listaPlaylistOffline;
+      biblio.forEach((it, idxOriginal) => {
+        const combinado = normalizarTextoBusqueda(`${it.title || ""} ${it.artist || ""} ${it.name} ${it.folder || ""}`);
         let aciertos = 0;
         for (let i = 0; i < palabrasBusq.length; i++) {
           if (combinado.includes(palabrasBusq[i])) aciertos++;
@@ -4460,8 +4548,8 @@
 
     function renderizarVistaListasIntegrada(cont, barraRuta, tituloModal) {
       if (barraRuta) barraRuta.style.display = "none";
-      const totalListas = Object.keys(listasReproduccionMap).length;
-      if (tituloModal) tituloModal.innerText = `📋 Mis Listas (${totalListas})`;
+      const nombresCustom = Object.keys(listasReproduccionMap).filter(n => n !== "General");
+      if (tituloModal) tituloModal.innerText = `📋 Mis Listas (${nombresCustom.length})`;
 
       const cajaCrear = document.createElement("div");
       cajaCrear.style.cssText = "display:flex; flex-direction:column; gap:6px; background:var(--geo-celda); border:1px solid var(--geo-acento); border-radius:9px; padding:8px; flex-shrink:0;";
@@ -4482,7 +4570,7 @@
       inp.id = "inputNuevaListaDirecta";
       inp.className = "input-m";
       inp.maxLength = 32;
-      inp.placeholder = "Nombre (Ej. Rock, Baladas, Ensayo...)";
+      inp.placeholder = "Nombre (Ej. Metal Suave, Rock, Baladas...)";
       inp.autocomplete = "off";
       inp.setAttribute("autocorrect", "off");
       inp.setAttribute("spellcheck", "false");
@@ -4502,7 +4590,15 @@
       cajaCrear.appendChild(filaInp);
       cont.appendChild(cajaCrear);
 
-      Object.keys(listasReproduccionMap).forEach(nom => {
+      if (!nombresCustom.length) {
+        const vacio = document.createElement("div");
+        vacio.style.cssText = "text-align:center; color:var(--geo-texto-sub); font-size:14px; padding:16px 8px; line-height:1.45;";
+        vacio.innerHTML = "Aún no has creado listas personalizadas.<br>Escribe un nombre arriba y toca <strong>✅ Crear</strong>.";
+        cont.appendChild(vacio);
+        return;
+      }
+
+      nombresCustom.forEach(nom => {
         const esActiva = (nom === nombreListaActual);
         const cant = (listasReproduccionMap[nom] || []).length;
         const row = document.createElement("div");
@@ -4517,18 +4613,27 @@
           `<span style="color:inherit; opacity:0.85; font-size:14px; font-weight:inherit; text-shadow:inherit; flex-shrink:0;">(${cant})</span>`;
         btnSel.onclick = () => cambiarListaActivaMovil(nom, false);
 
+        const btnAddMore = document.createElement("button");
+        btnAddMore.type = "button";
+        btnAddMore.className = "btn-mini-m btn-ico-real";
+        btnAddMore.textContent = "➕";
+        btnAddMore.title = `Agregar canciones a "${nom}"`;
+        btnAddMore.onclick = () => iniciarModoAgregarALista(nom);
+
         const btnDel = document.createElement("button");
         btnDel.type = "button";
         btnDel.className = "btn-mini-m btn-ico-real";
         btnDel.textContent = "🗑️";
-        btnDel.title = nom === "General" ? "Vaciar lista General" : "Eliminar lista";
+        btnDel.title = "Eliminar lista";
         btnDel.onclick = () => eliminarListaPorNombreMovil(nom);
 
         row.appendChild(btnSel);
+        row.appendChild(btnAddMore);
         row.appendChild(btnDel);
         cont.appendChild(row);
       });
     }
+
     function renderizarContenidoModalCanciones(conAutoScroll = false) {
       actualizarEstiloBotonesOrdenModal();
       actualizarBarraSeleccionMultiple();
@@ -4545,18 +4650,31 @@
       }
 
       if (tituloModal) {
-        const etiquetaCola = nombreColaActiva || nombreListaActual;
-        tituloModal.innerText = `🎵 ${etiquetaCola} (${listaPlaylistOffline.length})`;
+        const etq = nombreListaActual === "General" ? "Biblioteca" : nombreListaActual;
+        tituloModal.innerText = `🎵 ${etq} (${listaPlaylistOffline.length})`;
+      }
+
+      if (nombreListaActual !== "General") {
+        const barLista = document.createElement("div");
+        barLista.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:6px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:8px; padding:6px 8px; flex-shrink:0;";
+        barLista.innerHTML = `<span style="font-size:13px; color:var(--geo-texto-celda); font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📋 Lista: ${escaparHtmlBloc(nombreListaActual)}</span>` +
+          `<button type="button" class="btn-mini-m btn-texto-real" style="border-color:var(--geo-acento); font-weight:800;" onclick="iniciarModoAgregarALista('${escaparHtmlBloc(nombreListaActual).replace(/'/g, "\\'")}')">➕ Agregar más</button>`;
+        cont.appendChild(barLista);
       }
 
       if (!listaPlaylistOffline.length) {
         if (barraRuta) barraRuta.style.display = "none";
-        cont.innerHTML = `
-          <div style="text-align:center; color:var(--geo-texto); font-size:14px; padding:18px 12px; line-height:1.55;">
-            <div style="font-weight:800; color:var(--geo-acento); margin-bottom:6px;">No hay canciones cargadas todavía</div>
-            <div style="margin-bottom:12px;">Toca el menú <strong>☰</strong> arriba a la derecha y selecciona <strong>🎵 Agregar música</strong> para cargar tus canciones y carpetas.</div>
-            <button type="button" class="btn-m btn-solo-real" style="margin:0 auto; border:1.5px solid var(--geo-acento);" onclick="abrirSelectorCarpetaMovil()">🎵 Agregar música</button>
-          </div>`;
+        const boxVacio = document.createElement("div");
+        boxVacio.style.cssText = "text-align:center; color:var(--geo-texto); font-size:14px; padding:18px 12px; line-height:1.55;";
+        if (nombreListaActual === "General") {
+          boxVacio.innerHTML = `<div style="font-weight:800; color:var(--geo-acento); margin-bottom:6px;">No hay canciones cargadas todavía</div>` +
+            `<div style="margin-bottom:12px;">Toca el menú <strong>☰</strong> arriba a la derecha y selecciona <strong>🎵 Agregar música</strong> para cargar tus canciones y carpetas.</div>` +
+            `<button type="button" class="btn-m btn-solo-real" style="margin:0 auto; border:1.5px solid var(--geo-acento);" onclick="abrirSelectorCarpetaMovil()">🎵 Agregar música</button>`;
+        } else {
+          boxVacio.innerHTML = `<div style="font-weight:800; color:var(--geo-acento); margin-bottom:6px;">Lista "${escaparHtmlBloc(nombreListaActual)}" vacía</div>` +
+            `<div style="margin-bottom:12px;">Toca <strong>➕ Agregar más</strong> para marcar canciones de tu biblioteca.</div>`;
+        }
+        cont.appendChild(boxVacio);
         return;
       }
 
@@ -4565,7 +4683,7 @@
         const palabras = textoBusquedaCancion.split(/\s+/).filter(Boolean);
         const coincidencias = buscarCoincidenciasInteligentes(palabras);
         if (!coincidencias.length) {
-          cont.innerHTML = `<div style="text-align:center; color:var(--geo-texto-sub); font-size:14px; padding:18px 8px;">No se encontraron canciones con esa búsqueda.</div>`;
+          cont.innerHTML = `<div style="text-align:center; color:var(--geo-texto-sub); font-size:14px; padding:18px 8px;">No se encontraron canciones o artistas con esa búsqueda.</div>`;
           return;
         }
         const colaBusq = coincidencias.map(c => c.item);
@@ -4579,11 +4697,12 @@
       if (modoOrdenPlaylist !== "carpeta") {
         if (barraRuta) barraRuta.style.display = "none";
         listaPlaylistOffline.forEach((it, i) => {
-          cont.appendChild(crearFilaPistaExplorador(it, i, listaPlaylistOffline, nombreListaActual, false));
+          cont.appendChild(crearFilaPistaExplorador(it, i, listaPlaylistOffline, nombreListaActual === "General" ? "Biblioteca" : nombreListaActual, false));
         });
         if (conAutoScroll) hacerAutoScrollACancionActiva(true);
         return;
       }
+
       const prefijoActual = rutaExploradorActual.join("/");
       if (barraRuta && txtRuta) {
         if (rutaExploradorActual.length > 0) {
@@ -4646,7 +4765,7 @@
 
       pistasEnEsteNivel.sort((a, b) => a.item.name.localeCompare(b.item.name));
       const colaNivelCarpeta = pistasEnEsteNivel.map(p => p.item);
-      const nomCarpetaCola = rutaExploradorActual.length > 0 ? rutaExploradorActual[rutaExploradorActual.length - 1] : nombreListaActual;
+      const nomCarpetaCola = rutaExploradorActual.length > 0 ? rutaExploradorActual[rutaExploradorActual.length - 1] : "Biblioteca";
 
       pistasEnEsteNivel.forEach(({ item, idx }) => {
         cont.appendChild(crearFilaPistaExplorador(item, idx, colaNivelCarpeta, nomCarpetaCola, false));
@@ -4670,7 +4789,7 @@
       if (modoOrdenPlaylist === "carpeta") {
         listaPlaylistOffline.sort((a, b) => {
           const cmpF = (a.folder || "").localeCompare(b.folder || "");
-          return cmpF !== 0 ? cmpF : a.name.localeCompare(b.name);
+          return cmpF !== 0 ? cmpF : (a.title || a.name).localeCompare(b.title || b.name);
         });
       } else {
         listaPlaylistOffline.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
@@ -4682,18 +4801,61 @@
       }
     }
 
-    async function procesarNuevosItemsPlaylist(nuevos) {
-      const yaHabiaCancion = listaPlaylistOffline.length > 0 && audioBufferActual !== null;
-      const baseTiempo = Date.now();
-      const etiquetados = nuevos.map((it, idx) => ({
-        ...it,
-        addedAt: baseTiempo + (nuevos.length - idx)
-      }));
+    function textoTieneCaracteresCorruptosOChinos(txt) {
+      if (!txt) return false;
+      return /[\ufffd\u4e00-\u9fff\u3400-\u4dbf\u3040-\u30ff\uac00-\ud7af]/.test(String(txt));
+    }
 
-      listasReproduccionMap[nombreListaActual] = etiquetados.concat(listaPlaylistOffline);
-      listaPlaylistOffline = listasReproduccionMap[nombreListaActual];
+    function extraerTituloYArtistaDesdeNombre(nombreArchivo) {
+      const limpio = String(nombreArchivo || "").replace(/\.[^/.]+$/, "").trim();
+      if (limpio.includes(" - ")) {
+        const partes = limpio.split(" - ");
+        return { artist: partes[0].trim(), title: partes.slice(1).join(" - ").trim() || limpio };
+      }
+      return { artist: "", title: limpio };
+    }
+
+    async function procesarNuevosItemsPlaylist(nuevos) {
+      if (!listasReproduccionMap["General"]) listasReproduccionMap["General"] = [];
+      const biblio = listasReproduccionMap["General"];
+      const mapaExistentes = new Map();
+      biblio.forEach(it => {
+        const cl = `${String(it.folder || "").toLowerCase()}||${String(it.name || "").toLowerCase()}`;
+        mapaExistentes.set(cl, it);
+      });
+
+      const yaHabiaCancion = biblio.length > 0 && audioBufferActual !== null;
+      const baseTiempo = Date.now();
+      const soloNuevos = [];
+      let renovados = 0;
+
+      nuevos.forEach((it, idx) => {
+        const cl = `${String(it.folder || "").toLowerCase()}||${String(it.name || "").toLowerCase()}`;
+        const prev = mapaExistentes.get(cl);
+        if (prev) {
+          if (it.handle) prev.handle = it.handle;
+          if (it.file) prev.file = it.file;
+          if (textoTieneCaracteresCorruptosOChinos(prev.title)) prev.title = extraerTituloYArtistaDesdeNombre(prev.name).title;
+          if (textoTieneCaracteresCorruptosOChinos(prev.artist)) prev.artist = extraerTituloYArtistaDesdeNombre(prev.name).artist;
+          renovados++;
+        } else {
+          const metaNom = extraerTituloYArtistaDesdeNombre(it.name);
+          const nuevoObj = {
+            ...it,
+            title: (!it.title || textoTieneCaracteresCorruptosOChinos(it.title)) ? metaNom.title : it.title,
+            artist: (!it.artist || textoTieneCaracteresCorruptosOChinos(it.artist)) ? metaNom.artist : it.artist,
+            addedAt: baseTiempo + (nuevos.length - idx)
+          };
+          mapaExistentes.set(cl, nuevoObj);
+          soloNuevos.push(nuevoObj);
+        }
+      });
+
+      listasReproduccionMap["General"] = soloNuevos.concat(biblio);
+      nombreListaActual = "General";
+      listaPlaylistOffline = listasReproduccionMap["General"];
       colaReproduccionActiva = listaPlaylistOffline;
-      nombreColaActiva = nombreListaActual;
+      nombreColaActiva = "Biblioteca";
       if (modoOrdenPlaylist === "listas") modoOrdenPlaylist = "recientes";
       aplicarOrdenActualALista();
 
@@ -4702,24 +4864,50 @@
       actualizarBotonesVisuales();
       await guardarListaPersistenteMovil();
 
-      if (!yaHabiaCancion) {
+      if (!yaHabiaCancion && listaPlaylistOffline.length > 0) {
         cargarCancionDePlaylist(0, false);
       } else {
-        document.getElementById("badgeModoActivo").innerText = `${indicePlaylistActual + 1}/${obtenerColaActivaActual().length}`;
-        elEstado.innerText = `✅ +${nuevos.length} ${nuevos.length === 1 ? "canción agregada" : "canciones agregadas"} a "${nombreListaActual}"`;
+        document.getElementById("badgeModoActivo").innerText = `${Math.max(1, indicePlaylistActual + 1)}/${obtenerColaActivaActual().length}`;
+        if (soloNuevos.length > 0) {
+          elEstado.innerText = `✅ +${soloNuevos.length} ${soloNuevos.length === 1 ? "canción nueva agregada" : "canciones nuevas agregadas"}`;
+        } else if (renovados > 0) {
+          elEstado.innerText = `✅ Carpeta verificada (${renovados} canciones ya estaban en tu biblioteca)`;
+        }
       }
     }
 
-    function extraerTituloYArtistaDesdeAudio(arrayBuf, nombreArchivo) {
-      const limpioSinExt = String(nombreArchivo || "").replace(/\.[^/.]+$/, "").trim();
-      let titulo = limpioSinExt;
-      let artista = "";
-
-      if (limpioSinExt.includes(" - ")) {
-        const partes = limpioSinExt.split(" - ");
-        artista = partes[0].trim();
-        titulo = partes.slice(1).join(" - ").trim() || limpioSinExt;
+    function decodificarTextoEtiquetaId3Seguro(enc, slice) {
+      if (!slice || !slice.length) return "";
+      let datos = slice;
+      let charset = "utf-8";
+      if (enc === 0) {
+        charset = "iso-8859-1";
+      } else if (enc === 1 || enc === 2) {
+        if (datos.length >= 2 && datos[0] === 0xFE && datos[1] === 0xFF) {
+          charset = "utf-16be";
+          datos = datos.subarray(2);
+        } else if (datos.length >= 2 && datos[0] === 0xFF && datos[1] === 0xFE) {
+          charset = "utf-16le";
+          datos = datos.subarray(2);
+        } else {
+          let cerosPares = 0, cerosImpares = 0;
+          for (let k = 0; k < Math.min(datos.length, 32); k++) {
+            if (datos[k] === 0) { if (k % 2 === 0) cerosPares++; else cerosImpares++; }
+          }
+          charset = (cerosPares > cerosImpares) ? "utf-16be" : "utf-16le";
+        }
       }
+      let txt = "";
+      try { txt = new TextDecoder(charset).decode(datos); } catch (e) { txt = new TextDecoder("iso-8859-1").decode(datos); }
+      txt = txt.replace(/\0/g, "").replace(/[\uFEFF\uFFFE]/g, "").trim();
+      if (textoTieneCaracteresCorruptosOChinos(txt)) return "";
+      return txt;
+    }
+
+    function extraerTituloYArtistaDesdeAudio(arrayBuf, nombreArchivo) {
+      const metaNom = extraerTituloYArtistaDesdeNombre(nombreArchivo);
+      let titulo = metaNom.title;
+      let artista = metaNom.artist;
 
       try {
         const bytes = new Uint8Array(arrayBuf, 0, Math.min(arrayBuf.byteLength, 131072));
@@ -4738,16 +4926,10 @@
             if (id === "TPE1" || id === "TIT2") {
               const enc = bytes[pos + 10];
               const slice = bytes.subarray(pos + 11, pos + 10 + fSize);
-              let charset = "utf-8";
-              if (enc === 0) charset = "iso-8859-1";
-              else if (enc === 1 || enc === 2) charset = "utf-16";
-              let txt = new TextDecoder(charset).decode(slice).replace(/\0/g, "").trim();
-              if (txt.includes("\ufffd") && charset !== "iso-8859-1") {
-                txt = new TextDecoder("iso-8859-1").decode(slice).replace(/\0/g, "").trim();
-              }
-              if (txt) {
-                if (id === "TPE1") artista = txt;
-                if (id === "TIT2") titulo = txt;
+              const txtLimpio = decodificarTextoEtiquetaId3Seguro(enc, slice);
+              if (txtLimpio) {
+                if (id === "TPE1") artista = txtLimpio;
+                if (id === "TIT2") titulo = txtLimpio;
               }
             }
             pos += 10 + fSize;
@@ -4755,8 +4937,12 @@
         }
       } catch (e) {}
 
-      return { titulo: titulo || limpioSinExt, artista };
+      return {
+        titulo: (!titulo || textoTieneCaracteresCorruptosOChinos(titulo)) ? metaNom.title : titulo,
+        artista: textoTieneCaracteresCorruptosOChinos(artista) ? metaNom.artist : artista
+      };
     }
+
     async function cargarCancionDePlaylist(idx, autoPlay) {
       const cola = obtenerColaActivaActual();
       if (idx < 0 || idx >= cola.length) {
@@ -4821,9 +5007,13 @@
         const fRaw = (item.folder && item.folder !== "General") ? item.folder : "";
         rutaExploradorActual = fRaw ? fRaw.split("/").filter(Boolean) : [];
       }
+      const metaLimpiaInicial = extraerTituloYArtistaDesdeNombre(f.name);
+      if (textoTieneCaracteresCorruptosOChinos(item.title)) item.title = metaLimpiaInicial.title;
+      if (textoTieneCaracteresCorruptosOChinos(item.artist)) item.artist = metaLimpiaInicial.artist;
+
       renderizarContenidoModalCanciones(true);
-      nombreActual = f.name.replace(/\.[^/.]+$/, "");
-      artistaActual = "";
+      nombreActual = item.title || metaLimpiaInicial.title;
+      artistaActual = item.artist || metaLimpiaInicial.artist;
       elEstado.innerText = `⏳ Analizando "${nombreActual}"...`;
       await new Promise(r => setTimeout(r, 40));
       try {
@@ -4832,6 +5022,11 @@
         const meta = extraerTituloYArtistaDesdeAudio(arrayBuf, f.name);
         nombreActual = meta.titulo;
         artistaActual = meta.artista;
+        if (item.title !== meta.titulo || item.artist !== meta.artista) {
+          item.title = meta.titulo;
+          item.artist = meta.artista;
+          guardarListaPersistenteMovil();
+        }
 
         const buf = await audioCtx.decodeAudioData(arrayBuf);
         arrayBuf = null;
@@ -5603,6 +5798,7 @@
         }
       });
     }
+
     function obtenerTipografiaSeccion(secId) {
       const esDia = temaSkinActual && temaSkinActual.modo === "dia";
       const defColor = secId === "acento" ? "auto" : (esDia ? "#09090b" : "#ffffff");
@@ -5732,9 +5928,6 @@
       renderizarEditorPaletaSkin();
     }
 
-    function restaurarBaseActualSkin() {
-      aplicarBaseDiaNoche(temaSkinActual.modo || "noche");
-    }
 
     function seleccionarColorPaletaSkin(hex) {
       if (hex) colorPincelIndividualActivo = hex;
@@ -5766,6 +5959,15 @@
         btn.onclick = () => { objetivoSkinActivo = obj.id; renderizarEditorPaletaSkin(); };
         gridObj.appendChild(btn);
       });
+
+      const btnPintaLibre = document.createElement("button");
+      btnPintaLibre.type = "button";
+      btnPintaLibre.className = "btn-mini-m";
+      btnPintaLibre.style.cssText = "padding:6px 8px; font-size:14px; justify-content:space-between; border:1.5px solid var(--geo-acento); color:var(--geo-texto-acento, var(--geo-acento)); font-weight:800;";
+      btnPintaLibre.textContent = "🖌️ Pinta Libre";
+      btnPintaLibre.title = "Toca cualquier elemento en pantalla para pintarlo individualmente";
+      btnPintaLibre.onclick = () => abrirPanelModoPintarVisual();
+      gridObj.appendChild(btnPintaLibre);
 
       const objMeta = OBJETIVOS_TEMA_LISTA.find(o => o.id === objetivoSkinActivo);
       let bloqueLetraHtml = "";
@@ -5880,10 +6082,14 @@
         btnAplicar.onclick = () => {
           nombreTemaGuardadoActivo = item.nombre;
           aplicarVariablesSkin(item.cfg);
+          if (item.mapaBotones && typeof aplicarMapaDistribucionBotones === "function") {
+            aplicarMapaDistribucionBotones(item.mapaBotones);
+            if (typeof guardarDistribucionBotonesAuto === "function") guardarDistribucionBotonesAuto();
+          }
           persistirTemasGuardadosUsuario();
           renderizarEditorPaletaSkin();
           renderizarListaTemasGuardados();
-          elEstado.innerText = `🎨 Tema "${item.nombre}" aplicado`;
+          elEstado.innerText = `🎨 Tema "${item.nombre}" aplicado (Colores + Botones)`;
         };
 
         const btnCopiar = document.createElement("button");
@@ -5938,15 +6144,17 @@
       if (!nom) return;
 
       const copiaCfg = JSON.parse(JSON.stringify(temaSkinActual));
+      const mapaBtn = (typeof capturarMapaDistribucionBotones === "function") ? capturarMapaDistribucionBotones() : null;
+      const nuevoRegistro = { nombre: nom, cfg: copiaCfg, mapaBotones: mapaBtn };
       const idxExist = listaTemasGuardadosUsuario.findIndex(t => t.nombre.toLowerCase() === nom.toLowerCase());
-      if (idxExist >= 0) listaTemasGuardadosUsuario[idxExist] = { nombre: nom, cfg: copiaCfg };
-      else listaTemasGuardadosUsuario.unshift({ nombre: nom, cfg: copiaCfg });
+      if (idxExist >= 0) listaTemasGuardadosUsuario[idxExist] = nuevoRegistro;
+      else listaTemasGuardadosUsuario.unshift(nuevoRegistro);
 
       nombreTemaGuardadoActivo = nom;
       persistirTemasGuardadosUsuario();
       renderizarListaTemasGuardados();
       await copiarResumenTemaAlPortapapeles(nom, copiaCfg);
-      elEstado.innerText = `✅ Tema "${nom}" guardado y copiado`;
+      elEstado.innerText = `✅ Tema "${nom}" guardado (Colores + Botones) y copiado`;
     }
 
     let modoPintarIndividualActivo = false;
@@ -11547,7 +11755,7 @@
         const v = localStorage.getItem(k);
         if (v !== null) datos[k] = v;
       });
-      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V109", fecha: new Date().toISOString(), datos };
+      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V110", fecha: new Date().toISOString(), datos };
       bajarBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), "respaldo_total_geostudio.json", "", () => {
         elEstado.innerText = "✅ Configuración completa exportada";
       });
