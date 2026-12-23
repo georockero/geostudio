@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.22.V106";
+    window.APP_BUILD_ID = "2026.12.22.V107";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -552,7 +552,7 @@
       position: fixed;
       bottom: 0; left: 0; right: 0;
       height: clamp(44px, 11.5vw, 54px);
-      background: var(--geo-card);
+      background: var(--geo-nav-bg, #18181b);
       border-top: 1px solid var(--geo-borde-card);
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -572,7 +572,7 @@
     .nav-btn-m:last-child { border-right: none; }
     .nav-btn-m.activo {
       color: var(--geo-nav-activo, var(--geo-acento));
-      background: var(--geo-nav-activo-bg, var(--geo-celda));
+      background: var(--geo-nav-activo-bg, rgba(255,255,255,0.08));
       border-top: 3px solid var(--geo-nav-activo, var(--geo-acento));
     }
     .nav-btn-m span.ico { font-size: clamp(19px, 5.2vw, 24px); line-height: 1; }
@@ -588,7 +588,7 @@
       font-weight: 700;
       color: var(--geo-acento);
       paint-order: stroke fill;
-      -webkit-text-stroke: 1.4px var(--geo-borde-letra, #000000);
+      -webkit-text-stroke: 1.05px var(--geo-borde-letra, #000000);
       letter-spacing: 0.45px;
       display: none;
       align-items: center;
@@ -606,7 +606,7 @@
       font-weight: 800;
       color: var(--geo-acento);
       paint-order: stroke fill;
-      -webkit-text-stroke: 1.4px var(--geo-borde-letra, #000000);
+      -webkit-text-stroke: 1.05px var(--geo-borde-letra, #000000);
       letter-spacing: 0.45px;
       display: none;
       align-items: center;
@@ -5404,7 +5404,7 @@
     const BASES_TEMA_SKIN = {
       noche: {
         modo: "noche", bg: "#09090b", card: "#18181b", repInner: "#27272a",
-        acento: "#e4e4e7", navActivo: "#e4e4e7", btn: "#27272a",
+        acento: "#e4e4e7", navBg: "#18181b", navActivo: "#e4e4e7", btn: "#27272a",
         grupo: "", chip: "#27272a",
         bordeBtn: "#52525b", bordeCard: "#52525b", bordeCelda: "#3f3f46", celda: "#27272a",
         listaBg: "#27272a", listaBorde: "#3f3f46", textoCustom: "",
@@ -5412,7 +5412,7 @@
       },
       dia: {
         modo: "dia", bg: "#ffffff", card: "#ffffff", repInner: "#f1f5f9",
-        acento: "#09090b", navActivo: "#09090b", btn: "#f1f5f9",
+        acento: "#09090b", navBg: "#ffffff", navActivo: "#09090b", btn: "#f1f5f9",
         grupo: "", chip: "#f1f5f9",
         bordeBtn: "#cbd5e1", bordeCard: "#cbd5e1", bordeCelda: "#cbd5e1", celda: "#f1f5f9",
         listaBg: "#f1f5f9", listaBorde: "#cbd5e1", textoCustom: "",
@@ -5425,7 +5425,8 @@
       { id: "card", label: "🃏 Fondo Recuadros" },
       { id: "repInner", label: "📦 Fondo Sub-cajas" },
       { id: "acento", label: "✨ Acento" },
-      { id: "navActivo", label: "🧭 Barra Inferior" },
+      { id: "navBg", label: "🧭 Barra Inf. Fondo" },
+      { id: "navActivo", label: "📍 Barra Inf. Activa" },
       { id: "btn", label: "🔘 Botones" },
       { id: "grupo", label: "🎛️ Bloques 2/3" },
       { id: "chip", label: "📊 Celdas Info" },
@@ -5567,13 +5568,15 @@
         ? mezclarHexColores(grupoHex, baseAnclaAcento, 0.32)
         : mezclarHexColores(temaSkinActual.btn, baseAnclaAcento, 0.62);
       const chipHex = temaSkinActual.chip || repInnerFinal;
+      const navBgFinal = temaSkinActual.navBg || (esDia ? "#ffffff" : "#18181b");
       const navActivoColor = temaSkinActual.navActivo || temaSkinActual.acento;
-      const navActivoBg = mezclarHexColores(navActivoColor, cardFinal, 0.22);
+      const navActivoBg = mezclarHexColores(navActivoColor, navBgFinal, 0.25);
       const colorAcordeLetra = obtenerLuminanciaHex(temaSkinActual.bg) > 0.52 ? "#0056b3" : "#38bdf8";
 
       const r = document.documentElement.style;
       r.setProperty("--geo-bg", temaSkinActual.bg);
       r.setProperty("--geo-acento", temaSkinActual.acento);
+      r.setProperty("--geo-nav-bg", navBgFinal);
       r.setProperty("--geo-nav-activo", navActivoColor);
       r.setProperty("--geo-nav-activo-bg", navActivoBg);
       r.setProperty("--geo-grupo", grupoHex);
@@ -11362,7 +11365,7 @@
         const v = localStorage.getItem(k);
         if (v !== null) datos[k] = v;
       });
-      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V106", fecha: new Date().toISOString(), datos };
+      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V107", fecha: new Date().toISOString(), datos };
       bajarBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), "respaldo_total_geostudio.json", "", () => {
         elEstado.innerText = "✅ Configuración completa exportada";
       });
