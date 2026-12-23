@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.22.V104";
+    window.APP_BUILD_ID = "2026.12.22.V106";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -33,17 +33,19 @@
       -webkit-touch-callout: none;
     }
     html, body { overscroll-behavior-y: none; }
-    input, select, textarea { user-select: text; -webkit-user-select: text; }
+    input, select, textarea { user-select: text; -webkit-user-select: text; font-family: inherit; }
+    button, select, option { font-family: inherit; }
     body {
       font-family: system-ui, -apple-system, sans-serif;
       font-size: var(--geo-fs-ui, clamp(14px, 3.8vw, 17px));
-      background: var(--geo-bg, #121212);
+      background: var(--geo-bg, #09090b);
       color: var(--geo-texto, #ffffff);
+      letter-spacing: 0.45px;
       margin: 0;
       padding: 0 0 clamp(50px, 13vw, 62px) 0;
     }
     .header-movil {
-      background: var(--geo-card, #1e1e1e);
+      background: var(--geo-card, #18181b);
       border-bottom: 1px solid var(--geo-borde-card, #52525b);
       padding: clamp(6px, 1.8vw, 9px) clamp(10px, 2.8vw, 14px);
       display: flex;
@@ -58,8 +60,9 @@
       margin: 0;
       font-size: var(--geo-fs-titulo, clamp(14px, 4.1vw, 18px));
       color: var(--geo-acento, #e4e4e7);
-      text-shadow: -1px -1px 0 #000000, 1px -1px 0 #000000, -1px 1px 0 #000000, 1px 1px 0 #000000, 0 1px 3px rgba(0, 0, 0, 0.95);
-      letter-spacing: 0.4px;
+      paint-order: stroke fill;
+      -webkit-text-stroke: 1.1px var(--geo-borde-letra, #000000);
+      letter-spacing: 0.5px;
       font-weight: 800;
     }
     .badge-autor {
@@ -68,13 +71,14 @@
       color: var(--geo-texto, #ffffff);
       padding: 2px 4px;
       font-size: var(--geo-fs-ui, clamp(14px, 3.8vw, 17px));
-      font-weight: 400;
+      font-weight: 700;
       white-space: nowrap;
     }
     .texto-acento-marco {
       color: var(--geo-acento, #e4e4e7);
-      text-shadow: -1px -1px 0 #000000, 1px -1px 0 #000000, -1px 1px 0 #000000, 1px 1px 0 #000000, 0 1px 3px rgba(0, 0, 0, 0.95);
-      letter-spacing: 0.4px;
+      paint-order: stroke fill;
+      -webkit-text-stroke: 1.1px var(--geo-borde-letra, #000000);
+      letter-spacing: 0.5px;
     }
 <!-- ========== FIN BLOQUE 01 | CSS-CABECERA ========== -->
 
@@ -101,37 +105,74 @@
       justify-content: center;
       gap: 4px;
       min-height: clamp(38px, 10.5vw, 48px);
-      transition: transform 0.08s ease;
+      transition: transform 0.07s ease, box-shadow 0.07s ease, filter 0.07s ease;
     }
-    .btn-m:active:not(:disabled) { transform: scale(0.94); }
+    .btn-modo-fila, .btn-modo-cab, .btn-mini-m, .btn-flotante-tab, .btn-din-gp, .celda-compas-tab, .nav-btn-m {
+      transition: transform 0.07s ease, box-shadow 0.07s ease, filter 0.07s ease;
+    }
+    .btn-m:active:not(:disabled),
+    .btn-modo-fila:active:not(:disabled),
+    .btn-modo-cab:active:not(:disabled),
+    .btn-mini-m:active:not(:disabled),
+    .btn-flotante-tab:active:not(:disabled),
+    .btn-din-gp:active:not(:disabled),
+    .celda-compas-tab:active:not(:disabled),
+    button:active:not(:disabled) {
+      transform: translateY(1.5px) scale(0.94);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55);
+      filter: brightness(0.9);
+    }
+    .nav-btn-m:active {
+      transform: translateY(1.5px) scale(0.92);
+      filter: brightness(0.88);
+    }
+    @keyframes geoPulsoPausa {
+      0%, 100% { border-color: var(--geo-acento, #e4e4e7); filter: brightness(1); }
+      50% { border-color: var(--geo-borde-btn, #52525b); filter: brightness(1.12); }
+    }
+    .btn-estado-hundido {
+      transform: translateY(2px) scale(0.95) !important;
+      box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.72) !important;
+      border: 2px solid var(--geo-acento, #e4e4e7) !important;
+      filter: brightness(0.92);
+    }
+    .btn-estado-pausa {
+      border: 2px solid var(--geo-acento, #e4e4e7) !important;
+      animation: geoPulsoPausa 1.4s infinite ease-in-out;
+    }
     .btn-m:disabled { opacity: 0.48; }
-    button, .btn-m, .btn-modo-fila, .btn-modo-cab, .btn-mini-m,
-    .check-box-m, .select-m, .input-m, .pista-card-m, .card-titulo-m, .chip-m, .chip-m span {
-      text-shadow: -1px -1px 0 #000000, 1px -1px 0 #000000, -1px 1px 0 #000000, 1px 1px 0 #000000, 0 1px 2px rgba(0, 0, 0, 0.92);
+    body, input, select, option, label, span, div,
+    .check-box-m, .select-m, .input-m, .pista-card-m, .chip-m, .chip-m span {
+      paint-order: stroke fill;
+      -webkit-text-stroke: 0.85px var(--geo-borde-letra, #000000);
+      letter-spacing: 0.45px;
+      text-shadow: none !important;
+    }
+    button, .btn-m, .btn-modo-fila, .btn-modo-cab, .btn-mini-m, .btn-flotante-tab, .card-titulo-m {
+      paint-order: stroke fill;
+      -webkit-text-stroke: 1.05px var(--geo-borde-letra, #000000);
+      letter-spacing: 0.45px;
+      text-shadow: none !important;
+    }
+    .visor-letras-bloc, .visor-letras-bloc *, .hoja-letras-edit-directa, .hoja-letras-edit-directa *,
+    .visor-tab-box, .visor-tab-box * {
+      -webkit-text-stroke: 0px transparent !important;
+      letter-spacing: normal !important;
+      text-shadow: none !important;
     }
     .btn-m svg, .btn-modo-fila svg, .btn-modo-cab svg, .btn-mini-m svg,
     .btn-ico-real, .nav-btn-m .ico, .btn-flotante-tab {
-      filter: drop-shadow(1px 0 0 var(--geo-ico-sombra, rgba(0, 0, 0, 0.95)))
-              drop-shadow(-1px 0 0 var(--geo-ico-sombra, rgba(0, 0, 0, 0.95)))
-              drop-shadow(0 1px 0 var(--geo-ico-sombra, rgba(0, 0, 0, 0.95)))
-              drop-shadow(0 -1px 0 var(--geo-ico-sombra, rgba(0, 0, 0, 0.95)));
+      filter: drop-shadow(0.85px 0 0 var(--geo-ico-sombra, #000000))
+              drop-shadow(-0.85px 0 0 var(--geo-ico-sombra, #000000))
+              drop-shadow(0 0.85px 0 var(--geo-ico-sombra, #000000))
+              drop-shadow(0 -0.85px 0 var(--geo-ico-sombra, #000000));
     }
     .btn-m svg, .btn-modo-fila svg, .btn-modo-cab svg, .btn-mini-m svg { fill: currentColor; display: block; }
     .btn-m svg { width: clamp(20px, 5.4vw, 25px); height: clamp(20px, 5.4vw, 25px); }
-    .btn-salto-m {
+    .btn-salto-m, .btn-play-m, .btn-pausa-m, .btn-stop-m {
       background: var(--geo-btn, #27272a);
       border: 1px solid var(--geo-borde-btn, #52525b);
       color: var(--geo-texto-btn, #ffffff);
-    }
-    .btn-play-m, .btn-pausa-m {
-      background: var(--geo-btn-play, #27272a);
-      border: 1px solid var(--geo-borde-btn, #52525b);
-      color: var(--geo-texto-play, #ffffff);
-    }
-    .btn-stop-m {
-      background: var(--geo-btn-stop, #27272a);
-      border: 1px solid var(--geo-borde-btn, #52525b);
-      color: var(--geo-texto-stop, #ffffff);
     }
     .btn-modo-fila {
       background: var(--geo-btn, #27272a);
@@ -178,14 +219,14 @@
 
 /* ========== INICIO BLOQUE 03 | CSS-VARIABLES-CARDS ========== */
     :root {
-      --geo-bg: #121212;
+      --geo-bg: #09090b;
       --geo-acento: #e4e4e7;
       --geo-acento-stroke: 0px transparent;
       --geo-btn: #27272a;
       --geo-btn-play: #27272a;
       --geo-btn-stop: #27272a;
       --geo-borde-btn: #52525b;
-      --geo-card: #1e1e1e;
+      --geo-card: #18181b;
       --geo-borde-card: #52525b;
       --geo-borde-sutil: #3f3f46;
       --geo-borde-celda: #3f3f46;
@@ -198,7 +239,9 @@
       --geo-texto-btn: #ffffff;
       --geo-texto-play: #ffffff;
       --geo-texto-stop: #ffffff;
-      --geo-ico-sombra: rgba(0, 0, 0, 0.9);
+      --geo-borde-letra: #000000;
+      --geo-ico-sombra: #000000;
+      --geo-nav-activo: #e4e4e7;
       --geo-fs-lista: 14px;
       --geo-fs-ui: clamp(14px, 3.8vw, 17px);
       --geo-fs-titulo: clamp(14px, 4.1vw, 18px);
@@ -273,7 +316,7 @@
       flex-direction: column;
       gap: clamp(5px, 1.5vw, 8px);
     }
-    #cardControlesListas, #cardAgregarRadio { flex-shrink: 0; margin-bottom: 0; padding: clamp(7px, 2vw, 11px) clamp(9px, 2.5vw, 13px); }
+    #cardAgregarRadio { flex-shrink: 0; margin-bottom: 0; padding: clamp(7px, 2vw, 11px) clamp(9px, 2.5vw, 13px); }
     .card-m {
       background: var(--geo-card);
       border: 1px solid var(--geo-borde-card);
@@ -293,8 +336,8 @@
       text-transform: uppercase;
       color: var(--geo-acento);
       paint-order: stroke fill;
-      -webkit-text-stroke: var(--geo-acento-stroke, 0px transparent);
-      letter-spacing: 0.4px;
+      -webkit-text-stroke: 1.05px var(--geo-borde-letra, #000000);
+      letter-spacing: 0.45px;
       margin-bottom: 5px;
       display: flex;
       justify-content: space-between;
@@ -527,7 +570,11 @@
       padding: 0;
     }
     .nav-btn-m:last-child { border-right: none; }
-    .nav-btn-m.activo { color: var(--geo-acento); background: var(--geo-celda); border-top: 2px solid var(--geo-acento); }
+    .nav-btn-m.activo {
+      color: var(--geo-nav-activo, var(--geo-acento));
+      background: var(--geo-nav-activo-bg, var(--geo-celda));
+      border-top: 3px solid var(--geo-nav-activo, var(--geo-acento));
+    }
     .nav-btn-m span.ico { font-size: clamp(19px, 5.2vw, 24px); line-height: 1; }
     .toast-m {
       position: fixed;
@@ -541,8 +588,8 @@
       font-weight: 700;
       color: var(--geo-acento);
       paint-order: stroke fill;
-      -webkit-text-stroke: var(--geo-acento-stroke, 0px transparent);
-      letter-spacing: 0.4px;
+      -webkit-text-stroke: 1.4px var(--geo-borde-letra, #000000);
+      letter-spacing: 0.45px;
       display: none;
       align-items: center;
       gap: 8px;
@@ -559,8 +606,8 @@
       font-weight: 800;
       color: var(--geo-acento);
       paint-order: stroke fill;
-      -webkit-text-stroke: var(--geo-acento-stroke, 0px transparent);
-      letter-spacing: 0.4px;
+      -webkit-text-stroke: 1.4px var(--geo-borde-letra, #000000);
+      letter-spacing: 0.45px;
       display: none;
       align-items: center;
       justify-content: space-between;
@@ -1157,17 +1204,6 @@
 <!-- ========== FIN BLOQUE 08 | HTML-REP-CONTROLES ========== -->
 
 <!-- ========== INICIO BLOQUE 09 | HTML-REP-MODALES-BASE ========== -->
-  <div id="modalNuevaLista" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.82); z-index:980; align-items:center; justify-content:center; padding:14px;">
-    <div style="background:var(--geo-card); border:1px solid var(--geo-borde-card); border-radius:14px; width:100%; max-width:380px; padding:14px;">
-      <div style="font-size:14px; font-weight:800; color:var(--geo-acento); margin-bottom:8px;">📁 Nueva Lista de Reproducción</div>
-      <input type="text" id="inputNombreNuevaLista" class="input-m" maxlength="32" placeholder="Ej. Rock, Baladas, Ensayo..." autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmarNuevaListaModal();}" style="margin-bottom:12px;" />
-      <div class="grid-2-m">
-        <button type="button" class="btn-m" onclick="cerrarModalNuevaLista()">Cancelar</button>
-        <button type="button" class="btn-m" onclick="confirmarNuevaListaModal()">✅ Crear</button>
-      </div>
-    </div>
-  </div>
-
   <div id="modalSubcarpetas" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.82); z-index:950; align-items:center; justify-content:center; padding:14px;">
     <div style="background:var(--geo-card); border:1px solid var(--geo-borde-card); border-radius:14px; width:100%; max-width:420px; max-height:80vh; display:flex; flex-direction:column; padding:14px;">
       <div style="font-size:14px; font-weight:800; color:var(--geo-acento); margin-bottom:6px;">📁 Elegir Subcarpetas a Incluir</div>
@@ -1211,6 +1247,8 @@
         <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarModalAjustesSkin()">✕</button>
       </div>
 
+      <button type="button" class="btn-m" style="width:100%; min-height:42px; margin-bottom:8px; border:1.5px solid var(--geo-acento); font-weight:800;" onclick="cerrarModalAjustesSkin(); abrirSelectorCarpetaMovil();" title="Cargar canciones y subcarpetas desde tu carpeta de música">🎵 Agregar música</button>
+
       <div class="grid-2-m" style="margin-bottom:8px;">
         <button type="button" id="btnModoNocheBase" class="btn-m" style="min-height:36px;" onclick="aplicarBaseDiaNoche('noche')">🌙 Base Noche</button>
         <button type="button" id="btnModoDiaBase" class="btn-m" style="min-height:36px;" onclick="aplicarBaseDiaNoche('dia')">☀️ Base Día</button>
@@ -1230,7 +1268,7 @@
       <div id="cajaGuardarTemaNombre" style="display:none; background:var(--geo-bg); border:1px solid var(--geo-acento); border-radius:9px; padding:8px; margin-bottom:8px;">
         <div style="font-size:14px; color:var(--geo-texto); margin-bottom:5px;">Nombre del tema:</div>
         <div style="display:flex; gap:5px;">
-          <input type="text" id="inputNombreTemaGuardar" class="input-m" maxlength="32" placeholder="Ej. Tema Amarillo..." autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmarGuardarTemaNombre();}" style="flex:1;" />
+          <input type="text" id="inputNombreTemaGuardar" class="input-m" maxlength="32" placeholder="Ej. Tema Morado..." autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmarGuardarTemaNombre();}" style="flex:1;" />
           <button type="button" class="btn-m btn-ico-real" onclick="confirmarGuardarTemaNombre()" title="Confirmar">✅</button>
           <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarCajaGuardarTemaNombre()" title="Cancelar">✕</button>
         </div>
@@ -1240,7 +1278,6 @@
         <div style="font-size:14px; font-weight:800; color:var(--geo-texto); margin-bottom:5px;">📂 Mis Temas Guardados:</div>
         <div id="contenedorListaTemasGuardados" style="display:flex; flex-direction:column; gap:5px; max-height:18vh; overflow-y:auto;"></div>
       </div>
-      <!-- SECCIÓN APARTE: PERSONALIZAR BOTONES Y DISTRIBUCIÓN (ESTILO GP5) -->
       <div style="background:var(--geo-bg); border:1.5px solid var(--geo-acento); border-radius:9px; padding:8px; margin-bottom:8px;">
         <div style="font-size:14px; font-weight:800; color:var(--geo-acento); margin-bottom:6px;">📐 Personalizar Botones (Por Pantalla)</div>
         <div class="grid-3-m" style="margin-bottom:6px;">
@@ -1283,7 +1320,6 @@
         </select>
       </div>
 
-      <!-- RESPALDO GENERAL DE TODA LA CONFIGURACIÓN -->
       <div style="background:var(--geo-bg); border:1px solid var(--geo-borde-sutil); border-radius:9px; padding:8px;">
         <div style="font-size:14px; font-weight:800; color:var(--geo-acento); margin-bottom:6px;">🛡️ Respaldo Configuración Completa</div>
         <input type="file" id="inputImportarConfigCompleta" accept=".json,application/json" style="display:none;" onchange="importarConfiguracionCompletaJson(this)" />
@@ -1331,22 +1367,21 @@
 <!-- ========== FIN BLOQUE 10 | HTML-REP-MODALES-AJUSTES ========== -->
 
 <!-- ========== INICIO BLOQUE 11 | HTML-MP3-EXPLORADOR ========== -->
-  <!-- PESTAÑA 1: MÚSICA (PANTALLA ÚNICA: LISTA CON SCROLL INTERNO + LISTAS + CARGA SIEMPRE VISIBLES) -->
+  <!-- PESTAÑA 1: MÚSICA (EXPLORADOR DE CANCIONES, CARPETAS Y LISTAS A PANTALLA COMPLETA) -->
   <div class="panel-tab activo" id="tabPistas">
-
-    <!-- 1º VENTANA DE CANCIONES Y CARPETAS CON SCROLL INTERNO PROPIO -->
-    <div class="card-m" id="modalSelectorCanciones">
+    <div class="card-m" id="modalSelectorCanciones" style="margin-bottom:0;">
       <div class="card-titulo-m" style="margin-bottom:5px; flex-shrink:0;">
         <span id="tituloModalCanciones" style="color:var(--geo-acento); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">🎵 General (0)</span>
         <span id="badgeModoActivo" style="color:var(--geo-texto-sub); font-size:14px; flex-shrink:0;">Listo</span>
       </div>
 
-      <!-- BUSCADOR GLOBAL + 2 BOTONES DE VISTA EN UNA SOLA FILA COMPACTA -->
+      <!-- BUSCADOR GLOBAL + 3 BOTONES DE VISTA (RECIENTES / CARPETAS / LISTAS) -->
       <div style="display:flex; align-items:center; gap:5px; margin-bottom:6px; flex-shrink:0; min-height:38px;">
         <input type="text" id="inputBuscarCancion" class="input-m" placeholder="🔍 Buscar canción..." autocomplete="off" autocorrect="off" spellcheck="false" oninput="filtrarCancionesBuscador(this.value)" style="flex:1; min-width:0; height:38px; min-height:38px; padding:6px 8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" />
         <button type="button" id="btnLimpiarBusqueda" class="btn-mini-m btn-ico-real" onclick="limpiarBuscadorCanciones()" style="display:none;" aria-label="Borrar búsqueda">✕</button>
-        <button type="button" id="btnOrdenRecientes" class="btn-mini-m btn-ico-real" onclick="cambiarOrdenPlaylistModal('recientes')" title="Recientes">🕒</button>
-        <button type="button" id="btnOrdenCarpeta" class="btn-mini-m btn-ico-real" onclick="cambiarOrdenPlaylistModal('carpeta')" title="Carpetas">📁</button>
+        <button type="button" id="btnOrdenRecientes" class="btn-mini-m btn-ico-real" onclick="cambiarOrdenPlaylistModal('recientes')" title="Canciones Recientes">🕒</button>
+        <button type="button" id="btnOrdenCarpeta" class="btn-mini-m btn-ico-real" onclick="cambiarOrdenPlaylistModal('carpeta')" title="Explorar Carpetas">📁</button>
+        <button type="button" id="btnOrdenListas" class="btn-mini-m btn-ico-real" onclick="cambiarOrdenPlaylistModal('listas')" title="Mis Listas de Reproducción">📋</button>
       </div>
 
       <!-- BARRA DE NAVEGACIÓN DE SUBCARPETAS: VOLVER ATRÁS + IR DIRECTO A RAÍZ -->
@@ -1360,7 +1395,11 @@
         <span id="textoRutaActualModal" style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--geo-texto);">/</span>
       </div>
 
-      <!-- LISTA SCROLLEABLE INTERNA -->
+      <!-- INPUTS OCULTOS PARA ESCANEO DE CARPETAS Y RESPALDO DE LISTAS -->
+      <input type="file" id="carpetaPlaylist" webkitdirectory multiple style="display:none;" />
+      <input type="file" id="inputImportarListasMp3" accept=".json,application/json" style="display:none;" onchange="importarRespaldoListasMp3(this)" />
+
+      <!-- LISTA SCROLLEABLE INTERNA (CANCIONES, CARPETAS O LISTAS) -->
       <div id="contenedorItemsExplorador"></div>
 
       <!-- BARRA DE ACCIONES MÚLTIPLES: COPIAR, MOVER, ELIMINAR -->
@@ -1378,37 +1417,6 @@
           <button type="button" class="btn-m btn-texto-real" style="min-height:36px;" onclick="accionMultiplePlaylist('mover')">📦 Mover</button>
           <button type="button" class="btn-m btn-texto-real" style="min-height:36px;" onclick="accionMultiplePlaylist('eliminar')">🗑️ Quitar</button>
         </div>
-      </div>
-    </div>
-
-    <!-- 2º GESTIÓN DE LISTAS Y BOTONES DE CARGA SIEMPRE VISIBLES AL PIE -->
-    <div class="card-m" id="cardControlesListas">
-      <div style="display:flex; gap:5px; margin-bottom:6px;">
-        <button type="button" id="btnAbrirSelectorListas" class="select-m" onclick="abrirPanelListasCreadas()" style="flex:1; display:flex; justify-content:space-between; align-items:center; text-align:left; cursor:pointer; padding:6px 8px;">
-          <span id="textoListaActivaBtn" style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📁 Lista: General (0)</span>
-          <span style="margin-left:6px; color:var(--geo-texto-sub); font-size:14px;">▼</span>
-        </button>
-        <button type="button" class="btn-m btn-ico-real" style="min-height:36px;" onclick="abrirModalNuevaLista()" title="Nueva Lista">+</button>
-        <button type="button" class="btn-m btn-ico-real" style="min-height:36px;" onclick="eliminarListaActualMovil()" title="Borrar Lista">🗑️</button>
-      </div>
-
-      <div id="panelListasCreadas" style="display:none; background:var(--geo-bg); border:1px solid var(--geo-borde-sutil); border-radius:9px; padding:6px; margin-bottom:6px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:5px; margin-bottom:5px;">
-          <span style="font-size:14px; font-weight:800; color:var(--geo-texto); flex:1;">📂 Mis Listas</span>
-          <button type="button" class="btn-mini-m btn-ico-real" onclick="sincronizarListasPistasMovil(false)" title="Sincronizar y limpiar pistas borradas">🔄</button>
-          <button type="button" class="btn-mini-m btn-ico-real" onclick="exportarRespaldoListasMp3()" title="Exportar listas (.json)">⬇️</button>
-          <button type="button" class="btn-mini-m btn-ico-real" onclick="document.getElementById('inputImportarListasMp3').click()" title="Importar listas (.json)">⬆️</button>
-          <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarPanelListasCreadas()" title="Cerrar">✕</button>
-        </div>
-        <input type="file" id="inputImportarListasMp3" accept=".json,application/json" style="display:none;" onchange="importarRespaldoListasMp3(this)" />
-        <div id="contenedorListasCreadas" style="max-height:22vh; overflow-y:auto; display:flex; flex-direction:column; gap:5px;"></div>
-      </div>
-
-      <input type="file" id="archivoPlaylist" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" multiple style="display:none;" />
-      <input type="file" id="carpetaPlaylist" webkitdirectory multiple style="display:none;" />
-      <div class="grid-2-m">
-        <button type="button" class="btn-m" id="btnOffline" onclick="abrirSelectorPlaylistMovil()" style="width:100%; min-height:38px;" title="Abrir pistas de audio">📂 Abrir pistas</button>
-        <button type="button" class="btn-m" id="btnCarpetaOffline" onclick="abrirSelectorCarpetaMovil()" style="width:100%; min-height:38px;" title="Abrir carpeta de música">📁 Abrir carpeta</button>
       </div>
     </div>
   </div>
@@ -2421,12 +2429,6 @@
 
     const ESCALA_NOTAS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
-    document.getElementById("archivoPlaylist")?.addEventListener("change", (e) => {
-      const archivos = e.target.files ? Array.from(e.target.files) : [];
-      if (!archivos.length) return;
-      iniciarPlaylistConArchivos(archivos);
-    });
-
     function actualizarConfigCompasMetro() {
       const valCompas = String(document.getElementById("selectCompasMetro")?.value || "4");
       tiemposPorCompasMetro = Math.max(1, parseInt(valCompas, 10) || 4);
@@ -2800,13 +2802,13 @@
       if (!ctx) return null;
       if (!nodoPreampMaestro || nodoPreampMaestro.context !== ctx) {
         nodoPreampMaestro = ctx.createGain();
-        nodoPreampMaestro.gain.setValueAtTime(1.38, ctx.currentTime);
+        nodoPreampMaestro.gain.setValueAtTime(1.0, ctx.currentTime);
         nodoLimitadorMaestro = ctx.createDynamicsCompressor();
-        nodoLimitadorMaestro.threshold.setValueAtTime(-6, ctx.currentTime);
-        nodoLimitadorMaestro.knee.setValueAtTime(12, ctx.currentTime);
-        nodoLimitadorMaestro.ratio.setValueAtTime(6, ctx.currentTime);
-        nodoLimitadorMaestro.attack.setValueAtTime(0.004, ctx.currentTime);
-        nodoLimitadorMaestro.release.setValueAtTime(0.15, ctx.currentTime);
+        nodoLimitadorMaestro.threshold.setValueAtTime(-1.5, ctx.currentTime);
+        nodoLimitadorMaestro.knee.setValueAtTime(6, ctx.currentTime);
+        nodoLimitadorMaestro.ratio.setValueAtTime(12, ctx.currentTime);
+        nodoLimitadorMaestro.attack.setValueAtTime(0.003, ctx.currentTime);
+        nodoLimitadorMaestro.release.setValueAtTime(0.12, ctx.currentTime);
         nodoPreampMaestro.connect(nodoLimitadorMaestro);
         nodoLimitadorMaestro.connect(ctx.destination);
       }
@@ -2825,6 +2827,7 @@
 
     let modoAleatorioActivo = (localStorage.getItem("georockero_aleatorio_v1") === "1");
     let modoRepetirEstado = localStorage.getItem("georockero_repetir_v1") || "off";
+    if (modoRepetirEstado === "one" && modoAleatorioActivo) modoAleatorioActivo = false;
     let modoOrdenPlaylist = "recientes";
 
     let modoFuenteActual = "pista";
@@ -2844,19 +2847,34 @@
         else if (modoRepetirEstado === "all") btnR.classList.add("activo");
       }
       if (badge1) badge1.style.display = (modoRepetirEstado === "one") ? "inline" : "none";
+      if (typeof audioNativoEl !== "undefined" && audioNativoEl) {
+        audioNativoEl.loop = (modoRepetirEstado === "one" && !bucleABActivo);
+      }
     }
 
     function alternarAleatorioMovil() {
       modoAleatorioActivo = !modoAleatorioActivo;
+      if (modoAleatorioActivo && modoRepetirEstado === "one") {
+        modoRepetirEstado = "all";
+        try { localStorage.setItem("georockero_repetir_v1", modoRepetirEstado); } catch (e) {}
+      }
       try { localStorage.setItem("georockero_aleatorio_v1", modoAleatorioActivo ? "1" : "0"); } catch (e) {}
       actualizarUIAleatorioYRepetir();
       elEstado.innerText = modoAleatorioActivo ? "🔀 Modo Aleatorio: ON" : "➡️ Modo Aleatorio: OFF";
     }
 
     function ciclarModoRepetirMovil() {
-      if (modoRepetirEstado === "off") modoRepetirEstado = "one";
-      else if (modoRepetirEstado === "one") modoRepetirEstado = "all";
-      else modoRepetirEstado = "off";
+      if (modoRepetirEstado === "off") {
+        modoRepetirEstado = "one";
+        if (modoAleatorioActivo) {
+          modoAleatorioActivo = false;
+          try { localStorage.setItem("georockero_aleatorio_v1", "0"); } catch (e) {}
+        }
+      } else if (modoRepetirEstado === "one") {
+        modoRepetirEstado = "all";
+      } else {
+        modoRepetirEstado = "off";
+      }
       try { localStorage.setItem("georockero_repetir_v1", modoRepetirEstado); } catch (e) {}
       actualizarUIAleatorioYRepetir();
       if (modoRepetirEstado === "one") elEstado.innerText = "🔂 Repetir 1 canción: ON";
@@ -2869,13 +2887,23 @@
       return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
     }
 
+    function calcularFactorGananciaBoost(volBase) {
+      if (volBase <= 1.0) return Math.max(0, volBase);
+      return 1.0 + ((volBase - 1.0) * 2.4);
+    }
+
     function actualizarGananciasEnVivo() {
-      const volFinal = volumenPista * factorDuckingAudio;
-      if (gainPista && audioCtx) gainPista.gain.setTargetAtTime(volFinal, audioCtx.currentTime, 0.03);
+      const volBoost = calcularFactorGananciaBoost(volumenPista) * factorDuckingAudio;
+      if (gainPista && audioCtx) gainPista.gain.setTargetAtTime(volBoost, audioCtx.currentTime, 0.025);
+      if (typeof gainNativoPreamp !== "undefined" && gainNativoPreamp && audioCtx) {
+        gainNativoPreamp.gain.setTargetAtTime(volBoost, audioCtx.currentTime, 0.025);
+      } else if (typeof audioNativoEl !== "undefined" && audioNativoEl) {
+        audioNativoEl.volume = Math.max(0, Math.min(1, volumenPista * factorDuckingAudio));
+      }
       if (gainRadioPreamp && audioCtx) {
-        gainRadioPreamp.gain.setTargetAtTime(volFinal, audioCtx.currentTime, 0.03);
+        gainRadioPreamp.gain.setTargetAtTime(volBoost, audioCtx.currentTime, 0.025);
       } else if (audioRadioEl) {
-        audioRadioEl.volume = Math.max(0, Math.min(1, volFinal));
+        audioRadioEl.volume = Math.max(0, Math.min(1, volumenPista * factorDuckingAudio));
       }
     }
 
@@ -2899,23 +2927,43 @@
     function resetearVolumenPista() {
       actualizarVolumenPista(100);
     }
-
     function marcarPuntoA() {
       if (modoFuenteActual === "radio" || duracionTotalPistas <= 0) return;
+      if (puntoBucleA !== null) {
+        puntoBucleA = null;
+        bucleABActivo = false;
+        actualizarUIBucleAB();
+        elEstado.innerText = "🔓 Inicio bucle [A] desactivado";
+        return;
+      }
       puntoBucleA = obtenerTiempoActualReproduccion();
       if (puntoBucleB !== null && puntoBucleB <= puntoBucleA + 0.5) {
         puntoBucleB = null;
         bucleABActivo = false;
+        elEstado.innerText = `📍 Inicio bucle [A]: ${formatearTiempo(puntoBucleA)}`;
+      } else if (puntoBucleB !== null) {
+        bucleABActivo = true;
+        elEstado.innerText = `🔁 Bucle activo: ${formatearTiempo(puntoBucleA)} → ${formatearTiempo(puntoBucleB)}`;
+      } else {
+        elEstado.innerText = `📍 Inicio bucle [A]: ${formatearTiempo(puntoBucleA)}`;
       }
       actualizarUIBucleAB();
-      elEstado.innerText = `📍 Inicio bucle [A]: ${formatearTiempo(puntoBucleA)}`;
     }
     function marcarPuntoB() {
       if (modoFuenteActual === "radio" || duracionTotalPistas <= 0) return;
+      if (puntoBucleB !== null) {
+        puntoBucleB = null;
+        bucleABActivo = false;
+        actualizarUIBucleAB();
+        elEstado.innerText = "🔓 Fin bucle [B] desactivado";
+        return;
+      }
       const t = Math.min(obtenerTiempoActualReproduccion(), Math.max(0, duracionTotalPistas - 0.12));
       if (puntoBucleA === null) puntoBucleA = 0;
       if (t <= puntoBucleA + 0.5) return alert("El punto final B debe ser al menos 0.5s mayor que A.");
-      puntoBucleB = t; bucleABActivo = true; actualizarUIBucleAB();
+      puntoBucleB = t;
+      bucleABActivo = true;
+      actualizarUIBucleAB();
       elEstado.innerText = `🔁 Bucle activo: ${formatearTiempo(puntoBucleA)} → ${formatearTiempo(puntoBucleB)}`;
     }
     function limpiarBucleAB() {
@@ -2927,6 +2975,9 @@
     function actualizarUIBucleAB() {
       document.getElementById("btnPuntoA")?.classList.toggle("activo", puntoBucleA !== null);
       document.getElementById("btnPuntoB")?.classList.toggle("activo", puntoBucleB !== null);
+      if (typeof audioNativoEl !== "undefined" && audioNativoEl) {
+        audioNativoEl.loop = (modoRepetirEstado === "one" && !bucleABActivo);
+      }
       const ratio = duracionTotalPistas > 0 ? obtenerTiempoActualReproduccion() / duracionTotalPistas : 0;
       document.querySelectorAll("canvas.canvas-onda").forEach(cv => { if (cv._picosOnda) dibujarOndaCanvas(cv, cv._picosOnda, ratio); });
     }
@@ -2994,8 +3045,22 @@
     } catch (e) {}
 
     let audioNativoEl = null;
+    let fuenteNativaMedia = null;
+    let gainNativoPreamp = null;
     let urlBlobAudioNativo = null;
     let usandoMotorNativoBg = false;
+
+    function conectarAudioNativoABoost() {
+      if (!audioNativoEl || fuenteNativaMedia) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        fuenteNativaMedia = audioCtx.createMediaElementSource(audioNativoEl);
+        gainNativoPreamp = audioCtx.createGain();
+        gainNativoPreamp.gain.setValueAtTime(calcularFactorGananciaBoost(volumenPista) * factorDuckingAudio, audioCtx.currentTime);
+        fuenteNativaMedia.connect(gainNativoPreamp);
+        gainNativoPreamp.connect(obtenerSalidaMaestraLimpia(audioCtx));
+      } catch (e) {}
+    }
 
     function asegurarAudioNativoSegundoPlano() {
       if (audioNativoEl) return audioNativoEl;
@@ -3034,11 +3099,11 @@
       if (!tit) return;
       if (!nombreActual) {
         tit.innerText = "Sin pista cargada";
-        tit.style.color = "#94a3b8";
+        tit.style.color = "var(--geo-texto)";
         return;
       }
       tit.innerText = modoFuenteActual === "radio" ? `📻 ${nombreActual}` : `🎵 ${nombreActual}`;
-      tit.style.color = modoFuenteActual === "radio" ? "var(--geo-acento)" : "#f0f0f0";
+      tit.style.color = modoFuenteActual === "radio" ? "var(--geo-acento)" : "var(--geo-texto)";
 
       if (!artistaActual) return;
       timerAlternarTituloArtista = setInterval(() => {
@@ -3047,12 +3112,42 @@
         mostrandoSecundarioTitulo = !mostrandoSecundarioTitulo;
         if (mostrandoSecundarioTitulo) {
           el.innerText = modoFuenteActual === "radio" ? `🏷️ ${artistaActual}` : `🎤 ${artistaActual}`;
-          el.style.color = "#93c5fd";
+          el.style.color = "var(--geo-acento)";
         } else {
           el.innerText = modoFuenteActual === "radio" ? `📻 ${nombreActual}` : `🎵 ${nombreActual}`;
-          el.style.color = modoFuenteActual === "radio" ? "var(--geo-acento)" : "#f0f0f0";
+          el.style.color = modoFuenteActual === "radio" ? "var(--geo-acento)" : "var(--geo-texto)";
         }
       }, 3500);
+    }
+
+    let ultimoToqueBotonAnteriorMs = 0;
+
+    function manejarToqueCortoBotonAnterior() {
+      if (modoFuenteActual === "radio" && listaRadiosGuardadas.length > 1) {
+        reproducirEmisoraRadio((indiceRadioActual - 1 + listaRadiosGuardadas.length) % listaRadiosGuardadas.length);
+        return;
+      }
+      const ahora = performance.now();
+      const posActual = obtenerTiempoActualReproduccion();
+      const esDobleToque = (ahora - ultimoToqueBotonAnteriorMs) < 2500;
+      ultimoToqueBotonAnteriorMs = ahora;
+
+      if (esDobleToque || posActual <= 3.0) {
+        ultimoToqueBotonAnteriorMs = 0;
+        cancionAnterior();
+        return;
+      }
+
+      offsetPausa = 0;
+      ultimoBeatProgramado = -1;
+      ultimoBeatMetroProgramado = -1;
+      ultimoBeatBaseProgramado = -1;
+      if (modoReproduccion === "mix") {
+        dispararPistaUnica(0);
+      } else {
+        actualizarProgresoVisual();
+      }
+      elEstado.innerText = "⏮️ Canción reiniciada (toca de nuevo para ir a la anterior)";
     }
 
     function vincularBotonesSaltoOAvanceRapido() {
@@ -3095,7 +3190,7 @@
         btn.addEventListener("pointerleave", limpiarTimers);
       };
 
-      configurarBoton("btnAntCancion", -5, () => cancionAnterior());
+      configurarBoton("btnAntCancion", -5, () => manejarToqueCortoBotonAnterior());
       configurarBoton("btnSigCancion", 5, () => cancionSiguiente());
     }
 
@@ -3114,8 +3209,17 @@
         if (bAnt) bAnt.disabled = !variasRadios;
         if (bSig) bSig.disabled = !variasRadios;
         if (bMix) {
-          if (modoReproduccion === "radio") { bMix.className = "btn-m btn-pausa-m"; bMix.innerHTML = SVG_PAUSA; }
-          else { bMix.className = "btn-m btn-play-m"; bMix.innerHTML = SVG_PLAY; }
+          bMix.classList.remove("btn-estado-hundido", "btn-estado-pausa");
+          if (modoReproduccion === "radio") {
+            bMix.className = "btn-m btn-pausa-m btn-estado-hundido";
+            bMix.innerHTML = SVG_PAUSA;
+          } else if (modoReproduccion === "pausado_radio") {
+            bMix.className = "btn-m btn-play-m btn-estado-pausa";
+            bMix.innerHTML = SVG_PLAY;
+          } else {
+            bMix.className = "btn-m btn-play-m";
+            bMix.innerHTML = SVG_PLAY;
+          }
         }
         return;
       }
@@ -3127,8 +3231,17 @@
       if (bAnt) bAnt.disabled = !(hayVarias || hayAudio);
       if (bSig) bSig.disabled = !(hayVarias || hayAudio);
       if (!bMix) return;
-      if (modoReproduccion === "mix") { bMix.className = "btn-m btn-pausa-m"; bMix.innerHTML = SVG_PAUSA; }
-      else { bMix.className = "btn-m btn-play-m"; bMix.innerHTML = SVG_PLAY; }
+      bMix.classList.remove("btn-estado-hundido", "btn-estado-pausa");
+      if (modoReproduccion === "mix") {
+        bMix.className = "btn-m btn-pausa-m btn-estado-hundido";
+        bMix.innerHTML = SVG_PAUSA;
+      } else if (modoReproduccion === "pausado_mix") {
+        bMix.className = "btn-m btn-play-m btn-estado-pausa";
+        bMix.innerHTML = SVG_PLAY;
+      } else {
+        bMix.className = "btn-m btn-play-m";
+        bMix.innerHTML = SVG_PLAY;
+      }
     }
 // ========== FIN BLOQUE 28 | JS-AUDIO-PROGRESO-STOP ==========
 
@@ -3162,8 +3275,12 @@
       if (usarNativo) {
         usandoMotorNativoBg = true;
         const elNat = asegurarAudioNativoSegundoPlano();
+        conectarAudioNativoABoost();
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
         if (elNat.src !== urlBlobAudioNativo) elNat.src = urlBlobAudioNativo;
-        elNat.volume = Math.max(0, Math.min(1, volumenPista * factorDuckingAudio));
+        elNat.loop = (modoRepetirEstado === "one" && !bucleABActivo);
+        elNat.volume = 1.0;
+        actualizarGananciasEnVivo();
         try { elNat.currentTime = offsetPausa; } catch (e) {}
         elNat.play().catch(() => {});
         return;
@@ -3186,7 +3303,7 @@
         nodoPitchUnico.connect(destinoFinal);
       }
       const g = audioCtx.createGain();
-      g.gain.setValueAtTime(volumenPista * factorDuckingAudio, audioCtx.currentTime);
+      g.gain.setValueAtTime(calcularFactorGananciaBoost(volumenPista) * factorDuckingAudio, audioCtx.currentTime);
       const src = audioCtx.createBufferSource();
       src.buffer = audioBufferActual;
       src.playbackRate.setValueAtTime(velF, audioCtx.currentTime);
@@ -3260,7 +3377,13 @@
 // ========== FIN BLOQUE 29 | JS-AUDIO-MOTOR-REPRO ==========
 
 // ========== INICIO BLOQUE 30 | JS-AUDIO-BUCLE-STOP ==========
+    let ultimoFinCancionMs = 0;
+
     function manejarFinDeCancionPlaylist() {
+      const ahoraFin = performance.now();
+      if ((ahoraFin - ultimoFinCancionMs) < 350) return;
+      ultimoFinCancionMs = ahoraFin;
+
       if (bucleABActivo && puntoBucleA !== null && puntoBucleB !== null) {
         ultimoBeatProgramado = -1; ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1; contadorGolpesCompas = 0;
         cambiandoCancionAutomatico = false;
@@ -3268,18 +3391,33 @@
         iniciarTimerCursor();
         return;
       }
-      cambiandoCancionAutomatico = true;
-      detenerTimerCursor();
       if (modoRepetirEstado === "one") {
         ultimoBeatProgramado = -1; ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1; contadorGolpesCompas = 0;
         cambiandoCancionAutomatico = false;
-        dispararPistaUnica(0);
+        if (usandoMotorNativoBg && audioNativoEl) {
+          offsetPausa = 0;
+          try {
+            audioNativoEl.pause();
+            audioNativoEl.currentTime = 0;
+            audioNativoEl.play().catch(() => {});
+          } catch (e) {}
+        } else {
+          dispararPistaUnica(0);
+        }
         iniciarTimerCursor();
         return;
       }
+      cambiandoCancionAutomatico = true;
+      detenerTimerCursor();
       const cola = obtenerColaActivaActual();
       const total = cola.length;
       if (total <= 1) {
+        if (modoRepetirEstado === "all" && total === 1) {
+          cambiandoCancionAutomatico = false;
+          dispararPistaUnica(0);
+          iniciarTimerCursor();
+          return;
+        }
         cambiandoCancionAutomatico = false;
         detenerTodo();
         return;
@@ -3299,9 +3437,6 @@
     function actualizarProgresoVisual() {
       if (duracionTotalPistas <= 0 || modoFuenteActual === "radio" || cambiandoCancionAutomatico) return;
       const act = obtenerTiempoActualReproduccion(), tot = duracionTotalPistas, velF = velocidadPorcentaje / 100;
-      if (audioNativoEl && usandoMotorNativoBg) {
-        audioNativoEl.volume = Math.max(0, Math.min(1, volumenPista * factorDuckingAudio));
-      }
 
       if (modoReproduccion === "mix") {
         const ahoraGuarda = performance.now();
@@ -3332,7 +3467,7 @@
       if (elAct) elAct.innerText = formatearTiempo(act);
       if (elTot) elTot.innerText = formatearTiempo(tot);
 
-      if (modoReproduccion === "mix" && act >= tot - 0.06 && !bucleABActivo) {
+      if (modoReproduccion === "mix" && act >= tot - 0.05 && !bucleABActivo && !(usandoMotorNativoBg && modoRepetirEstado === "one")) {
         manejarFinDeCancionPlaylist();
         return;
       }
@@ -3611,89 +3746,78 @@
     }
 
     function actualizarSelectNombresListas() {
-      const lbl = document.getElementById("textoListaActivaBtn");
-      const cant = (listasReproduccionMap[nombreListaActual] || []).length;
-      if (lbl) lbl.innerText = `📁 Lista: ${nombreListaActual} (${cant})`;
-    }
-
-    function abrirPanelListasCreadas() {
-      const panel = document.getElementById("panelListasCreadas");
-      const cont = document.getElementById("contenedorListasCreadas");
-      if (!panel || !cont) return;
-      if (panel.style.display === "block") { panel.style.display = "none"; return; }
-      cont.innerHTML = "";
-      Object.keys(listasReproduccionMap).forEach(nom => {
-        const esActiva = (nom === nombreListaActual);
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.style.cssText = `display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; text-align:left; background:${esActiva ? "var(--geo-card)" : "var(--geo-lista-bg)"}; border:1px solid ${esActiva ? "var(--geo-acento)" : "var(--geo-lista-borde)"}; color:${esActiva ? "var(--geo-acento)" : "var(--geo-texto)"}; border-radius:9px; padding:8px 10px; font-size:14px; font-weight:800; cursor:pointer;`;
-        btn.innerHTML = `<span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📁 ${escaparHtmlBloc(nom)}</span>` +
-          `<span style="color:var(--geo-texto-sub); font-size:14px;">(${listasReproduccionMap[nom].length})</span>`;
-        btn.onclick = () => {
-          cerrarPanelListasCreadas();
-          cambiarListaActivaMovil(nom);
-        };
-        cont.appendChild(btn);
-      });
-      panel.style.display = "block";
-    }
-
-    function cerrarPanelListasCreadas() {
-      const panel = document.getElementById("panelListasCreadas");
-      if (panel) panel.style.display = "none";
+      const tituloModal = document.getElementById("tituloModalCanciones");
+      if (tituloModal && modoOrdenPlaylist !== "listas") {
+        const cant = (listasReproduccionMap[nombreListaActual] || []).length;
+        tituloModal.innerText = `🎵 ${nombreListaActual} (${cant})`;
+      }
     }
 
     function abrirModalNuevaLista() {
-      const m = document.getElementById("modalNuevaLista");
-      const inp = document.getElementById("inputNombreNuevaLista");
-      if (!m || !inp) return;
-      inp.value = "";
-      m.style.display = "flex";
-      setTimeout(() => inp.focus(), 50);
+      modoOrdenPlaylist = "listas";
+      renderizarContenidoModalCanciones();
+      setTimeout(() => {
+        const inp = document.getElementById("inputNuevaListaDirecta");
+        if (inp) inp.focus();
+      }, 60);
     }
 
     function cerrarModalNuevaLista() {
-      const m = document.getElementById("modalNuevaLista");
-      const inp = document.getElementById("inputNombreNuevaLista");
+      const inp = document.getElementById("inputNuevaListaDirecta");
       if (inp) inp.blur();
-      if (m) m.style.display = "none";
     }
 
     function confirmarNuevaListaModal() {
-      const inp = document.getElementById("inputNombreNuevaLista");
+      const inp = document.getElementById("inputNuevaListaDirecta") || document.getElementById("inputNombreNuevaLista");
       const raw = inp ? inp.value : "";
       const nom = raw.trim().slice(0, 32);
-      cerrarModalNuevaLista();
-      if (!nom) return;
+      if (!nom) {
+        elEstado.innerText = "⚠️ Escribe un nombre para la lista";
+        if (inp) inp.focus();
+        return;
+      }
+      if (inp) { inp.value = ""; inp.blur(); }
       if (!listasReproduccionMap[nom]) {
         listasReproduccionMap[nom] = [];
       }
-      cambiarListaActivaMovil(nom);
+      nombreListaActual = nom;
+      listaPlaylistOffline = listasReproduccionMap[nom];
+      colaReproduccionActiva = listaPlaylistOffline;
+      nombreColaActiva = nom;
       guardarListaPersistenteMovil();
+      renderizarContenidoModalCanciones();
       elEstado.innerText = `✅ Lista "${nom}" creada`;
     }
 
-    async function eliminarListaActualMovil() {
+    async function eliminarListaPorNombreMovil(nomBorrar) {
+      if (!nomBorrar || !listasReproduccionMap[nomBorrar]) return;
       const totalListas = Object.keys(listasReproduccionMap).length;
-      if (totalListas <= 1 && nombreListaActual === "General") {
+      if (totalListas <= 1 && nomBorrar === "General") {
         if (!listasReproduccionMap["General"].length) return;
         if (!confirm("¿Vaciar todas las canciones de la lista General?")) return;
         listasReproduccionMap["General"] = [];
-        cambiarListaActivaMovil("General");
+        if (nombreListaActual === "General") cambiarListaActivaMovil("General", true);
         await guardarListaPersistenteMovil();
+        renderizarContenidoModalCanciones();
         elEstado.innerText = "🗑️ Lista General vaciada";
         return;
       }
-      if (!confirm(`¿Eliminar la lista "${nombreListaActual}"?`)) return;
-      delete listasReproduccionMap[nombreListaActual];
-      const restantes = Object.keys(listasReproduccionMap);
-      if (!restantes.length) listasReproduccionMap["General"] = [];
-      cambiarListaActivaMovil(Object.keys(listasReproduccionMap)[0]);
+      if (!confirm(`¿Eliminar la lista "${nomBorrar}"?`)) return;
+      delete listasReproduccionMap[nomBorrar];
+      if (!Object.keys(listasReproduccionMap).length) listasReproduccionMap["General"] = [];
+      if (nombreListaActual === nomBorrar) {
+        const primera = Object.keys(listasReproduccionMap)[0];
+        nombreListaActual = primera;
+        listaPlaylistOffline = listasReproduccionMap[primera];
+        colaReproduccionActiva = listaPlaylistOffline;
+        nombreColaActiva = primera;
+      }
       await guardarListaPersistenteMovil();
-      elEstado.innerText = "🗑️ Lista eliminada";
+      renderizarContenidoModalCanciones();
+      elEstado.innerText = `🗑️ Lista "${nomBorrar}" eliminada`;
     }
 
-    function cambiarListaActivaMovil(nom) {
+    function cambiarListaActivaMovil(nom, mantenerVista = false) {
       if (!listasReproduccionMap[nom]) listasReproduccionMap[nom] = [];
       nombreListaActual = nom;
       listaPlaylistOffline = listasReproduccionMap[nom];
@@ -3707,6 +3831,9 @@
       const btnLB = document.getElementById("btnLimpiarBusqueda");
       if (btnLB) btnLB.style.display = "none";
       indicesSeleccionadosModal.clear();
+      if (!mantenerVista && modoOrdenPlaylist === "listas") {
+        modoOrdenPlaylist = "recientes";
+      }
       aplicarOrdenActualALista();
       actualizarSelectNombresListas();
       renderizarContenidoModalCanciones();
@@ -3807,7 +3934,7 @@
         await guardarListaPersistenteMovil();
       }
       if (!silencioso) {
-        cerrarPanelListasCreadas();
+        renderizarContenidoModalCanciones();
         elEstado.innerText = eliminadas > 0
           ? `🔄 Sincronizado (${eliminadas} pistas borradas quitadas)`
           : "✅ Listas sincronizadas al día";
@@ -3815,7 +3942,6 @@
     }
 
     function exportarRespaldoListasMp3() {
-      cerrarPanelListasCreadas();
       const datos = {};
       let total = 0;
       Object.keys(listasReproduccionMap).forEach(nom => {
@@ -3837,7 +3963,6 @@
     async function importarRespaldoListasMp3(inp) {
       const f = inp.files && inp.files[0];
       if (!f) return;
-      cerrarPanelListasCreadas();
       try {
         const txt = await f.text();
         const data = JSON.parse(txt);
@@ -4058,35 +4183,6 @@
       mostrarModalSubcarpetas(grupos);
     });
 
-    async function abrirSelectorPlaylistMovil() {
-      if ("showOpenFilePicker" in window) {
-        try {
-          const handles = await window.showOpenFilePicker({
-            multiple: true,
-            types: [{ description: "Audio", accept: { "audio/*": [".mp3", ".wav", ".m4a", ".ogg", ".flac"] } }]
-          });
-          if (!handles || !handles.length) return;
-          const items = [];
-          for (const h of handles) {
-            items.push({ name: h.name, folder: "", handle: h, file: null });
-          }
-          if (items.length) procesarNuevosItemsPlaylist(items);
-          return;
-        } catch (err) {
-          if (err && err.name === "AbortError") return;
-        }
-      }
-      const fp = document.getElementById("archivoPlaylist");
-      fp.value = "";
-      fp.click();
-    }
-
-    function iniciarPlaylistConArchivos(archivos) {
-      const validos = archivos.filter(f => !/\.zip$/i.test(f.name));
-      if (!validos.length) return alert("Selecciona archivos de audio (MP3, WAV, M4A, OGG, FLAC).");
-      procesarNuevosItemsPlaylist(validos.map(f => ({ name: f.name, folder: "", handle: null, file: f })));
-    }
-
     let rutaExploradorActual = [];
     let indicesSeleccionadosModal = new Set();
     let textoBusquedaCancion = "";
@@ -4122,8 +4218,11 @@
     function cambiarOrdenPlaylistModal(nuevoOrden) {
       modoOrdenPlaylist = nuevoOrden;
       rutaExploradorActual = [];
-      aplicarOrdenActualALista();
-      guardarListaPersistenteMovil();
+      indicesSeleccionadosModal.clear();
+      if (nuevoOrden !== "listas") {
+        aplicarOrdenActualALista();
+        guardarListaPersistenteMovil();
+      }
       renderizarContenidoModalCanciones();
     }
 
@@ -4147,11 +4246,11 @@
     }
 
     function actualizarEstiloBotonesOrdenModal() {
-      const mapa = { recientes: "btnOrdenRecientes", carpeta: "btnOrdenCarpeta" };
+      const mapa = { recientes: "btnOrdenRecientes", carpeta: "btnOrdenCarpeta", listas: "btnOrdenListas" };
       Object.keys(mapa).forEach(k => {
         const b = document.getElementById(mapa[k]);
         if (!b) return;
-        const activo = (modoOrdenPlaylist === k && !textoBusquedaCancion);
+        const activo = (modoOrdenPlaylist === k && (!textoBusquedaCancion || k === "listas"));
         b.style.border = activo ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)";
       });
     }
@@ -4344,6 +4443,75 @@
       return exactas.concat(parciales);
     }
 
+    function renderizarVistaListasIntegrada(cont, barraRuta, tituloModal) {
+      if (barraRuta) barraRuta.style.display = "none";
+      const totalListas = Object.keys(listasReproduccionMap).length;
+      if (tituloModal) tituloModal.innerText = `📋 Mis Listas (${totalListas})`;
+
+      const cajaCrear = document.createElement("div");
+      cajaCrear.style.cssText = "display:flex; flex-direction:column; gap:6px; background:var(--geo-celda); border:1px solid var(--geo-acento); border-radius:9px; padding:8px; flex-shrink:0;";
+
+      const filaTop = document.createElement("div");
+      filaTop.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:5px;";
+      filaTop.innerHTML = `<span style="font-size:14px; font-weight:800; color:var(--geo-acento);">➕ Crear Nueva Lista</span>` +
+        `<div style="display:flex; gap:4px;">` +
+        `<button type="button" class="btn-mini-m btn-ico-real" onclick="sincronizarListasPistasMovil(false)" title="Sincronizar y limpiar pistas borradas">🔄</button>` +
+        `<button type="button" class="btn-mini-m btn-ico-real" onclick="exportarRespaldoListasMp3()" title="Exportar listas (.json)">⬇️</button>` +
+        `<button type="button" class="btn-mini-m btn-ico-real" onclick="document.getElementById('inputImportarListasMp3').click()" title="Importar listas (.json)">⬆️</button>` +
+        `</div>`;
+
+      const filaInp = document.createElement("div");
+      filaInp.style.cssText = "display:flex; gap:5px;";
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.id = "inputNuevaListaDirecta";
+      inp.className = "input-m";
+      inp.maxLength = 32;
+      inp.placeholder = "Nombre (Ej. Rock, Baladas, Ensayo...)";
+      inp.autocomplete = "off";
+      inp.setAttribute("autocorrect", "off");
+      inp.setAttribute("spellcheck", "false");
+      inp.style.flex = "1";
+      inp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); confirmarNuevaListaModal(); } };
+
+      const btnOk = document.createElement("button");
+      btnOk.type = "button";
+      btnOk.className = "btn-m btn-texto-real";
+      btnOk.style.borderColor = "var(--geo-acento)";
+      btnOk.textContent = "✅ Crear";
+      btnOk.onclick = () => confirmarNuevaListaModal();
+
+      filaInp.appendChild(inp);
+      filaInp.appendChild(btnOk);
+      cajaCrear.appendChild(filaTop);
+      cajaCrear.appendChild(filaInp);
+      cont.appendChild(cajaCrear);
+
+      Object.keys(listasReproduccionMap).forEach(nom => {
+        const esActiva = (nom === nombreListaActual);
+        const cant = (listasReproduccionMap[nom] || []).length;
+        const row = document.createElement("div");
+        row.style.cssText = `display:flex; align-items:center; gap:6px; width:100%; min-height:42px; background:${esActiva ? "var(--geo-card)" : "var(--geo-lista-bg)"}; border:1px solid ${esActiva ? "var(--geo-acento)" : "var(--geo-lista-borde)"}; border-radius:9px; padding:7px 9px;`;
+
+        const btnSel = document.createElement("button");
+        btnSel.type = "button";
+        btnSel.style.cssText = `display:flex; align-items:center; justify-content:space-between; gap:6px; flex:1; min-width:0; background:transparent; border:none; text-align:left; color:${esActiva ? "var(--geo-acento)" : "var(--geo-texto)"}; font-size:var(--geo-fs-lista, 14px); font-weight:800; padding:0; cursor:pointer; overflow:hidden;`;
+        btnSel.innerHTML = `<span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esActiva ? "▶ " : "📋 "}${escaparHtmlBloc(nom)}</span>` +
+          `<span style="color:var(--geo-texto-sub); font-size:14px; flex-shrink:0;">(${cant})</span>`;
+        btnSel.onclick = () => cambiarListaActivaMovil(nom, false);
+
+        const btnDel = document.createElement("button");
+        btnDel.type = "button";
+        btnDel.className = "btn-mini-m btn-ico-real";
+        btnDel.textContent = "🗑️";
+        btnDel.title = nom === "General" ? "Vaciar lista General" : "Eliminar lista";
+        btnDel.onclick = () => eliminarListaPorNombreMovil(nom);
+
+        row.appendChild(btnSel);
+        row.appendChild(btnDel);
+        cont.appendChild(row);
+      });
+    }
     function renderizarContenidoModalCanciones(conAutoScroll = false) {
       actualizarEstiloBotonesOrdenModal();
       actualizarBarraSeleccionMultiple();
@@ -4354,6 +4522,11 @@
       if (!cont) return;
       cont.innerHTML = "";
 
+      if (modoOrdenPlaylist === "listas") {
+        renderizarVistaListasIntegrada(cont, barraRuta, tituloModal);
+        return;
+      }
+
       if (tituloModal) {
         const etiquetaCola = nombreColaActiva || nombreListaActual;
         tituloModal.innerText = `🎵 ${etiquetaCola} (${listaPlaylistOffline.length})`;
@@ -4361,7 +4534,12 @@
 
       if (!listaPlaylistOffline.length) {
         if (barraRuta) barraRuta.style.display = "none";
-        cont.innerHTML = `<div style="text-align:center; color:var(--geo-texto-sub); font-size:14px; padding:18px 8px;">No hay canciones en esta lista todavía.</div>`;
+        cont.innerHTML = `
+          <div style="text-align:center; color:var(--geo-texto); font-size:14px; padding:18px 12px; line-height:1.55;">
+            <div style="font-weight:800; color:var(--geo-acento); margin-bottom:6px;">No hay canciones cargadas todavía</div>
+            <div style="margin-bottom:12px;">Toca el menú <strong>☰</strong> arriba a la derecha y selecciona <strong>🎵 Agregar música</strong> para cargar tus canciones y carpetas.</div>
+            <button type="button" class="btn-m btn-solo-real" style="margin:0 auto; border:1.5px solid var(--geo-acento);" onclick="abrirSelectorCarpetaMovil()">🎵 Agregar música</button>
+          </div>`;
         return;
       }
 
@@ -4499,6 +4677,7 @@
       listaPlaylistOffline = listasReproduccionMap[nombreListaActual];
       colaReproduccionActiva = listaPlaylistOffline;
       nombreColaActiva = nombreListaActual;
+      if (modoOrdenPlaylist === "listas") modoOrdenPlaylist = "recientes";
       aplicarOrdenActualALista();
 
       actualizarSelectNombresListas();
@@ -4574,7 +4753,7 @@
           if ((await item.handle.queryPermission({ mode: "read" })) !== "granted") {
             if ((await item.handle.requestPermission({ mode: "read" })) !== "granted") {
               cambiandoCancionAutomatico = false;
-              elEstado.innerText = "⚠️ Permiso denegado. Toca '📂'.";
+              elEstado.innerText = "⚠️ Toca ☰ -> 🎵 Agregar música para renovar permiso.";
               return;
             }
           }
@@ -4598,7 +4777,7 @@
             return;
           }
           cambiandoCancionAutomatico = false;
-          elEstado.innerText = "⚠️ Toca '📂' para volver a dar permiso.";
+          elEstado.innerText = "⚠️ Toca ☰ -> 🎵 Agregar música para volver a dar permiso.";
           return;
         }
       }
@@ -5224,23 +5403,29 @@
 // ========== INICIO BLOQUE 41 | JS-AUDIO-TEMAS-PALETA ==========
     const BASES_TEMA_SKIN = {
       noche: {
-        modo: "noche", bg: "#121212", acento: "#e4e4e7", btn: "#27272a",
+        modo: "noche", bg: "#09090b", card: "#18181b", repInner: "#27272a",
+        acento: "#e4e4e7", navActivo: "#e4e4e7", btn: "#27272a",
         grupo: "", chip: "#27272a",
         bordeBtn: "#52525b", bordeCard: "#52525b", bordeCelda: "#3f3f46", celda: "#27272a",
         listaBg: "#27272a", listaBorde: "#3f3f46", textoCustom: "",
         coloresIndividuales: {}
       },
       dia: {
-        modo: "dia", bg: "#f8fafc", acento: "#0f172a", btn: "#e2e8f0",
+        modo: "dia", bg: "#ffffff", card: "#ffffff", repInner: "#f1f5f9",
+        acento: "#09090b", navActivo: "#09090b", btn: "#f1f5f9",
         grupo: "", chip: "#f1f5f9",
-        bordeBtn: "#64748b", bordeCard: "#64748b", bordeCelda: "#cbd5e1", celda: "#f1f5f9",
+        bordeBtn: "#cbd5e1", bordeCard: "#cbd5e1", bordeCelda: "#cbd5e1", celda: "#f1f5f9",
         listaBg: "#f1f5f9", listaBorde: "#cbd5e1", textoCustom: "",
         coloresIndividuales: {}
       }
     };
 
     const OBJETIVOS_TEMA_LISTA = [
+      { id: "bg", label: "🌌 Fondo Pantalla" },
+      { id: "card", label: "🃏 Fondo Recuadros" },
+      { id: "repInner", label: "📦 Fondo Sub-cajas" },
       { id: "acento", label: "✨ Acento" },
+      { id: "navActivo", label: "🧭 Barra Inferior" },
       { id: "btn", label: "🔘 Botones" },
       { id: "grupo", label: "🎛️ Bloques 2/3" },
       { id: "chip", label: "📊 Celdas Info" },
@@ -5259,23 +5444,23 @@
       { hex: "#dc2626", nom: "Rojo" }, { hex: "#f87171", nom: "Coral" },
       { hex: "#d97706", nom: "Ámbar" }, { hex: "#fbbf24", nom: "Amarillo" },
       { hex: "#9333ea", nom: "Morado" }, { hex: "#c084fc", nom: "Lila" },
+      { hex: "#7c3aed", nom: "Violeta" }, { hex: "#6b21a8", nom: "Púrpura" },
+      { hex: "#a78bfa", nom: "Lavanda" }, { hex: "#a21caf", nom: "Orquídea" },
       { hex: "#db2777", nom: "Rosa" }, { hex: "#0d9488", nom: "Turquesa" }
     ];
     const COLORES_NEUTROS_FIJOS = [
-      { hex: "#121212", nom: "Carbón" }, { hex: "#1e1e1e", nom: "Pizarra" },
-      { hex: "#27272a", nom: "Grafito" }, { hex: "#3f3f46", nom: "Gris Oscuro" },
-      { hex: "#0f172a", nom: "Medianoche" }, { hex: "#94a3b8", nom: "Gris Claro" },
-      { hex: "#ffffff", nom: "Blanco" }, { hex: "#f1f5f9", nom: "Hielo" },
-      { hex: "#fafaf9", nom: "Hueso" }, { hex: "#cbd5e1", nom: "Plata" }
+      { hex: "#09090b", nom: "Negro Puro" }, { hex: "#18181b", nom: "Oscuro Medio" },
+      { hex: "#27272a", nom: "Gris Grafito" }, { hex: "#ffffff", nom: "Blanco Puro" },
+      { hex: "#f1f5f9", nom: "Blanco Hielo" }, { hex: "#cbd5e1", nom: "Gris Plata" }
     ];
 
     let temaSkinActual = { ...BASES_TEMA_SKIN.noche, coloresIndividuales: {} };
-    let objetivoSkinActivo = "bordeCard";
-    let colorPincelIndividualActivo = "#0284c7";
+    let objetivoSkinActivo = "bg";
+    let colorPincelIndividualActivo = "#7c3aed";
     let wakeLockActivadoUsuario = false;
 
     function obtenerLuminanciaHex(hex) {
-      const limpio = String(hex || "#1e1e1e").replace("#", "");
+      const limpio = String(hex || "#18181b").replace("#", "");
       if (limpio.length !== 6) return 0.1;
       const r = parseInt(limpio.slice(0, 2), 16);
       const g = parseInt(limpio.slice(2, 4), 16);
@@ -5284,13 +5469,13 @@
     }
 
     function calcularContrasteTextoHex(hex) {
-      return obtenerLuminanciaHex(hex) > 0.56 ? "#0f172a" : "#ffffff";
+      return obtenerLuminanciaHex(hex) > 0.56 ? "#09090b" : "#ffffff";
     }
 
     function mezclarHexColores(hexA, hexB, pesoA = 0.32) {
-      const a = String(hexA || "#0284c7").replace("#", "");
-      const b = String(hexB || "#121212").replace("#", "");
-      if (a.length !== 6 || b.length !== 6) return hexB || "#121212";
+      const a = String(hexA || "#7c3aed").replace("#", "");
+      const b = String(hexB || "#09090b").replace("#", "");
+      if (a.length !== 6 || b.length !== 6) return hexB || "#09090b";
       const mix = (i) => {
         const va = parseInt(a.slice(i, i + 2), 16);
         const vb = parseInt(b.slice(i, i + 2), 16);
@@ -5315,7 +5500,7 @@
       asegurarIdsTodosLosBotonesPintables();
       const mapa = (mapaInd && typeof mapaInd === "object") ? mapaInd : {};
       const esDia = temaSkinActual && temaSkinActual.modo === "dia";
-      const baseAncla = esDia ? "#f8fafc" : "#121212";
+      const baseAncla = esDia ? "#ffffff" : "#09090b";
 
       document.querySelectorAll("[data-geo-btn-id]").forEach(el => {
         if (el.tagName === "BUTTON" && el.closest(".grupo-triple-fijo")) return;
@@ -5325,21 +5510,32 @@
         if (el.classList.contains("grupo-triple-fijo")) {
           if (hex) {
             const tenue = mezclarHexColores(hex, baseAncla, 0.32);
+            const txtG = calcularContrasteTextoHex(hex);
             el.style.setProperty("--geo-grupo", hex);
             el.style.setProperty("--geo-grupo-tenue", tenue);
+            el.style.setProperty("--geo-texto-btn", txtG);
+            el.style.setProperty("--geo-borde-letra", txtG === "#ffffff" ? "#000000" : "#ffffff");
           } else {
             el.style.removeProperty("--geo-grupo");
             el.style.removeProperty("--geo-grupo-tenue");
+            el.style.removeProperty("--geo-texto-btn");
+            el.style.removeProperty("--geo-borde-letra");
           }
           return;
         }
 
         if (hex) {
+          const txtPieza = calcularContrasteTextoHex(hex);
+          const bordePieza = txtPieza === "#ffffff" ? "#000000" : "#ffffff";
           el.style.setProperty("background", hex, "important");
-          el.style.setProperty("color", "#ffffff", "important");
+          el.style.setProperty("color", txtPieza, "important");
+          el.style.setProperty("--geo-borde-letra", bordePieza);
+          el.style.setProperty("--geo-ico-sombra", bordePieza);
         } else {
           el.style.removeProperty("background");
           el.style.removeProperty("color");
+          el.style.removeProperty("--geo-borde-letra");
+          el.style.removeProperty("--geo-ico-sombra");
         }
       });
     }
@@ -5349,49 +5545,50 @@
       const mapaInd = (cfg && cfg.coloresIndividuales && typeof cfg.coloresIndividuales === "object") ? { ...cfg.coloresIndividuales } : {};
       temaSkinActual = { ...baseRef, ...cfg, coloresIndividuales: mapaInd };
 
-      const cardFijo = esDia ? "#ffffff" : "#1e1e1e";
-      const repInnerFijo = esDia ? "#f1f5f9" : "#27272a";
+      const cardFinal = temaSkinActual.card || (esDia ? "#ffffff" : "#18181b");
+      const repInnerFinal = temaSkinActual.repInner || (esDia ? "#f1f5f9" : "#27272a");
       const bordeSutil = esDia ? "#cbd5e1" : "#3f3f46";
       const bordeCelda = temaSkinActual.bordeCelda || bordeSutil;
-      const listaBg = temaSkinActual.listaBg || repInnerFijo;
+      const listaBg = temaSkinActual.listaBg || repInnerFinal;
       const listaBorde = temaSkinActual.listaBorde || bordeSutil;
-      const textoAuto = esDia ? "#0f172a" : "#ffffff";
+
+      const lumCard = obtenerLuminanciaHex(cardFinal);
+      const textoAuto = lumCard > 0.56 ? "#09090b" : "#ffffff";
       const textoFinal = temaSkinActual.textoCustom || textoAuto;
-      const textoBtn = esDia ? calcularContrasteTextoHex(temaSkinActual.btn) : "#ffffff";
+      const bordeLetraGlobal = calcularContrasteTextoHex(textoFinal) === "#ffffff" ? "#000000" : "#ffffff";
+
+      const textoBtn = calcularContrasteTextoHex(temaSkinActual.btn);
+      const icoSombra = textoBtn === "#ffffff" ? "#000000" : "#ffffff";
       const textoAcento = calcularContrasteTextoHex(temaSkinActual.acento);
-      const baseAnclaAcento = esDia ? "#f8fafc" : "#121212";
+
+      const baseAnclaAcento = esDia ? "#ffffff" : "#09090b";
       const grupoHex = temaSkinActual.grupo || temaSkinActual.btn;
       const grupoTenue = temaSkinActual.grupo
         ? mezclarHexColores(grupoHex, baseAnclaAcento, 0.32)
         : mezclarHexColores(temaSkinActual.btn, baseAnclaAcento, 0.62);
-      const chipHex = temaSkinActual.chip || repInnerFijo;
-      const icoSombra = (!esDia || textoBtn === "#ffffff") ? "rgba(0, 0, 0, 0.95)" : "rgba(255, 255, 255, 0.92)";
+      const chipHex = temaSkinActual.chip || repInnerFinal;
+      const navActivoColor = temaSkinActual.navActivo || temaSkinActual.acento;
+      const navActivoBg = mezclarHexColores(navActivoColor, cardFinal, 0.22);
       const colorAcordeLetra = obtenerLuminanciaHex(temaSkinActual.bg) > 0.52 ? "#0056b3" : "#38bdf8";
-
-      const lumAcento = obtenerLuminanciaHex(temaSkinActual.acento);
-      let acentoStroke = "0px transparent";
-      if (!esDia && lumAcento < 0.45) {
-        acentoStroke = "0.6px rgba(255, 255, 255, 0.72)";
-      } else if (esDia && lumAcento > 0.62) {
-        acentoStroke = "0.6px rgba(15, 23, 42, 0.72)";
-      }
 
       const r = document.documentElement.style;
       r.setProperty("--geo-bg", temaSkinActual.bg);
       r.setProperty("--geo-acento", temaSkinActual.acento);
+      r.setProperty("--geo-nav-activo", navActivoColor);
+      r.setProperty("--geo-nav-activo-bg", navActivoBg);
       r.setProperty("--geo-grupo", grupoHex);
       r.setProperty("--geo-grupo-tenue", grupoTenue);
       r.setProperty("--geo-chip", chipHex);
-      r.setProperty("--geo-acento-stroke", acentoStroke);
+      r.setProperty("--geo-acento-stroke", "0px transparent");
       r.setProperty("--geo-btn", temaSkinActual.btn);
       r.setProperty("--geo-btn-play", temaSkinActual.btn);
       r.setProperty("--geo-btn-stop", temaSkinActual.btn);
       r.setProperty("--geo-borde-btn", temaSkinActual.bordeBtn);
-      r.setProperty("--geo-card", cardFijo);
+      r.setProperty("--geo-card", cardFinal);
       r.setProperty("--geo-borde-card", temaSkinActual.bordeCard);
       r.setProperty("--geo-borde-sutil", bordeSutil);
       r.setProperty("--geo-borde-celda", bordeCelda);
-      r.setProperty("--geo-rep-inner", repInnerFijo);
+      r.setProperty("--geo-rep-inner", repInnerFinal);
       r.setProperty("--geo-celda", temaSkinActual.celda);
       r.setProperty("--geo-lista-bg", listaBg);
       r.setProperty("--geo-lista-borde", listaBorde);
@@ -5401,6 +5598,7 @@
       r.setProperty("--geo-texto-play", textoBtn);
       r.setProperty("--geo-texto-stop", textoBtn);
       r.setProperty("--geo-texto-acento", textoAcento);
+      r.setProperty("--geo-borde-letra", bordeLetraGlobal);
       r.setProperty("--geo-ico-sombra", icoSombra);
       r.setProperty("--geo-acorde-letra", colorAcordeLetra);
 
@@ -5426,6 +5624,9 @@
       if (hex) colorPincelIndividualActivo = hex;
       if (objetivoSkinActivo === "btn") {
         temaSkinActual.grupo = "";
+      }
+      if (objetivoSkinActivo === "acento" && temaSkinActual.navActivo === temaSkinActual.acento) {
+        temaSkinActual.navActivo = hex;
       }
       temaSkinActual[objetivoSkinActivo] = hex;
       aplicarVariablesSkin(temaSkinActual);
@@ -5465,9 +5666,9 @@
 
       contPal.innerHTML = `
         ${btnAutoLetra}
-        <div style="font-size:14px; font-weight:400; color:var(--geo-texto); margin-bottom:5px;">Colores vivos:</div>
+        <div style="font-size:14px; font-weight:700; color:var(--geo-texto); margin-bottom:5px;">Colores vivos:</div>
         <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:5px; margin-bottom:9px;">${crearSwatches(COLORES_VIVOS_FIJOS)}</div>
-        <div style="font-size:14px; font-weight:400; color:var(--geo-texto); margin-bottom:5px;">Colores neutros:</div>
+        <div style="font-size:14px; font-weight:700; color:var(--geo-texto); margin-bottom:5px;">Neutros (3 Oscuros y 3 Claros):</div>
         <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:5px;">${crearSwatches(COLORES_NEUTROS_FIJOS)}</div>
       `;
     }
@@ -5514,7 +5715,7 @@
     }
 
     async function copiarResumenTemaAlPortapapeles(nom, cfg) {
-      const resumen = `TEMA GEOSTUDIO (${nom || "Personalizado"}) | Modo: ${cfg.modo} | Fondo: ${cfg.bg} | Acento: ${cfg.acento} | Botones: ${cfg.btn} | Bloques2/3: ${cfg.grupo || cfg.btn} | Info: ${cfg.chip || ""} | BordeBotones: ${cfg.bordeBtn} | MarcoRecuadros: ${cfg.bordeCard} | Celdas: ${cfg.celda} | BordeCeldas: ${cfg.bordeCelda || ""} | Listas: ${cfg.listaBg || ""} | BordeListas: ${cfg.listaBorde || ""} | Letra: ${cfg.textoCustom || "Auto"}`;
+      const resumen = `TEMA GEOSTUDIO (${nom || "Personalizado"}) | Modo: ${cfg.modo} | Fondo: ${cfg.bg} | Recuadros: ${cfg.card || ""} | SubCajas: ${cfg.repInner || ""} | Acento: ${cfg.acento} | BarraInf: ${cfg.navActivo || cfg.acento} | Botones: ${cfg.btn} | Bloques2/3: ${cfg.grupo || cfg.btn} | Info: ${cfg.chip || ""} | BordeBotones: ${cfg.bordeBtn} | MarcoRecuadros: ${cfg.bordeCard} | Celdas: ${cfg.celda} | BordeCeldas: ${cfg.bordeCelda || ""} | Listas: ${cfg.listaBg || ""} | BordeListas: ${cfg.listaBorde || ""} | Letra: ${cfg.textoCustom || "Auto"}`;
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(resumen);
@@ -5593,7 +5794,6 @@
       if (inp) inp.blur();
       if (box) box.style.display = "none";
     }
-
     async function confirmarGuardarTemaNombre() {
       const inp = document.getElementById("inputNombreTemaGuardar");
       const raw = inp ? inp.value : "";
@@ -5682,9 +5882,10 @@
 
       todos.forEach(item => {
         const sel = colorPincelIndividualActivo && colorPincelIndividualActivo.toLowerCase() === item.hex.toLowerCase();
+        const textoSw = calcularContrasteTextoHex(item.hex);
         const b = document.createElement("button");
         b.type = "button";
-        b.style.cssText = `width:28px; min-width:28px; height:28px; border-radius:6px; background:${item.hex}; color:#ffffff; border:${sel ? "2px solid #ffffff" : "1px solid #71717a"}; outline:${sel ? "2px solid var(--geo-acento)" : "none"}; font-size:12px; font-weight:900; flex-shrink:0; cursor:pointer; padding:0;`;
+        b.style.cssText = `width:28px; min-width:28px; height:28px; border-radius:6px; background:${item.hex}; color:${textoSw}; border:${sel ? "2px solid #ffffff" : "1px solid #71717a"}; outline:${sel ? "2px solid var(--geo-acento)" : "none"}; font-size:12px; font-weight:900; flex-shrink:0; cursor:pointer; padding:0;`;
         b.textContent = sel ? "✓" : "";
         b.title = item.nom;
         b.onclick = () => {
@@ -5700,7 +5901,7 @@
       if (typeof asegurarIdsTodosLosBotonesPintables === "function") asegurarIdsTodosLosBotonesPintables();
       cerrarModalAjustesSkin();
       modoPintarIndividualActivo = true;
-      if (!colorPincelIndividualActivo) colorPincelIndividualActivo = "#0284c7";
+      if (!colorPincelIndividualActivo) colorPincelIndividualActivo = "#7c3aed";
       renderizarSwatchesRapidosPintar();
       vincularArrastrePanelPintar();
       const p = document.getElementById("panelModoPintarVisual");
@@ -5740,7 +5941,6 @@
       persistirTemasGuardadosUsuario();
     }, true);
 // ========== FIN BLOQUE 42 | JS-AUDIO-TEMAS-GUARDAR ==========
-
 
 // ========== INICIO BLOQUE 43 | JS-AUDIO-PROTECCION-ATRAS ==========
     function restaurarPreferenciasSkin() {
@@ -5787,9 +5987,7 @@
           if (salidaAutorizadaUsuario) return;
           const mSkin = document.getElementById("modalAjustesSkin");
           const mSub = document.getElementById("modalSubcarpetas");
-          const mNew = document.getElementById("modalNuevaLista");
           const mExp = document.getElementById("modalConfirmarExportarGlobal");
-          const pLis = document.getElementById("panelListasCreadas");
           const pMez = document.getElementById("panelMezclaTab");
           const pRec = document.getElementById("panelRecientesTab");
           const pHer = document.getElementById("panelHerramientasTab");
@@ -5797,6 +5995,11 @@
           const mSal = document.getElementById("modalConfirmarSalida");
 
           if (mExp && mExp.style.display === "flex") { cancelarExportacionGlobal(); history.pushState({ geoAppActive: true }, ""); return; }
+          if (typeof modoPintarIndividualActivo !== "undefined" && modoPintarIndividualActivo && typeof cerrarPanelModoPintarVisual === "function") {
+            cerrarPanelModoPintarVisual();
+            history.pushState({ geoAppActive: true }, "");
+            return;
+          }
           if (typeof modoDisenoEnVivoActivo !== "undefined" && modoDisenoEnVivoActivo && typeof cerrarPanelModoDisenoVisual === "function") {
             cerrarPanelModoDisenoVisual();
             history.pushState({ geoAppActive: true }, "");
@@ -5834,8 +6037,6 @@
 
           if (mSkin && mSkin.style.display === "flex") { cerrarModalAjustesSkin(); history.pushState({ geoAppActive: true }, ""); return; }
           if (mSub && mSub.style.display === "flex") { cerrarModalSubcarpetas(); history.pushState({ geoAppActive: true }, ""); return; }
-          if (mNew && mNew.style.display === "flex") { cerrarModalNuevaLista(); history.pushState({ geoAppActive: true }, ""); return; }
-          if (pLis && pLis.style.display === "block") { cerrarPanelListasCreadas(); history.pushState({ geoAppActive: true }, ""); return; }
           if (pMez && pMez.style.display === "block") { pMez.style.display = "none"; history.pushState({ geoAppActive: true }, ""); return; }
           if (pRec && pRec.style.display === "block") { pRec.style.display = "none"; history.pushState({ geoAppActive: true }, ""); return; }
           if (pHer && pHer.style.display === "block") { pHer.style.display = "none"; history.pushState({ geoAppActive: true }, ""); return; }
@@ -7375,6 +7576,24 @@
       if (alphaTabApi) { try { alphaTabApi.tickPosition = 0; } catch (e) {} }
       if (typeof actualizarContadorCompasVivoUI === "function") actualizarContadorCompasVivoUI(0);
     }
+
+    const _actualizarBotonPlayTabUIOrig = actualizarBotonPlayTabUI;
+    actualizarBotonPlayTabUI = function() {
+      _actualizarBotonPlayTabUIOrig();
+      const bPlay = document.getElementById("btnPlayTab");
+      const bFlot = document.getElementById("btnPlayFlotanteTab");
+      const pausadoTab = (!tabSonando && !tabTimerCountIn && tabTiempoPausa > 0);
+      if (bPlay) {
+        bPlay.classList.remove("btn-estado-hundido", "btn-estado-pausa");
+        if (tabSonando || tabTimerCountIn) bPlay.classList.add("btn-estado-hundido");
+        else if (pausadoTab) bPlay.classList.add("btn-estado-pausa");
+      }
+      if (bFlot) {
+        bFlot.classList.remove("btn-estado-hundido", "btn-estado-pausa");
+        if (tabSonando || tabTimerCountIn) bFlot.classList.add("btn-estado-hundido");
+        else if (pausadoTab) bFlot.classList.add("btn-estado-pausa");
+      }
+    };
 
     function cambiarBpmDirectoTab(val) {
       const nuevoBpm = Math.max(30, Math.min(260, Number(val) || tabBpmOriginalArchivo));
@@ -9339,7 +9558,10 @@
       tsScrollLetra = performance.now();
       acumScrollLetra = 0;
       const btn = document.getElementById("btnPlayScrollLetra");
-      if (btn) { btn.innerText = "⏸ Pausar"; btn.style.border = "2px solid var(--geo-acento)"; }
+      if (btn) {
+        btn.innerText = "⏸ Pausar";
+        btn.classList.add("btn-estado-hundido");
+      }
       animScrollLetra = requestAnimationFrame(pasoAutoScrollLetraMovil);
     }
 
@@ -9347,7 +9569,11 @@
       scrollLetraActivo = false;
       if (animScrollLetra) { cancelAnimationFrame(animScrollLetra); animScrollLetra = null; }
       const btn = document.getElementById("btnPlayScrollLetra");
-      if (btn) { btn.innerText = "📜 Scroll"; btn.style.border = "1px solid var(--geo-borde-btn)"; }
+      if (btn) {
+        btn.innerText = "📜 Scroll";
+        btn.classList.remove("btn-estado-hundido");
+        btn.style.border = "1px solid var(--geo-borde-btn)";
+      }
     }
 
     function reiniciarScrollLetraMovil() {
@@ -11136,7 +11362,7 @@
         const v = localStorage.getItem(k);
         if (v !== null) datos[k] = v;
       });
-      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V88", fecha: new Date().toISOString(), datos };
+      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V106", fecha: new Date().toISOString(), datos };
       bajarBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), "respaldo_total_geostudio.json", "", () => {
         elEstado.innerText = "✅ Configuración completa exportada";
       });
