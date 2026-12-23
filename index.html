@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.23.V111";
+    window.APP_BUILD_ID = "2026.12.23.V112";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -1410,17 +1410,31 @@
       <!-- LISTA SCROLLEABLE INTERNA (CANCIONES, CARPETAS O LISTAS) -->
       <div id="contenedorItemsExplorador"></div>
 
-      <!-- BARRA DE ACCIONES MÚLTIPLES -->
-      <div id="barraAccionSeleccionMultiple" style="display:none; flex-direction:column; gap:5px; flex-shrink:0; border-top:1px solid var(--geo-borde-sutil); padding-top:6px; margin-top:6px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; font-size:14px; font-weight:800; color:var(--geo-texto);">
-          <span id="textoContadorSeleccionadas">0 marcadas</span>
-          <div style="display:flex; gap:5px;">
-            <button type="button" class="btn-mini-m btn-texto-real" onclick="limpiarSeleccionModal()">Limpiar</button>
-            <button type="button" class="btn-mini-m btn-texto-real" onclick="seleccionarTodasVisiblesModal()">Todas</button>
-          </div>
+      <!-- BARRA INFERIOR OCULTA POR DEFECTO (SOLO APARECE AL MARCAR UN CHECK): [➕ Agregar a lista] ... [Limpiar] [Todas] -->
+      <div id="barraAccionSeleccionMultiple" style="display:none; align-items:center; justify-content:space-between; gap:6px; flex-shrink:0; border-top:1px solid var(--geo-borde-sutil); padding-top:6px; margin-top:6px;">
+        <div id="filaBotonesAccionMultiple" style="display:flex; align-items:center; gap:5px; flex-shrink:0;"></div>
+        <div style="display:flex; align-items:center; gap:5px; margin-left:auto; flex-shrink:0;">
+          <button type="button" class="btn-mini-m btn-texto-real" onclick="limpiarSeleccionModal()">Limpiar</button>
+          <button type="button" class="btn-mini-m btn-texto-real" onclick="seleccionarTodasVisiblesModal()">Todas</button>
         </div>
-        <select id="selectDestinoListaMultiple" class="select-m" style="padding:6px; font-size:14px;" onchange="alCambiarSelectDestinoMultiple(this.value)"></select>
-        <div id="filaBotonesAccionMultiple" class="fila-compacta-izq"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EMERGENTE PARA ELEGIR LISTA O CREAR LISTA NUEVA AL PULSAR "➕ Agregar a lista" -->
+  <div id="modalElegirDestinoLista" class="modal-tab-overlay">
+    <div class="modal-tab-card" style="max-width:380px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span id="tituloModalElegirDestino" style="font-size:14px; font-weight:800; color:var(--geo-acento);">➕ Agregar a lista</span>
+        <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarModalElegirDestinoLista()" style="font-weight:900;">✕</button>
+      </div>
+      <div id="listaOpcionesDestinoModal" style="display:flex; flex-direction:column; gap:5px; max-height:36vh; overflow-y:auto; margin-bottom:8px;"></div>
+      <div style="border-top:1px solid var(--geo-borde-sutil); padding-top:8px;">
+        <div style="font-size:13px; color:var(--geo-texto-sub); margin-bottom:4px;">O crear una lista nueva ahora:</div>
+        <div style="display:flex; gap:5px;">
+          <input type="text" id="inpNuevaListaDesdeChecks" class="input-m" maxlength="32" placeholder="Nombre de nueva lista..." autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmarCrearYAgregarDesdeModal();}" style="flex:1;" />
+          <button type="button" class="btn-m btn-texto-real" style="border-color:var(--geo-acento); font-weight:800;" onclick="confirmarCrearYAgregarDesdeModal()">➕ Crear lista nueva</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1445,7 +1459,7 @@
       <div class="grid-2-m" style="margin-bottom:7px;">
         <label class="check-box-m">
           <span>⏳ Cuenta regresiva</span>
-          <input type="checkbox" id="chkCountInEnsayo" />
+          <input type="checkbox" id="chkCountInEnsayo" autocomplete="off" />
         </label>
         <select id="selectCadaCompasesMetro" class="select-m" onchange="actualizarConfigCompasMetro()" title="Acentuar primer tiempo">
           <option value="0" selected>🔔 Sin acento</option>
@@ -3652,7 +3666,7 @@
       detenerMetronomoIndependiente();
       cancelarCountInActivo();
 
-      const usarCuentaRegresiva = Boolean(document.getElementById("chkCountInEnsayo")?.checked);
+      const usarCuentaRegresiva = Boolean(tabActivaActualId === "tabTempo" && document.getElementById("chkCountInEnsayo")?.checked);
       if (usarCuentaRegresiva && modoReproduccion === "ninguno") {
         const velF = velocidadPorcentaje / 100;
         const bpmActual = Math.max(40, Math.min(245, bpmBaseDetectado * velF));
@@ -3807,7 +3821,7 @@
 
     function cerrarModalNuevaLista() {
       const inp = document.getElementById("inputNuevaListaDirecta");
-      if (inp) inp.blur();
+      if (inp) { inp.readOnly = true; inp.blur(); }
       if (document.activeElement && typeof document.activeElement.blur === "function") document.activeElement.blur();
       document.body.classList.remove("teclado-movil-abierto");
     }
@@ -3816,23 +3830,30 @@
       const inp = document.getElementById("inputNuevaListaDirecta");
       const raw = inp ? inp.value : "";
       const nom = raw.trim().slice(0, 32);
-      if (inp) { inp.value = ""; inp.blur(); }
+      if (inp) {
+        inp.value = "";
+        inp.readOnly = true;
+        inp.blur();
+      }
       if (document.activeElement && typeof document.activeElement.blur === "function") document.activeElement.blur();
       document.body.classList.remove("teclado-movil-abierto");
 
-      if (!nom || nom.toLowerCase() === "general") {
-        elEstado.innerText = "⚠️ Escribe otro nombre para tu lista";
-        return;
-      }
-      if (!listasReproduccionMap[nom]) {
-        listasReproduccionMap[nom] = [];
-      }
-      guardarListaPersistenteMovil();
-      if ((listasReproduccionMap["General"] || []).length > 0) {
-        iniciarModoAgregarALista(nom);
-      } else {
-        renderizarContenidoModalCanciones();
-      }
+      setTimeout(() => {
+        if (!nom || nom.toLowerCase() === "general") {
+          if (inp) inp.readOnly = false;
+          elEstado.innerText = "⚠️ Escribe otro nombre para tu lista";
+          return;
+        }
+        if (!listasReproduccionMap[nom]) {
+          listasReproduccionMap[nom] = [];
+        }
+        guardarListaPersistenteMovil();
+        if ((listasReproduccionMap["General"] || []).length > 0) {
+          iniciarModoAgregarALista(nom);
+        } else {
+          renderizarContenidoModalCanciones();
+        }
+      }, 60);
     }
 
     async function eliminarListaPorNombreMovil(nomBorrar) {
@@ -4321,68 +4342,80 @@
 // ========== FIN BLOQUE 34 | JS-AUDIO-ESCANER-BUSCADOR ==========
 
 // ========== INICIO BLOQUE 35 | JS-AUDIO-EXPLORADOR-UI ==========
-    function pedirYCrearListaDesdeChecks() {
-      const raw = prompt("Nombre de la nueva lista (Ej. Metal Suave, Rock, Baladas):");
-      const nom = (raw || "").trim().slice(0, 32);
-      if (!nom || nom.toLowerCase() === "general") return "";
-      if (!listasReproduccionMap[nom]) listasReproduccionMap[nom] = [];
-      return nom;
+    function cerrarModalElegirDestinoLista() {
+      const inp = document.getElementById("inpNuevaListaDesdeChecks");
+      if (inp) { inp.value = ""; inp.readOnly = true; inp.blur(); }
+      if (document.activeElement && typeof document.activeElement.blur === "function") document.activeElement.blur();
+      document.body.classList.remove("teclado-movil-abierto");
+      const m = document.getElementById("modalElegirDestinoLista");
+      if (m) m.style.display = "none";
     }
 
-    function alCambiarSelectDestinoMultiple(val) {
-      if (val !== "__NUEVA__") return;
-      const nom = pedirYCrearListaDesdeChecks();
-      const selDest = document.getElementById("selectDestinoListaMultiple");
-      if (!nom) {
-        if (selDest && selDest.options.length > 0) selDest.selectedIndex = 0;
+    function abrirModalElegirDestinoLista() {
+      if (!indicesSeleccionadosModal.size) return;
+      if (listaDestinoAgregandoPendiente && listasReproduccionMap[listaDestinoAgregandoPendiente]) {
+        ejecutarAgregarMarcadasADestino(listaDestinoAgregandoPendiente);
         return;
       }
-      actualizarBarraSeleccionMultiple();
-      if (selDest) selDest.value = nom;
-      accionMultiplePlaylist("copiar");
+      const m = document.getElementById("modalElegirDestinoLista");
+      const cont = document.getElementById("listaOpcionesDestinoModal");
+      const tit = document.getElementById("tituloModalElegirDestino");
+      const inp = document.getElementById("inpNuevaListaDesdeChecks");
+      if (!m || !cont) return;
+
+      if (tit) tit.innerText = `➕ Agregar ${indicesSeleccionadosModal.size} ${indicesSeleccionadosModal.size === 1 ? "canción" : "canciones"} a:`;
+      if (inp) { inp.value = ""; inp.readOnly = false; }
+
+      const listasCustom = Object.keys(listasReproduccionMap).filter(n => n !== "General");
+      cont.innerHTML = "";
+      if (!listasCustom.length) {
+        cont.innerHTML = `<div style="font-size:13px; color:var(--geo-texto-sub); text-align:center; padding:8px;">Aún no tienes listas creadas. Escribe un nombre abajo para crear una nueva.</div>`;
+      } else {
+        listasCustom.forEach(nom => {
+          const cant = (listasReproduccionMap[nom] || []).length;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-m";
+          btn.style.cssText = "width:100%; min-height:40px; justify-content:space-between; padding:8px 10px; font-weight:800;";
+          btn.innerHTML = `<span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📋 ${escaparHtmlBloc(nom)}</span><span style="opacity:0.8; flex-shrink:0;">(${cant})</span>`;
+          btn.onclick = () => {
+            cerrarModalElegirDestinoLista();
+            ejecutarAgregarMarcadasADestino(nom);
+          };
+          cont.appendChild(btn);
+        });
+      }
+      m.style.display = "flex";
+    }
+
+    function confirmarCrearYAgregarDesdeModal() {
+      const inp = document.getElementById("inpNuevaListaDesdeChecks");
+      const raw = inp ? inp.value : "";
+      const nom = raw.trim().slice(0, 32);
+      cerrarModalElegirDestinoLista();
+      if (!nom || nom.toLowerCase() === "general") {
+        elEstado.innerText = "⚠️ Escribe un nombre válido para la lista";
+        return;
+      }
+      setTimeout(() => ejecutarAgregarMarcadasADestino(nom), 60);
     }
 
     function actualizarBarraSeleccionMultiple() {
       const barra = document.getElementById("barraAccionSeleccionMultiple");
-      const txtCant = document.getElementById("textoContadorSeleccionadas");
-      const selDest = document.getElementById("selectDestinoListaMultiple");
       const filaBtns = document.getElementById("filaBotonesAccionMultiple");
       if (!barra) return;
-      if (indicesSeleccionadosModal.size === 0) { barra.style.display = "none"; return; }
+      if (indicesSeleccionadosModal.size === 0) {
+        barra.style.display = "none";
+        return;
+      }
       barra.style.display = "flex";
-      if (txtCant) txtCant.innerText = `${indicesSeleccionadosModal.size} marcadas`;
 
       const enBiblioteca = (nombreListaActual === "General");
-      const listasCustom = Object.keys(listasReproduccionMap).filter(n => n !== "General");
-
-      if (selDest) {
-        if (!enBiblioteca) {
-          selDest.style.display = "none";
-        } else {
-          selDest.style.display = "block";
-          const prev = listaDestinoAgregandoPendiente || selDest.value;
-          selDest.innerHTML = "";
-          listasCustom.forEach(nom => {
-            const o = document.createElement("option");
-            o.value = nom;
-            o.textContent = `📋 Lista: ${nom}`;
-            selDest.appendChild(o);
-          });
-          const oNew = document.createElement("option");
-          oNew.value = "__NUEVA__";
-          oNew.textContent = "➕ Crear nueva lista...";
-          selDest.appendChild(oNew);
-          if (prev && Array.from(selDest.options).some(op => op.value === prev)) selDest.value = prev;
-          else if (listasCustom.length > 0) selDest.value = listasCustom[0];
-          else selDest.value = "__NUEVA__";
-        }
-      }
-
       if (filaBtns) {
         if (enBiblioteca) {
-          filaBtns.innerHTML = `<button type="button" class="btn-m btn-texto-real" style="min-height:36px; border-color:var(--geo-acento); font-weight:800;" onclick="accionMultiplePlaylist('copiar')">➕ Agregar a lista</button>`;
+          filaBtns.innerHTML = `<button type="button" class="btn-m btn-texto-real" style="min-height:36px; border-color:var(--geo-acento); font-weight:800;" onclick="abrirModalElegirDestinoLista()">➕ Agregar a lista (${indicesSeleccionadosModal.size})</button>`;
         } else {
-          filaBtns.innerHTML = `<button type="button" class="btn-m btn-texto-real" style="min-height:36px; border-color:var(--geo-acento); font-weight:800;" onclick="accionMultiplePlaylist('eliminar')">🗑️ Quitar</button>`;
+          filaBtns.innerHTML = `<button type="button" class="btn-m btn-texto-real" style="min-height:36px; border-color:var(--geo-acento); font-weight:800;" onclick="accionMultiplePlaylist('eliminar')">🗑️ Quitar (${indicesSeleccionadosModal.size})</button>`;
         }
       }
     }
@@ -4396,6 +4429,31 @@
         raw.split(",").filter(Boolean).forEach(numStr => indicesSeleccionadosModal.add(Number(numStr)));
       });
       renderizarContenidoModalCanciones();
+    }
+
+    async function ejecutarAgregarMarcadasADestino(destino) {
+      if (!indicesSeleccionadosModal.size || !destino || destino.toLowerCase() === "general") return;
+      const indicesOrdenados = Array.from(indicesSeleccionadosModal).filter(i => listaPlaylistOffline[i]);
+      if (!indicesOrdenados.length) return;
+
+      if (!listasReproduccionMap[destino]) listasReproduccionMap[destino] = [];
+      const baseT = Date.now();
+      const copias = indicesOrdenados.map((i, k) => ({
+        name: listaPlaylistOffline[i].name,
+        title: listaPlaylistOffline[i].title || "",
+        artist: listaPlaylistOffline[i].artist || "",
+        folder: listaPlaylistOffline[i].folder || "",
+        handle: listaPlaylistOffline[i].handle || null,
+        file: listaPlaylistOffline[i].file || null,
+        addedAt: baseT + k
+      }));
+      listasReproduccionMap[destino] = limpiarDuplicadosDeLista(copias.concat(listasReproduccionMap[destino]));
+
+      indicesSeleccionadosModal.clear();
+      cancelarModoAgregarALista();
+      await guardarListaPersistenteMovil();
+      modoOrdenPlaylist = "recientes";
+      cambiarListaActivaMovil(destino, true);
     }
 
     async function accionMultiplePlaylist(tipo) {
@@ -4415,33 +4473,7 @@
         await guardarListaPersistenteMovil();
         renderizarContenidoModalCanciones();
         actualizarBotonesVisuales();
-        return;
       }
-
-      const selDest = document.getElementById("selectDestinoListaMultiple");
-      let destino = listaDestinoAgregandoPendiente || (selDest ? selDest.value : "");
-      if (!destino || destino === "__NUEVA__" || destino === "General") {
-        destino = pedirYCrearListaDesdeChecks();
-        if (!destino) return;
-      }
-      if (!listasReproduccionMap[destino]) listasReproduccionMap[destino] = [];
-      const baseT = Date.now();
-      const copias = indicesOrdenados.map((i, k) => ({
-        name: listaPlaylistOffline[i].name,
-        title: listaPlaylistOffline[i].title || "",
-        artist: listaPlaylistOffline[i].artist || "",
-        folder: listaPlaylistOffline[i].folder || "",
-        handle: listaPlaylistOffline[i].handle || null,
-        file: listaPlaylistOffline[i].file || null,
-        addedAt: baseT + k
-      }));
-      listasReproduccionMap[destino] = limpiarDuplicadosDeLista(copias.concat(listasReproduccionMap[destino]));
-
-      indicesSeleccionadosModal.clear();
-      cancelarModoAgregarALista();
-      await guardarListaPersistenteMovil();
-      modoOrdenPlaylist = "recientes";
-      cambiarListaActivaMovil(destino, true);
     }
 
     function crearFilaPistaExplorador(it, idxOriginal, colaContexto, nombreContexto, mostrarSubtituloCarpeta = false) {
@@ -6435,16 +6467,13 @@
 
     function abrirModalAjustesSkin() {
       cerrarCajaGuardarTemaNombre();
-      if (typeof cerrarCajaGuardarLayoutNombre === "function") cerrarCajaGuardarLayoutNombre();
       renderizarEditorPaletaSkin();
       renderizarListaTemasGuardados();
-      if (typeof renderizarListaLayoutsGuardados === "function") renderizarListaLayoutsGuardados();
       const m = document.getElementById("modalAjustesSkin");
       if (m) m.style.display = "flex";
     }
     function cerrarModalAjustesSkin() {
       cerrarCajaGuardarTemaNombre();
-      if (typeof cerrarCajaGuardarLayoutNombre === "function") cerrarCajaGuardarLayoutNombre();
       const m = document.getElementById("modalAjustesSkin");
       if (m) m.style.display = "none";
     }
@@ -6458,6 +6487,7 @@
           if (salidaAutorizadaUsuario) return;
           const mSkin = document.getElementById("modalAjustesSkin");
           const mSub = document.getElementById("modalSubcarpetas");
+          const mDest = document.getElementById("modalElegirDestinoLista");
           const mExp = document.getElementById("modalConfirmarExportarGlobal");
           const pMez = document.getElementById("panelMezclaTab");
           const pRec = document.getElementById("panelRecientesTab");
@@ -6466,6 +6496,7 @@
           const mSal = document.getElementById("modalConfirmarSalida");
 
           if (mExp && mExp.style.display === "flex") { cancelarExportacionGlobal(); history.pushState({ geoAppActive: true }, ""); return; }
+          if (mDest && mDest.style.display === "flex") { cerrarModalElegirDestinoLista(); history.pushState({ geoAppActive: true }, ""); return; }
           if (typeof modoPintarIndividualActivo !== "undefined" && modoPintarIndividualActivo && typeof cerrarPanelModoPintarVisual === "function") {
             cerrarPanelModoPintarVisual();
             history.pushState({ geoAppActive: true }, "");
@@ -11776,50 +11807,6 @@
       } catch (e) {}
     }
 
-    function abrirCajaGuardarLayoutNombre() {
-      const box = document.getElementById("cajaGuardarLayoutNombre"), inp = document.getElementById("inputNombreLayoutGuardar");
-      if (!box || !inp) return;
-      box.style.display = box.style.display === "block" ? "none" : "block";
-      if (box.style.display === "block") { inp.value = nombreLayoutGuardadoActivo || ""; inp.focus(); }
-    }
-    function cerrarCajaGuardarLayoutNombre() { const box = document.getElementById("cajaGuardarLayoutNombre"); if (box) box.style.display = "none"; }
-
-    function confirmarGuardarLayoutNombre() {
-      const inp = document.getElementById("inputNombreLayoutGuardar"), nom = (inp ? inp.value : "").trim().slice(0, 32);
-      cerrarCajaGuardarLayoutNombre();
-      if (!nom) return;
-      limpiarFilasExtraVaciasDiseno();
-      const mapa = capturarMapaDistribucionBotones();
-      const idx = listaLayoutsGuardadosUsuario.findIndex(x => x.nombre.toLowerCase() === nom.toLowerCase());
-      if (idx >= 0) listaLayoutsGuardadosUsuario[idx] = { nombre: nom, mapa };
-      else listaLayoutsGuardadosUsuario.unshift({ nombre: nom, mapa });
-      nombreLayoutGuardadoActivo = nom;
-      try { localStorage.setItem("geostudio_layouts_lista_v2", JSON.stringify(listaLayoutsGuardadosUsuario)); localStorage.setItem("geostudio_layout_activo_nom_v2", nom); } catch (e) {}
-      renderizarListaLayoutsGuardados();
-      elEstado.innerText = `✅ Diseño "${nom}" guardado`;
-    }
-
-    function renderizarListaLayoutsGuardados() {
-      const cont = document.getElementById("contenedorListaLayoutsGuardados");
-      if (!cont) return;
-      cont.innerHTML = "";
-      if (!listaLayoutsGuardadosUsuario.length) { cont.innerHTML = `<div style="font-size:13px; color:var(--geo-texto-sub); text-align:center; padding:4px;">Sin diseños guardados aún.</div>`; return; }
-      listaLayoutsGuardadosUsuario.forEach((it, idx) => {
-        const activo = it.nombre === nombreLayoutGuardadoActivo;
-        const row = document.createElement("div");
-        row.style.cssText = `display:flex; align-items:center; gap:5px; background:var(--geo-celda); border:${activo ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)"}; border-radius:7px; padding:5px 7px;`;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.style.cssText = "flex:1; min-width:0; background:transparent; border:none; text-align:left; color:var(--geo-texto); font-size:13px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer;";
-        btn.textContent = `${activo ? "✓ " : "📐 "}${it.nombre}`;
-        btn.onclick = () => { nombreLayoutGuardadoActivo = it.nombre; aplicarMapaDistribucionBotones(it.mapa); guardarDistribucionBotonesAuto(); renderizarListaLayoutsGuardados(); elEstado.innerText = `📐 Diseño "${it.nombre}" aplicado`; };
-        const del = document.createElement("button");
-        del.type = "button"; del.className = "btn-mini-m"; del.textContent = "🗑️";
-        del.onclick = () => { listaLayoutsGuardadosUsuario.splice(idx, 1); if (nombreLayoutGuardadoActivo === it.nombre) nombreLayoutGuardadoActivo = ""; try { localStorage.setItem("geostudio_layouts_lista_v2", JSON.stringify(listaLayoutsGuardadosUsuario)); } catch (e) {} renderizarListaLayoutsGuardados(); };
-        row.appendChild(btn); row.appendChild(del); cont.appendChild(row);
-      });
-    }
-
     function restaurarLayoutFabricaCompleto() {
       if (!confirm("¿Restaurar el orden original de fábrica de todos los botones?")) return;
       try { localStorage.removeItem("geostudio_layout_actual_v1"); localStorage.removeItem("geostudio_layout_actual_v2"); } catch (e) {}
@@ -11849,7 +11836,7 @@
         const v = localStorage.getItem(k);
         if (v !== null) datos[k] = v;
       });
-      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V111", fecha: new Date().toISOString(), datos };
+      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V112", fecha: new Date().toISOString(), datos };
       bajarBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), "respaldo_total_geostudio.json", "", () => {
         elEstado.innerText = "✅ Configuración completa exportada";
       });
