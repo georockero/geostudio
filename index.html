@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.22.V108";
+    window.APP_BUILD_ID = "2026.12.23.V109";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -61,8 +61,7 @@
       margin: 0;
       font-size: var(--geo-fs-titulo, clamp(14px, 4.1vw, 18px));
       color: var(--geo-texto-acento, var(--geo-acento, #e4e4e7));
-      paint-order: stroke fill;
-      -webkit-text-stroke: var(--geo-sw-acento, 0px) var(--geo-bl-acento, #000000);
+      text-shadow: var(--geo-ts-acento, none);
       letter-spacing: 0.45px;
       font-weight: var(--geo-fw-acento, 400);
     }
@@ -77,8 +76,7 @@
     }
     .texto-acento-marco {
       color: var(--geo-texto-acento, var(--geo-acento, #e4e4e7));
-      paint-order: stroke fill;
-      -webkit-text-stroke: var(--geo-sw-acento, 0px) var(--geo-bl-acento, #000000);
+      text-shadow: var(--geo-ts-acento, none);
       font-weight: var(--geo-fw-acento, 400);
       letter-spacing: 0.45px;
     }
@@ -142,25 +140,20 @@
       border: 2px solid var(--geo-acento, #e4e4e7) !important;
       animation: geoPulsoPausa 1.4s infinite ease-in-out;
     }
-    .btn-m:disabled { opacity: 0.48; }
+    .btn-m:disabled > svg, .btn-m:disabled > span { opacity: 0.45; }
     body, label, span, div, .pista-card-m {
-      paint-order: stroke fill;
-      -webkit-text-stroke: var(--geo-sw-texto, 0px) var(--geo-bl-texto, #000000);
+      text-shadow: var(--geo-ts-texto, none);
       letter-spacing: 0.45px;
-      text-shadow: none !important;
     }
     button, .btn-m, .btn-modo-fila, .btn-modo-cab, .btn-mini-m, .btn-flotante-tab {
-      paint-order: stroke fill;
-      -webkit-text-stroke: var(--geo-sw-btn, 0px) var(--geo-bl-btn, #000000);
+      text-shadow: var(--geo-ts-btn, none);
       font-weight: var(--geo-fw-btn, 400);
       letter-spacing: 0.45px;
-      text-shadow: none !important;
     }
     .visor-letras-bloc, .visor-letras-bloc *, .hoja-letras-edit-directa, .hoja-letras-edit-directa *,
     .visor-tab-box, .visor-tab-box * {
-      -webkit-text-stroke: 0px transparent !important;
-      letter-spacing: normal !important;
       text-shadow: none !important;
+      letter-spacing: normal !important;
     }
     .btn-m svg, .btn-modo-fila svg, .btn-modo-cab svg, .btn-mini-m svg,
     .btn-ico-real, .nav-btn-m .ico, .btn-flotante-tab {
@@ -222,11 +215,11 @@
 /* ========== INICIO BLOQUE 03 | CSS-VARIABLES-CARDS ========== */
     :root {
       --geo-bg: #09090b;
+      --geo-onda: #4ade80;
       --geo-acento: #e4e4e7;
       --geo-texto-acento: #e4e4e7;
       --geo-fw-acento: 400;
-      --geo-sw-acento: 0px;
-      --geo-bl-acento: #000000;
+      --geo-ts-acento: none;
       --geo-btn: #27272a;
       --geo-btn-play: #27272a;
       --geo-btn-stop: #27272a;
@@ -235,8 +228,7 @@
       --geo-texto-play: #ffffff;
       --geo-texto-stop: #ffffff;
       --geo-fw-btn: 400;
-      --geo-sw-btn: 0px;
-      --geo-bl-btn: #000000;
+      --geo-ts-btn: none;
       --geo-card: #18181b;
       --geo-rep-inner: #18181b;
       --geo-borde-card: #52525b;
@@ -244,32 +236,27 @@
       --geo-texto: #ffffff;
       --geo-texto-sub: #ffffff;
       --geo-fw-texto: 400;
-      --geo-sw-texto: 0px;
-      --geo-bl-texto: #000000;
+      --geo-ts-texto: none;
       --geo-celda: #27272a;
       --geo-borde-celda: #3f3f46;
       --geo-texto-celda: #ffffff;
       --geo-fw-celda: 400;
-      --geo-sw-celda: 0px;
-      --geo-bl-celda: #000000;
+      --geo-ts-celda: none;
       --geo-lista-bg: #27272a;
       --geo-lista-borde: #3f3f46;
       --geo-texto-lista: #ffffff;
       --geo-fw-lista: 400;
-      --geo-sw-lista: 0px;
-      --geo-bl-lista: #000000;
+      --geo-ts-lista: none;
       --geo-chip: #27272a;
       --geo-texto-chip: #ffffff;
       --geo-fw-chip: 400;
-      --geo-sw-chip: 0px;
-      --geo-bl-chip: #000000;
+      --geo-ts-chip: none;
       --geo-nav-bg: #18181b;
       --geo-texto-nav: #ffffff;
       --geo-fw-nav: 400;
-      --geo-sw-nav: 0px;
-      --geo-bl-nav: #000000;
+      --geo-ts-nav: none;
       --geo-nav-activo: #e4e4e7;
-      --geo-nav-activo-bg: rgba(255, 255, 255, 0.08);
+      --geo-nav-activo-bg: #27272a;
       --geo-borde-letra: #000000;
       --geo-ico-sombra: #000000;
       --geo-fs-lista: 14px;
@@ -368,8 +355,7 @@
       font-weight: var(--geo-fw-acento, 400);
       text-transform: uppercase;
       color: var(--geo-texto-acento, var(--geo-acento));
-      paint-order: stroke fill;
-      -webkit-text-stroke: var(--geo-sw-acento, 0px) var(--geo-bl-acento, #000000);
+      text-shadow: var(--geo-ts-acento, none);
       letter-spacing: 0.45px;
       margin-bottom: 5px;
       display: flex;
@@ -516,8 +502,7 @@
       min-height: clamp(34px, 9.2vw, 42px);
       font-size: var(--geo-fs-ui);
       font-weight: var(--geo-fw-celda, 400);
-      paint-order: stroke fill;
-      -webkit-text-stroke: var(--geo-sw-celda, 0px) var(--geo-bl-celda, #000000);
+      text-shadow: var(--geo-ts-celda, none);
     }
     .input-m::placeholder { color: var(--geo-texto-celda, var(--geo-texto)); opacity: 0.78; font-weight: 400; }
     .check-box-m {
@@ -533,14 +518,13 @@
       min-height: clamp(34px, 9.2vw, 42px);
       font-size: var(--geo-fs-ui);
       font-weight: var(--geo-fw-celda, 400);
-      paint-order: stroke fill;
-      -webkit-text-stroke: var(--geo-sw-celda, 0px) var(--geo-bl-celda, #000000);
+      text-shadow: var(--geo-ts-celda, none);
       cursor: pointer;
     }
     .check-box-m span {
       color: var(--geo-texto-celda, var(--geo-texto));
       font-weight: var(--geo-fw-celda, 400);
-      -webkit-text-stroke: var(--geo-sw-celda, 0px) var(--geo-bl-celda, #000000);
+      text-shadow: var(--geo-ts-celda, none);
     }
     .check-box-m input[type="checkbox"] {
       width: clamp(18px, 4.8vw, 22px);
@@ -559,14 +543,13 @@
       font-size: var(--geo-fs-ui);
       font-weight: var(--geo-fw-chip, 400);
       color: var(--geo-texto-chip, var(--geo-texto));
-      paint-order: stroke fill;
-      -webkit-text-stroke: var(--geo-sw-chip, 0px) var(--geo-bl-chip, #000000);
+      text-shadow: var(--geo-ts-chip, none);
     }
     .chip-m span {
       color: var(--geo-texto-chip, var(--geo-texto));
       font-size: var(--geo-fs-ui);
       font-weight: var(--geo-fw-chip, 400);
-      -webkit-text-stroke: var(--geo-sw-chip, 0px) var(--geo-bl-chip, #000000);
+      text-shadow: var(--geo-ts-chip, none);
       display: block;
       margin-top: 1px;
     }
@@ -583,12 +566,12 @@
       z-index: 600;
     }
     .nav-btn-m {
-      background: transparent;
+      background: var(--geo-nav-bg, #18181b);
       border: none;
       border-right: 1px solid var(--geo-borde-btn);
       color: var(--geo-texto-nav, var(--geo-texto));
       font-weight: var(--geo-fw-nav, 400);
-      -webkit-text-stroke: var(--geo-sw-nav, 0px) var(--geo-bl-nav, #000000);
+      text-shadow: var(--geo-ts-nav, none);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -597,8 +580,8 @@
     }
     .nav-btn-m:last-child { border-right: none; }
     .nav-btn-m.activo {
-      color: var(--geo-acento);
-      background: var(--geo-nav-activo-bg, rgba(255, 255, 255, 0.08));
+      color: var(--geo-texto-acento, var(--geo-acento));
+      background: var(--geo-nav-activo-bg, var(--geo-nav-bg, #18181b));
       border-top: 3px solid var(--geo-acento);
     }
     .nav-btn-m span.ico { font-size: clamp(19px, 5.2vw, 24px); line-height: 1; }
@@ -613,8 +596,7 @@
       font-size: var(--geo-fs-ui);
       font-weight: var(--geo-fw-acento, 400);
       color: var(--geo-texto-acento, var(--geo-acento));
-      paint-order: stroke fill;
-      -webkit-text-stroke: var(--geo-sw-acento, 0px) var(--geo-bl-acento, #000000);
+      text-shadow: var(--geo-ts-acento, none);
       letter-spacing: 0.45px;
       display: none;
       align-items: center;
@@ -631,8 +613,7 @@
       font-size: var(--geo-fs-ui);
       font-weight: var(--geo-fw-acento, 400);
       color: var(--geo-texto-acento, var(--geo-acento));
-      paint-order: stroke fill;
-      -webkit-text-stroke: var(--geo-sw-acento, 0px) var(--geo-bl-acento, #000000);
+      text-shadow: var(--geo-ts-acento, none);
       letter-spacing: 0.45px;
       display: none;
       align-items: center;
@@ -644,9 +625,12 @@
     .zona-reproductor-fija.modo-radio .grupo-bucle-cab,
     .zona-reproductor-fija.modo-radio #btnRepetir,
     .zona-reproductor-fija.modo-radio #btnAleatorio {
-      opacity: 0.30 !important;
       pointer-events: none !important;
-      filter: grayscale(1);
+    }
+    .zona-reproductor-fija.modo-radio .grupo-bucle-cab svg,
+    .zona-reproductor-fija.modo-radio #btnRepetir svg,
+    .zona-reproductor-fija.modo-radio #btnAleatorio svg {
+      opacity: 0.35 !important;
     }
 /* ========== FIN BLOQUE 04 | CSS-CONTROLES-NAV ========== */
 
@@ -789,7 +773,6 @@
     #btnPlayFlotanteTab { display: none; }
     body.tabs-fullscreen #btnPlayFlotanteTab { display: flex; }
     .btn-flotante-tab:disabled {
-      opacity: 0.42;
       pointer-events: none;
     }
     body.tabs-fullscreen .header-movil,
@@ -856,7 +839,7 @@
       cursor: pointer;
     }
     .celda-compas-tab.actual { border: 2px solid var(--geo-acento); }
-    .celda-compas-tab.bucle { opacity: 0.85; border-color: var(--geo-acento); }
+    .celda-compas-tab.bucle { border-color: var(--geo-acento); }
     .diapason-box-tab {
       display: none;
       background: var(--geo-card);
@@ -1397,7 +1380,7 @@
   <div class="panel-tab activo" id="tabPistas">
     <div class="card-m" id="modalSelectorCanciones" style="margin-bottom:0;">
       <div class="card-titulo-m" style="margin-bottom:5px; flex-shrink:0;">
-        <span id="tituloModalCanciones" style="color:var(--geo-acento); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">🎵 General (0)</span>
+        <span id="tituloModalCanciones" style="color:var(--geo-texto-acento, var(--geo-acento)); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">🎵 General (0)</span>
         <span id="badgeModoActivo" style="color:var(--geo-texto-sub); font-size:14px; flex-shrink:0;">Listo</span>
       </div>
 
@@ -1415,7 +1398,7 @@
         <button type="button" class="btn-mini-m btn-ico-real" onclick="subirNivelCarpetaModal()" aria-label="Volver atrás" title="Volver un nivel">
           <svg viewBox="0 0 24 24" style="width:20px; height:20px; fill:currentColor;"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
         </button>
-        <button type="button" class="btn-mini-m btn-ico-real" style="color:var(--geo-acento);" onclick="irACarpetaRaizModal()" aria-label="Ir a carpeta raíz" title="Carpeta principal">
+        <button type="button" class="btn-mini-m btn-ico-real" style="color:var(--geo-texto-acento, var(--geo-acento));" onclick="irACarpetaRaizModal()" aria-label="Ir a carpeta raíz" title="Carpeta principal">
           <svg viewBox="0 0 24 24" style="width:19px; height:19px; fill:currentColor;"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
         </button>
         <span id="textoRutaActualModal" style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--geo-texto);">/</span>
@@ -3018,8 +3001,12 @@
       const ctx = cv.getContext("2d"); ctx.save(); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, w, h);
       const mid = h / 2;
 
+      const estiloRoot = getComputedStyle(document.documentElement);
+      const colorOndaActiva = (estiloRoot.getPropertyValue("--geo-onda") || "").trim() || "#4ade80";
+      const colorOndaInactiva = (typeof temaSkinActual !== "undefined" && temaSkinActual && temaSkinActual.modo === "dia") ? "#cbd5e1" : "#64748b";
+
       if (!picos || !picos.length) {
-        ctx.strokeStyle = "#334155"; ctx.lineWidth = 2;
+        ctx.strokeStyle = colorOndaInactiva; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(6, mid); ctx.lineTo(w - 6, mid); ctx.stroke();
         ctx.restore(); return;
       }
@@ -3036,7 +3023,7 @@
       const n = picos.length, paso = w / n;
       for (let i = 0; i < n; i++) {
         const x = i * paso + paso * 0.5, amp = Math.max(2, (picos[i] / 100) * (mid - 2));
-        ctx.strokeStyle = (ratio > 0 && (i / n) <= ratio) ? "#4ade80" : "#64748b";
+        ctx.strokeStyle = (ratio > 0 && (i / n) <= ratio) ? colorOndaActiva : colorOndaInactiva;
         ctx.lineWidth = Math.max(1.2, paso * 0.8);
         ctx.beginPath(); ctx.moveTo(x, mid - amp); ctx.lineTo(x, mid + amp); ctx.stroke();
       }
@@ -4386,16 +4373,18 @@
 
       const btnPlay = document.createElement("button");
       btnPlay.type = "button";
-      btnPlay.style.cssText = `flex:1; min-width:0; background:transparent; border:none; text-align:left; color:${esActual ? "var(--geo-acento)" : "var(--geo-texto-lista, var(--geo-texto))"}; font-size:var(--geo-fs-lista, 14px); font-weight:var(--geo-fw-lista, 400); -webkit-text-stroke:var(--geo-sw-lista, 0px) var(--geo-bl-lista, #000000); padding:0; cursor:pointer; overflow:hidden;`;
+      const colorFila = esActual ? "var(--geo-texto-acento, var(--geo-acento))" : "var(--geo-texto-lista, var(--geo-texto))";
+      const sombraFila = esActual ? "var(--geo-ts-acento, none)" : "var(--geo-ts-lista, none)";
+      btnPlay.style.cssText = `flex:1; min-width:0; background:transparent; border:none; text-align:left; color:${colorFila}; font-size:var(--geo-fs-lista, 14px); font-weight:${esActual ? "var(--geo-fw-acento, 800)" : "var(--geo-fw-lista, 400)"}; text-shadow:${sombraFila}; padding:0; cursor:pointer; overflow:hidden;`;
 
       const tituloSpan = document.createElement("div");
-      tituloSpan.style.cssText = "overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:inherit; color:inherit; -webkit-text-stroke:inherit;";
+      tituloSpan.style.cssText = "overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:inherit; color:inherit; text-shadow:inherit;";
       tituloSpan.textContent = it.name;
       btnPlay.appendChild(tituloSpan);
 
       if (mostrarSubtituloCarpeta && it.folder && it.folder !== "General") {
         const subSpan = document.createElement("div");
-        subSpan.style.cssText = "font-size:14px; color:inherit; opacity:0.85; font-weight:inherit; -webkit-text-stroke:inherit; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:2px;";
+        subSpan.style.cssText = "font-size:14px; color:inherit; opacity:0.85; font-weight:inherit; text-shadow:inherit; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:2px;";
         subSpan.textContent = `📁 ${it.folder}`;
         btnPlay.appendChild(subSpan);
       }
@@ -4521,9 +4510,11 @@
 
         const btnSel = document.createElement("button");
         btnSel.type = "button";
-        btnSel.style.cssText = `display:flex; align-items:center; justify-content:space-between; gap:6px; flex:1; min-width:0; background:transparent; border:none; text-align:left; color:${esActiva ? "var(--geo-acento)" : "var(--geo-texto-lista, var(--geo-texto))"}; font-size:var(--geo-fs-lista, 14px); font-weight:var(--geo-fw-lista, 400); -webkit-text-stroke:var(--geo-sw-lista, 0px) var(--geo-bl-lista, #000000); padding:0; cursor:pointer; overflow:hidden;`;
-        btnSel.innerHTML = `<span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:inherit; color:inherit; -webkit-text-stroke:inherit;">${esActiva ? "▶ " : "📋 "}${escaparHtmlBloc(nom)}</span>` +
-          `<span style="color:inherit; opacity:0.85; font-size:14px; font-weight:inherit; -webkit-text-stroke:inherit; flex-shrink:0;">(${cant})</span>`;
+        const colL = esActiva ? "var(--geo-texto-acento, var(--geo-acento))" : "var(--geo-texto-lista, var(--geo-texto))";
+        const somL = esActiva ? "var(--geo-ts-acento, none)" : "var(--geo-ts-lista, none)";
+        btnSel.style.cssText = `display:flex; align-items:center; justify-content:space-between; gap:6px; flex:1; min-width:0; background:transparent; border:none; text-align:left; color:${colL}; font-size:var(--geo-fs-lista, 14px); font-weight:${esActiva ? "var(--geo-fw-acento, 800)" : "var(--geo-fw-lista, 400)"}; text-shadow:${somL}; padding:0; cursor:pointer; overflow:hidden;`;
+        btnSel.innerHTML = `<span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:inherit; color:inherit; text-shadow:inherit;">${esActiva ? "▶ " : "📋 "}${escaparHtmlBloc(nom)}</span>` +
+          `<span style="color:inherit; opacity:0.85; font-size:14px; font-weight:inherit; text-shadow:inherit; flex-shrink:0;">(${cant})</span>`;
         btnSel.onclick = () => cambiarListaActivaMovil(nom, false);
 
         const btnDel = document.createElement("button");
@@ -4632,9 +4623,9 @@
 
         const btnC = document.createElement("button");
         btnC.type = "button";
-        btnC.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:6px; flex:1; min-width:0; background:transparent; border:none; text-align:left; color:var(--geo-texto-lista, var(--geo-texto)); font-size:var(--geo-fs-lista, 14px); font-weight:var(--geo-fw-lista, 400); -webkit-text-stroke:var(--geo-sw-lista, 0px) var(--geo-bl-lista, #000000); padding:0; cursor:pointer; overflow:hidden;";
-        btnC.innerHTML = `<span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:inherit; color:inherit; -webkit-text-stroke:inherit;">📁 ${escaparHtmlBloc(nomSub)}</span>` +
-          `<span style="color:inherit; opacity:0.85; font-size:14px; font-weight:inherit; -webkit-text-stroke:inherit; flex-shrink:0;">(${indicesCarpeta.length}) ▶</span>`;
+        btnC.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:6px; flex:1; min-width:0; background:transparent; border:none; text-align:left; color:var(--geo-texto-lista, var(--geo-texto)); font-size:var(--geo-fs-lista, 14px); font-weight:var(--geo-fw-lista, 400); text-shadow:var(--geo-ts-lista, none); padding:0; cursor:pointer; overflow:hidden;";
+        btnC.innerHTML = `<span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:inherit; color:inherit; text-shadow:inherit;">📁 ${escaparHtmlBloc(nomSub)}</span>` +
+          `<span style="color:inherit; opacity:0.85; font-size:14px; font-weight:inherit; text-shadow:inherit; flex-shrink:0;">(${indicesCarpeta.length}) ▶</span>`;
         btnC.onclick = () => entrarSubcarpetaModal(nomSub);
 
         const chkC = document.createElement("input");
@@ -5320,16 +5311,18 @@
 
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.style.cssText = `flex:1; min-width:0; background:transparent; border:none; text-align:left; color:${activa ? "var(--geo-acento)" : "var(--geo-texto-lista, var(--geo-texto))"}; font-size:var(--geo-fs-lista, 14px); font-weight:var(--geo-fw-lista, 400); -webkit-text-stroke:var(--geo-sw-lista, 0px) var(--geo-bl-lista, #000000); cursor:pointer; overflow:hidden; padding:0;`;
+        const colRad = activa ? "var(--geo-texto-acento, var(--geo-acento))" : "var(--geo-texto-lista, var(--geo-texto))";
+        const somRad = activa ? "var(--geo-ts-acento, none)" : "var(--geo-ts-lista, none)";
+        btn.style.cssText = `flex:1; min-width:0; background:transparent; border:none; text-align:left; color:${colRad}; font-size:var(--geo-fs-lista, 14px); font-weight:${activa ? "var(--geo-fw-acento, 800)" : "var(--geo-fw-lista, 400)"}; text-shadow:${somRad}; cursor:pointer; overflow:hidden; padding:0;`;
 
         const divNom = document.createElement("div");
-        divNom.style.cssText = "overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:inherit; color:inherit; -webkit-text-stroke:inherit;";
+        divNom.style.cssText = "overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:inherit; color:inherit; text-shadow:inherit;";
         divNom.textContent = `📻 ${rad.name}${esHttp ? " [HTTP]" : ""}`;
         btn.appendChild(divNom);
 
         if (catRad) {
           const divCat = document.createElement("div");
-          divCat.style.cssText = "font-size:14px; color:inherit; opacity:0.85; font-weight:inherit; -webkit-text-stroke:inherit; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:2px;";
+          divCat.style.cssText = "font-size:14px; color:inherit; opacity:0.85; font-weight:inherit; text-shadow:inherit; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:2px;";
           divCat.textContent = `🏷️ ${catRad}`;
           btn.appendChild(divCat);
         }
@@ -5365,7 +5358,7 @@
 
       iniciarAlternanciaTituloArtista();
       const bt = document.getElementById("bloqueTiemposRep");
-      if (bt) bt.innerHTML = `<span style="color:var(--geo-acento);">● EN VIVO</span>`;
+      if (bt) bt.innerHTML = `<span style="color:var(--geo-texto-acento, var(--geo-acento));">● EN VIVO</span>`;
       const cv = document.getElementById("canvasOnda_local_full");
       if (cv) { cv._picosOnda = null; dibujarOndaCanvas(cv, null, 0); }
 
@@ -5429,7 +5422,7 @@
 // ========== INICIO BLOQUE 41 | JS-AUDIO-TEMAS-PALETA ==========
     const BASES_TEMA_SKIN = {
       noche: {
-        modo: "noche", bg: "#09090b", card: "#18181b", acento: "#e4e4e7",
+        modo: "noche", bg: "#09090b", onda: "#4ade80", card: "#18181b", acento: "#e4e4e7",
         navBg: "#18181b", btn: "#27272a", chip: "#27272a",
         bordeBtn: "#52525b", bordeCard: "#52525b", bordeCelda: "#3f3f46", celda: "#27272a",
         listaBg: "#27272a", listaBorde: "#3f3f46",
@@ -5440,12 +5433,12 @@
           listaBg: { color: "#ffffff", bold: false, stroke: "0px" },
           chip: { color: "#ffffff", bold: false, stroke: "0px" },
           navBg: { color: "#ffffff", bold: false, stroke: "0px" },
-          acento: { color: "auto", bold: false, stroke: "0px" }
+          acento: { color: "auto", bold: false, stroke: "0px", borderColor: "auto" }
         },
         coloresIndividuales: {}
       },
       dia: {
-        modo: "dia", bg: "#ffffff", card: "#ffffff", acento: "#09090b",
+        modo: "dia", bg: "#ffffff", onda: "#16a34a", card: "#ffffff", acento: "#09090b",
         navBg: "#ffffff", btn: "#f1f5f9", chip: "#f1f5f9",
         bordeBtn: "#cbd5e1", bordeCard: "#cbd5e1", bordeCelda: "#cbd5e1", celda: "#f1f5f9",
         listaBg: "#f1f5f9", listaBorde: "#cbd5e1",
@@ -5456,7 +5449,7 @@
           listaBg: { color: "#09090b", bold: false, stroke: "0px" },
           chip: { color: "#09090b", bold: false, stroke: "0px" },
           navBg: { color: "#09090b", bold: false, stroke: "0px" },
-          acento: { color: "auto", bold: false, stroke: "0px" }
+          acento: { color: "auto", bold: false, stroke: "0px", borderColor: "auto" }
         },
         coloresIndividuales: {}
       }
@@ -5474,6 +5467,7 @@
       { id: "chip", label: "📊 Celdas Info", tieneTexto: true },
       { id: "navBg", label: "🧭 Barra Inf.", tieneTexto: true },
       { id: "bg", label: "🌌 Fondo Pantalla", tieneTexto: false },
+      { id: "onda", label: "〰️ Onda Audio", tieneTexto: false },
       { id: "acento", label: "✨ Acento", tieneTexto: true }
     ];
 
@@ -5514,6 +5508,13 @@
       return obtenerLuminanciaHex(hex) > 0.56 ? "#09090b" : "#ffffff";
     }
 
+    function construirContornoExteriorSolido(grosorStr, colorBorde) {
+      if (!grosorStr || grosorStr === "0px") return "none";
+      const d = grosorStr === "0.65px" ? "0.6px" : (grosorStr === "1.45px" ? "1.15px" : "0.85px");
+      const c = colorBorde || "#000000";
+      return `-${d} -${d} 0 ${c}, ${d} -${d} 0 ${c}, -${d} ${d} 0 ${c}, ${d} ${d} 0 ${c}`;
+    }
+
     function mezclarHexColores(hexA, hexB, pesoA = 0.32) {
       const a = String(hexA || "#7c3aed").replace("#", "");
       const b = String(hexB || "#09090b").replace("#", "");
@@ -5528,7 +5529,7 @@
 
     function asegurarIdsTodosLosBotonesPintables() {
       let autoIdx = 0;
-      const selTodos = "button, .chip-m, .grupo-triple-fijo, .card-m, .pista-card-m, .select-m, .input-m, .check-box-m, .header-movil, .nav-bottom-m, .card-titulo-m";
+      const selTodos = "button, .chip-m, .grupo-triple-fijo, .card-m, .pista-card-m, .onda-box-m, .select-m, .input-m, .check-box-m, .header-movil, .nav-bottom-m, .card-titulo-m";
       document.querySelectorAll(selTodos).forEach(el => {
         if (el.closest(".modal-tab-overlay, #modalAjustesSkin, #modalSubcarpetas, #modalConfirmarSalida, #modalConfirmarExportarGlobal, #panelModoDisenoVisual, #panelOcultosDiseno, #panelModoPintarVisual, #contenedorItemsExplorador, #contenedorListaRadios, #listaComunidadMovilCont")) return;
         if (el.tagName === "BUTTON" && el.closest(".grupo-triple-fijo, .nav-bottom-m")) return;
@@ -5562,15 +5563,13 @@
             el.style.setProperty("--geo-grupo-tenue", tenue);
             el.style.setProperty("--geo-texto-btn", txtG);
             el.style.setProperty("--geo-fw-btn", cfgObj.bold ? "800" : "400");
-            el.style.setProperty("--geo-sw-btn", cfgObj.stroke || "0px");
-            el.style.setProperty("--geo-bl-btn", bordeG);
+            el.style.setProperty("--geo-ts-btn", construirContornoExteriorSolido(cfgObj.stroke, bordeG));
           } else {
             el.style.removeProperty("--geo-grupo");
             el.style.removeProperty("--geo-grupo-tenue");
             el.style.removeProperty("--geo-texto-btn");
             el.style.removeProperty("--geo-fw-btn");
-            el.style.removeProperty("--geo-sw-btn");
-            el.style.removeProperty("--geo-bl-btn");
+            el.style.removeProperty("--geo-ts-btn");
           }
           return;
         }
@@ -5578,30 +5577,28 @@
         if (cfgObj && cfgObj.bg) {
           const txtPieza = cfgObj.color || calcularContrasteTextoHex(cfgObj.bg);
           const bordePieza = txtPieza === "#ffffff" ? "#000000" : "#ffffff";
-          const swPieza = cfgObj.stroke || "0px";
+          const tsPieza = construirContornoExteriorSolido(cfgObj.stroke, bordePieza);
           const fwPieza = cfgObj.bold ? "800" : "400";
           el.style.setProperty("background", cfgObj.bg, "important");
           el.style.setProperty("color", txtPieza, "important");
           el.style.setProperty("font-weight", fwPieza, "important");
-          el.style.setProperty("-webkit-text-stroke", `${swPieza} ${bordePieza}`, "important");
+          el.style.setProperty("text-shadow", tsPieza, "important");
           el.style.setProperty("--geo-ico-sombra", bordePieza);
           if (el.classList.contains("card-m")) {
             el.style.setProperty("--geo-texto", txtPieza);
             el.style.setProperty("--geo-fw-texto", fwPieza);
-            el.style.setProperty("--geo-sw-texto", swPieza);
-            el.style.setProperty("--geo-bl-texto", bordePieza);
+            el.style.setProperty("--geo-ts-texto", tsPieza);
           }
         } else {
           el.style.removeProperty("background");
           el.style.removeProperty("color");
           el.style.removeProperty("font-weight");
-          el.style.removeProperty("-webkit-text-stroke");
+          el.style.removeProperty("text-shadow");
           el.style.removeProperty("--geo-ico-sombra");
           if (el.classList.contains("card-m")) {
             el.style.removeProperty("--geo-texto");
             el.style.removeProperty("--geo-fw-texto");
-            el.style.removeProperty("--geo-sw-texto");
-            el.style.removeProperty("--geo-bl-texto");
+            el.style.removeProperty("--geo-ts-texto");
           }
         }
       });
@@ -5611,7 +5608,7 @@
       const defColor = secId === "acento" ? "auto" : (esDia ? "#09090b" : "#ffffff");
       if (!temaSkinActual.tipografia) temaSkinActual.tipografia = {};
       if (!temaSkinActual.tipografia[secId]) {
-        temaSkinActual.tipografia[secId] = { color: defColor, bold: false, stroke: "0px" };
+        temaSkinActual.tipografia[secId] = { color: defColor, bold: false, stroke: "0px", borderColor: "auto" };
       }
       return temaSkinActual.tipografia[secId];
     }
@@ -5629,13 +5626,14 @@
       temaSkinActual = { ...baseRef, ...cfg, tipografia: tipoMerge, coloresIndividuales: mapaInd };
 
       const cardFinal = temaSkinActual.card || (esDia ? "#ffffff" : "#18181b");
+      const ondaFinal = temaSkinActual.onda || (esDia ? "#16a34a" : "#4ade80");
       const bordeSutil = esDia ? "#cbd5e1" : "#3f3f46";
       const bordeCelda = temaSkinActual.bordeCelda || bordeSutil;
       const listaBg = temaSkinActual.listaBg || cardFinal;
       const listaBorde = temaSkinActual.listaBorde || bordeSutil;
       const chipHex = temaSkinActual.chip || cardFinal;
       const navBgFinal = temaSkinActual.navBg || (esDia ? "#ffffff" : "#18181b");
-      const navActivoBg = mezclarHexColores(temaSkinActual.acento, navBgFinal, 0.22);
+      const navActivoBg = temaSkinActual.navBg || (esDia ? "#ffffff" : "#18181b");
       const baseAncla = esDia ? "#ffffff" : "#09090b";
       const grupoTenue = mezclarHexColores(temaSkinActual.btn, baseAncla, 0.68);
       const colorAcordeLetra = obtenerLuminanciaHex(temaSkinActual.bg) > 0.52 ? "#0056b3" : "#38bdf8";
@@ -5650,10 +5648,20 @@
 
       const bordeDeColor = (c) => (c === "#09090b" || c === "#000000") ? "#ffffff" : "#000000";
       const colorAcentoTxt = (tAcento.color === "auto" || !tAcento.color) ? temaSkinActual.acento : tAcento.color;
-      const bordeAcentoTxt = bordeDeColor(calcularContrasteTextoHex(colorAcentoTxt) === "#09090b" ? "#ffffff" : "#09090b");
+      let bordeAcentoTxt = "#000000";
+      if (tAcento.borderColor && tAcento.borderColor !== "auto") {
+        bordeAcentoTxt = tAcento.borderColor;
+      } else if (tAcento.color === "#ffffff") {
+        bordeAcentoTxt = "#000000";
+      } else if (tAcento.color === "#09090b") {
+        bordeAcentoTxt = "#ffffff";
+      } else {
+        bordeAcentoTxt = obtenerLuminanciaHex(cardFinal) > 0.56 ? "#000000" : "#ffffff";
+      }
 
       const r = document.documentElement.style;
       r.setProperty("--geo-bg", temaSkinActual.bg);
+      r.setProperty("--geo-onda", ondaFinal);
       r.setProperty("--geo-card", cardFinal);
       r.setProperty("--geo-rep-inner", cardFinal);
       r.setProperty("--geo-borde-card", temaSkinActual.bordeCard);
@@ -5661,8 +5669,7 @@
       r.setProperty("--geo-acento", temaSkinActual.acento);
       r.setProperty("--geo-texto-acento", colorAcentoTxt);
       r.setProperty("--geo-fw-acento", tAcento.bold ? "800" : "400");
-      r.setProperty("--geo-sw-acento", tAcento.stroke || "0px");
-      r.setProperty("--geo-bl-acento", bordeAcentoTxt);
+      r.setProperty("--geo-ts-acento", construirContornoExteriorSolido(tAcento.stroke, bordeAcentoTxt));
 
       r.setProperty("--geo-btn", temaSkinActual.btn);
       r.setProperty("--geo-btn-play", temaSkinActual.btn);
@@ -5674,47 +5681,44 @@
       r.setProperty("--geo-texto-play", tBtn.color);
       r.setProperty("--geo-texto-stop", tBtn.color);
       r.setProperty("--geo-fw-btn", tBtn.bold ? "800" : "400");
-      r.setProperty("--geo-sw-btn", tBtn.stroke || "0px");
-      r.setProperty("--geo-bl-btn", bordeDeColor(tBtn.color));
+      r.setProperty("--geo-ts-btn", construirContornoExteriorSolido(tBtn.stroke, bordeDeColor(tBtn.color)));
       r.setProperty("--geo-ico-sombra", bordeDeColor(tBtn.color));
 
       r.setProperty("--geo-texto", tCard.color);
       r.setProperty("--geo-texto-sub", tCard.color);
       r.setProperty("--geo-fw-texto", tCard.bold ? "800" : "400");
-      r.setProperty("--geo-sw-texto", tCard.stroke || "0px");
-      r.setProperty("--geo-bl-texto", bordeDeColor(tCard.color));
+      r.setProperty("--geo-ts-texto", construirContornoExteriorSolido(tCard.stroke, bordeDeColor(tCard.color)));
       r.setProperty("--geo-borde-letra", bordeDeColor(tCard.color));
 
       r.setProperty("--geo-celda", temaSkinActual.celda);
       r.setProperty("--geo-borde-celda", bordeCelda);
       r.setProperty("--geo-texto-celda", tCelda.color);
       r.setProperty("--geo-fw-celda", tCelda.bold ? "800" : "400");
-      r.setProperty("--geo-sw-celda", tCelda.stroke || "0px");
-      r.setProperty("--geo-bl-celda", bordeDeColor(tCelda.color));
+      r.setProperty("--geo-ts-celda", construirContornoExteriorSolido(tCelda.stroke, bordeDeColor(tCelda.color)));
 
       r.setProperty("--geo-lista-bg", listaBg);
       r.setProperty("--geo-lista-borde", listaBorde);
       r.setProperty("--geo-texto-lista", tLista.color);
       r.setProperty("--geo-fw-lista", tLista.bold ? "800" : "400");
-      r.setProperty("--geo-sw-lista", tLista.stroke || "0px");
-      r.setProperty("--geo-bl-lista", bordeDeColor(tLista.color));
+      r.setProperty("--geo-ts-lista", construirContornoExteriorSolido(tLista.stroke, bordeDeColor(tLista.color)));
 
       r.setProperty("--geo-chip", chipHex);
       r.setProperty("--geo-texto-chip", tChip.color);
       r.setProperty("--geo-fw-chip", tChip.bold ? "800" : "400");
-      r.setProperty("--geo-sw-chip", tChip.stroke || "0px");
-      r.setProperty("--geo-bl-chip", bordeDeColor(tChip.color));
+      r.setProperty("--geo-ts-chip", construirContornoExteriorSolido(tChip.stroke, bordeDeColor(tChip.color)));
 
       r.setProperty("--geo-nav-bg", navBgFinal);
       r.setProperty("--geo-nav-activo", temaSkinActual.acento);
       r.setProperty("--geo-nav-activo-bg", navActivoBg);
       r.setProperty("--geo-texto-nav", tNav.color);
       r.setProperty("--geo-fw-nav", tNav.bold ? "800" : "400");
-      r.setProperty("--geo-sw-nav", tNav.stroke || "0px");
-      r.setProperty("--geo-bl-nav", bordeDeColor(tNav.color));
+      r.setProperty("--geo-ts-nav", construirContornoExteriorSolido(tNav.stroke, bordeDeColor(tNav.color)));
       r.setProperty("--geo-acorde-letra", colorAcordeLetra);
 
       aplicarColoresIndividualesEnDOM(temaSkinActual.coloresIndividuales);
+      const ratioOnda = (typeof duracionTotalPistas !== "undefined" && duracionTotalPistas > 0 && typeof obtenerTiempoActualReproduccion === "function")
+        ? (obtenerTiempoActualReproduccion() / duracionTotalPistas) : 0;
+      document.querySelectorAll("canvas.canvas-onda").forEach(cv => { if (cv._picosOnda && typeof dibujarOndaCanvas === "function") dibujarOndaCanvas(cv, cv._picosOnda, ratioOnda); });
 
       const bN = document.getElementById("btnModoNocheBase");
       const bD = document.getElementById("btnModoDiaBase");
@@ -5731,6 +5735,7 @@
     function restaurarBaseActualSkin() {
       aplicarBaseDiaNoche(temaSkinActual.modo || "noche");
     }
+
     function seleccionarColorPaletaSkin(hex) {
       if (hex) colorPincelIndividualActivo = hex;
       temaSkinActual[objetivoSkinActivo] = hex;
@@ -5770,6 +5775,10 @@
         const bordesOpts = [{ val: "0px", nom: "Sin" }, { val: "0.65px", nom: "Fino" }, { val: "1.05px", nom: "Medio" }, { val: "1.45px", nom: "Grueso" }];
         const btnAuto = esAcento ? `<button type="button" class="btn-mini-m" style="padding:4px 7px; font-size:13px; border:${t.color === "auto" ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)"};" onclick="cambiarTipografiaSeccionSkin('color', 'auto')">✨ Color</button>` : "";
         const btnsBorde = bordesOpts.map(b => `<button type="button" class="btn-mini-m" style="padding:3px 7px; font-size:13px; border:${(t.stroke || "0px") === b.val ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)"};" onclick="cambiarTipografiaSeccionSkin('stroke', '${b.val}')">${b.nom}</button>`).join("");
+        const btnsColBorde = esAcento
+          ? `<button type="button" class="btn-mini-m" style="padding:3px 6px; font-size:12px; border:${(t.borderColor || "auto") === "#ffffff" ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)"};" onclick="cambiarTipografiaSeccionSkin('borderColor', '#ffffff')">⚪</button>` +
+            `<button type="button" class="btn-mini-m" style="padding:3px 6px; font-size:12px; border:${(t.borderColor || "auto") === "#000000" ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)"};" onclick="cambiarTipografiaSeccionSkin('borderColor', '#000000')">⚫</button>`
+          : "";
         bloqueLetraHtml = `<div style="background:var(--geo-card); border:1px solid var(--geo-borde-sutil); border-radius:8px; padding:7px; margin-bottom:8px;">` +
           `<div style="font-size:13px; color:var(--geo-acento); margin-bottom:5px;">🔤 Letra de ${objMeta.label}:</div>` +
           `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:5px;">` +
@@ -5779,7 +5788,7 @@
           `<button type="button" class="btn-mini-m" style="padding:4px 8px; font-size:13px; border:${!t.bold ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)"};" onclick="cambiarTipografiaSeccionSkin('bold', false)">Normal</button>` +
           `<button type="button" class="btn-mini-m" style="padding:4px 8px; font-size:13px; font-weight:800; border:${t.bold ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)"};" onclick="cambiarTipografiaSeccionSkin('bold', true)">Negrita</button>` +
           `</div>` +
-          `<div style="display:flex; align-items:center; flex-wrap:wrap; gap:4px;"><span style="font-size:13px;">Borde:</span>${btnsBorde}</div>` +
+          `<div style="display:flex; align-items:center; flex-wrap:wrap; gap:4px;"><span style="font-size:13px;">Borde:</span>${btnsBorde}${btnsColBorde}</div>` +
           `</div>`;
       }
 
@@ -5842,7 +5851,7 @@
     }
 
     async function copiarResumenTemaAlPortapapeles(nom, cfg) {
-      const resumen = `TEMA GEOSTUDIO (${nom || "Personalizado"}) | Modo: ${cfg.modo} | Fondo: ${cfg.bg} | Recuadros: ${cfg.card || ""} | Acento: ${cfg.acento} | BarraInf: ${cfg.navBg || ""} | Botones: ${cfg.btn} | Info: ${cfg.chip || ""} | BordeBotones: ${cfg.bordeBtn} | MarcoRecuadros: ${cfg.bordeCard} | Celdas: ${cfg.celda} | BordeCeldas: ${cfg.bordeCelda || ""} | Listas: ${cfg.listaBg || ""} | BordeListas: ${cfg.listaBorde || ""}`;
+      const resumen = `TEMA GEOSTUDIO (${nom || "Personalizado"}) | Modo: ${cfg.modo} | Fondo: ${cfg.bg} | Onda: ${cfg.onda || ""} | Recuadros: ${cfg.card || ""} | Acento: ${cfg.acento} | BarraInf: ${cfg.navBg || ""} | Botones: ${cfg.btn} | Info: ${cfg.chip || ""} | BordeBotones: ${cfg.bordeBtn} | MarcoRecuadros: ${cfg.bordeCard} | Celdas: ${cfg.celda} | BordeCeldas: ${cfg.bordeCelda || ""} | Listas: ${cfg.listaBg || ""} | BordeListas: ${cfg.listaBorde || ""}`;
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(resumen);
@@ -6066,7 +6075,7 @@
       vincularArrastrePanelPintar();
       const p = document.getElementById("panelModoPintarVisual");
       if (p) p.style.display = "flex";
-      elEstado.innerText = "🖌️ Toca cualquier botón, recuadro, celda, cabecera o barra para pintarlo";
+      elEstado.innerText = "🖌️ Toca cualquier botón, onda, recuadro, celda, cabecera o barra";
     }
 
     function cerrarPanelModoPintarVisual() {
@@ -6081,7 +6090,7 @@
       if (e.target && e.target.closest("#panelModoPintarVisual, #modalAjustesSkin")) return;
       if (e.target && e.target.closest("#contenedorItemsExplorador, #contenedorListaRadios, #listaComunidadMovilCont")) return;
 
-      const selPiezas = ".grupo-triple-fijo, .chip-m, button, .select-m, .input-m, .check-box-m, .pista-card-m, .card-titulo-m, .card-m, .header-movil, .nav-bottom-m";
+      const selPiezas = ".grupo-triple-fijo, .chip-m, button, .onda-box-m, .select-m, .input-m, .check-box-m, .pista-card-m, .card-titulo-m, .card-m, .header-movil, .nav-bottom-m";
       let objetivo = e.target && e.target.closest(selPiezas);
       if (!objetivo) return;
       if (objetivo.tagName === "BUTTON" && objetivo.closest(".grupo-triple-fijo")) objetivo = objetivo.closest(".grupo-triple-fijo");
@@ -6089,6 +6098,13 @@
 
       e.preventDefault();
       e.stopPropagation();
+
+      if (objetivo.classList.contains("onda-box-m")) {
+        temaSkinActual.onda = colorPincelIndividualActivo || (temaSkinActual.modo === "dia" ? "#16a34a" : "#4ade80");
+        aplicarVariablesSkin(temaSkinActual);
+        persistirTemasGuardadosUsuario();
+        return;
+      }
 
       if (typeof inicializarPiezasDisenoMoviles === "function") inicializarPiezasDisenoMoviles();
       if (typeof asegurarIdsTodosLosBotonesPintables === "function") asegurarIdsTodosLosBotonesPintables();
@@ -11531,7 +11547,7 @@
         const v = localStorage.getItem(k);
         if (v !== null) datos[k] = v;
       });
-      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V108", fecha: new Date().toISOString(), datos };
+      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V109", fecha: new Date().toISOString(), datos };
       bajarBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), "respaldo_total_geostudio.json", "", () => {
         elEstado.innerText = "✅ Configuración completa exportada";
       });
