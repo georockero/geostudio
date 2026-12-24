@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.23.V118";
+    window.APP_BUILD_ID = "2026.12.23.V119";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -2571,11 +2571,17 @@
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = "triangle";
-      osc.frequency.setValueAtTime(esAcento ? 1320 : 880, tIni);
-      gain.gain.setValueAtTime(Math.max(0.002, (esAcento ? 0.42 : 0.25) * volumenMetroFactor), tIni);
-      gain.gain.exponentialRampToValueAtTime(0.001, tIni + 0.055);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(tIni); osc.stop(tIni + 0.06);
+      osc.frequency.setValueAtTime(esAcento ? 1560 : 1040, tIni);
+      osc.frequency.exponentialRampToValueAtTime(esAcento ? 1180 : 780, tIni + 0.055);
+      const nivelBase = (esAcento ? 0.92 : 0.68) * volumenMetroFactor;
+      gain.gain.setValueAtTime(Math.max(0.002, Math.min(1.35, nivelBase)), tIni);
+      gain.gain.exponentialRampToValueAtTime(0.001, tIni + 0.068);
+      osc.connect(gain);
+      const salidaMetro = (typeof obtenerSalidaProtegidaMetro === "function")
+        ? obtenerSalidaProtegidaMetro(audioCtx)
+        : audioCtx.destination;
+      gain.connect(salidaMetro);
+      osc.start(tIni); osc.stop(tIni + 0.072);
 
       setTimeout(() => {
         const led = document.getElementById("ledMetro");
@@ -2944,7 +2950,7 @@
 
     let fuenteActiva = null, gainPista = null, volumenPista = 1.0;
     let factorDuckingAudio = 1.0;
-    let nodoPreampMaestro = null, nodoLimitadorMaestro = null;
+    let nodoPreampMaestro = null, nodoLimitadorMaestro = null, nodoLimitadorMetro = null;
     let nodoMezclaPitch = null, nodoPitchUnico = null;
     let tiempoInicioContexto = 0, offsetPausa = 0, duracionTotalPistas = 0;
     let puntoBucleA = null, puntoBucleB = null, bucleABActivo = false;
@@ -2952,18 +2958,34 @@
     function obtenerSalidaMaestraLimpia(ctx) {
       if (!ctx) return null;
       if (!nodoPreampMaestro || nodoPreampMaestro.context !== ctx) {
+        const esApkNativo = Boolean(window.Capacitor || window.location.protocol === "file:");
+        const gananciaBasePlataforma = esApkNativo ? 1.38 : 1.62;
         nodoPreampMaestro = ctx.createGain();
-        nodoPreampMaestro.gain.setValueAtTime(1.0, ctx.currentTime);
+        nodoPreampMaestro.gain.setValueAtTime(gananciaBasePlataforma, ctx.currentTime);
         nodoLimitadorMaestro = ctx.createDynamicsCompressor();
-        nodoLimitadorMaestro.threshold.setValueAtTime(-1.5, ctx.currentTime);
-        nodoLimitadorMaestro.knee.setValueAtTime(6, ctx.currentTime);
-        nodoLimitadorMaestro.ratio.setValueAtTime(12, ctx.currentTime);
-        nodoLimitadorMaestro.attack.setValueAtTime(0.003, ctx.currentTime);
-        nodoLimitadorMaestro.release.setValueAtTime(0.12, ctx.currentTime);
+        nodoLimitadorMaestro.threshold.setValueAtTime(-9.0, ctx.currentTime);
+        nodoLimitadorMaestro.knee.setValueAtTime(12.0, ctx.currentTime);
+        nodoLimitadorMaestro.ratio.setValueAtTime(4.5, ctx.currentTime);
+        nodoLimitadorMaestro.attack.setValueAtTime(0.004, ctx.currentTime);
+        nodoLimitadorMaestro.release.setValueAtTime(0.15, ctx.currentTime);
         nodoPreampMaestro.connect(nodoLimitadorMaestro);
         nodoLimitadorMaestro.connect(ctx.destination);
       }
       return nodoPreampMaestro;
+    }
+
+    function obtenerSalidaProtegidaMetro(ctx) {
+      if (!ctx) return null;
+      if (!nodoLimitadorMetro || nodoLimitadorMetro.context !== ctx) {
+        nodoLimitadorMetro = ctx.createDynamicsCompressor();
+        nodoLimitadorMetro.threshold.setValueAtTime(-3.0, ctx.currentTime);
+        nodoLimitadorMetro.knee.setValueAtTime(6.0, ctx.currentTime);
+        nodoLimitadorMetro.ratio.setValueAtTime(10.0, ctx.currentTime);
+        nodoLimitadorMetro.attack.setValueAtTime(0.001, ctx.currentTime);
+        nodoLimitadorMetro.release.setValueAtTime(0.08, ctx.currentTime);
+        nodoLimitadorMetro.connect(ctx.destination);
+      }
+      return nodoLimitadorMetro;
     }
 // ========== FIN BLOQUE 26 | JS-AUDIO-PITCH-MOTOR ==========
 
@@ -5306,14 +5328,15 @@
         const cL = new Float32Array(buf.getChannelData(0));
         const cR = ch > 1 ? new Float32Array(buf.getChannelData(1)) : null;
         const urlLame = obtenerUrlLameJsParaWorker();
+        const cdnFallback = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
 
         const codigoWorker = `
           self.onmessage = function(e) {
-            const { cL, cR, sr, ch, semitonos, velPct, urlLame } = e.data;
+            const { cL, cR, sr, ch, semitonos, velPct, urlLame, cdnFallback } = e.data;
             try {
               if (typeof lamejs === "undefined") {
                 try { importScripts(urlLame); } catch (err) {
-                  importScripts("https://jsdelivr.net");
+                  if (cdnFallback && cdnFallback !== urlLame) importScripts(cdnFallback);
                 }
               }
               if (typeof lamejs === "undefined") throw new Error("LAMEJS_NO_CARGADO");
@@ -5418,7 +5441,7 @@
         };
 
         const transferibles = cR ? [cL.buffer, cR.buffer] : [cL.buffer];
-        worker.postMessage({ cL, cR, sr, ch, semitonos, velPct, urlLame }, transferibles);
+        worker.postMessage({ cL, cR, sr, ch, semitonos, velPct, urlLame, cdnFallback }, transferibles);
       });
     }
 
@@ -12007,7 +12030,6 @@
     async function copiarPlanoDisenoAlPortapapeles() {
       try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(JSON.stringify(capturarMapaDistribucionBotones(), null, 2)); elEstado.innerText = "📋 Diseño copiado al portapapeles"; } } catch (e) {}
     }
-    function exportarPlanoDisenoJson() { bajarBlob(new Blob([JSON.stringify(capturarMapaDistribucionBotones(), null, 2)], { type: "application/json;charset=utf-8" }), "diseno_botones_geostudio.json"); }
 // ========== FIN BLOQUE 72 | JS-DISENO-VISUAL-GUARDAR ==========
 
 // ========== INICIO BLOQUE 73 | JS-RESPALDO-CONFIG-TOTAL ==========
@@ -12027,7 +12049,7 @@
         const v = localStorage.getItem(k);
         if (v !== null) datos[k] = v;
       });
-      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V118", fecha: new Date().toISOString(), datos };
+      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V119", fecha: new Date().toISOString(), datos };
       bajarBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), "respaldo_total_geostudio.json", "", () => {
         elEstado.innerText = "✅ Configuración completa exportada";
       });
