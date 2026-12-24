@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.23.V116";
+    window.APP_BUILD_ID = "2026.12.23.V117";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -278,6 +278,7 @@
       --geo-fw-chip: 400;
       --geo-ts-chip: none;
       --geo-nav-bg: #18181b;
+      --geo-borde-nav: #52525b;
       --geo-texto-nav: #ffffff;
       --geo-fw-nav: 400;
       --geo-ts-nav: none;
@@ -424,8 +425,8 @@
     .onda-box-m {
       width: 100%;
       height: clamp(40px, 11vw, 52px);
-      background: var(--geo-bg);
-      border: 1px solid var(--geo-borde-sutil);
+      background: var(--geo-card);
+      border: none;
       border-radius: 7px;
       overflow: hidden;
       margin-bottom: 4px;
@@ -477,6 +478,14 @@
     .fila-unificada-3 > * + *,
     .fila-unificada-tempo > * + * {
       border-left: 1px solid var(--geo-borde-celda) !important;
+    }
+    .fila-unificada-3 > .btn-m,
+    .fila-unificada-tempo > .btn-m {
+      border: 1px solid var(--geo-borde-btn) !important;
+      border-radius: 6px !important;
+    }
+    .fila-unificada-3 > .btn-m.btn-estado-hundido {
+      border: 2px solid var(--geo-acento) !important;
     }
     .subfila-vol-unificada {
       display: flex;
@@ -663,7 +672,7 @@
       bottom: 0; left: 0; right: 0;
       height: clamp(44px, 11.5vw, 54px);
       background: var(--geo-nav-bg, #18181b);
-      border-top: 1px solid var(--geo-borde-card);
+      border-top: 1px solid var(--geo-borde-nav, var(--geo-borde-card));
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       z-index: 600;
@@ -671,7 +680,7 @@
     .nav-btn-m {
       background: var(--geo-nav-bg, #18181b);
       border: none;
-      border-right: 1px solid var(--geo-borde-btn);
+      border-right: 1px solid var(--geo-borde-nav, var(--geo-borde-btn));
       color: var(--geo-texto-nav, var(--geo-texto));
       font-weight: var(--geo-fw-nav, 400);
       text-shadow: var(--geo-ts-nav, none);
@@ -5884,7 +5893,7 @@
     const BASES_TEMA_SKIN = {
       noche: {
         modo: "noche", bg: "#09090b", onda: "#4ade80", card: "#18181b", acento: "#e4e4e7",
-        navBg: "#18181b", btn: "#27272a", btnRep: "#27272a", chip: "#27272a", bordeChip: "#3f3f46",
+        navBg: "#18181b", bordeNav: "#52525b", btn: "#27272a", btnRep: "#27272a", chip: "#27272a", bordeChip: "#3f3f46",
         bordeBtn: "#52525b", bordeBtnRep: "#52525b", bordeCard: "#52525b", bordeCelda: "#3f3f46", celda: "#27272a",
         listaBg: "#27272a", listaBorde: "#3f3f46",
         tipografia: {
@@ -5901,7 +5910,7 @@
       },
       dia: {
         modo: "dia", bg: "#ffffff", onda: "#16a34a", card: "#ffffff", acento: "#09090b",
-        navBg: "#ffffff", btn: "#f1f5f9", btnRep: "#f1f5f9", chip: "#f1f5f9", bordeChip: "#cbd5e1",
+        navBg: "#ffffff", bordeNav: "#cbd5e1", btn: "#f1f5f9", btnRep: "#f1f5f9", chip: "#f1f5f9", bordeChip: "#cbd5e1",
         bordeBtn: "#cbd5e1", bordeBtnRep: "#cbd5e1", bordeCard: "#cbd5e1", bordeCelda: "#cbd5e1", celda: "#f1f5f9",
         listaBg: "#f1f5f9", listaBorde: "#cbd5e1",
         tipografia: {
@@ -5932,6 +5941,7 @@
       { id: "chip", label: "📊 Celdas Info", tieneTexto: true },
       { id: "bordeChip", label: "🪟 Borde Info", tieneTexto: false },
       { id: "navBg", label: "🧭 Barra Inf.", tieneTexto: true },
+      { id: "bordeNav", label: "➖ Borde Barra Inf.", tieneTexto: false },
       { id: "bg", label: "🌌 Fondo Pantalla", tieneTexto: false },
       { id: "onda", label: "〰️ Onda Audio", tieneTexto: false },
       { id: "acento", label: "✨ Acento", tieneTexto: true }
@@ -6070,6 +6080,7 @@
         }
       });
     }
+
     function obtenerTipografiaSeccion(secId) {
       const esDia = temaSkinActual && temaSkinActual.modo === "dia";
       const defColor = secId === "acento" ? "auto" : (esDia ? "#09090b" : "#ffffff");
@@ -6103,6 +6114,7 @@
       const btnRepFinal = temaSkinActual.btnRep || temaSkinActual.btn;
       const bordeBtnRepFinal = temaSkinActual.bordeBtnRep || temaSkinActual.bordeBtn;
       const navBgFinal = temaSkinActual.navBg || (esDia ? "#ffffff" : "#18181b");
+      const bordeNavFinal = temaSkinActual.bordeNav || temaSkinActual.bordeBtn;
       const navActivoBg = temaSkinActual.navBg || (esDia ? "#ffffff" : "#18181b");
       const baseAncla = esDia ? "#ffffff" : "#09090b";
       const grupoTenue = mezclarHexColores(temaSkinActual.btn, baseAncla, 0.68);
@@ -6186,6 +6198,7 @@
       r.setProperty("--geo-ts-chip", construirContornoExteriorSolido(tChip.stroke, bordeDeColor(tChip.color)));
 
       r.setProperty("--geo-nav-bg", navBgFinal);
+      r.setProperty("--geo-borde-nav", bordeNavFinal);
       r.setProperty("--geo-nav-activo", temaSkinActual.acento);
       r.setProperty("--geo-nav-activo-bg", navActivoBg);
       r.setProperty("--geo-texto-nav", tNav.color);
@@ -6203,6 +6216,7 @@
       if (bN) bN.style.border = !esDia ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)";
       if (bD) bD.style.border = esDia ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)";
     }
+
     function aplicarBaseDiaNoche(modo) {
       const base = JSON.parse(JSON.stringify(BASES_TEMA_SKIN[modo] || BASES_TEMA_SKIN.noche));
       aplicarVariablesSkin(base);
@@ -6332,7 +6346,7 @@
     }
 
     async function copiarResumenTemaAlPortapapeles(nom, cfg) {
-      const resumen = `TEMA GEOSTUDIO (${nom || "Personalizado"}) | Modo: ${cfg.modo} | Fondo: ${cfg.bg} | Onda: ${cfg.onda || ""} | Recuadros: ${cfg.card || ""} | Acento: ${cfg.acento} | BarraInf: ${cfg.navBg || ""} | Botones: ${cfg.btn} | BordeBotones: ${cfg.bordeBtn} | BotonesRep: ${cfg.btnRep || ""} | BordeBotonesRep: ${cfg.bordeBtnRep || ""} | Info: ${cfg.chip || ""} | BordeInfo: ${cfg.bordeChip || ""} | MarcoRecuadros: ${cfg.bordeCard} | Celdas: ${cfg.celda} | BordeCeldas: ${cfg.bordeCelda || ""} | Listas: ${cfg.listaBg || ""} | BordeListas: ${cfg.listaBorde || ""}`;
+      const resumen = `TEMA GEOSTUDIO (${nom || "Personalizado"}) | Modo: ${cfg.modo} | Fondo: ${cfg.bg} | Onda: ${cfg.onda || ""} | Recuadros: ${cfg.card || ""} | Acento: ${cfg.acento} | BarraInf: ${cfg.navBg || ""} | BordeBarraInf: ${cfg.bordeNav || ""} | Botones: ${cfg.btn} | BordeBotones: ${cfg.bordeBtn} | BotonesRep: ${cfg.btnRep || ""} | BordeBotonesRep: ${cfg.bordeBtnRep || ""} | Info: ${cfg.chip || ""} | BordeInfo: ${cfg.bordeChip || ""} | MarcoRecuadros: ${cfg.bordeCard} | Celdas: ${cfg.celda} | BordeCeldas: ${cfg.bordeCelda || ""} | Listas: ${cfg.listaBg || ""} | BordeListas: ${cfg.listaBorde || ""}`;
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(resumen);
@@ -6474,6 +6488,7 @@
       handle.addEventListener("pointerup", soltar);
       handle.addEventListener("pointercancel", soltar);
     }
+
     function renderizarSwatchesRapidosPintar() {
       const cont = document.getElementById("filaSwatchesRapidosPintar");
       const lbl = document.getElementById("txtColorPincelActivo");
@@ -12011,7 +12026,7 @@
         const v = localStorage.getItem(k);
         if (v !== null) datos[k] = v;
       });
-      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V116", fecha: new Date().toISOString(), datos };
+      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V117", fecha: new Date().toISOString(), datos };
       bajarBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), "respaldo_total_geostudio.json", "", () => {
         elEstado.innerText = "✅ Configuración completa exportada";
       });
