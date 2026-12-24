@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.23.V112";
+    window.APP_BUILD_ID = "2026.12.23.V113";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -408,8 +408,8 @@
     .onda-box-m canvas { width: 100%; height: 100%; display: block; }
     .pista-vol-m { display: flex; align-items: center; gap: clamp(7px, 2vw, 10px); font-size: var(--geo-fs-ui); color: var(--geo-texto); }
     .pista-vol-m input[type="range"] { flex: 1; height: clamp(20px, 5.5vw, 26px); accent-color: var(--geo-acento); }
-    .grid-2-m { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; }
-    .grid-3-m { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px; }
+    .grid-2-m { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; align-items: stretch; }
+    .grid-3-m { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; align-items: stretch; }
     .fila-compacta-izq {
       display: flex;
       flex-wrap: wrap;
@@ -417,6 +417,68 @@
       justify-content: flex-start;
       gap: 1px;
       width: 100%;
+    }
+    .bloque-unificado-ensayo {
+      width: 100%;
+      background: var(--geo-celda);
+      border: 1px solid var(--geo-borde-btn);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 7px;
+    }
+    .bloque-unificado-ensayo:last-child { margin-bottom: 0; }
+    .fila-unificada-3 {
+      display: grid;
+      grid-template-columns: 1.05fr 1.2fr 0.75fr;
+      width: 100%;
+      align-items: stretch;
+    }
+    .fila-unificada-tempo {
+      display: grid;
+      grid-template-columns: 0.9fr 1.15fr 0.95fr;
+      width: 100%;
+      align-items: stretch;
+    }
+    .fila-unificada-3 > *,
+    .fila-unificada-tempo > * {
+      border: none !important;
+      border-radius: 0 !important;
+      margin: 0 !important;
+      min-height: clamp(38px, 10vw, 44px) !important;
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+    .fila-unificada-3 > * + *,
+    .fila-unificada-tempo > * + * {
+      border-left: 1px solid var(--geo-borde-btn) !important;
+    }
+    .subfila-vol-unificada {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 8px;
+      border-top: 1px solid var(--geo-borde-btn);
+      background: var(--geo-rep-inner);
+      font-size: var(--geo-fs-ui);
+      color: var(--geo-texto);
+    }
+    .subfila-vol-unificada input[type="range"] {
+      flex: 1;
+      min-width: 0;
+      accent-color: var(--geo-acento);
+      height: clamp(22px, 6vw, 28px);
+    }
+    .grupo-triple-ensayo-full {
+      display: grid !important;
+      grid-template-columns: 0.85fr 1.3fr 0.85fr;
+      width: 100% !important;
+      margin-right: 0 !important;
+    }
+    .grupo-triple-ensayo-full > .btn-mini-m {
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: none !important;
+      padding: 0 2px !important;
     }
     .btn-mini-m { border-radius: 5px; }
     body.botones-grandes-activo {
@@ -555,6 +617,10 @@
       font-weight: var(--geo-fw-chip, 400);
       color: var(--geo-texto-chip, var(--geo-texto));
       text-shadow: var(--geo-ts-chip, none);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
     }
     .chip-m span {
       color: var(--geo-texto-chip, var(--geo-texto));
@@ -564,7 +630,7 @@
       display: block;
       margin-top: 1px;
     }
-    .led-m { width: 10px; height: 10px; border-radius: 50%; background: #64748b; display: inline-block; }
+    .led-m { width: 10px; height: 10px; border-radius: 50%; background: #64748b; display: inline-block; flex-shrink: 0; }
     .led-m.on { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
     .nav-bottom-m {
       position: fixed;
@@ -1302,7 +1368,6 @@
         <div style="font-size:14px; font-weight:800; color:var(--geo-texto); margin-bottom:5px;">📂 Mis Temas Guardados:</div>
         <div id="contenedorListaTemasGuardados" style="display:flex; flex-direction:column; gap:5px; max-height:18vh; overflow-y:auto;"></div>
       </div>
-
       <div class="grid-2-m" style="margin-bottom:8px;">
         <div>
           <div style="font-size:14px; color:var(--geo-texto); margin-bottom:2px;">Letra de listas:</div>
@@ -1320,12 +1385,23 @@
         </div>
       </div>
 
-      <div style="margin-bottom:8px;">
-        <div style="font-size:14px; color:var(--geo-texto); margin-bottom:2px;">Tamaño de botones:</div>
-        <select id="selectTamanoBotonesSkin" class="select-m" style="padding:7px;" onchange="cambiarTamanoBotonesSkin(this.value)">
-          <option value="normal" selected>Normal (Adaptable 42px - 48px)</option>
-          <option value="grande">Grande (48px para alta resolución)</option>
-        </select>
+      <div class="grid-2-m" style="margin-bottom:8px;">
+        <div>
+          <div style="font-size:14px; color:var(--geo-texto); margin-bottom:2px;">Tamaño de botones:</div>
+          <select id="selectTamanoBotonesSkin" class="select-m" style="padding:7px;" onchange="cambiarTamanoBotonesSkin(this.value)">
+            <option value="normal" selected>Normal (42-48px)</option>
+            <option value="grande">Grande (48px)</option>
+          </select>
+        </div>
+        <div>
+          <div style="font-size:14px; color:var(--geo-texto); margin-bottom:2px;">🎧 Salida de audio:</div>
+          <select id="selectCanalSalida" class="select-m" style="padding:7px;" onchange="cambiarCanalSalidaAudio(this.value)">
+            <option value="stereo" selected>Estéreo (Normal)</option>
+            <option value="left">Solo Izq (L)</option>
+            <option value="right">Solo Der (R)</option>
+            <option value="mono">Mono (Centro)</option>
+          </select>
+        </div>
       </div>
 
       <div style="background:var(--geo-bg); border:1px solid var(--geo-borde-sutil); border-radius:9px; padding:8px;">
@@ -1441,103 +1517,89 @@
 <!-- ========== FIN BLOQUE 11 | HTML-MP3-EXPLORADOR ========== -->
 
 <!-- ========== INICIO BLOQUE 12 | HTML-ENSAYO-CONTROLES ========== -->
-  <!-- PESTAÑA 2: ENSAYO (METRÓNOMO, CUENTA REGRESIVA, SALIDA, TONO Y VELOCIDAD) -->
+  <!-- PESTAÑA 2: ENSAYO (METRÓNOMO, CUENTA REGRESIVA, TONO Y VELOCIDAD) -->
   <div class="panel-tab" id="tabTempo">
     <div class="card-m">
       <div class="card-titulo-m"><span>🥁 Metrónomo y Cuenta Previa</span></div>
+
+      <!-- FILA 1: TEMPO BASE (IZQ) Y CUENTA REGRESIVA (DER) -->
       <div class="grid-2-m" style="margin-bottom:7px;">
         <div class="chip-m">⏱️ Tempo Base <span id="valorBpm">-- BPM</span></div>
-        <div class="chip-m">📈 BPM en vivo <span id="valorBpmVivo">120 BPM</span></div>
-      </div>
-      <div class="fila-compacta-izq" style="margin-bottom:7px;">
-        <button type="button" class="btn-m" id="btnMetronomo" onclick="alternarMetronomo()" style="width:118px; flex:0 0 118px; white-space:nowrap;">
-          <span class="led-m" id="ledMetro"></span>
-          <span id="textoMetro">Metro: OFF</span>
-        </button>
-        <button type="button" class="btn-m" id="btnTapTempo" onclick="registrarTapTempo()" style="width:128px; flex:0 0 128px; white-space:nowrap;">👆 TAP TEMPO</button>
-      </div>
-      <div class="grid-2-m" style="margin-bottom:7px;">
         <label class="check-box-m">
-          <span>⏳ Cuenta regresiva</span>
+          <span>⏳ Cuenta previa</span>
           <input type="checkbox" id="chkCountInEnsayo" autocomplete="off" />
         </label>
-        <select id="selectCadaCompasesMetro" class="select-m" onchange="actualizarConfigCompasMetro()" title="Acentuar primer tiempo">
-          <option value="0" selected>🔔 Sin acento</option>
-          <option value="1">🔔 Cada 1 compás</option>
-          <option value="2">🔔 Cada 2 compases</option>
-          <option value="3">🔔 Cada 3 compases</option>
-          <option value="4">🔔 Cada 4 compases</option>
-          <option value="6">🔔 Cada 6 compases</option>
-          <option value="8">🔔 Cada 8 compases</option>
-        </select>
       </div>
-      <div class="grid-3-m" style="margin-bottom:7px;">
-        <div>
-          <div style="font-size:14px; color:var(--geo-texto); margin-bottom:2px;">BPM:</div>
-          <input type="number" id="inputBpmMetro" class="input-m" min="40" max="245" value="120" autocomplete="off" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onchange="cambiarBpmManualMetro()" oninput="cambiarBpmManualMetro()" />
-        </div>
-        <div>
-          <div style="font-size:14px; color:var(--geo-texto); margin-bottom:2px;">Compás:</div>
-          <select id="selectCompasMetro" class="select-m" onchange="actualizarConfigCompasMetro()">
+
+      <!-- FILA 2: BLOQUE UNIFICADO [LED + 🥁 + OFF/ON | ACENTO | COMPÁS] + [VOLUMEN] -->
+      <div class="bloque-unificado-ensayo" id="bloqueUnificadoMetronomo">
+        <div class="fila-unificada-3">
+          <button type="button" class="btn-m" id="btnMetronomo" onclick="alternarMetronomo()" style="padding:4px 4px; font-weight:800;">
+            <span class="led-m" id="ledMetro"></span>
+            <span>🥁</span>
+            <span id="textoMetro">OFF</span>
+          </button>
+          <select id="selectCadaCompasesMetro" class="select-m" onchange="actualizarConfigCompasMetro()" title="Acentuar primer tiempo" style="padding:4px 4px; text-align:center;">
+            <option value="0" selected>🔔 Sin acento</option>
+            <option value="1">🔔 Cada 1c</option>
+            <option value="2">🔔 Cada 2c</option>
+            <option value="3">🔔 Cada 3c</option>
+            <option value="4">🔔 Cada 4c</option>
+            <option value="6">🔔 Cada 6c</option>
+            <option value="8">🔔 Cada 8c</option>
+          </select>
+          <select id="selectCompasMetro" class="select-m" onchange="actualizarConfigCompasMetro()" title="Compás" style="padding:4px 4px; text-align:center; font-weight:800;">
             <option value="1">1/4</option><option value="2">2/4</option><option value="3">3/4</option>
             <option value="4" selected>4/4</option><option value="5">5/4</option><option value="6_4">6/4</option>
             <option value="6_8">6/8</option><option value="7">7/4</option><option value="9">9/8</option><option value="12">12/8</option>
           </select>
         </div>
-        <div>
-          <div style="font-size:14px; color:var(--geo-texto); margin-bottom:2px;">Seguir:</div>
-          <select id="selectFuenteMetro" class="select-m" onchange="cambiarFuenteMetronomo(this.value)">
-            <option value="envivo">En vivo</option>
-            <option value="base">Base</option>
-            <option value="tap">TAP</option>
-          </select>
+
+        <div class="subfila-vol-unificada">
+          <span style="white-space:nowrap;">🔊</span>
+          <input type="range" id="sliderVolMetro" min="0" max="150" value="100" oninput="actualizarVolumenMetro(this.value)" />
+          <span id="textoVolMetro" style="font-weight:800; min-width:42px; text-align:center; font-variant-numeric:tabular-nums;">100%</span>
+          <button type="button" class="btn-mini-m" onclick="resetearVolumenMetro()" title="Restaurar volumen normal" aria-label="Restaurar volumen">
+            <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+          </button>
         </div>
       </div>
-      <div class="fila-master-m">
-        <span>Metrónomo:</span>
-        <input type="range" id="sliderVolMetro" min="0" max="150" value="100" oninput="actualizarVolumenMetro(this.value)" />
-        <span id="textoVolMetro" style="font-weight:800; min-width:42px; text-align:center; font-variant-numeric:tabular-nums;">100%</span>
-        <button type="button" class="btn-mini-m" onclick="resetearVolumenMetro()" title="Restaurar volumen normal" aria-label="Restaurar volumen">
-          <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
-        </button>
+
+      <!-- FILA 3: BLOQUE UNIFICADO [BPM NUMÉRICO | TAP TEMPO | SEGUIR (TAP POR DEFECTO)] -->
+      <div class="bloque-unificado-ensayo" id="bloqueUnificadoTempo">
+        <div class="fila-unificada-tempo">
+          <input type="number" id="inputBpmMetro" class="input-m" min="40" max="245" value="120" autocomplete="off" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onchange="cambiarBpmManualMetro()" oninput="cambiarBpmManualMetro()" title="BPM" style="text-align:center; font-weight:800; font-variant-numeric:tabular-nums; padding:4px 4px;" />
+          <button type="button" class="btn-m" id="btnTapTempo" onclick="registrarTapTempo()" style="font-weight:800; padding:4px 4px; white-space:nowrap;">👆 TAP</button>
+          <select id="selectFuenteMetro" class="select-m" onchange="cambiarFuenteMetronomo(this.value)" title="Fuente a seguir" style="padding:4px 4px; text-align:center;">
+            <option value="tap" selected>🎯 TAP</option>
+            <option value="base">⏱️ Base</option>
+            <option value="envivo">📈 Vivo</option>
+          </select>
+        </div>
       </div>
     </div>
 
     <div class="card-m">
       <div class="card-titulo-m"><span>🎸 Tono y Velocidad</span></div>
-      <div class="grid-2-m" style="margin-bottom:8px;">
+
+      <!-- FILA 1: TONALIDAD (IZQ) Y TONO -1 / 0 ST / +1 (DER) -->
+      <div class="grid-2-m" style="margin-bottom:7px;">
         <div class="chip-m">🎹 Tonalidad <span id="valorTonalidadActual">--</span></div>
-        <div>
-          <div style="font-size:14px; color:var(--geo-texto); margin-bottom:2px;">🎧 Salida:</div>
-          <select id="selectCanalSalida" class="select-m" onchange="cambiarCanalSalidaAudio(this.value)">
-            <option value="stereo" selected>Estéreo (Normal)</option>
-            <option value="left">Solo Izq (L)</option>
-            <option value="right">Solo Der (R)</option>
-            <option value="mono">Mono (Centro)</option>
-          </select>
+        <div class="grupo-triple-fijo grupo-triple-ensayo-full" title="Cambiar tono por semitonos">
+          <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarTono(-1)" title="Bajar 1 semitono">-1</button>
+          <button type="button" class="btn-mini-m btn-centro-6c" onclick="reiniciarTono()" title="Resetear tono a 0 st" style="font-weight:800;"><span id="textoSemitonos">0 st</span></button>
+          <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarTono(1)" title="Subir 1 semitono">+1</button>
         </div>
       </div>
 
-      <div class="fila-compacta-izq" style="align-items:flex-end; margin-bottom:8px;">
-        <div>
-          <div style="font-size:13px; color:var(--geo-texto-sub); margin-bottom:3px;">Tono:</div>
-          <div class="grupo-triple-fijo">
-            <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarTono(-1)" title="Bajar 1 semitono">-1</button>
-            <button type="button" class="btn-mini-m btn-centro-6c" onclick="reiniciarTono()" title="Resetear tono a 0 st" style="font-weight:800;"><span id="textoSemitonos">0 st</span></button>
-            <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarTono(1)" title="Subir 1 semitono">+1</button>
-          </div>
+      <!-- FILA 2: VELOCIDAD -5% / 100% / +5% (IZQ) Y EXPORTAR MP3 (DER) -->
+      <div class="grid-2-m">
+        <div class="grupo-triple-fijo grupo-triple-ensayo-full" title="Cambiar velocidad de reproducción">
+          <button type="button" class="btn-mini-m btn-paso-3c" onclick="cambiarVelocidad(-5)" title="Bajar 5%">-5%</button>
+          <button type="button" class="btn-mini-m btn-centro-4c" onclick="reiniciarVelocidad()" title="Resetear velocidad a 100%" style="font-weight:800;"><span id="textoVelocidad">100%</span></button>
+          <button type="button" class="btn-mini-m btn-paso-3c" onclick="cambiarVelocidad(5)" title="Subir 5%">+5%</button>
         </div>
-
-        <div>
-          <div style="font-size:13px; color:var(--geo-texto-sub); margin-bottom:3px;">Velocidad:</div>
-          <div class="grupo-triple-fijo">
-            <button type="button" class="btn-mini-m btn-paso-3c" onclick="cambiarVelocidad(-5)" title="Bajar 5%">-5%</button>
-            <button type="button" class="btn-mini-m btn-centro-4c" onclick="reiniciarVelocidad()" title="Resetear velocidad a 100%" style="font-weight:800;"><span id="textoVelocidad">100%</span></button>
-            <button type="button" class="btn-mini-m btn-paso-3c" onclick="cambiarVelocidad(5)" title="Subir 5%">+5%</button>
-          </div>
-        </div>
-
-        <button type="button" class="btn-m btn-ico-real" id="btnDescargarOffline" onclick="descargarAudioOfflineTranspuesto()" disabled title="Exportar MP3 con Tono y Velocidad" style="min-height:36px;">⬇️</button>
+        <button type="button" class="btn-m" id="btnDescargarOffline" onclick="descargarAudioOfflineTranspuesto()" disabled title="Exportar MP3 con Tono y Velocidad" style="width:100%; font-weight:800;">⬇️ Exportar MP3</button>
       </div>
     </div>
   </div>
@@ -2443,7 +2505,7 @@
     let semitonosActuales = 0, tonalidadOriginal = "C Mayor", bpmBaseDetectado = 120, velocidadPorcentaje = 100;
     let canalSalidaActual = "stereo";
 
-    let metronomoActivo = false, fuenteMetronomoActual = "envivo";
+    let metronomoActivo = false, fuenteMetronomoActual = "tap";
     let tiemposPorCompasMetro = 4, acentoPrimerTiempoActivo = false, cadaCuantosCompasesAcento = 1, contadorGolpesCompas = 0;
     let listaBeatsSegundos = [], ultimoBeatProgramado = -1;
     let listaBeatsMetronomoTap = null, ultimoBeatMetroProgramado = -1, ultimoBeatBaseProgramado = -1;
@@ -2516,11 +2578,16 @@
       }, Math.round(60000 / bpm));
     }
     function cambiarFuenteMetronomo(val) {
-      fuenteMetronomoActual = val || "envivo";
+      fuenteMetronomoActual = val || "tap";
       contadorGolpesCompas = 0;
       ultimoBeatProgramado = -1; ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1;
-      if (fuenteMetronomoActual === "tap" && !listaBeatsMetronomoTap) {
-        const bpmM = Math.max(40, Math.min(245, Number(document.getElementById("inputBpmMetro")?.value || 120) || 120));
+      const inp = document.getElementById("inputBpmMetro");
+      if (fuenteMetronomoActual === "base" && bpmBaseDetectado > 0) {
+        const bpmAjustado = Math.max(40, Math.min(245, Math.round(bpmBaseDetectado * (velocidadPorcentaje / 100))));
+        if (inp) inp.value = bpmAjustado;
+        if (modoReproduccion === "ninguno" && metronomoActivo) iniciarMetronomoIndependiente();
+      } else if (fuenteMetronomoActual === "tap") {
+        const bpmM = Math.max(40, Math.min(245, Number(inp?.value || 120) || 120));
         aplicarGridTapConBpm(bpmM);
       }
     }
@@ -2560,7 +2627,7 @@
       const btn = document.getElementById("btnTapTempo");
       if (btn) {
         btn.style.border = "2px solid var(--geo-acento)";
-        setTimeout(() => { btn.style.border = "1px solid var(--geo-borde-btn)"; }, 130);
+        setTimeout(() => { btn.style.border = ""; }, 130);
       }
       if (tiemposTapTempo.length === 1) { contadorGolpesCompas = 0; programarClicMetronomoEnTiempo(0, 0); return; }
       let suma = 0;
@@ -2585,16 +2652,29 @@
     function alternarMetronomo() {
       metronomoActivo = !metronomoActivo;
       const btn = document.getElementById("btnMetronomo"), txt = document.getElementById("textoMetro");
+      const selF = document.getElementById("selectFuenteMetro");
+      const inp = document.getElementById("inputBpmMetro");
       if (metronomoActivo) {
-        btn.style.border = "2px solid var(--geo-acento)"; txt.innerText = "Metro: ON";
+        if (btn) btn.classList.add("btn-estado-hundido");
+        txt.innerText = "ON";
         contadorGolpesCompas = 0; ultimoBeatProgramado = -1; ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1;
-        if (fuenteMetronomoActual === "tap" && !listaBeatsMetronomoTap) {
-          const bpmM = Math.max(40, Math.min(245, Number(document.getElementById("inputBpmMetro")?.value || 120) || 120));
-          aplicarGridTapConBpm(bpmM);
+
+        if (modoReproduccion === "mix" && bpmBaseDetectado > 0) {
+          fuenteMetronomoActual = "base";
+          if (selF) selF.value = "base";
+          if (inp) inp.value = Math.max(40, Math.min(245, Math.round(bpmBaseDetectado * (velocidadPorcentaje / 100))));
+        } else {
+          fuenteMetronomoActual = "tap";
+          if (selF) selF.value = "tap";
+          if (!listaBeatsMetronomoTap) {
+            const bpmM = Math.max(40, Math.min(245, Number(inp?.value || 120) || 120));
+            aplicarGridTapConBpm(bpmM);
+          }
+          if (modoReproduccion === "ninguno") iniciarMetronomoIndependiente();
         }
-        if (modoReproduccion === "ninguno") iniciarMetronomoIndependiente();
       } else {
-        btn.style.border = "1px solid var(--geo-borde-btn)"; txt.innerText = "Metro: OFF";
+        if (btn) btn.classList.remove("btn-estado-hundido");
+        txt.innerText = "OFF";
         detenerMetronomoIndependiente();
       }
     }
@@ -2809,7 +2889,10 @@
     function cambiarVelocidad(d) {
       velocidadPorcentaje = Math.max(50, Math.min(120, velocidadPorcentaje + d));
       document.getElementById("textoVelocidad").innerText = `${velocidadPorcentaje}%`;
-      document.getElementById("valorBpmVivo").innerText = `${Math.round(bpmBaseDetectado * (velocidadPorcentaje / 100))} BPM`;
+      if (fuenteMetronomoActual === "base" && bpmBaseDetectado > 0) {
+        const inp = document.getElementById("inputBpmMetro");
+        if (inp) inp.value = Math.max(40, Math.min(245, Math.round(bpmBaseDetectado * (velocidadPorcentaje / 100))));
+      }
       if (modoReproduccion === "mix") dispararPistaUnica(obtenerTiempoActualReproduccion());
     }
     function reiniciarVelocidad() { velocidadPorcentaje = 100; cambiarVelocidad(0); }
@@ -3519,7 +3602,6 @@
                 if (Math.abs(candBpm - bpmEsperado) <= bpmEsperado * 0.12) {
                   historialBpmEnVivo.push(candBpm);
                   if (historialBpmEnVivo.length > 4) historialBpmEnVivo.shift();
-                  document.getElementById("valorBpmVivo").innerText = `${Math.round(historialBpmEnVivo.reduce((a, b) => a + b, 0) / historialBpmEnVivo.length)} BPM`;
                 }
               }
             }
@@ -3581,8 +3663,9 @@
       if (metronomoActivo) {
         metronomoActivo = false;
         const bMet = document.getElementById("btnMetronomo");
-        if (bMet) bMet.style.border = "1px solid var(--geo-borde-btn)";
-        document.getElementById("textoMetro").innerText = "Metro: OFF";
+        if (bMet) bMet.classList.remove("btn-estado-hundido");
+        const tMet = document.getElementById("textoMetro");
+        if (tMet) tMet.innerText = "OFF";
       }
       offsetPausa = 0;
       modoReproduccion = "ninguno";
@@ -4969,7 +5052,6 @@
       };
     }
 
-
     let archivoPistaActualPendiente = null;
     let pistaActualAnalizadaOk = false;
     const cacheAnalisisPistasMap = new Map();
@@ -5010,7 +5092,6 @@
         setTimeout(() => res(isFinite(elNat.duration) && elNat.duration > 0 ? elNat.duration : 0), 900);
       });
     }
-
     async function analizarPistaActualBajoDemanda() {
       if (pistaActualAnalizadaOk || !archivoPistaActualPendiente || modoFuenteActual !== "pista") return;
       const f = archivoPistaActualPendiente;
@@ -5033,7 +5114,6 @@
         pistaActualAnalizadaOk = true;
 
         document.getElementById("valorBpm").innerText = `${bpmBaseDetectado} BPM`;
-        document.getElementById("valorBpmVivo").innerText = `${Math.round(bpmBaseDetectado * (velocidadPorcentaje / 100))} BPM`;
         document.getElementById("inputBpmMetro").value = bpmBaseDetectado;
         document.getElementById("valorTonalidadActual").innerText = calcularTonalidadTranspuesta(tonalidadOriginal, semitonosActuales);
         const bo = document.getElementById("btnDescargarOffline");
@@ -5144,7 +5224,6 @@
         tonalidadOriginal = cacheHit.tono;
         listaBeatsSegundos = cacheHit.beats;
         document.getElementById("valorBpm").innerText = `${bpmBaseDetectado} BPM`;
-        document.getElementById("valorBpmVivo").innerText = `${Math.round(bpmBaseDetectado * (velocidadPorcentaje / 100))} BPM`;
         document.getElementById("inputBpmMetro").value = bpmBaseDetectado;
         document.getElementById("valorTonalidadActual").innerText = calcularTonalidadTranspuesta(tonalidadOriginal, semitonosActuales);
       } else {
@@ -11836,7 +11915,7 @@
         const v = localStorage.getItem(k);
         if (v !== null) datos[k] = v;
       });
-      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V112", fecha: new Date().toISOString(), datos };
+      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V113", fecha: new Date().toISOString(), datos };
       bajarBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), "respaldo_total_geostudio.json", "", () => {
         elEstado.innerText = "✅ Configuración completa exportada";
       });
