@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.23.V123";
+    window.APP_BUILD_ID = "2026.12.23.V124";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -86,8 +86,8 @@
     .zona-reproductor-fija { padding: clamp(6px, 1.8vw, 9px) clamp(10px, 2.8vw, 14px) 0 clamp(10px, 2.8vw, 14px); }
     .fila-play-6-m {
       display: grid;
-      grid-template-columns: 0.78fr 1.35fr 1.55fr 1.35fr 1.35fr 0.78fr;
-      gap: 1px;
+      grid-template-columns: 1fr 1.15fr 1fr 1fr;
+      gap: 4px;
       margin-top: clamp(6px, 1.8vw, 9px);
       align-items: stretch;
     }
@@ -169,39 +169,24 @@
       border: 1px solid var(--geo-borde-btn, #52525b);
       color: var(--geo-texto-btn, #ffffff);
     }
-    .btn-modo-fila {
-      background: var(--geo-btn, #27272a);
-      border: 1px solid var(--geo-borde-btn, #52525b);
-      color: var(--geo-texto-btn, #ffffff);
-      border-radius: 6px;
-      padding: 4px 2px;
-      min-height: clamp(38px, 10.5vw, 48px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 1px;
-      font-size: var(--geo-fs-ui, clamp(14px, 3.8vw, 17px));
-      font-weight: var(--geo-fw-btn, 400);
-      cursor: pointer;
-    }
-    .btn-modo-fila svg { width: clamp(16px, 4.4vw, 21px); height: clamp(16px, 4.4vw, 21px); }
-    .grupo-bucle-cab { display: inline-flex; align-items: center; gap: 1px; }
-    .btn-modo-cab {
+    .grupo-bucle-cab { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .btn-modo-cab, .btn-modo-fila {
       background: var(--geo-btn, #27272a);
       border: 1px solid var(--geo-borde-btn, #52525b);
       color: var(--geo-texto-btn, #ffffff);
       border-radius: 5px;
-      padding: clamp(4px, 1.3vw, 7px) clamp(7px, 2.1vw, 11px);
-      min-height: clamp(30px, 8vw, 38px);
+      padding: 3px 5px;
+      min-width: 28px;
+      min-height: 28px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      font-size: var(--geo-fs-ui, clamp(14px, 3.8vw, 17px));
+      gap: 1px;
+      font-size: 12px;
       font-weight: var(--geo-fw-btn, 400);
       cursor: pointer;
     }
-    .btn-modo-cab svg { width: clamp(15px, 4.2vw, 20px); height: clamp(15px, 4.2vw, 20px); }
+    .btn-modo-cab svg, .btn-modo-fila svg { width: 15px; height: 15px; }
     #cardReproductorPrincipal .btn-m,
     #cardReproductorPrincipal .btn-modo-fila,
     #cardReproductorPrincipal .btn-modo-cab,
@@ -348,13 +333,22 @@
     .btn-mini-m svg { width: clamp(15px, 4.2vw, 20px); height: clamp(15px, 4.2vw, 20px); fill: currentColor; display: block; }
     .panel-tab { display: none; padding-top: 0; padding-bottom: 8px; }
     .panel-tab.activo { display: block; }
-    #tabPistas.activo, #tabRadio.activo, #tabTempo.activo {
+    #tabPistas.activo, #tabRadio.activo {
       flex: 1;
       min-height: 0;
       display: flex;
       flex-direction: column;
       padding-top: 0;
       padding-bottom: 6px;
+    }
+    #tabTempo.activo {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-top: 0;
+      padding-bottom: 2px;
     }
     #modalSelectorCanciones, #cardEmisorasGuardadas {
       flex: 1;
@@ -426,7 +420,7 @@
 /* ========== INICIO BLOQUE 04 | CSS-CONTROLES-NAV ========== */
     .onda-box-m {
       width: 100%;
-      height: clamp(44px, 12vw, 58px);
+      height: clamp(44px, 12vw, 56px);
       background: var(--geo-card);
       border: none;
       border-radius: 7px;
@@ -435,46 +429,77 @@
       touch-action: none;
     }
     .onda-box-m canvas { width: 100%; height: 100%; display: block; }
-    .pista-flex-vertical-wrap {
+    .rep-card-split-wrap {
       display: flex;
       align-items: stretch;
       gap: 7px;
       width: 100%;
     }
-    .pista-izq-onda-col {
+    .rep-card-main-col {
       flex: 1;
       min-width: 0;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
-    .pista-vol-vertical-col {
-      flex: 0 0 42px;
-      width: 42px;
+    .vol-rail-fullheight {
+      flex: 0 0 38px;
+      width: 38px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      gap: 3px;
+      gap: 4px;
       border-left: 1px solid var(--geo-borde-sutil);
       padding-left: 6px;
+      color: var(--geo-texto);
     }
-    .pista-vol-vertical-col .btn-mini-m {
-      min-height: 26px !important;
-      height: 26px !important;
-      width: 34px !important;
+    .vol-rail-fullheight .btn-mini-m {
+      min-height: 28px !important;
+      height: 28px !important;
+      width: 32px !important;
       padding: 0 !important;
+      flex-shrink: 0;
     }
     .slider-vertical-geo {
-      -webkit-appearance: slider-vertical;
+      -webkit-appearance: none;
+      appearance: none;
       writing-mode: vertical-lr;
       direction: rtl;
       width: 24px;
       flex: 1;
-      min-height: 46px;
+      min-height: 76px;
       margin: 0;
-      accent-color: var(--geo-acento);
+      background: transparent;
       cursor: pointer;
+    }
+    .slider-vertical-geo::-webkit-slider-runnable-track {
+      width: 6px;
+      background: var(--geo-borde-sutil, #3f3f46);
+      border-radius: 999px;
+    }
+    .slider-vertical-geo::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--geo-acento, #4ade80);
+      border: 2px solid var(--geo-card, #18181b);
+      margin-left: -5px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+    }
+    .slider-vertical-geo::-moz-range-track {
+      width: 6px;
+      background: var(--geo-borde-sutil, #3f3f46);
+      border-radius: 999px;
+    }
+    .slider-vertical-geo::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--geo-acento, #4ade80);
+      border: 2px solid var(--geo-card, #18181b);
     }
     .pista-vol-m { display: flex; align-items: center; gap: clamp(7px, 2vw, 10px); font-size: var(--geo-fs-ui); color: var(--geo-texto); }
     .pista-vol-m input[type="range"] { flex: 1; height: clamp(20px, 5.5vw, 26px); accent-color: var(--geo-acento); }
@@ -490,60 +515,30 @@
     }
     .card-metronomo-expand {
       flex: 1;
-      min-height: 120px;
+      min-height: 145px;
       display: flex;
       flex-direction: column;
       margin-bottom: 7px;
     }
     .bloque-unificado-ensayo {
       width: 100%;
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      align-items: stretch;
       background: var(--geo-celda);
       border: 1px solid var(--geo-borde-celda);
       border-radius: 8px;
       overflow: hidden;
-      margin-bottom: 0;
-    }
-    .metro-controles-izq {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-    }
-    .metro-vol-vertical-col {
-      flex: 0 0 46px;
-      width: 46px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px;
-      padding: 6px 4px;
-      border-left: 1px solid var(--geo-borde-celda);
-      background: var(--geo-rep-inner);
-      color: var(--geo-texto);
-    }
-    .metro-vol-vertical-col .btn-mini-m {
-      min-height: 28px !important;
-      height: 28px !important;
-      width: 36px !important;
-      padding: 0 !important;
+      margin-top: auto;
+      margin-bottom: auto;
     }
     .fila-unificada-3 {
       display: grid;
       grid-template-columns: 1.05fr 0.9fr 1.05fr;
       width: 100%;
-      flex: 1;
       align-items: stretch;
     }
     .fila-unificada-tempo {
       display: grid;
       grid-template-columns: 1.15fr 0.85fr 1fr;
       width: 100%;
-      flex: 1;
       align-items: stretch;
       border-top: 1px solid var(--geo-borde-celda);
     }
@@ -1326,69 +1321,69 @@
   <!-- REPRODUCTOR SUPERIOR FIJO SIEMPRE VISIBLE Y ENMARCADO -->
   <div class="zona-reproductor-fija" id="zonaReproductorFija">
     <div class="card-m card-reproductor-fija" id="cardReproductorPrincipal">
-      <div class="card-titulo-m">
-        <span id="labelModoReproduccion" class="texto-acento-marco" style="font-size:14px;">Detenido</span>
+      <div class="rep-card-split-wrap">
+        <div class="rep-card-main-col">
+          <div class="card-titulo-m">
+            <span id="labelModoReproduccion" class="texto-acento-marco" style="font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Detenido</span>
 
-        <!-- 3 BOTONES INDEPENDIENTES: BUCLE A-B -->
-        <div class="grupo-bucle-cab" title="Bucle A-B">
-          <button type="button" class="btn-modo-cab" id="btnPuntoA" onclick="marcarPuntoA()" title="Marcar Inicio A" aria-label="Marcar Inicio A">
-            <svg viewBox="0 0 24 24"><path d="M9 4H5v16h4v-2H7V6h2V4zm4 4l-4 4 4 4v-3h6v-2h-6V8z"/></svg>
-          </button>
-          <button type="button" class="btn-modo-cab" id="btnPuntoB" onclick="marcarPuntoB()" title="Marcar Fin B" aria-label="Marcar Fin B">
-            <svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4v-2h2V6h-2V4zm-4 4v3H5v2h6v3l4-4-4-4z"/></svg>
-          </button>
-          <button type="button" class="btn-modo-cab" id="btnLimpiarBucle" onclick="limpiarBucleAB()" title="Borrar Bucle" aria-label="Borrar Bucle">
-            <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
-          </button>
-        </div>
-      </div>
+            <!-- BUCLE A-B + REPETIR + ALEATORIO TODOS VISIBLES AL MARGEN IZQUIERDO DEL VOLUMEN -->
+            <div class="grupo-bucle-cab" title="Bucle A-B, Repetir y Aleatorio">
+              <button type="button" class="btn-modo-cab" id="btnPuntoA" onclick="marcarPuntoA()" title="Marcar Inicio A" aria-label="Marcar Inicio A">
+                <svg viewBox="0 0 24 24"><path d="M9 4H5v16h4v-2H7V6h2V4zm4 4l-4 4 4 4v-3h6v-2h-6V8z"/></svg>
+              </button>
+              <button type="button" class="btn-modo-cab" id="btnPuntoB" onclick="marcarPuntoB()" title="Marcar Fin B" aria-label="Marcar Fin B">
+                <svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4v-2h2V6h-2V4zm-4 4v3H5v2h6v3l4-4-4-4z"/></svg>
+              </button>
+              <button type="button" class="btn-modo-cab" id="btnLimpiarBucle" onclick="limpiarBucleAB()" title="Borrar Bucle" aria-label="Borrar Bucle">
+                <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+              </button>
+              <button type="button" class="btn-modo-fila" id="btnRepetir" onclick="ciclarModoRepetirMovil()" title="Repetir" aria-label="Repetir">
+                <svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
+                <span id="badgeRepetirUno" style="display:none; font-weight:900;">1</span>
+              </button>
+              <button type="button" class="btn-modo-fila" id="btnAleatorio" onclick="alternarAleatorioMovil()" title="Aleatorio" aria-label="Aleatorio">
+                <svg viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+              </button>
+            </div>
+          </div>
 <!-- ========== FIN BLOQUE 07 | HTML-REP-CABECERA ========== -->
 
 <!-- ========== INICIO BLOQUE 08 | HTML-REP-CONTROLES ========== -->
-      <!-- TARJETA DE PISTA CON ONDA AMPLIA A LA IZQUIERDA Y VOLUMEN VERTICAL A LA DERECHA -->
-      <div id="contenedorListaPistas">
-        <div class="pista-card-m" id="fila_local_full">
-          <div class="pista-flex-vertical-wrap">
-            <div class="pista-izq-onda-col">
+          <div id="contenedorListaPistas">
+            <div class="pista-card-m" id="fila_local_full" style="margin-bottom:0;">
               <div class="pista-top-m">
                 <span class="pista-nombre-m" id="tituloPistaRep" style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:400; color:var(--geo-texto);">Sin pista cargada</span>
                 <span id="bloqueTiemposRep" style="font-size:14px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--geo-texto); flex-shrink:0;"><span id="tiempoActual">00:00</span> / <span id="tiempoTotal">00:00</span></span>
               </div>
               <div class="onda-box-m" id="boxOndaRep"><canvas class="canvas-onda" id="canvasOnda_local_full"></canvas></div>
             </div>
+          </div>
 
-            <div class="pista-vol-vertical-col">
-              <button type="button" class="btn-mini-m" onclick="resetearVolumenPista()" title="Restaurar volumen normal" aria-label="Restaurar volumen">
-                <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
-              </button>
-              <span id="volLbl_local_full" style="font-weight:700; font-size:12px; color:var(--geo-texto); font-variant-numeric:tabular-nums;">100%</span>
-              <input type="range" id="volSlider_local_full" class="slider-vertical-geo" min="0" max="150" value="100" oninput="actualizarVolumenPista(this.value)" aria-label="Volumen de pista" />
-            </div>
+          <!-- 4 BOTONES GRANDES DE TRANSPORTE -->
+          <div class="fila-play-6-m">
+            <button type="button" id="btnAntCancion" class="btn-m btn-salto-m" disabled aria-label="Anterior o Retroceder">
+              <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+            </button>
+            <button type="button" id="btnToggleMix" class="btn-m btn-play-m" onclick="alternarPlayPausaMix()" aria-label="Play o Pausa">
+              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <button type="button" id="btnStopMix" class="btn-m btn-stop-m" onclick="detenerTodo()" disabled aria-label="Detener">
+              <svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>
+            </button>
+            <button type="button" id="btnSigCancion" class="btn-m btn-salto-m" disabled aria-label="Siguiente o Adelantar">
+              <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            </button>
           </div>
         </div>
-      </div>
 
-      <!-- REPETIR (ANGOSTO) + 4 BOTONES PRINCIPALES GRANDES + ALEATORIO (ANGOSTO) -->
-      <div class="fila-play-6-m">
-        <button type="button" class="btn-modo-fila" id="btnRepetir" onclick="ciclarModoRepetirMovil()" title="Repetir" aria-label="Repetir">
-          <svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
-          <span id="badgeRepetirUno" style="display:none; font-weight:900;">1</span>
-        </button>
-        <button type="button" id="btnAntCancion" class="btn-m btn-salto-m" disabled aria-label="Anterior o Retroceder">
-          <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
-        </button>
-        <button type="button" id="btnToggleMix" class="btn-m btn-play-m" onclick="alternarPlayPausaMix()" aria-label="Play o Pausa">
-          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-        </button>
-        <button type="button" id="btnStopMix" class="btn-m btn-stop-m" onclick="detenerTodo()" disabled aria-label="Detener">
-          <svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>
-        </button>
-        <button type="button" id="btnSigCancion" class="btn-m btn-salto-m" disabled aria-label="Siguiente o Adelantar">
-          <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
-        </button>
-        <button type="button" class="btn-modo-fila" id="btnAleatorio" onclick="alternarAleatorioMovil()" title="Aleatorio" aria-label="Aleatorio">
-          <svg viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
-        </button>
+        <!-- FRANJA DERECHA VERTICAL DE ALTURA COMPLETA DEL REPRODUCTOR -->
+        <div class="vol-rail-fullheight">
+          <button type="button" class="btn-mini-m" onclick="resetearVolumenPista()" title="Restaurar volumen normal" aria-label="Restaurar volumen">
+            <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+          </button>
+          <span id="volLbl_local_full" style="font-weight:700; font-size:11px; color:var(--geo-texto); font-variant-numeric:tabular-nums;">100%</span>
+          <input type="range" id="volSlider_local_full" class="slider-vertical-geo" min="0" max="150" value="100" oninput="actualizarVolumenPista(this.value)" aria-label="Volumen de pista" />
+        </div>
       </div>
     </div>
   </div>
@@ -1622,58 +1617,62 @@
 <!-- ========== FIN BLOQUE 11 | HTML-MP3-EXPLORADOR ========== -->
 
 <!-- ========== INICIO BLOQUE 12 | HTML-ENSAYO-CONTROLES ========== -->
-  <!-- PESTAÑA 2: ENSAYO (TARJETA METRÓNOMO ESTIRADA + TARJETA TONO/VELOCIDAD + EXPORTAR MP3 ABAJO) -->
+  <!-- PESTAÑA 2: ENSAYO (TARJETA METRÓNOMO SIMÉTRICA AL REPRODUCTOR + TONO/VELOCIDAD + EXPORTAR ABAJO) -->
   <div class="panel-tab" id="tabTempo">
-    <!-- TARJETA 1: METRÓNOMO CON VOLUMEN VERTICAL LARGO (SIN ICONO PARLANTE) -->
-    <div class="card-m card-metronomo-expand">
-      <div class="card-titulo-m">
-        <span>🥁 Metrónomo</span>
-        <span style="font-size:13px; color:var(--geo-texto);">⏱️ <strong id="valorBpm">-- BPM</strong></span>
-      </div>
-
-      <div class="bloque-unificado-ensayo" id="bloqueUnificadoMetronomo">
-        <div class="metro-controles-izq">
-          <!-- NIVEL 1: ON/OFF + LED | BPM NUMÉRICO | FUENTE (BASE / MANUAL / TAP) -->
-          <div class="fila-unificada-3">
-            <button type="button" class="btn-m" id="btnMetronomo" onclick="alternarMetronomo()" style="padding:4px 4px; font-weight:800;">
-              <span class="led-m" id="ledMetro"></span>
-              <span>🥁</span>
-              <span id="textoMetro">OFF</span>
-            </button>
-            <input type="number" id="inputBpmMetro" class="input-m" min="40" max="245" value="120" autocomplete="off" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onchange="cambiarBpmManualMetro()" oninput="cambiarBpmManualMetro()" title="BPM" style="text-align:center; font-weight:800; font-variant-numeric:tabular-nums; padding:4px 4px;" />
-            <select id="selectFuenteMetro" class="select-m" onchange="cambiarFuenteMetronomo(this.value)" title="Fuente a seguir" style="padding:4px 4px; text-align:center;">
-              <option value="base" selected>⏱️ Base</option>
-              <option value="manual">✍️ Manual</option>
-              <option value="tap">🎯 TAP</option>
-            </select>
+    <!-- TARJETA 1: METRÓNOMO SIMÉTRICO CON FRANJA DERECHA VERTICAL DE ALTURA COMPLETA -->
+    <div class="card-m card-metronomo-expand" id="cardMetronomoPrincipal">
+      <div class="rep-card-split-wrap" style="flex:1;">
+        <div class="rep-card-main-col">
+          <div class="card-titulo-m">
+            <span style="display:inline-flex; align-items:center; gap:8px;">
+              <span>🥁 Metrónomo</span>
+              <span style="font-size:13px; color:var(--geo-texto); text-transform:none;">⏱️ <strong id="valorBpm">-- BPM</strong></span>
+            </span>
           </div>
 
-          <!-- NIVEL 2: ACENTO | COMPÁS | TAP TEMPO -->
-          <div class="fila-unificada-tempo">
-            <select id="selectCadaCompasesMetro" class="select-m" onchange="actualizarConfigCompasMetro()" title="Acentuar primer tiempo" style="padding:4px 4px; text-align:center;">
-              <option value="0" selected>🔔 Sin acento</option>
-              <option value="1">🔔 Cada 1c</option>
-              <option value="2">🔔 Cada 2c</option>
-              <option value="3">🔔 Cada 3c</option>
-              <option value="4">🔔 Cada 4c</option>
-              <option value="6">🔔 Cada 6c</option>
-              <option value="8">🔔 Cada 8c</option>
-            </select>
-            <select id="selectCompasMetro" class="select-m" onchange="actualizarConfigCompasMetro()" title="Compás" style="padding:4px 4px; text-align:center; font-weight:800;">
-              <option value="1">1/4</option><option value="2">2/4</option><option value="3">3/4</option>
-              <option value="4" selected>4/4</option><option value="5">5/4</option><option value="6_4">6/4</option>
-              <option value="6_8">6/8</option><option value="7">7/4</option><option value="9">9/8</option><option value="12">12/8</option>
-            </select>
-            <button type="button" class="btn-m" id="btnTapTempo" onclick="registrarTapTempo()" style="font-weight:800; padding:4px 4px; white-space:nowrap;">👆 TAP</button>
+          <div class="bloque-unificado-ensayo" id="bloqueUnificadoMetronomo">
+            <!-- NIVEL 1: ON/OFF + LED | BPM NUMÉRICO | FUENTE (BASE / MANUAL / TAP) -->
+            <div class="fila-unificada-3">
+              <button type="button" class="btn-m" id="btnMetronomo" onclick="alternarMetronomo()" style="padding:4px 4px; font-weight:800;">
+                <span class="led-m" id="ledMetro"></span>
+                <span>🥁</span>
+                <span id="textoMetro">OFF</span>
+              </button>
+              <input type="number" id="inputBpmMetro" class="input-m" min="40" max="245" value="120" autocomplete="off" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onchange="cambiarBpmManualMetro()" oninput="cambiarBpmManualMetro()" title="BPM" style="text-align:center; font-weight:800; font-variant-numeric:tabular-nums; padding:4px 4px;" />
+              <select id="selectFuenteMetro" class="select-m" onchange="cambiarFuenteMetronomo(this.value)" title="Fuente a seguir" style="padding:4px 4px; text-align:center;">
+                <option value="base" selected>⏱️ Base</option>
+                <option value="manual">✍️ Manual</option>
+                <option value="tap">🎯 TAP</option>
+              </select>
+            </div>
+
+            <!-- NIVEL 2: ACENTO | COMPÁS | TAP TEMPO -->
+            <div class="fila-unificada-tempo">
+              <select id="selectCadaCompasesMetro" class="select-m" onchange="actualizarConfigCompasMetro()" title="Acentuar primer tiempo" style="padding:4px 4px; text-align:center;">
+                <option value="0" selected>🔔 Sin acento</option>
+                <option value="1">🔔 Cada 1c</option>
+                <option value="2">🔔 Cada 2c</option>
+                <option value="3">🔔 Cada 3c</option>
+                <option value="4">🔔 Cada 4c</option>
+                <option value="6">🔔 Cada 6c</option>
+                <option value="8">🔔 Cada 8c</option>
+              </select>
+              <select id="selectCompasMetro" class="select-m" onchange="actualizarConfigCompasMetro()" title="Compás" style="padding:4px 4px; text-align:center; font-weight:800;">
+                <option value="1">1/4</option><option value="2">2/4</option><option value="3">3/4</option>
+                <option value="4" selected>4/4</option><option value="5">5/4</option><option value="6_4">6/4</option>
+                <option value="6_8">6/8</option><option value="7">7/4</option><option value="9">9/8</option><option value="12">12/8</option>
+              </select>
+              <button type="button" class="btn-m" id="btnTapTempo" onclick="registrarTapTempo()" style="font-weight:800; padding:4px 4px; white-space:nowrap;">👆 TAP</button>
+            </div>
           </div>
         </div>
 
-        <!-- COLUMNA VERTICAL DE VOLUMEN DEL METRÓNOMO (SIN ICONO PARLANTE) -->
-        <div class="metro-vol-vertical-col">
+        <!-- FRANJA DERECHA VERTICAL DE ALTURA COMPLETA DEL METRÓNOMO -->
+        <div class="vol-rail-fullheight">
           <button type="button" class="btn-mini-m" onclick="resetearVolumenMetro()" title="Restaurar volumen normal" aria-label="Restaurar volumen">
             <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
           </button>
-          <span id="textoVolMetro" style="font-weight:800; font-size:12px; text-align:center; font-variant-numeric:tabular-nums;">100%</span>
+          <span id="textoVolMetro" style="font-weight:800; font-size:11px; text-align:center; font-variant-numeric:tabular-nums;">100%</span>
           <input type="range" id="sliderVolMetro" class="slider-vertical-geo" min="0" max="150" value="100" oninput="actualizarVolumenMetro(this.value)" aria-label="Volumen del metrónomo" />
         </div>
       </div>
@@ -1701,7 +1700,7 @@
     </div>
 
     <!-- BOTÓN EXPORTAR MP3 ANCLADO HASTA EL TOPE INFERIOR -->
-    <button type="button" class="btn-m" id="btnDescargarOffline" onclick="descargarAudioOfflineTranspuesto()" disabled title="Exportar MP3 con Tono y Velocidad" style="width:100%; flex-shrink:0; font-weight:800;">⬇️ Exportar MP3</button>
+    <button type="button" class="btn-m" id="btnDescargarOffline" onclick="descargarAudioOfflineTranspuesto()" disabled title="Exportar MP3 con Tono y Velocidad" style="width:100%; flex-shrink:0; margin-bottom:0; font-weight:800;">⬇️ Exportar MP3</button>
   </div>
 <!-- ========== FIN BLOQUE 12 | HTML-ENSAYO-CONTROLES ========== -->
 
@@ -12389,7 +12388,7 @@
         const v = localStorage.getItem(k);
         if (v !== null) datos[k] = v;
       });
-      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V123", fecha: new Date().toISOString(), datos };
+      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V124", fecha: new Date().toISOString(), datos };
       bajarBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), "respaldo_total_geostudio.json", "", () => {
         elEstado.innerText = "✅ Configuración completa exportada";
       });
