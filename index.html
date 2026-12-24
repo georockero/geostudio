@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.23.V119";
+    window.APP_BUILD_ID = "2026.12.23.V120";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -2573,8 +2573,8 @@
       osc.type = "triangle";
       osc.frequency.setValueAtTime(esAcento ? 1560 : 1040, tIni);
       osc.frequency.exponentialRampToValueAtTime(esAcento ? 1180 : 780, tIni + 0.055);
-      const nivelBase = (esAcento ? 0.92 : 0.68) * volumenMetroFactor;
-      gain.gain.setValueAtTime(Math.max(0.002, Math.min(1.35, nivelBase)), tIni);
+      const nivelBase = (esAcento ? 1.05 : 0.80) * volumenMetroFactor;
+      gain.gain.setValueAtTime(Math.max(0.002, Math.min(1.45, nivelBase)), tIni);
       gain.gain.exponentialRampToValueAtTime(0.001, tIni + 0.068);
       osc.connect(gain);
       const salidaMetro = (typeof obtenerSalidaProtegidaMetro === "function")
@@ -2950,7 +2950,7 @@
 
     let fuenteActiva = null, gainPista = null, volumenPista = 1.0;
     let factorDuckingAudio = 1.0;
-    let nodoPreampMaestro = null, nodoLimitadorMaestro = null, nodoLimitadorMetro = null;
+    let nodoPreampMaestro = null, nodoFiltroSubGrave = null, nodoNiveladorMaestro = null, nodoLimitadorMaestro = null, nodoLimitadorMetro = null;
     let nodoMezclaPitch = null, nodoPitchUnico = null;
     let tiempoInicioContexto = 0, offsetPausa = 0, duracionTotalPistas = 0;
     let puntoBucleA = null, puntoBucleB = null, bucleABActivo = false;
@@ -2959,16 +2959,32 @@
       if (!ctx) return null;
       if (!nodoPreampMaestro || nodoPreampMaestro.context !== ctx) {
         const esApkNativo = Boolean(window.Capacitor || window.location.protocol === "file:");
-        const gananciaBasePlataforma = esApkNativo ? 1.38 : 1.62;
+        const gananciaBasePlataforma = esApkNativo ? 1.65 : 1.95;
         nodoPreampMaestro = ctx.createGain();
         nodoPreampMaestro.gain.setValueAtTime(gananciaBasePlataforma, ctx.currentTime);
+
+        nodoFiltroSubGrave = ctx.createBiquadFilter();
+        nodoFiltroSubGrave.type = "highpass";
+        nodoFiltroSubGrave.frequency.setValueAtTime(75, ctx.currentTime);
+        nodoFiltroSubGrave.Q.setValueAtTime(0.7, ctx.currentTime);
+
+        nodoNiveladorMaestro = ctx.createDynamicsCompressor();
+        nodoNiveladorMaestro.threshold.setValueAtTime(-11.0, ctx.currentTime);
+        nodoNiveladorMaestro.knee.setValueAtTime(14.0, ctx.currentTime);
+        nodoNiveladorMaestro.ratio.setValueAtTime(3.5, ctx.currentTime);
+        nodoNiveladorMaestro.attack.setValueAtTime(0.008, ctx.currentTime);
+        nodoNiveladorMaestro.release.setValueAtTime(0.18, ctx.currentTime);
+
         nodoLimitadorMaestro = ctx.createDynamicsCompressor();
-        nodoLimitadorMaestro.threshold.setValueAtTime(-9.0, ctx.currentTime);
-        nodoLimitadorMaestro.knee.setValueAtTime(12.0, ctx.currentTime);
-        nodoLimitadorMaestro.ratio.setValueAtTime(4.5, ctx.currentTime);
-        nodoLimitadorMaestro.attack.setValueAtTime(0.004, ctx.currentTime);
-        nodoLimitadorMaestro.release.setValueAtTime(0.15, ctx.currentTime);
-        nodoPreampMaestro.connect(nodoLimitadorMaestro);
+        nodoLimitadorMaestro.threshold.setValueAtTime(-1.2, ctx.currentTime);
+        nodoLimitadorMaestro.knee.setValueAtTime(3.0, ctx.currentTime);
+        nodoLimitadorMaestro.ratio.setValueAtTime(16.0, ctx.currentTime);
+        nodoLimitadorMaestro.attack.setValueAtTime(0.001, ctx.currentTime);
+        nodoLimitadorMaestro.release.setValueAtTime(0.06, ctx.currentTime);
+
+        nodoPreampMaestro.connect(nodoFiltroSubGrave);
+        nodoFiltroSubGrave.connect(nodoNiveladorMaestro);
+        nodoNiveladorMaestro.connect(nodoLimitadorMaestro);
         nodoLimitadorMaestro.connect(ctx.destination);
       }
       return nodoPreampMaestro;
@@ -2978,11 +2994,11 @@
       if (!ctx) return null;
       if (!nodoLimitadorMetro || nodoLimitadorMetro.context !== ctx) {
         nodoLimitadorMetro = ctx.createDynamicsCompressor();
-        nodoLimitadorMetro.threshold.setValueAtTime(-3.0, ctx.currentTime);
-        nodoLimitadorMetro.knee.setValueAtTime(6.0, ctx.currentTime);
-        nodoLimitadorMetro.ratio.setValueAtTime(10.0, ctx.currentTime);
+        nodoLimitadorMetro.threshold.setValueAtTime(-2.0, ctx.currentTime);
+        nodoLimitadorMetro.knee.setValueAtTime(5.0, ctx.currentTime);
+        nodoLimitadorMetro.ratio.setValueAtTime(12.0, ctx.currentTime);
         nodoLimitadorMetro.attack.setValueAtTime(0.001, ctx.currentTime);
-        nodoLimitadorMetro.release.setValueAtTime(0.08, ctx.currentTime);
+        nodoLimitadorMetro.release.setValueAtTime(0.07, ctx.currentTime);
         nodoLimitadorMetro.connect(ctx.destination);
       }
       return nodoLimitadorMetro;
@@ -12049,7 +12065,7 @@
         const v = localStorage.getItem(k);
         if (v !== null) datos[k] = v;
       });
-      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V119", fecha: new Date().toISOString(), datos };
+      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V120", fecha: new Date().toISOString(), datos };
       bajarBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), "respaldo_total_geostudio.json", "", () => {
         elEstado.innerText = "✅ Configuración completa exportada";
       });
