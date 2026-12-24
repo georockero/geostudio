@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.23.V125";
+    window.APP_BUILD_ID = "2026.12.23.V126";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -88,14 +88,14 @@
       display: grid;
       grid-template-columns: 1fr 1.15fr 1fr 1fr;
       gap: 4px;
-      margin-top: clamp(6px, 1.8vw, 9px);
+      margin-top: 6px;
       align-items: stretch;
     }
     .btn-m {
       background: var(--geo-btn, #27272a);
       border: 1px solid var(--geo-borde-btn, #52525b);
       border-radius: 6px;
-      padding: clamp(7px, 2vw, 10px) clamp(6px, 1.8vw, 10px);
+      padding: 6px 8px;
       font-size: var(--geo-fs-ui, clamp(14px, 3.8vw, 17px));
       font-weight: var(--geo-fw-btn, 400);
       color: var(--geo-texto-btn, #ffffff);
@@ -104,7 +104,7 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
-      min-height: clamp(38px, 10.5vw, 48px);
+      min-height: 40px;
       transition: transform 0.07s ease, box-shadow 0.07s ease, filter 0.07s ease;
     }
     .btn-modo-fila, .btn-modo-cab, .btn-mini-m, .btn-flotante-tab, .btn-din-gp, .celda-compas-tab, .nav-btn-m {
@@ -163,13 +163,14 @@
               drop-shadow(0 -0.85px 0 var(--geo-ico-sombra, #000000));
     }
     .btn-m svg, .btn-modo-fila svg, .btn-modo-cab svg, .btn-mini-m svg { fill: currentColor; display: block; }
-    .btn-m svg { width: clamp(20px, 5.4vw, 25px); height: clamp(20px, 5.4vw, 25px); }
+    .btn-m svg { width: 22px; height: 22px; }
     .btn-salto-m, .btn-play-m, .btn-pausa-m, .btn-stop-m {
       background: var(--geo-btn, #27272a);
       border: 1px solid var(--geo-borde-btn, #52525b);
       color: var(--geo-texto-btn, #ffffff);
     }
-    .grupo-bucle-cab { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .grupo-bucle-cab { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .subgrupo-cab-rep { display: inline-flex; align-items: center; gap: 2px; }
     .btn-modo-cab, .btn-modo-fila {
       background: var(--geo-btn, #27272a);
       border: 1px solid var(--geo-borde-btn, #52525b);
@@ -253,6 +254,11 @@
       --geo-texto-celda: #ffffff;
       --geo-fw-celda: 400;
       --geo-ts-celda: none;
+      --geo-input: #27272a;
+      --geo-borde-input: #3f3f46;
+      --geo-texto-input: #ffffff;
+      --geo-fw-input: 400;
+      --geo-ts-input: none;
       --geo-lista-bg: #27272a;
       --geo-lista-borde: #3f3f46;
       --geo-texto-lista: #ffffff;
@@ -380,9 +386,15 @@
     .card-reproductor-fija {
       background: var(--geo-card);
       border: 1px solid var(--geo-borde-card);
-      padding: clamp(7px, 2vw, 10px) clamp(9px, 2.5vw, 13px);
+      height: 184px;
+      min-height: 184px;
+      max-height: 184px;
+      display: flex;
+      flex-direction: column;
+      padding: 8px 10px;
       margin-bottom: 6px;
       color: var(--geo-texto);
+      overflow: hidden;
     }
     .card-titulo-m {
       font-size: var(--geo-fs-titulo);
@@ -391,7 +403,7 @@
       color: var(--geo-texto-acento, var(--geo-acento));
       text-shadow: var(--geo-ts-acento, none);
       letter-spacing: 0.45px;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -402,8 +414,8 @@
       background: var(--geo-rep-inner);
       border: 1px solid var(--geo-borde-sutil);
       border-radius: 8px;
-      padding: clamp(6px, 1.8vw, 9px) clamp(8px, 2.2vw, 12px);
-      margin-bottom: 4px;
+      padding: 6px 9px;
+      margin-bottom: 0;
       color: var(--geo-texto);
       font-weight: var(--geo-fw-texto, 400);
     }
@@ -420,7 +432,7 @@
 /* ========== INICIO BLOQUE 04 | CSS-CONTROLES-NAV ========== */
     .onda-box-m {
       width: 100%;
-      height: clamp(44px, 12vw, 56px);
+      height: 44px;
       background: var(--geo-card);
       border: none;
       border-radius: 7px;
@@ -434,6 +446,7 @@
       align-items: stretch;
       gap: 7px;
       width: 100%;
+      height: 100%;
     }
     .rep-card-main-col {
       flex: 1;
@@ -468,7 +481,7 @@
       direction: rtl;
       width: 24px;
       flex: 1;
-      min-height: 76px;
+      min-height: 68px;
       margin: 0;
       background: transparent;
       cursor: pointer;
@@ -515,12 +528,14 @@
     }
     .card-metronomo-expand {
       flex: 0 0 auto;
-      height: var(--geo-alto-card-rep, auto);
-      min-height: var(--geo-alto-card-rep, 178px);
+      height: 184px;
+      min-height: 184px;
+      max-height: 184px;
       display: flex;
       flex-direction: column;
       margin-bottom: 7px;
-      padding: clamp(7px, 2vw, 10px) clamp(9px, 2.5vw, 13px) !important;
+      padding: 8px 10px !important;
+      overflow: hidden;
     }
     .bloque-unificado-ensayo {
       width: 100%;
@@ -528,8 +543,8 @@
       border: 1px solid var(--geo-borde-celda);
       border-radius: 8px;
       overflow: hidden;
-      margin-top: auto;
-      margin-bottom: auto;
+      margin-top: 0;
+      margin-bottom: 0;
     }
     .fila-unificada-3 {
       display: grid;
@@ -549,7 +564,8 @@
       border: none !important;
       border-radius: 0 !important;
       margin: 0 !important;
-      min-height: clamp(38px, 10vw, 44px) !important;
+      min-height: 36px !important;
+      height: 36px !important;
       width: 100% !important;
       min-width: 0 !important;
     }
@@ -662,7 +678,7 @@
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
     }
-    .select-m, .input-m {
+    .select-m {
       width: 100%;
       background: var(--geo-celda);
       color: var(--geo-texto-celda, var(--geo-texto));
@@ -674,7 +690,19 @@
       font-weight: var(--geo-fw-celda, 400);
       text-shadow: var(--geo-ts-celda, none);
     }
-    .input-m::placeholder { color: var(--geo-texto-celda, var(--geo-texto)); opacity: 0.78; font-weight: 400; }
+    .input-m {
+      width: 100%;
+      background: var(--geo-input, var(--geo-celda));
+      color: var(--geo-texto-input, var(--geo-texto));
+      border: 1px solid var(--geo-borde-input, var(--geo-borde-celda));
+      border-radius: 8px;
+      padding: clamp(6px, 1.8vw, 9px) clamp(8px, 2.2vw, 12px);
+      min-height: clamp(34px, 9.2vw, 42px);
+      font-size: var(--geo-fs-ui);
+      font-weight: var(--geo-fw-input, 400);
+      text-shadow: var(--geo-ts-input, none);
+    }
+    .input-m::placeholder { color: var(--geo-texto-input, var(--geo-texto)); opacity: 0.78; font-weight: 400; }
     .check-box-m {
       display: flex;
       align-items: center;
@@ -708,7 +736,7 @@
       background: var(--geo-chip, var(--geo-rep-inner, #27272a)) !important;
       border: 1px solid var(--geo-borde-chip, var(--geo-borde-celda)) !important;
       border-radius: 8px;
-      padding: clamp(5px, 1.5vw, 8px) clamp(6px, 1.8vw, 10px);
+      padding: 4px 8px;
       text-align: center;
       font-size: var(--geo-fs-ui);
       font-weight: var(--geo-fw-chip, 400);
@@ -1328,24 +1356,28 @@
           <div class="card-titulo-m">
             <span id="labelModoReproduccion" class="texto-acento-marco" style="font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Detenido</span>
 
-            <!-- BUCLE A-B + REPETIR + ALEATORIO TODOS VISIBLES AL MARGEN IZQUIERDO DEL VOLUMEN -->
+            <!-- GRUPO 1: BUCLE A-B | GRUPO 2: REPETIR Y ALEATORIO SEPARADOS -->
             <div class="grupo-bucle-cab" title="Bucle A-B, Repetir y Aleatorio">
-              <button type="button" class="btn-modo-cab" id="btnPuntoA" onclick="marcarPuntoA()" title="Marcar Inicio A" aria-label="Marcar Inicio A">
-                <svg viewBox="0 0 24 24"><path d="M9 4H5v16h4v-2H7V6h2V4zm4 4l-4 4 4 4v-3h6v-2h-6V8z"/></svg>
-              </button>
-              <button type="button" class="btn-modo-cab" id="btnPuntoB" onclick="marcarPuntoB()" title="Marcar Fin B" aria-label="Marcar Fin B">
-                <svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4v-2h2V6h-2V4zm-4 4v3H5v2h6v3l4-4-4-4z"/></svg>
-              </button>
-              <button type="button" class="btn-modo-cab" id="btnLimpiarBucle" onclick="limpiarBucleAB()" title="Borrar Bucle" aria-label="Borrar Bucle">
-                <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
-              </button>
-              <button type="button" class="btn-modo-fila" id="btnRepetir" onclick="ciclarModoRepetirMovil()" title="Repetir" aria-label="Repetir">
-                <svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
-                <span id="badgeRepetirUno" style="display:none; font-weight:900;">1</span>
-              </button>
-              <button type="button" class="btn-modo-fila" id="btnAleatorio" onclick="alternarAleatorioMovil()" title="Aleatorio" aria-label="Aleatorio">
-                <svg viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
-              </button>
+              <div class="subgrupo-cab-rep">
+                <button type="button" class="btn-modo-cab" id="btnPuntoA" onclick="marcarPuntoA()" title="Marcar Inicio A" aria-label="Marcar Inicio A">
+                  <svg viewBox="0 0 24 24"><path d="M9 4H5v16h4v-2H7V6h2V4zm4 4l-4 4 4 4v-3h6v-2h-6V8z"/></svg>
+                </button>
+                <button type="button" class="btn-modo-cab" id="btnPuntoB" onclick="marcarPuntoB()" title="Marcar Fin B" aria-label="Marcar Fin B">
+                  <svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4v-2h2V6h-2V4zm-4 4v3H5v2h6v3l4-4-4-4z"/></svg>
+                </button>
+                <button type="button" class="btn-modo-cab" id="btnLimpiarBucle" onclick="limpiarBucleAB()" title="Borrar Bucle" aria-label="Borrar Bucle">
+                  <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                </button>
+              </div>
+              <div class="subgrupo-cab-rep" style="border-left:1px solid var(--geo-borde-sutil); padding-left:8px;">
+                <button type="button" class="btn-modo-fila" id="btnRepetir" onclick="ciclarModoRepetirMovil()" title="Repetir" aria-label="Repetir">
+                  <svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
+                  <span id="badgeRepetirUno" style="display:none; font-weight:900;">1</span>
+                </button>
+                <button type="button" class="btn-modo-fila" id="btnAleatorio" onclick="alternarAleatorioMovil()" title="Aleatorio" aria-label="Aleatorio">
+                  <svg viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+                </button>
+              </div>
             </div>
           </div>
 <!-- ========== FIN BLOQUE 07 | HTML-REP-CABECERA ========== -->
@@ -1378,13 +1410,13 @@
           </div>
         </div>
 
-        <!-- FRANJA DERECHA VERTICAL DE ALTURA COMPLETA DEL REPRODUCTOR -->
+        <!-- FRANJA DERECHA VERTICAL: % ARRIBA -> SLIDER EN MEDIO -> RESET ABAJO -->
         <div class="vol-rail-fullheight">
+          <span id="volLbl_local_full" style="font-weight:700; font-size:11px; color:var(--geo-texto); font-variant-numeric:tabular-nums;">100%</span>
+          <input type="range" id="volSlider_local_full" class="slider-vertical-geo" min="0" max="150" value="100" oninput="actualizarVolumenPista(this.value)" aria-label="Volumen de pista" />
           <button type="button" class="btn-mini-m" onclick="resetearVolumenPista()" title="Restaurar volumen normal" aria-label="Restaurar volumen">
             <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
           </button>
-          <span id="volLbl_local_full" style="font-weight:700; font-size:11px; color:var(--geo-texto); font-variant-numeric:tabular-nums;">100%</span>
-          <input type="range" id="volSlider_local_full" class="slider-vertical-geo" min="0" max="150" value="100" oninput="actualizarVolumenPista(this.value)" aria-label="Volumen de pista" />
         </div>
       </div>
     </div>
@@ -1619,21 +1651,24 @@
 <!-- ========== FIN BLOQUE 11 | HTML-MP3-EXPLORADOR ========== -->
 
 <!-- ========== INICIO BLOQUE 12 | HTML-ENSAYO-CONTROLES ========== -->
-  <!-- PESTAÑA 2: ENSAYO (TARJETA METRÓNOMO SIMÉTRICA AL REPRODUCTOR + TONO/VELOCIDAD + EXPORTAR ABAJO) -->
+  <!-- PESTAÑA 2: ENSAYO (TARJETA METRÓNOMO SIMÉTRICA AL REPRODUCTOR + TONO/VELOCIDAD + AFINADOR Y EXPORTAR ABAJO) -->
   <div class="panel-tab" id="tabTempo">
     <!-- TARJETA 1: METRÓNOMO SIMÉTRICO CON FRANJA DERECHA VERTICAL DE ALTURA COMPLETA -->
     <div class="card-m card-metronomo-expand" id="cardMetronomoPrincipal">
       <div class="rep-card-split-wrap" style="flex:1;">
         <div class="rep-card-main-col">
           <div class="card-titulo-m">
-            <span style="display:inline-flex; align-items:center; gap:8px;">
-              <span>🥁 Metrónomo</span>
-              <span style="font-size:13px; color:var(--geo-texto); text-transform:none;">⏱️ <strong id="valorBpm">-- BPM</strong></span>
-            </span>
+            <span>🥁 Metrónomo</span>
+          </div>
+
+          <!-- CELDA INFORMATIVA BPM BASE (PINTABLE DESDE CELDAS INFO) -->
+          <div class="chip-m" style="width:100%; flex-direction:row; justify-content:center; gap:6px; padding:3px 6px; margin-bottom:4px;">
+            <span>⏱️ BPM Base:</span>
+            <span id="valorBpm" style="display:inline; margin-top:0; font-weight:800;">-- BPM</span>
           </div>
 
           <div class="bloque-unificado-ensayo" id="bloqueUnificadoMetronomo">
-            <!-- NIVEL 1: ON/OFF + LED | BPM NUMÉRICO | FUENTE (BASE / MANUAL / TAP) -->
+            <!-- NIVEL 1: ON/OFF + LED | BPM NUMÉRICO | TAP TEMPO -->
             <div class="fila-unificada-3">
               <button type="button" class="btn-m" id="btnMetronomo" onclick="alternarMetronomo()" style="padding:4px 4px; font-weight:800;">
                 <span class="led-m" id="ledMetro"></span>
@@ -1641,14 +1676,10 @@
                 <span id="textoMetro">OFF</span>
               </button>
               <input type="number" id="inputBpmMetro" class="input-m" min="40" max="245" value="120" autocomplete="off" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onchange="cambiarBpmManualMetro()" oninput="cambiarBpmManualMetro()" title="BPM" style="text-align:center; font-weight:800; font-variant-numeric:tabular-nums; padding:4px 4px;" />
-              <select id="selectFuenteMetro" class="select-m" onchange="cambiarFuenteMetronomo(this.value)" title="Fuente a seguir" style="padding:4px 4px; text-align:center;">
-                <option value="base" selected>⏱️ Base</option>
-                <option value="manual">✍️ Manual</option>
-                <option value="tap">🎯 TAP</option>
-              </select>
+              <button type="button" class="btn-m" id="btnTapTempo" onclick="registrarTapTempo()" style="font-weight:800; padding:4px 4px; white-space:nowrap;">👆 TAP</button>
             </div>
 
-            <!-- NIVEL 2: ACENTO | COMPÁS | TAP TEMPO -->
+            <!-- NIVEL 2: ACENTO | COMPÁS | FUENTE (BASE / MANUAL / TAP) -->
             <div class="fila-unificada-tempo">
               <select id="selectCadaCompasesMetro" class="select-m" onchange="actualizarConfigCompasMetro()" title="Acentuar primer tiempo" style="padding:4px 4px; text-align:center;">
                 <option value="0" selected>🔔 Sin acento</option>
@@ -1664,18 +1695,22 @@
                 <option value="4" selected>4/4</option><option value="5">5/4</option><option value="6_4">6/4</option>
                 <option value="6_8">6/8</option><option value="7">7/4</option><option value="9">9/8</option><option value="12">12/8</option>
               </select>
-              <button type="button" class="btn-m" id="btnTapTempo" onclick="registrarTapTempo()" style="font-weight:800; padding:4px 4px; white-space:nowrap;">👆 TAP</button>
+              <select id="selectFuenteMetro" class="select-m" onchange="cambiarFuenteMetronomo(this.value)" title="Fuente a seguir" style="padding:4px 4px; text-align:center;">
+                <option value="base" selected>⏱️ Base</option>
+                <option value="manual">✍️ Manual</option>
+                <option value="tap">🎯 TAP</option>
+              </select>
             </div>
           </div>
         </div>
 
-        <!-- FRANJA DERECHA VERTICAL DE ALTURA COMPLETA DEL METRÓNOMO -->
+        <!-- FRANJA DERECHA VERTICAL: % ARRIBA -> SLIDER EN MEDIO -> RESET ABAJO -->
         <div class="vol-rail-fullheight">
+          <span id="textoVolMetro" style="font-weight:800; font-size:11px; text-align:center; font-variant-numeric:tabular-nums;">100%</span>
+          <input type="range" id="sliderVolMetro" class="slider-vertical-geo" min="0" max="150" value="100" oninput="actualizarVolumenMetro(this.value)" aria-label="Volumen del metrónomo" />
           <button type="button" class="btn-mini-m" onclick="resetearVolumenMetro()" title="Restaurar volumen normal" aria-label="Restaurar volumen">
             <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
           </button>
-          <span id="textoVolMetro" style="font-weight:800; font-size:11px; text-align:center; font-variant-numeric:tabular-nums;">100%</span>
-          <input type="range" id="sliderVolMetro" class="slider-vertical-geo" min="0" max="150" value="100" oninput="actualizarVolumenMetro(this.value)" aria-label="Volumen del metrónomo" />
         </div>
       </div>
     </div>
@@ -1701,13 +1736,16 @@
       </div>
     </div>
 
-    <!-- BOTÓN EXPORTAR MP3 ANCLADO HASTA EL TOPE INFERIOR -->
-    <button type="button" class="btn-m" id="btnDescargarOffline" onclick="descargarAudioOfflineTranspuesto()" disabled title="Exportar MP3 con Tono y Velocidad" style="width:100%; flex-shrink:0; margin-bottom:0; font-weight:800;">⬇️ Exportar MP3</button>
+    <!-- FILA INFERIOR: AFINADOR CROMÁTICO (IZQ) Y EXPORTAR MP3 (DER) -->
+    <div class="grid-2-m" style="width:100%; flex-shrink:0; margin-bottom:0;">
+      <button type="button" class="btn-m" id="btnAbrirAfinadorCromatico" onclick="abrirModalAfinadorCromatico()" title="Afinador Cromático de Precisión (Afinar y Octavar)" style="font-weight:800;">🎸 Afinador</button>
+      <button type="button" class="btn-m" id="btnDescargarOffline" onclick="descargarAudioOfflineTranspuesto()" disabled title="Exportar MP3 con Tono y Velocidad" style="font-weight:800;">⬇️ Exportar MP3</button>
+    </div>
   </div>
 <!-- ========== FIN BLOQUE 12 | HTML-ENSAYO-CONTROLES ========== -->
 
 <!-- ========== INICIO BLOQUE 13 | HTML-RADIO-EMISORAS ========== -->
-  <!-- PESTAÑA 3: RADIO FM ONLINE (2 RECUADROS SEPARADOS: LISTA ARRIBA + AGREGAR FIJO AL PIE) -->
+  <!-- PESTAÑA 3: RADIO FM ONLINE (EMISORAS AGRUPADAS POR CATEGORÍA + AGREGAR DIRECTO POR ENLACE O M3U) -->
   <div class="panel-tab" id="tabRadio">
     <div class="card-m" id="cardEmisorasGuardadas">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
@@ -1720,23 +1758,13 @@
         <input type="file" id="archivoM3uRadio" accept=".m3u,.m3u8,text/plain" style="display:none;" onchange="leerArchivoM3uRadio(this)" />
       </div>
 
-      <div style="margin-bottom:6px;">
-        <select id="selectFiltroCategoriaRadio" class="select-m" style="padding:6px 8px; font-size:14px;" onchange="cambiarFiltroCategoriaRadio(this.value)">
-          <option value="">📂 Todas las categorías</option>
-        </select>
-      </div>
-
       <div id="contenedorListaRadios"></div>
     </div>
 
     <div class="card-m" id="cardAgregarRadio">
-      <div class="texto-acento-marco" style="font-size:14px; margin-bottom:5px;">➕ AGREGAR EMISORA</div>
-      <div class="grid-2-m" style="margin-bottom:6px;">
-        <input type="text" id="inputNombreRadio" class="input-m" maxlength="36" placeholder="Nombre (Ej. Radio Elite)" autocomplete="off" autocorrect="off" spellcheck="false" />
-        <input type="text" id="inputCategoriaRadio" class="input-m" maxlength="28" placeholder="Categoría (Ej. POP & ROCK)" autocomplete="off" autocorrect="off" spellcheck="false" />
-      </div>
+      <div class="texto-acento-marco" style="font-size:14px; margin-bottom:5px;">➕ AGREGAR EMISORA O LISTA .M3U</div>
       <div style="display:flex; gap:6px;">
-        <input type="text" id="inputUrlRadio" class="input-m" placeholder="Pega enlace o lista .m3u / .m3u8..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRadioDesdeInput();}" style="flex:1;" />
+        <input type="text" id="inputUrlRadio" class="input-m" placeholder="Pega enlace directo o lista .m3u / .m3u8..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRadioDesdeInput();}" style="flex:1;" />
         <button type="button" class="btn-m btn-ico-real" onclick="agregarRadioDesdeInput()" title="Agregar emisora">➕</button>
       </div>
     </div>
@@ -2526,7 +2554,6 @@
       </div>
     </div>
   </div>
-
   <!-- MODAL EXPLORADOR NATIVO DOCUMENTS/GEOSTUDIO/ (PARA APK) -->
   <div id="modalExploradorNativoApk" class="modal-tab-overlay">
     <div class="modal-tab-card" style="max-width:440px; max-height:84vh; display:flex; flex-direction:column;">
@@ -2536,6 +2563,70 @@
         <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarModalTabId('modalExploradorNativoApk')" style="font-weight:900;">✕</button>
       </div>
       <div id="listaArchivosNativosApk" style="flex:1; min-height:80px; overflow-y:auto; display:flex; flex-direction:column; gap:5px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL AFINADOR CROMÁTICO DE PRECISIÓN (AFINAR Y OCTAVAR CON CAPTURA DE GOLPE FUERTE) -->
+  <div id="modalAfinadorCromatico" class="modal-tab-overlay">
+    <div class="modal-tab-card" style="max-width:390px; text-align:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; padding-bottom:6px; border-bottom:1px solid var(--geo-borde-sutil);">
+        <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">🎸 Afinador Cromático (Afinar / Octavar)</span>
+        <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarModalAfinadorCromatico()" style="font-weight:900;">✕</button>
+      </div>
+
+      <!-- PANTALLA DE LECTURA PRINCIPAL -->
+      <div id="boxPantallaAfinador" style="background:var(--geo-bg); border:2px solid var(--geo-borde-card); border-radius:12px; padding:14px 10px; margin-bottom:10px;">
+        <div id="lblEstadoAfinador" style="font-size:12px; font-weight:800; color:var(--geo-acento); margin-bottom:4px;">👂 Pulsa una cuerda con firmeza...</div>
+
+        <div style="display:flex; align-items:baseline; justify-content:center; gap:2px; margin:4px 0;">
+          <span id="lblNotaAfinador" style="font-size:56px; font-weight:900; line-height:1; color:var(--geo-texto); font-variant-numeric:tabular-nums;">--</span>
+          <span id="lblOctavaAfinador" style="font-size:24px; font-weight:800; color:var(--geo-acento);"></span>
+        </div>
+
+        <!-- MEDIDOR VISUAL DE CENTS (-50 a +50) -->
+        <div style="position:relative; width:100%; height:22px; background:var(--geo-celda); border:1px solid var(--geo-borde-celda); border-radius:999px; margin:10px 0 6px 0; overflow:hidden;">
+          <div style="position:absolute; left:50%; top:0; bottom:0; width:3px; background:#22c55e; transform:translateX(-50%); z-index:2;"></div>
+          <div id="agujaAfinadorBar" style="position:absolute; left:50%; top:2px; bottom:2px; width:14px; border-radius:999px; background:#64748b; transform:translateX(-50%); transition:left 0.08s ease-out, background-color 0.12s ease; z-index:3;"></div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--geo-texto-sub); padding:0 4px; margin-bottom:6px;">
+          <span>♭ Bajo (-50)</span>
+          <span style="color:#22c55e; font-weight:800;">0 (Exacto)</span>
+          <span>Alto (+50) ♯</span>
+        </div>
+
+        <div class="grid-2-m">
+          <div class="chip-m" style="padding:5px;">
+            <span style="font-size:11px;">Desviación:</span>
+            <span id="lblCentsAfinador" style="font-weight:900; font-variant-numeric:tabular-nums;">0.0 cents</span>
+          </div>
+          <div class="chip-m" style="padding:5px;">
+            <span style="font-size:11px;">Frecuencia:</span>
+            <span id="lblHzAfinador" style="font-weight:900; font-variant-numeric:tabular-nums;">-- Hz</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTROLES DE PUERTA DE RUIDO Y CALIBRACIÓN -->
+      <div class="grid-2-m" style="margin-bottom:8px; text-align:left;">
+        <div>
+          <div style="font-size:12px; color:var(--geo-texto-sub); margin-bottom:2px;">🛡️ Filtro anti-ruido:</div>
+          <select id="selUmbralAfinador" class="select-m" style="padding:5px 7px; font-size:13px;" onchange="cambiarUmbralAfinador(this.value)">
+            <option value="0.025">Normal (Cuarto silencioso)</option>
+            <option value="0.055" selected>Fuerte (Bloquea ventilador)</option>
+            <option value="0.095">Muy Fuerte (Golpe firme)</option>
+          </select>
+        </div>
+        <div>
+          <div style="font-size:12px; color:var(--geo-texto-sub); margin-bottom:2px;">🎯 Referencia A4:</div>
+          <select id="selRefHzAfinador" class="select-m" style="padding:5px 7px; font-size:13px;" onchange="cambiarRefHzAfinador(this.value)">
+            <option value="440" selected>440 Hz (Estándar)</option>
+            <option value="432">432 Hz</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" class="btn-m" style="width:100%; min-height:38px; font-weight:800;" onclick="limpiarLecturaAfinador()">🔄 Limpiar lectura</button>
     </div>
   </div>
 <!-- ========== FIN BLOQUE 23 | HTML-LETRAS-MODAL-PUB-AYUDA ========== -->
@@ -2556,15 +2647,6 @@
     })();
 
     let tabActivaActualId = "tabPistas";
-
-    function sincronizarAlturaMetronomoConReproductor() {
-      const cardRep = document.getElementById("cardReproductorPrincipal");
-      if (!cardRep) return;
-      const altoRep = Math.round(cardRep.getBoundingClientRect().height);
-      if (altoRep > 120) {
-        document.documentElement.style.setProperty("--geo-alto-card-rep", `${altoRep}px`);
-      }
-    }
 
     function cambiarTabMovil(tabId, btnEl) {
       tabActivaActualId = tabId || "tabPistas";
@@ -2598,11 +2680,9 @@
       if (zonaRep) {
         zonaRep.style.display = "block";
         zonaRep.classList.toggle("modo-radio", tabId === "tabRadio");
-        requestAnimationFrame(sincronizarAlturaMetronomoConReproductor);
       }
 
       if (tabId === "tabTempo") {
-        requestAnimationFrame(sincronizarAlturaMetronomoConReproductor);
         if (typeof analizarPistaActualBajoDemanda === "function") analizarPistaActualBajoDemanda();
       }
 
@@ -2697,15 +2777,6 @@
         }
       }, Math.max(0, retrasoSeg * 1000));
     }
-
-    window.addEventListener("resize", sincronizarAlturaMetronomoConReproductor);
-    window.addEventListener("DOMContentLoaded", () => {
-      sincronizarAlturaMetronomoConReproductor();
-      const cardRep = document.getElementById("cardReproductorPrincipal");
-      if (cardRep && typeof ResizeObserver !== "undefined") {
-        new ResizeObserver(() => sincronizarAlturaMetronomoConReproductor()).observe(cardRep);
-      }
-    });
 // ========== FIN BLOQUE 24 | JS-AUDIO-NUCLEO-METRO ==========
 
 // ========== INICIO BLOQUE 25 | JS-AUDIO-TAP-ANALISIS ==========
@@ -3989,6 +4060,10 @@
       cortarConexionRadio();
       detenerMetronomoIndependiente();
       detenerTimerCursor();
+      if (!nombreActual && typeof timerAlternarTituloArtista !== "undefined" && timerAlternarTituloArtista) {
+        clearInterval(timerAlternarTituloArtista);
+        timerAlternarTituloArtista = null;
+      }
       if (metronomoActivo) {
         metronomoActivo = false;
         const bMet = document.getElementById("btnMetronomo");
@@ -4653,6 +4728,7 @@
     let rutaExploradorActual = [];
     let indicesSeleccionadosModal = new Set();
     let textoBusquedaCancion = "";
+    let timerDebounceBuscador = null;
 
     function normalizarTextoBusqueda(txt) {
       return String(txt || "")
@@ -4669,10 +4745,14 @@
         nombreListaActual = "General";
         listaPlaylistOffline = listasReproduccionMap["General"] || [];
       }
-      renderizarContenidoModalCanciones();
+      if (timerDebounceBuscador) clearTimeout(timerDebounceBuscador);
+      timerDebounceBuscador = setTimeout(() => {
+        renderizarContenidoModalCanciones();
+      }, 150);
     }
 
     function limpiarBuscadorCanciones() {
+      if (timerDebounceBuscador) { clearTimeout(timerDebounceBuscador); timerDebounceBuscador = null; }
       textoBusquedaCancion = "";
       const inp = document.getElementById("inputBuscarCancion");
       if (inp) { inp.value = ""; inp.blur(); }
@@ -6022,8 +6102,6 @@
 // ========== FIN BLOQUE 38 | JS-AUDIO-EXPORT-MP3 ==========
 
 // ========== INICIO BLOQUE 39 | JS-AUDIO-RADIO-M3U ==========
-    let categoriaFiltroRadioActual = "";
-
     function guardarRadiosLocal() {
       try {
         localStorage.setItem("georockero_radios_v1", JSON.stringify(listaRadiosGuardadas));
@@ -6088,11 +6166,7 @@
     }
 
     async function agregarRadioDesdeInput() {
-      const inpNom = document.getElementById("inputNombreRadio");
-      const inpCat = document.getElementById("inputCategoriaRadio");
       const inpUrl = document.getElementById("inputUrlRadio");
-      const nom = (inpNom ? inpNom.value : "").trim();
-      const cat = (inpCat ? inpCat.value : "").trim();
       const raw = (inpUrl ? inpUrl.value : "").trim();
       if (!raw) {
         elEstado.innerText = "⚠️ Pega el enlace de la radio o lista .m3u";
@@ -6101,21 +6175,21 @@
 
       let candidatas = [];
       if (raw.includes("#EXTINF") || raw.includes("\n")) {
-        candidatas = parsearContenidoM3u(raw, nom, cat);
+        candidatas = parsearContenidoM3u(raw, "Radio FM", "");
         if (!candidatas.length) { elEstado.innerText = "⚠️ No se encontraron enlaces válidos."; return; }
       } else if (/^https?:\/\//i.test(raw)) {
-        if (/\.m3u(\?.*)?$/i.test(raw)) {
+        if (/\.m3u8?(\?.*)?$/i.test(raw)) {
           elEstado.innerText = "⏳ Leyendo lista .m3u...";
           try {
             const res = await fetch(raw);
             const txt = await res.text();
-            const parsed = parsearContenidoM3u(txt, nom, cat);
-            candidatas = parsed.length ? parsed : [{ name: nom || "Radio FM", category: cat, url: raw }];
+            const parsed = parsearContenidoM3u(txt, "Radio FM", "");
+            candidatas = parsed.length ? parsed : [{ name: "Radio FM", category: "", url: raw }];
           } catch (e) {
-            candidatas = [{ name: nom || "Radio FM", category: cat, url: raw }];
+            candidatas = [{ name: "Radio FM", category: "", url: raw }];
           }
         } else {
-          candidatas = [{ name: nom || "Radio FM", category: cat, url: raw }];
+          candidatas = [{ name: "Radio FM", category: "", url: raw }];
         }
       } else {
         elEstado.innerText = "⚠️ El enlace debe empezar por http:// o https://";
@@ -6129,43 +6203,12 @@
       }
 
       listaRadiosGuardadas = unicas.concat(listaRadiosGuardadas);
-      if (inpNom) inpNom.value = "";
-      if (inpCat) inpCat.value = "";
       if (inpUrl) inpUrl.value = "";
       guardarRadiosLocal();
       renderizarListaRadios();
       elEstado.innerText = repetidas > 0
         ? `✅ +${unicas.length} nuevas (${repetidas} URLs repetidas omitidas)`
         : `✅ +${unicas.length} ${unicas.length === 1 ? "emisora guardada" : "emisoras guardadas"}`;
-    }
-
-    function cambiarFiltroCategoriaRadio(cat) {
-      categoriaFiltroRadioActual = cat || "";
-      renderizarListaRadios();
-    }
-
-    function actualizarSelectorCategoriasRadio() {
-      const sel = document.getElementById("selectFiltroCategoriaRadio");
-      if (!sel) return;
-      const prev = categoriaFiltroRadioActual;
-      const cats = new Set();
-      listaRadiosGuardadas.forEach(r => {
-        if (r.category && r.category.trim()) cats.add(r.category.trim());
-      });
-      sel.innerHTML = `<option value="">📂 Todas las categorías (${listaRadiosGuardadas.length})</option>`;
-      Array.from(cats).sort((a, b) => a.localeCompare(b)).forEach(c => {
-        const cant = listaRadiosGuardadas.filter(r => (r.category || "").trim() === c).length;
-        const o = document.createElement("option");
-        o.value = c;
-        o.textContent = `🏷️ ${c} (${cant})`;
-        sel.appendChild(o);
-      });
-      if (prev && cats.has(prev)) {
-        sel.value = prev;
-      } else {
-        categoriaFiltroRadioActual = "";
-        sel.value = "";
-      }
     }
 
     function abrirArchivoM3uRadio() {
@@ -6219,7 +6262,6 @@
       if (modoFuenteActual === "radio") detenerTodo();
       listaRadiosGuardadas = [];
       indiceRadioActual = -1;
-      categoriaFiltroRadioActual = "";
       guardarRadiosLocal();
       renderizarListaRadios();
       elEstado.innerText = "🗑️ Todas las emisoras fueron eliminadas";
@@ -6235,7 +6277,6 @@
     }
 
     function renderizarListaRadios() {
-      actualizarSelectorCategoriasRadio();
       const cont = document.getElementById("contenedorListaRadios");
       if (!cont) return;
       cont.innerHTML = "";
@@ -6244,51 +6285,55 @@
         return;
       }
 
-      let mostradas = 0;
+      const grupos = new Map();
       listaRadiosGuardadas.forEach((rad, i) => {
-        const catRad = (rad.category || "").trim();
-        if (categoriaFiltroRadioActual && catRad !== categoriaFiltroRadioActual) return;
-        mostradas++;
-
-        const activa = (modoFuenteActual === "radio" && indiceRadioActual === i && modoReproduccion === "radio");
-        const esHttp = /^http:\/\//i.test(rad.url);
-        const row = document.createElement("div");
-        row.style.cssText = `display:flex; align-items:center; gap:10px; min-height:40px; background:${activa ? "var(--geo-card)" : "var(--geo-lista-bg)"}; border:1px solid ${activa ? "var(--geo-acento)" : "var(--geo-lista-borde)"}; border-radius:9px; padding:9px 11px;`;
-
-        const btn = document.createElement("button");
-        btn.type = "button";
-        const colRad = activa ? "var(--geo-texto-acento, var(--geo-acento))" : "var(--geo-texto-lista, var(--geo-texto))";
-        const somRad = activa ? "var(--geo-ts-acento, none)" : "var(--geo-ts-lista, none)";
-        btn.style.cssText = `flex:1; min-width:0; background:transparent; border:none; text-align:left; color:${colRad}; font-size:var(--geo-fs-lista, 14px); font-weight:${activa ? "var(--geo-fw-acento, 800)" : "var(--geo-fw-lista, 400)"}; text-shadow:${somRad}; cursor:pointer; overflow:hidden; padding:0;`;
-
-        const divNom = document.createElement("div");
-        divNom.style.cssText = "overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:inherit; color:inherit; text-shadow:inherit;";
-        divNom.textContent = `📻 ${rad.name}${esHttp ? " [HTTP]" : ""}`;
-        btn.appendChild(divNom);
-
-        if (catRad) {
-          const divCat = document.createElement("div");
-          divCat.style.cssText = "font-size:14px; color:inherit; opacity:0.85; font-weight:inherit; text-shadow:inherit; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:2px;";
-          divCat.textContent = `🏷️ ${catRad}`;
-          btn.appendChild(divCat);
-        }
-
-        btn.onclick = () => reproducirEmisoraRadio(i);
-
-        const del = document.createElement("button");
-        del.type = "button";
-        del.className = "btn-mini-m";
-        del.textContent = "🗑️";
-        del.onclick = () => eliminarEmisoraRadio(i);
-
-        row.appendChild(btn);
-        row.appendChild(del);
-        cont.appendChild(row);
+        const cat = (rad.category && rad.category.trim()) ? rad.category.trim() : "General";
+        if (!grupos.has(cat)) grupos.set(cat, []);
+        grupos.get(cat).push({ rad, idx: i });
       });
 
-      if (mostradas === 0) {
-        cont.innerHTML = `<div style="text-align:center; color:var(--geo-texto-sub); font-size:14px; padding:14px;">No hay emisoras en esta categoría.</div>`;
-      }
+      const categoriasOrdenadas = Array.from(grupos.keys()).sort((a, b) => {
+        if (a === "General") return 1;
+        if (b === "General") return -1;
+        return a.localeCompare(b);
+      });
+
+      categoriasOrdenadas.forEach(cat => {
+        const itemsGrupo = grupos.get(cat) || [];
+        const subHeader = document.createElement("div");
+        subHeader.style.cssText = "font-size:13px; font-weight:800; color:var(--geo-texto-acento, var(--geo-acento)); text-shadow:var(--geo-ts-acento, none); text-transform:uppercase; padding:6px 4px 2px 4px; margin-top:4px; border-bottom:1px solid var(--geo-borde-sutil); display:flex; justify-content:space-between; align-items:center;";
+        subHeader.innerHTML = `<span>🏷️ ${escaparHtmlBloc(cat)}</span><span style="font-size:12px; opacity:0.85;">(${itemsGrupo.length})</span>`;
+        cont.appendChild(subHeader);
+
+        itemsGrupo.forEach(({ rad, idx }) => {
+          const activa = (modoFuenteActual === "radio" && indiceRadioActual === idx && modoReproduccion === "radio");
+          const esHttp = /^http:\/\//i.test(rad.url);
+          const row = document.createElement("div");
+          row.style.cssText = `display:flex; align-items:center; gap:10px; min-height:40px; background:${activa ? "var(--geo-card)" : "var(--geo-lista-bg)"}; border:1px solid ${activa ? "var(--geo-acento)" : "var(--geo-lista-borde)"}; border-radius:9px; padding:9px 11px;`;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const colRad = activa ? "var(--geo-texto-acento, var(--geo-acento))" : "var(--geo-texto-lista, var(--geo-texto))";
+          const somRad = activa ? "var(--geo-ts-acento, none)" : "var(--geo-ts-lista, none)";
+          btn.style.cssText = `flex:1; min-width:0; background:transparent; border:none; text-align:left; color:${colRad}; font-size:var(--geo-fs-lista, 14px); font-weight:${activa ? "var(--geo-fw-acento, 800)" : "var(--geo-fw-lista, 400)"}; text-shadow:${somRad}; cursor:pointer; overflow:hidden; padding:0;`;
+
+          const divNom = document.createElement("div");
+          divNom.style.cssText = "overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:inherit; color:inherit; text-shadow:inherit;";
+          divNom.textContent = `📻 ${rad.name}${esHttp ? " [HTTP]" : ""}`;
+          btn.appendChild(divNom);
+          btn.onclick = () => reproducirEmisoraRadio(idx);
+
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "btn-mini-m";
+          del.textContent = "🗑️";
+          del.onclick = () => eliminarEmisoraRadio(idx);
+
+          row.appendChild(btn);
+          row.appendChild(del);
+          cont.appendChild(row);
+        });
+      });
     }
 
     function reproducirEmisoraRadio(idx) {
@@ -6371,12 +6416,14 @@
         modo: "noche", bg: "#09090b", onda: "#4ade80", card: "#18181b", acento: "#e4e4e7",
         navBg: "#18181b", bordeNav: "#52525b", btn: "#27272a", btnRep: "#27272a", chip: "#27272a", bordeChip: "#3f3f46",
         bordeBtn: "#52525b", bordeBtnRep: "#52525b", bordeCard: "#52525b", bordeCelda: "#3f3f46", celda: "#27272a",
+        inputBg: "#27272a", bordeInput: "#3f3f46",
         listaBg: "#27272a", listaBorde: "#3f3f46",
         tipografia: {
           card: { color: "#ffffff", bold: false, stroke: "0px" },
           btn: { color: "#ffffff", bold: false, stroke: "0px" },
           btnRep: { color: "#ffffff", bold: false, stroke: "0px" },
           celda: { color: "#ffffff", bold: false, stroke: "0px" },
+          inputBg: { color: "#ffffff", bold: false, stroke: "0px" },
           listaBg: { color: "#ffffff", bold: false, stroke: "0px" },
           chip: { color: "#ffffff", bold: false, stroke: "0px" },
           navBg: { color: "#ffffff", bold: false, stroke: "0px" },
@@ -6388,12 +6435,14 @@
         modo: "dia", bg: "#ffffff", onda: "#16a34a", card: "#ffffff", acento: "#09090b",
         navBg: "#ffffff", bordeNav: "#cbd5e1", btn: "#f1f5f9", btnRep: "#f1f5f9", chip: "#f1f5f9", bordeChip: "#cbd5e1",
         bordeBtn: "#cbd5e1", bordeBtnRep: "#cbd5e1", bordeCard: "#cbd5e1", bordeCelda: "#cbd5e1", celda: "#f1f5f9",
+        inputBg: "#f1f5f9", bordeInput: "#cbd5e1",
         listaBg: "#f1f5f9", listaBorde: "#cbd5e1",
         tipografia: {
           card: { color: "#09090b", bold: false, stroke: "0px" },
           btn: { color: "#09090b", bold: false, stroke: "0px" },
           btnRep: { color: "#09090b", bold: false, stroke: "0px" },
           celda: { color: "#09090b", bold: false, stroke: "0px" },
+          inputBg: { color: "#09090b", bold: false, stroke: "0px" },
           listaBg: { color: "#09090b", bold: false, stroke: "0px" },
           chip: { color: "#09090b", bold: false, stroke: "0px" },
           navBg: { color: "#09090b", bold: false, stroke: "0px" },
@@ -6412,6 +6461,8 @@
       { id: "bordeBtnRep", label: "🔳 Borde Bot. Rep.", tieneTexto: false },
       { id: "celda", label: "📋 Celdas", tieneTexto: true },
       { id: "bordeCelda", label: "📐 Borde Celdas", tieneTexto: false },
+      { id: "inputBg", label: "✍️ Cajas Texto", tieneTexto: true },
+      { id: "bordeInput", label: "🖍️ Borde Texto", tieneTexto: false },
       { id: "listaBg", label: "📑 Listas", tieneTexto: true },
       { id: "listaBorde", label: "📏 Borde Listas", tieneTexto: false },
       { id: "chip", label: "📊 Celdas Info", tieneTexto: true },
@@ -6566,7 +6617,6 @@
       }
       return temaSkinActual.tipografia[secId];
     }
-
     function aplicarVariablesSkin(cfg) {
       const esDia = cfg && cfg.modo === "dia";
       const baseRef = JSON.parse(JSON.stringify(esDia ? BASES_TEMA_SKIN.dia : BASES_TEMA_SKIN.noche));
@@ -6583,6 +6633,8 @@
       const ondaFinal = temaSkinActual.onda || (esDia ? "#16a34a" : "#4ade80");
       const bordeSutil = esDia ? "#cbd5e1" : "#3f3f46";
       const bordeCelda = temaSkinActual.bordeCelda || bordeSutil;
+      const inputBgFinal = temaSkinActual.inputBg || temaSkinActual.celda || (esDia ? "#f1f5f9" : "#27272a");
+      const bordeInputFinal = temaSkinActual.bordeInput || temaSkinActual.bordeCelda || bordeSutil;
       const listaBg = temaSkinActual.listaBg || cardFinal;
       const listaBorde = temaSkinActual.listaBorde || bordeSutil;
       const chipHex = temaSkinActual.chip || cardFinal;
@@ -6600,6 +6652,7 @@
       const tBtn = obtenerTipografiaSeccion("btn");
       const tBtnRep = obtenerTipografiaSeccion("btnRep");
       const tCelda = obtenerTipografiaSeccion("celda");
+      const tInput = obtenerTipografiaSeccion("inputBg");
       const tLista = obtenerTipografiaSeccion("listaBg");
       const tChip = obtenerTipografiaSeccion("chip");
       const tNav = obtenerTipografiaSeccion("navBg");
@@ -6661,6 +6714,12 @@
       r.setProperty("--geo-fw-celda", tCelda.bold ? "800" : "400");
       r.setProperty("--geo-ts-celda", construirContornoExteriorSolido(tCelda.stroke, bordeDeColor(tCelda.color)));
 
+      r.setProperty("--geo-input", inputBgFinal);
+      r.setProperty("--geo-borde-input", bordeInputFinal);
+      r.setProperty("--geo-texto-input", tInput.color);
+      r.setProperty("--geo-fw-input", tInput.bold ? "800" : "400");
+      r.setProperty("--geo-ts-input", construirContornoExteriorSolido(tInput.stroke, bordeDeColor(tInput.color)));
+
       r.setProperty("--geo-lista-bg", listaBg);
       r.setProperty("--geo-lista-borde", listaBorde);
       r.setProperty("--geo-texto-lista", tLista.color);
@@ -6692,7 +6751,6 @@
       if (bN) bN.style.border = !esDia ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)";
       if (bD) bD.style.border = esDia ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)";
     }
-
     function aplicarBaseDiaNoche(modo) {
       const base = JSON.parse(JSON.stringify(BASES_TEMA_SKIN[modo] || BASES_TEMA_SKIN.noche));
       aplicarVariablesSkin(base);
@@ -7148,12 +7206,19 @@
           const mSub = document.getElementById("modalSubcarpetas");
           const mDest = document.getElementById("modalElegirDestinoLista");
           const mExp = document.getElementById("modalConfirmarExportarGlobal");
+          const mAfin = document.getElementById("modalAfinadorCromatico");
           const pMez = document.getElementById("panelMezclaTab");
           const pRec = document.getElementById("panelRecientesTab");
           const pHer = document.getElementById("panelHerramientasTab");
           const pHerLet = document.getElementById("panelHerramientasLetras");
           const mSal = document.getElementById("modalConfirmarSalida");
 
+          if (mAfin && mAfin.style.display === "flex") {
+            if (typeof cerrarModalAfinadorCromatico === "function") cerrarModalAfinadorCromatico();
+            else mAfin.style.display = "none";
+            history.pushState({ geoAppActive: true }, "");
+            return;
+          }
           if (mExp && mExp.style.display === "flex") { cancelarExportacionGlobal(); history.pushState({ geoAppActive: true }, ""); return; }
           if (mDest && mDest.style.display === "flex") { cerrarModalElegirDestinoLista(); history.pushState({ geoAppActive: true }, ""); return; }
           if (typeof modoPintarIndividualActivo !== "undefined" && modoPintarIndividualActivo && typeof cerrarPanelModoPintarVisual === "function") {
@@ -7216,6 +7281,7 @@
     function confirmarSalidaApp() {
       salidaAutorizadaUsuario = true;
       detenerTodo();
+      if (typeof cerrarModalAfinadorCromatico === "function") cerrarModalAfinadorCromatico();
       if (typeof detenerTablatura === "function") detenerTablatura();
       if (typeof detenerAutoScrollLetraMovil === "function") detenerAutoScrollLetraMovil();
       const mSal = document.getElementById("modalConfirmarSalida");
@@ -11196,6 +11262,7 @@
         elEstado.innerText = "📄 Nueva tablatura en blanco (4 compases)";
       } catch (e) {}
     }
+
     function solicitarNuevaTablaturaMovil() {
       cerrarPanelesFlotantesTab();
       detenerTablatura();
@@ -11233,6 +11300,7 @@
       }
       contextoNuevoDocPendiente = "";
     }
+
     function actualizarTonoAutomaticoHojaDirecta() {
       const ta = document.getElementById("txtAreaEditorLetraM");
       const lbl = document.getElementById("lblTonoAutoHojaEdit");
@@ -11259,7 +11327,6 @@
         rutaNativaApk: letraActualMovil.rutaNativaApk || ""
       };
     }
-
     function fijarViewportInmovilAhora() {
       if (!document.body.classList.contains("modo-pantalla-fija")) return;
       if (!document.body.classList.contains("editando-hoja-letra")) {
@@ -11308,6 +11375,7 @@
       });
 
       document.addEventListener("pointerdown", (e) => {
+        if (e.target && e.target.closest("select")) return;
         const activo = document.activeElement;
         if (!esCampoTexto(activo)) return;
         if (e.target && (e.target === activo || e.target.closest(SEL_CAMPO_TEXTO))) return;
@@ -11339,6 +11407,217 @@
         window.visualViewport.addEventListener("scroll", fijarViewportInmovilAhora);
       }
     })();
+
+    // ========== MOTOR DEL AFINADOR CROMÁTICO DE PRECISIÓN (YIN + DISPARO POR GOLPE FUERTE) ==========
+    let afinadorStreamMic = null;
+    let afinadorSourceNode = null;
+    let afinadorAnalyserNode = null;
+    let afinadorRafId = null;
+    let afinadorBufferFloat = null;
+    let afinadorUmbralRms = 0.055;
+    let afinadorRefHz = 440;
+    let afinadorEstadoFase = "esperando"; // "esperando" | "ataque" | "capturando" | "congelado"
+    let afinadorTsGolpe = 0;
+    let afinadorPicoRmsGolpe = 0;
+    let afinadorMuestrasMidi = [];
+    let afinadorLecturaFija = null;
+    function detectarFrecuenciaYinEstable(buf, sampleRate) {
+      const tam = buf.length;
+      const mitad = tam >> 1;
+      let sumaRms = 0;
+      for (let i = 0; i < tam; i++) sumaRms += buf[i] * buf[i];
+      const rms = Math.sqrt(sumaRms / tam);
+      if (rms < afinadorUmbralRms) return { rms, freq: -1 };
+
+      const minLag = Math.max(20, Math.floor(sampleRate / 1100));
+      const maxLag = Math.min(mitad - 2, Math.floor(sampleRate / 40));
+      const yinBuf = new Float32Array(maxLag + 1);
+
+      for (let tau = 1; tau <= maxLag; tau++) {
+        let diff = 0;
+        for (let i = 0; i < mitad; i++) {
+          const d = buf[i] - buf[i + tau];
+          diff += d * d;
+        }
+        yinBuf[tau] = diff;
+      }
+
+      let sumaAcum = 0;
+      yinBuf[0] = 1;
+      for (let tau = 1; tau <= maxLag; tau++) {
+        sumaAcum += yinBuf[tau];
+        yinBuf[tau] = sumaAcum > 0 ? (yinBuf[tau] * tau) / sumaAcum : 1;
+      }
+
+      let tauElegido = -1;
+      for (let tau = minLag; tau <= maxLag; tau++) {
+        if (yinBuf[tau] < 0.12) {
+          while (tau + 1 <= maxLag && yinBuf[tau + 1] < yinBuf[tau]) tau++;
+          tauElegido = tau;
+          break;
+        }
+      }
+      if (tauElegido === -1) return { rms, freq: -1 };
+
+      const x0 = tauElegido > 1 ? tauElegido - 1 : tauElegido;
+      const x2 = tauElegido < maxLag ? tauElegido + 1 : tauElegido;
+      const s0 = yinBuf[x0], s1 = yinBuf[tauElegido], s2 = yinBuf[x2];
+      const denom = 2 * (2 * s1 - s2 - s0);
+      const ajuste = denom !== 0 ? (s2 - s0) / denom : 0;
+      const tauRefinado = tauElegido + Math.max(-0.5, Math.min(0.5, ajuste));
+
+      return { rms, freq: sampleRate / tauRefinado };
+    }
+
+    function pintarUIAfinador(midiFloat, freqHz, estadoTxt, esExacto) {
+      const lblNota = document.getElementById("lblNotaAfinador");
+      const lblOct = document.getElementById("lblOctavaAfinador");
+      const lblCents = document.getElementById("lblCentsAfinador");
+      const lblHz = document.getElementById("lblHzAfinador");
+      const lblEst = document.getElementById("lblEstadoAfinador");
+      const aguja = document.getElementById("agujaAfinadorBar");
+      const box = document.getElementById("boxPantallaAfinador");
+
+      if (lblEst && estadoTxt) lblEst.innerText = estadoTxt;
+      if (!midiFloat || midiFloat <= 0) {
+        if (lblNota) lblNota.innerText = "--";
+        if (lblOct) lblOct.innerText = "";
+        if (lblCents) lblCents.innerText = "0.0 cents";
+        if (lblHz) lblHz.innerText = "-- Hz";
+        if (aguja) { aguja.style.left = "50%"; aguja.style.background = "#64748b"; }
+        if (box) box.style.borderColor = "var(--geo-borde-card)";
+        return;
+      }
+
+      const midiEntero = Math.round(midiFloat);
+      const cents = (midiFloat - midiEntero) * 100;
+      const idxNota = ((midiEntero % 12) + 12) % 12;
+      const octava = Math.floor(midiEntero / 12) - 1;
+      const afinado = Math.abs(cents) <= 1.5;
+      const cerca = Math.abs(cents) <= 6.0;
+      const colorEstado = afinado ? "#22c55e" : (cerca ? "#f59e0b" : "#ef4444");
+
+      if (lblNota) lblNota.innerText = ESCALA_NOTAS[idxNota] || "--";
+      if (lblOct) lblOct.innerText = String(octava);
+      if (lblCents) lblCents.innerText = `${cents > 0 ? "+" : ""}${cents.toFixed(1)} cents`;
+      if (lblHz) lblHz.innerText = `${freqHz.toFixed(1)} Hz`;
+      if (aguja) {
+        const pctPos = Math.max(4, Math.min(96, 50 + cents));
+        aguja.style.left = `${pctPos}%`;
+        aguja.style.background = colorEstado;
+      }
+      if (box) box.style.borderColor = afinado ? "#22c55e" : "var(--geo-borde-card)";
+    }
+
+    function cicloAnalisisAfinador() {
+      if (!afinadorAnalyserNode || !afinadorBufferFloat) return;
+      afinadorAnalyserNode.getFloatTimeDomainData(afinadorBufferFloat);
+      const { rms, freq } = detectarFrecuenciaYinEstable(afinadorBufferFloat, audioCtx.sampleRate);
+      const ahora = performance.now();
+
+      if (rms < afinadorUmbralRms) {
+        if (afinadorEstadoFase === "capturando" && afinadorMuestrasMidi.length > 0) {
+          afinadorEstadoFase = "congelado";
+        } else if (afinadorEstadoFase !== "congelado") {
+          afinadorEstadoFase = "esperando";
+          const lblEst = document.getElementById("lblEstadoAfinador");
+          if (lblEst && !afinadorLecturaFija) lblEst.innerText = "👂 Pulsa una cuerda con firmeza...";
+        }
+        afinadorRafId = requestAnimationFrame(cicloAnalisisAfinador);
+        return;
+      }
+
+      if (afinadorEstadoFase === "esperando" || (afinadorEstadoFase === "congelado" && rms > afinadorPicoRmsGolpe * 0.85)) {
+        afinadorEstadoFase = "ataque";
+        afinadorTsGolpe = ahora;
+        afinadorPicoRmsGolpe = rms;
+        afinadorMuestrasMidi = [];
+        const lblEst = document.getElementById("lblEstadoAfinador");
+        if (lblEst) lblEst.innerText = "🎯 Capturando golpe...";
+      }
+
+      if (rms > afinadorPicoRmsGolpe) afinadorPicoRmsGolpe = rms;
+
+      if (afinadorEstadoFase === "ataque") {
+        if ((ahora - afinadorTsGolpe) >= 85) afinadorEstadoFase = "capturando";
+      } else if (afinadorEstadoFase === "capturando") {
+        if (rms < afinadorPicoRmsGolpe * 0.52 && afinadorMuestrasMidi.length >= 4) {
+          afinadorEstadoFase = "congelado";
+          const lblEst = document.getElementById("lblEstadoAfinador");
+          if (lblEst) lblEst.innerText = "📌 Lectura fija (Pulsa otra cuerda)";
+        } else if (freq > 0) {
+          const midiVal = 69 + 12 * Math.log2(freq / afinadorRefHz);
+          if (!afinadorMuestrasMidi.length || Math.abs(midiVal - afinadorMuestrasMidi[afinadorMuestrasMidi.length - 1]) < 0.8) {
+            afinadorMuestrasMidi.push(midiVal);
+            if (afinadorMuestrasMidi.length > 8) afinadorMuestrasMidi.shift();
+            const promMidi = afinadorMuestrasMidi.reduce((a, b) => a + b, 0) / afinadorMuestrasMidi.length;
+            const promFreq = afinadorRefHz * Math.pow(2, (promMidi - 69) / 12);
+            afinadorLecturaFija = { midi: promMidi, freq: promFreq };
+            pintarUIAfinador(promMidi, promFreq, "📌 Lectura fija (Pulsa otra cuerda)");
+          }
+        }
+      }
+
+      afinadorRafId = requestAnimationFrame(cicloAnalisisAfinador);
+    }
+
+    function cambiarUmbralAfinador(val) {
+      afinadorUmbralRms = Math.max(0.01, Math.min(0.25, Number(val) || 0.055));
+    }
+
+    function cambiarRefHzAfinador(val) {
+      afinadorRefHz = Number(val) || 440;
+      limpiarLecturaAfinador();
+    }
+
+    function limpiarLecturaAfinador() {
+      afinadorEstadoFase = "esperando";
+      afinadorPicoRmsGolpe = 0;
+      afinadorMuestrasMidi = [];
+      afinadorLecturaFija = null;
+      pintarUIAfinador(0, 0, "👂 Pulsa una cuerda con firmeza...");
+    }
+
+    async function abrirModalAfinadorCromatico() {
+      const m = document.getElementById("modalAfinadorCromatico");
+      if (!m) return;
+      if (modoReproduccion === "mix" || modoReproduccion === "radio") detenerTodo();
+      if (typeof detenerTablatura === "function" && tabSonando) detenerTablatura();
+      limpiarLecturaAfinador();
+      m.style.display = "flex";
+
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          pintarUIAfinador(0, 0, "❌ Micrófono no disponible en este navegador");
+          return;
+        }
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") await audioCtx.resume();
+        afinadorStreamMic = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+        });
+        afinadorSourceNode = audioCtx.createMediaStreamSource(afinadorStreamMic);
+        afinadorAnalyserNode = audioCtx.createAnalyser();
+        afinadorAnalyserNode.fftSize = 4096;
+        afinadorBufferFloat = new Float32Array(afinadorAnalyserNode.fftSize);
+        afinadorSourceNode.connect(afinadorAnalyserNode);
+        afinadorRafId = requestAnimationFrame(cicloAnalisisAfinador);
+      } catch (e) {
+        pintarUIAfinador(0, 0, "⚠️ Permiso de micrófono denegado o bloqueado");
+      }
+    }
+
+    function cerrarModalAfinadorCromatico() {
+      if (afinadorRafId) { cancelAnimationFrame(afinadorRafId); afinadorRafId = null; }
+      if (afinadorSourceNode) { try { afinadorSourceNode.disconnect(); } catch (e) {} afinadorSourceNode = null; }
+      if (afinadorAnalyserNode) { try { afinadorAnalyserNode.disconnect(); } catch (e) {} afinadorAnalyserNode = null; }
+      if (afinadorStreamMic) {
+        try { afinadorStreamMic.getTracks().forEach(t => t.stop()); } catch (e) {}
+        afinadorStreamMic = null;
+      }
+      const m = document.getElementById("modalAfinadorCromatico");
+      if (m) m.style.display = "none";
+    }
 // ========== FIN BLOQUE 66 | JS-LETRAS-NUEVO-DESHACER ==========
 
 // ========== INICIO BLOQUE 67 | JS-LETRAS-DESHACER-HOJA ==========
@@ -12788,7 +13067,7 @@
         const v = localStorage.getItem(k);
         if (v !== null) datos[k] = v;
       });
-      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V125", fecha: new Date().toISOString(), datos };
+      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V126", fecha: new Date().toISOString(), datos };
       bajarBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), "respaldo_total_geostudio.json", "", () => {
         elEstado.innerText = "✅ Configuración completa exportada";
       });
