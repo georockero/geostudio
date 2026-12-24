@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.23.V113";
+    window.APP_BUILD_ID = "2026.12.23.V114";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -8200,24 +8200,31 @@
     let regSwGlobal = null, recargandoPorUpdate = false, ultimoChequeoUpdate = 0;
 
     async function aplicarActualizacionPendiente() {
+      if (recargandoPorUpdate) return;
       recargandoPorUpdate = true;
       if ("caches" in window) {
-        await caches.delete("geostudio-core-v1").catch(() => {});
+        const nombres = await caches.keys().catch(() => []);
+        await Promise.all(nombres.filter(k => k.startsWith("geostudio-core")).map(k => caches.delete(k)));
       }
       window.location.reload();
     }
 
     async function verificarActualizacionRemotaMovil(forzar = false) {
+      if (window.Capacitor || window.location.protocol === "file:") return;
       const ahora = Date.now();
-      if (!forzar && (ahora - ultimoChequeoUpdate) < 20000) return;
+      if (!forzar && (ahora - ultimoChequeoUpdate) < 15000) return;
       if (!navigator.onLine || recargandoPorUpdate) return;
       ultimoChequeoUpdate = ahora;
       try {
         if (regSwGlobal) regSwGlobal.update().catch(() => {});
-        const res = await fetch(`./index.html?nocache=${ahora}`, {
-          cache: "reload",
-          headers: { "Cache-Control": "no-cache" }
+        const ctrl = new AbortController();
+        const tOut = setTimeout(() => ctrl.abort(), 3500);
+        const res = await fetch(`./index.html?_v=${ahora}`, {
+          cache: "no-store",
+          signal: ctrl.signal,
+          headers: { "Cache-Control": "no-cache, no-store, must-revalidate", "Pragma": "no-cache" }
         });
+        clearTimeout(tOut);
         if (!res.ok) return;
         const txt = await res.text();
         const m = txt.match(/APP_BUILD_ID\s*=\s*"([^"]+)"/);
@@ -8234,7 +8241,8 @@
       } catch (e) {}
     }
 
-    if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+    if ("serviceWorker" in navigator && window.location.protocol.startsWith("http") && !window.Capacitor) {
+      verificarActualizacionRemotaMovil(true);
       window.addEventListener("load", async () => {
         try {
           regSwGlobal = await navigator.serviceWorker.register("sw.js", { updateViaCache: "none" });
@@ -8249,7 +8257,6 @@
             }
           });
         } catch (e) {}
-        verificarActualizacionRemotaMovil(true);
       });
     }
     document.addEventListener("visibilitychange", () => {
@@ -11915,7 +11922,7 @@
         const v = localStorage.getItem(k);
         if (v !== null) datos[k] = v;
       });
-      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V113", fecha: new Date().toISOString(), datos };
+      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V114", fecha: new Date().toISOString(), datos };
       bajarBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), "respaldo_total_geostudio.json", "", () => {
         elEstado.innerText = "✅ Configuración completa exportada";
       });

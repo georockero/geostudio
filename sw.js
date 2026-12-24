@@ -1,4 +1,4 @@
-const CACHE_NAME = "geostudio-core-v1";
+const CACHE_NAME = "geostudio-core-v2";
 const CACHE_CDN = "geostudio-cdn-v1";
 const ARCHIVOS_BASE = [
   "./",
@@ -7,14 +7,23 @@ const ARCHIVOS_BASE = [
   "./icon.svg"
 ];
 
+function pedirFrescoDesdeRed(urlStr) {
+  const u = new URL(urlStr, self.location.origin);
+  u.searchParams.set("_sw_v", String(Date.now()));
+  return fetch(u.toString(), {
+    cache: "no-store",
+    headers: { "Cache-Control": "no-cache, no-store, must-revalidate", "Pragma": "no-cache" }
+  });
+}
+
 self.addEventListener("install", (event) => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
       Promise.all(
-        ARCHIVOS_BASE.map((url) =>
-          fetch(url, { cache: "reload", headers: { "Cache-Control": "no-cache" } })
-            .then((res) => (res && res.status === 200 ? cache.put(url, res) : null))
+        ARCHIVOS_BASE.map((ruta) =>
+          pedirFrescoDesdeRed(ruta)
+            .then((res) => (res && res.status === 200 ? cache.put(ruta, res) : null))
             .catch(() => {})
         )
       )
@@ -43,11 +52,16 @@ self.addEventListener("fetch", (event) => {
 
   if (req.mode === "navigate" || url.origin === self.location.origin) {
     event.respondWith(
-      fetch(req.url, { cache: "reload", headers: { "Cache-Control": "no-cache" } })
+      pedirFrescoDesdeRed(req.url)
         .then((res) => {
           if (res && res.status === 200) {
             const copia = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copia));
+            caches.open(CACHE_NAME).then((c) => {
+              c.put(req, copia.clone());
+              if (req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("index.html")) {
+                c.put("./index.html", copia);
+              }
+            });
           }
           return res;
         })
