@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.23.V124";
+    window.APP_BUILD_ID = "2026.12.23.V125";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -514,11 +514,13 @@
       width: 100%;
     }
     .card-metronomo-expand {
-      flex: 1;
-      min-height: 145px;
+      flex: 0 0 auto;
+      height: var(--geo-alto-card-rep, auto);
+      min-height: var(--geo-alto-card-rep, 178px);
       display: flex;
       flex-direction: column;
       margin-bottom: 7px;
+      padding: clamp(7px, 2vw, 10px) clamp(9px, 2.5vw, 13px) !important;
     }
     .bloque-unificado-ensayo {
       width: 100%;
@@ -1750,7 +1752,7 @@
         <div class="tabs-fila-1">
           <input type="file" id="archivoGuitarPro" accept=".gp,.gp3,.gp4,.gp5,.gpx,.xml,.musicxml,.mid,.midi" style="display:none;" onchange="cargarArchivoTablatura(this)" />
           <button type="button" class="btn-mini-m btn-ico-real" onclick="solicitarNuevaTablaturaMovil()" title="Nueva tablatura en blanco">📄</button>
-          <button type="button" class="btn-mini-m btn-ico-real" onclick="document.getElementById('archivoGuitarPro').click()" title="Abrir .GP o .MID">📂</button>
+          <button type="button" class="btn-mini-m btn-ico-real" onclick="abrirSelectorArchivoTabInteligente()" title="Abrir .GP o .MID">📂</button>
           <button type="button" class="btn-mini-m btn-ico-real" onclick="abrirModalComunidadTabsMovil()" title="Comunidad de Tablaturas (.GP / .GPX / .MID)">🌍</button>
           <button type="button" id="btnGuardarNativoTab" class="btn-mini-m btn-ico-real solo-apk-nativo" style="display:none;" onclick="guardarArchivoTabNativoApk()" title="Guardar / Sobrescribir en carpeta">💾</button>
           <button type="button" class="btn-mini-m btn-ico-real" onclick="alternarPanelRecientesTab()" title="Archivos Recientes">🕒</button>
@@ -1766,7 +1768,6 @@
 
         <!-- DESPLEGABLE FLOTANTE ARCHIVOS RECIENTES -->
         <div id="panelRecientesTab" class="panel-flotante-tab-drop"></div>
-
         <!-- DESPLEGABLE FLOTANTE HERRAMIENTAS DE TABS -->
         <div id="panelHerramientasTab" class="panel-flotante-tab-drop" style="font-size:14px;">
           <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
@@ -2314,7 +2315,7 @@
         <!-- FILA ÚNICA DE FÁBRICA: 📂 🌍 ✏️ (💾) ⬇️ (🛠️) ❓ [ABC | ♯] [-1 | 0 st | +1] [A- | 14px | A+] 🌙 -->
         <div class="letras-fila-1-grid" id="fila1LetrasGrid">
           <input type="file" id="archivoLetraLocal" accept=".txt,.cho,.chordpro,text/plain" style="display:none;" onchange="cargarArchivoLetraMovil(this)" />
-          <button type="button" class="btn-mini-m btn-ico-real" onclick="document.getElementById('archivoLetraLocal').click()" title="Abrir .txt o .cho">📂</button>
+          <button type="button" class="btn-mini-m btn-ico-real" onclick="abrirSelectorArchivoLetraInteligente()" title="Abrir .txt o .cho">📂</button>
           <button type="button" class="btn-mini-m btn-ico-real" onclick="abrirModalComunidadMovil()" title="Biblioteca Comunitaria y Nube">🌍</button>
           <button type="button" class="btn-mini-m btn-ico-real" id="btnEditarHojaLetra" onclick="alternarEdicionDirectaLetraMovil()" title="Editar o aplicar cambios en la hoja">✏️</button>
           <button type="button" id="btnGuardarNativoLetra" class="btn-mini-m btn-ico-real solo-apk-nativo" style="display:none;" onclick="guardarArchivoLetraNativoApk()" title="Guardar / Sobrescribir en carpeta">💾</button>
@@ -2350,6 +2351,14 @@
           </div>
           <div class="fila-compacta-izq" id="contenedorCajonHerramientasLetras" style="min-height:36px;"></div>
         </div>
+      </div>
+    </div>
+    <!-- BANNER DE RECUPERACIÓN DE BORRADOR AUTOMÁTICO -->
+    <div id="bannerBorradorLetraM" style="display:none; align-items:center; justify-content:space-between; gap:6px; background:var(--geo-card); border-bottom:1.5px solid var(--geo-acento); padding:6px 10px; font-size:13px; flex-shrink:0;">
+      <span id="txtBannerBorradorLetraM" style="color:var(--geo-acento); font-weight:800; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">🔄 Borrador sin guardar detectado</span>
+      <div style="display:flex; gap:5px; flex-shrink:0;">
+        <button type="button" class="btn-mini-m" style="border-color:var(--geo-acento); font-weight:800;" onclick="recuperarBorradorAutoLetraM()">Recuperar</button>
+        <button type="button" class="btn-mini-m btn-ico-real" onclick="descartarBorradorAutoLetraM()" title="Descartar borrador">✕</button>
       </div>
     </div>
 
@@ -2506,7 +2515,7 @@
         <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarModalTabId('modalAyudaIconosLetras')" style="font-weight:900;">✕</button>
       </div>
       <div style="display:flex; flex-direction:column; gap:6px; font-size:13px; line-height:1.45; color:var(--geo-texto);">
-        <div><strong>📂 Abrir</strong> : Carga un archivo de canción (.txt o .cho) desde tu teléfono.</div>
+        <div><strong>📂 Abrir</strong> : Carga un archivo de canción (.txt o .cho) desde tu teléfono o carpeta GeoStudio.</div>
         <div><strong>🌍 Comunidad / Nube</strong> : Abre la Comunidad Pública y tu Nube Privada para subir, descargar en .ZIP o compartir por ID.</div>
         <div><strong>✏️ Editar</strong> : Abre el editor directo en la hoja con <strong>📄 Nuevo</strong>, <strong>TAB+</strong>, <strong>TAB−</strong>, <strong>↩ Deshacer</strong> y <strong>✅ Aplicar</strong>.</div>
         <div><strong>⬇️ Exportar</strong> : Descarga la canción actual en formato .txt previa confirmación.</div>
@@ -2515,6 +2524,18 @@
         <div><strong>A- / 14px / A+</strong> : Reduce o aumenta el tamaño de letra del visor (toca el número para restaurar a 14px).</div>
         <div><strong>En vivo + Scroll</strong> : Abre la pantalla completa con desplazamiento automático, cambio rápido entre <strong>🎸 Letra y acordes / 🎤 Solo letra</strong> y tamaño de letra arriba.</div>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL EXPLORADOR NATIVO DOCUMENTS/GEOSTUDIO/ (PARA APK) -->
+  <div id="modalExploradorNativoApk" class="modal-tab-overlay">
+    <div class="modal-tab-card" style="max-width:440px; max-height:84vh; display:flex; flex-direction:column;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px; padding-bottom:5px; border-bottom:1px solid var(--geo-borde-sutil); flex-shrink:0;">
+        <span id="tituloExploradorNativoApk" style="font-size:14px; font-weight:800; color:var(--geo-acento); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📂 Documentos/GeoStudio</span>
+        <button type="button" class="btn-mini-m btn-texto-real" onclick="abrirSelectorSistemaFallbackApk()" title="Buscar en otras carpetas del teléfono">📱 Otro</button>
+        <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarModalTabId('modalExploradorNativoApk')" style="font-weight:900;">✕</button>
+      </div>
+      <div id="listaArchivosNativosApk" style="flex:1; min-height:80px; overflow-y:auto; display:flex; flex-direction:column; gap:5px;"></div>
     </div>
   </div>
 <!-- ========== FIN BLOQUE 23 | HTML-LETRAS-MODAL-PUB-AYUDA ========== -->
@@ -2529,11 +2550,21 @@
         gamaAlta,
         intervaloCursorMs: gamaAlta ? 50 : 110,
         tamanoBufferPitch: gamaAlta ? 1024 : 2048,
+        bloqueExportMp3: gamaAlta ? (1152 * 16) : (1152 * 4),
         liberarRamAlCambiarTab: !gamaAlta
       };
     })();
 
     let tabActivaActualId = "tabPistas";
+
+    function sincronizarAlturaMetronomoConReproductor() {
+      const cardRep = document.getElementById("cardReproductorPrincipal");
+      if (!cardRep) return;
+      const altoRep = Math.round(cardRep.getBoundingClientRect().height);
+      if (altoRep > 120) {
+        document.documentElement.style.setProperty("--geo-alto-card-rep", `${altoRep}px`);
+      }
+    }
 
     function cambiarTabMovil(tabId, btnEl) {
       tabActivaActualId = tabId || "tabPistas";
@@ -2567,10 +2598,12 @@
       if (zonaRep) {
         zonaRep.style.display = "block";
         zonaRep.classList.toggle("modo-radio", tabId === "tabRadio");
+        requestAnimationFrame(sincronizarAlturaMetronomoConReproductor);
       }
 
-      if (tabId === "tabTempo" && typeof analizarPistaActualBajoDemanda === "function") {
-        analizarPistaActualBajoDemanda();
+      if (tabId === "tabTempo") {
+        requestAnimationFrame(sincronizarAlturaMetronomoConReproductor);
+        if (typeof analizarPistaActualBajoDemanda === "function") analizarPistaActualBajoDemanda();
       }
 
       if (tabId === "tabPistas") {
@@ -2581,7 +2614,6 @@
         });
       }
     }
-
     const elEstado = document.getElementById("estado");
     const toastM = document.getElementById("toastM");
     let timerToast = null;
@@ -2665,6 +2697,15 @@
         }
       }, Math.max(0, retrasoSeg * 1000));
     }
+
+    window.addEventListener("resize", sincronizarAlturaMetronomoConReproductor);
+    window.addEventListener("DOMContentLoaded", () => {
+      sincronizarAlturaMetronomoConReproductor();
+      const cardRep = document.getElementById("cardReproductorPrincipal");
+      if (cardRep && typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(() => sincronizarAlturaMetronomoConReproductor()).observe(cardRep);
+      }
+    });
 // ========== FIN BLOQUE 24 | JS-AUDIO-NUCLEO-METRO ==========
 
 // ========== INICIO BLOQUE 25 | JS-AUDIO-TAP-ANALISIS ==========
@@ -4318,6 +4359,8 @@
 
     async function sincronizarListasPistasMovil(silencioso = true) {
       let eliminadas = 0;
+      let revisadas = 0;
+      const tamLote = (typeof PERFIL_HARDWARE !== "undefined" && PERFIL_HARDWARE.gamaAlta) ? 25 : 10;
       const nombres = Object.keys(listasReproduccionMap);
       for (let n = 0; n < nombres.length; n++) {
         const nom = nombres[n];
@@ -4336,6 +4379,10 @@
             } catch (e) {
               if (e && e.name === "NotFoundError") eliminadas++;
               else limpias.push(it);
+            }
+            revisadas++;
+            if (revisadas % tamLote === 0) {
+              await new Promise(r => setTimeout(r, 15));
             }
           }
         }
@@ -4460,7 +4507,7 @@
         const db = await abrirDBPlaylistMovil();
         const tx = db.transaction("listas", "readonly");
         const req = tx.objectStore("listas").getAll();
-        req.onsuccess = async () => {
+        req.onsuccess = () => {
           const rows = req.result || [];
           if (!rows.length) {
             actualizarSelectNombresListas();
@@ -4482,12 +4529,11 @@
           });
           if (!listasReproduccionMap["General"]) listasReproduccionMap["General"] = [];
           cambiarListaActivaMovil("General");
-          await sincronizarListasPistasMovil(true);
-          await guardarListaPersistenteMovil();
           if (listaPlaylistOffline.length > 0) {
             elEstado.innerText = "📂 Biblioteca restaurada. Toca una pista o ▶.";
           }
           mostrarBannerReanudarSesionMp3();
+          setTimeout(() => { sincronizarListasPistasMovil(true); }, 1200);
         };
       } catch (e) {
         actualizarSelectNombresListas();
@@ -5614,8 +5660,103 @@
       return cdnLame;
     }
 
+    async function asegurarLameJsEnHiloPrincipal() {
+      if (typeof window.lamejs !== "undefined") return true;
+      const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
+      try {
+        await cargarScriptDinamico((window.Capacitor || window.location.protocol === "file:") ? "libs/lame.min.js" : cdnLame);
+      } catch (e) {
+        if (window.Capacitor || window.location.protocol === "file:") {
+          await cargarScriptDinamico(cdnLame).catch(() => {});
+        }
+      }
+      return typeof window.lamejs !== "undefined";
+    }
+
+    async function exportarMp3FallbackHiloPrincipal(buf, semitonos, velPct, onProgreso) {
+      const ok = await asegurarLameJsEnHiloPrincipal();
+      if (!ok) throw new Error("LAMEJS_NO_CARGADO");
+
+      const sr = buf.sampleRate;
+      const ch = Math.min(2, buf.numberOfChannels);
+      const cL = buf.getChannelData(0);
+      const cR = ch > 1 ? buf.getChannelData(1) : null;
+
+      const velF = velPct / 100;
+      const lenIn = cL.length;
+      const lenOut = Math.max(1, Math.floor(lenIn / velF));
+      const aplicarFX = (semitonos !== 0 || velPct !== 100);
+      const pitchRatio = Math.pow(2, semitonos / 12) / velF;
+      const grainSize = 2048;
+      const maxIdx = Math.max(0, lenIn - 2);
+
+      const enc = new window.lamejs.Mp3Encoder(ch, sr, 192);
+      const bloque = (typeof PERFIL_HARDWARE !== "undefined" && PERFIL_HARDWARE.bloqueExportMp3) ? PERFIL_HARDWARE.bloqueExportMp3 : (1152 * 8);
+      const lChunk = new Int16Array(bloque);
+      const rChunk = ch > 1 ? new Int16Array(bloque) : null;
+      const out = [];
+
+      let phaseL = 0, phaseR = 0, ultimoPct = -1;
+
+      for (let i = 0; i < lenOut; i += bloque) {
+        const n = Math.min(bloque, lenOut - i);
+        for (let j = 0; j < n; j++) {
+          const idxOut = i + j;
+          let sL = 0, sR = 0;
+          if (!aplicarFX) {
+            sL = cL[idxOut];
+            if (rChunk) sR = cR[idxOut];
+          } else {
+            const posSrc = Math.min(maxIdx, idxOut * velF);
+            const p1L = phaseL, p2L = (phaseL + 0.5) % 1.0;
+            const idx1L = Math.max(0, Math.min(maxIdx, posSrc - grainSize * (1.0 - p1L)));
+            const b1L = Math.floor(idx1L), f1L = idx1L - b1L;
+            const v1L = cL[b1L] + (cL[b1L + 1] - cL[b1L]) * f1L;
+            const idx2L = Math.max(0, Math.min(maxIdx, posSrc - grainSize * (1.0 - p2L)));
+            const b2L = Math.floor(idx2L), f2L = idx2L - b2L;
+            const v2L = cL[b2L] + (cL[b2L + 1] - cL[b2L]) * f2L;
+            sL = v1L * Math.sin(Math.PI * p1L) + v2L * Math.sin(Math.PI * p2L);
+            phaseL += (pitchRatio - 1.0) / grainSize;
+            if (phaseL < 0) phaseL += 1.0; if (phaseL >= 1.0) phaseL -= 1.0;
+
+            if (rChunk) {
+              const p1R = phaseR, p2R = (phaseR + 0.5) % 1.0;
+              const idx1R = Math.max(0, Math.min(maxIdx, posSrc - grainSize * (1.0 - p1R)));
+              const b1R = Math.floor(idx1R), f1R = idx1R - b1R;
+              const v1R = cR[b1R] + (cR[b1R + 1] - cR[b1R]) * f1R;
+              const idx2R = Math.max(0, Math.min(maxIdx, posSrc - grainSize * (1.0 - p2R)));
+              const b2R = Math.floor(idx2R), f2R = idx2R - b2R;
+              const v2R = cR[b2R] + (cR[b2R + 1] - cR[b2R]) * f2R;
+              sR = v1R * Math.sin(Math.PI * p1R) + v2R * Math.sin(Math.PI * p2R);
+              phaseR += (pitchRatio - 1.0) / grainSize;
+              if (phaseR < 0) phaseR += 1.0; if (phaseR >= 1.0) phaseR -= 1.0;
+            }
+          }
+          lChunk[j] = Math.max(-1, Math.min(1, sL)) * 32767;
+          if (rChunk) rChunk[j] = Math.max(-1, Math.min(1, sR)) * 32767;
+        }
+        const mp3buf = rChunk
+          ? enc.encodeBuffer(lChunk.subarray(0, n), rChunk.subarray(0, n))
+          : enc.encodeBuffer(lChunk.subarray(0, n));
+        if (mp3buf.length) out.push(mp3buf);
+
+        const pct = Math.min(99, Math.round((i / lenOut) * 100));
+        if (pct !== ultimoPct && pct % 4 === 0) {
+          ultimoPct = pct;
+          if (typeof onProgreso === "function") onProgreso(pct);
+          await new Promise(r => setTimeout(r, 0));
+        }
+      }
+      const end = enc.flush();
+      if (end.length) out.push(end);
+      return new Blob(out, { type: "audio/mp3" });
+    }
     function exportarMp3EnWorkerBg(buf, semitonos, velPct, onProgreso) {
       return new Promise((resolve, reject) => {
+        if (typeof Worker === "undefined") {
+          exportarMp3FallbackHiloPrincipal(buf, semitonos, velPct, onProgreso).then(resolve).catch(reject);
+          return;
+        }
         const sr = buf.sampleRate;
         const ch = Math.min(2, buf.numberOfChannels);
         const cL = new Float32Array(buf.getChannelData(0));
@@ -5706,14 +5847,25 @@
             }
           };
         `;
-        const blobWorker = new Blob([codigoWorker], { type: "application/javascript" });
-        const urlWorker = URL.createObjectURL(blobWorker);
-        const worker = new Worker(urlWorker);
 
+        let worker = null, urlWorker = "";
         const limpiar = () => {
-          try { worker.terminate(); } catch (e) {}
-          try { URL.revokeObjectURL(urlWorker); } catch (e) {}
+          try { if (worker) worker.terminate(); } catch (e) {}
+          try { if (urlWorker) URL.revokeObjectURL(urlWorker); } catch (e) {}
         };
+        const activarPlanB = () => {
+          limpiar();
+          exportarMp3FallbackHiloPrincipal(buf, semitonos, velPct, onProgreso).then(resolve).catch(reject);
+        };
+
+        try {
+          const blobWorker = new Blob([codigoWorker], { type: "application/javascript" });
+          urlWorker = URL.createObjectURL(blobWorker);
+          worker = new Worker(urlWorker);
+        } catch (e) {
+          activarPlanB();
+          return;
+        }
 
         worker.onmessage = (ev) => {
           const d = ev.data || {};
@@ -5723,21 +5875,16 @@
             limpiar();
             resolve(new Blob(d.partes, { type: "audio/mp3" }));
           } else if (d.tipo === "error") {
-            limpiar();
-            reject(new Error(d.msg || "ERROR_MP3"));
+            activarPlanB();
           }
         };
 
-        worker.onerror = (err) => {
-          limpiar();
-          reject(err);
-        };
+        worker.onerror = () => activarPlanB();
 
         const transferibles = cR ? [cL.buffer, cR.buffer] : [cL.buffer];
         worker.postMessage({ cL, cR, sr, ch, semitonos, velPct, urlLame, cdnFallback }, transferibles);
       });
     }
-
     function blobABase64Puro(blob) {
       return new Promise((res, rej) => {
         const reader = new FileReader();
@@ -5774,7 +5921,7 @@
             directory: "DOCUMENTS"
           });
           elEstado.innerText = `✅ Guardado en Documentos/${rutaCarpeta}/${nom}`;
-          return;
+          return true;
         } catch (e) {}
       }
 
@@ -5789,7 +5936,7 @@
           a.remove();
         };
         reader.readAsDataURL(blob);
-        return;
+        return true;
       }
 
       const u = URL.createObjectURL(blob);
@@ -5800,6 +5947,7 @@
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(u), 10000);
+      return true;
     }
 
     async function confirmarExportacionGlobal() {
@@ -5833,7 +5981,15 @@
         btn.innerText = "⏳ Preparando audio...";
       }
 
+      let anclaActiva = false;
       try {
+        if (typeof asegurarAudioAnclaNotificacion === "function") {
+          const ancla = asegurarAudioAnclaNotificacion();
+          if (ancla && ancla.paused) {
+            await ancla.play().catch(() => {});
+            anclaActiva = true;
+          }
+        }
         if (!audioBufferActual && typeof analizarPistaActualBajoDemanda === "function") {
           await analizarPistaActualBajoDemanda();
         }
@@ -5853,6 +6009,9 @@
           ? "⚠️ El conversor MP3 aún no cargó. Verifica tu conexión a internet e intenta de nuevo."
           : "❌ Error al generar el MP3. Intenta nuevamente.";
       } finally {
+        if (anclaActiva && typeof audioAnclaNotificacion !== "undefined" && audioAnclaNotificacion && modoReproduccion !== "mix") {
+          try { audioAnclaNotificacion.pause(); } catch (e) {}
+        }
         exportandoMp3EnCurso = false;
         if (btn) {
           btn.disabled = false;
@@ -7019,13 +7178,12 @@
             history.pushState({ geoAppActive: true }, "");
             return;
           }
-
           const modalesTabsIds = [
             "modalConfigAlphaTab", "modalDinamicaTab", "modalMarcadorTab",
             "modalSpeedTrainerTab", "modalCompasesGridTab", "modalAfinacionTab",
             "modalExportarTab", "modalEditorNotaTab",
             "modalComunidadMovil", "modalConfirmarNuevoDoc", "modalPublicarLetraMovil",
-            "modalAyudaIconosLetras"
+            "modalAyudaIconosLetras", "modalExploradorNativoApk"
           ];
           for (let i = 0; i < modalesTabsIds.length; i++) {
             const mt = document.getElementById(modalesTabsIds[i]);
@@ -7077,9 +7235,13 @@
       v.setUint32(24, sr, true); v.setUint32(28, sr, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
       wStr(36, "data"); v.setUint32(40, samples, true);
       new Uint8Array(buf, 44).fill(128);
-      audioAnclaNotificacion = new Audio(URL.createObjectURL(new Blob([buf], { type: "audio/wav" })));
+      const urlAncla = URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+      audioAnclaNotificacion = new Audio(urlAncla);
       audioAnclaNotificacion.loop = true;
       audioAnclaNotificacion.volume = 0.05;
+      audioAnclaNotificacion.addEventListener("loadeddata", () => {
+        try { URL.revokeObjectURL(urlAncla); } catch (e) {}
+      }, { once: true });
       audioAnclaNotificacion.addEventListener("pause", () => {
         if (modoFuenteActual === "pista" && modoReproduccion === "mix" && !usandoMotorNativoBg) {
           alternarPlayPausaMix();
@@ -7130,7 +7292,6 @@
         navigator.mediaSession.setActionHandler("nexttrack", () => cancionSiguiente());
       } catch (e) {}
     }
-
     let wakeLockMovil = null;
     async function mantenerPantallaEncendidaMovil() {
       try {
@@ -7685,7 +7846,7 @@
 
 // ========== INICIO BLOQUE 48 | JS-TABS-SINTETIZADOR-FX ==========
     let bufferRuidoBateria = null;
-    let tabNodosSonandoActivos = [];
+    let tabNodosSonandoActivos = new Set();
     let tabExpresionesGuitarraActivas = (localStorage.getItem("geostudio_tab_expr_v1") !== "0");
 
     function alternarExpresionesGuitarraTab() {
@@ -7697,20 +7858,34 @@
     }
 
     function silenciarTodasLasNotasTabAhora() {
-      if (!tabNodosSonandoActivos.length) return;
-      const lista = tabNodosSonandoActivos.splice(0, tabNodosSonandoActivos.length);
-      lista.forEach(item => {
+      if (!tabNodosSonandoActivos.size) return;
+      tabNodosSonandoActivos.forEach(item => {
         try {
           if (item && typeof item.stop === "function") item.stop(0);
+          else if (item && item.source && typeof item.source.stop === "function") item.source.stop(0);
         } catch (e) {}
       });
+      tabNodosSonandoActivos.clear();
     }
 
-    function registrarNodoSonandoTab(nodo) {
+    function registrarNodoSonandoTab(nodo, durSeg = 2.0) {
       if (!nodo) return;
-      tabNodosSonandoActivos.push(nodo);
-      if (tabNodosSonandoActivos.length > 180) {
-        tabNodosSonandoActivos.splice(0, tabNodosSonandoActivos.length - 120);
+      tabNodosSonandoActivos.add(nodo);
+      const limpiar = () => tabNodosSonandoActivos.delete(nodo);
+      const fuente = nodo.source || nodo;
+      if (fuente && "onended" in fuente) {
+        const prev = fuente.onended;
+        fuente.onended = function(ev) {
+          limpiar();
+          if (typeof prev === "function") prev.call(this, ev);
+        };
+      }
+      setTimeout(limpiar, Math.max(250, Math.round((durSeg + 0.35) * 1000)));
+      const limiteMemoria = (typeof PERFIL_HARDWARE !== "undefined" && PERFIL_HARDWARE.gamaAlta) ? 140 : 65;
+      if (tabNodosSonandoActivos.size > limiteMemoria) {
+        const primero = tabNodosSonandoActivos.values().next().value;
+        try { if (primero && typeof primero.stop === "function") primero.stop(0); } catch (e) {}
+        tabNodosSonandoActivos.delete(primero);
       }
     }
 
@@ -7744,7 +7919,7 @@
           src.connect(g);
           g.connect(destino);
           src.start(t0);
-          registrarNodoSonandoTab(src);
+          registrarNodoSonandoTab(src, sampleReal.buffer.duration || 1.2);
           return;
         } catch (e) {}
       }
@@ -7759,7 +7934,7 @@
         g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.22);
         osc.connect(g); g.connect(destino);
         osc.start(t0); osc.stop(t0 + 0.23);
-        registrarNodoSonandoTab(osc);
+        registrarNodoSonandoTab(osc, 0.25);
         return;
       }
 
@@ -7774,9 +7949,8 @@
       g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
       noise.connect(filtro); filtro.connect(g); g.connect(destino);
       noise.start(t0); noise.stop(t0 + dur + 0.02);
-      registrarNodoSonandoTab(noise);
+      registrarNodoSonandoTab(noise, dur + 0.05);
     }
-
     function aplicarExpresionesNodoMelodico(nodo, n, t0, dur) {
       if (!tabExpresionesGuitarraActivas || !nodo || !n) return;
       const paramDetune = nodo.detune || (nodo.source && nodo.source.detune);
@@ -7842,7 +8016,7 @@
         try {
           const nodoNota = instGM.play(notaFinal, t0, { duration: dur, gain: volFinal * 0.72 });
           aplicarExpresionesNodoMelodico(nodoNota, nRef, t0, dur);
-          registrarNodoSonandoTab(nodoNota);
+          registrarNodoSonandoTab(nodoNota, dur);
           return;
         } catch (e) {}
       }
@@ -8134,6 +8308,36 @@
       tabAutoScrollPausadoHasta = performance.now() + 1400;
       saltarATiempoEnTablatura(tDestino, beat);
     }
+    function vincularGestosPinchZoomTab(visor) {
+      if (!visor || visor._pinchZoomTabVinculado) return;
+      visor._pinchZoomTabVinculado = true;
+      let distPinchIni = 0, zoomPctIni = 100, ultimoRenderPinchMs = 0;
+
+      visor.addEventListener("touchstart", (e) => {
+        if (e.touches && e.touches.length === 2 && pistasTabActuales.length) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          distPinchIni = Math.hypot(dx, dy);
+          zoomPctIni = Math.round((tabZoomActual || 0.9) * 100);
+        }
+      }, { passive: true });
+
+      visor.addEventListener("touchmove", (e) => {
+        if (!distPinchIni || !e.touches || e.touches.length !== 2) return;
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const distAct = Math.hypot(dx, dy);
+        const ahora = performance.now();
+        const intervaloMin = (typeof PERFIL_HARDWARE !== "undefined" && PERFIL_HARDWARE.gamaAlta) ? 140 : 260;
+        if (distAct > 12 && (ahora - ultimoRenderPinchMs) > intervaloMin) {
+          ultimoRenderPinchMs = ahora;
+          const nuevoPct = Math.round(zoomPctIni * (distAct / distPinchIni));
+          if (typeof setZoomAlphaModal === "function") setZoomAlphaModal(nuevoPct);
+        }
+      }, { passive: true });
+
+      visor.addEventListener("touchend", () => { distPinchIni = 0; }, { passive: true });
+    }
 
     function vincularEventosAlphaTab() {
       if (!alphaTabApi) return;
@@ -8143,6 +8347,7 @@
         const pausarScroll = () => { tabAutoScrollPausadoHasta = performance.now() + 3000; };
         visor.addEventListener("touchstart", pausarScroll, { passive: true });
         visor.addEventListener("wheel", pausarScroll, { passive: true });
+        vincularGestosPinchZoomTab(visor);
       }
 
       alphaTabApi.beatMouseDown.on((beat) => procesarToqueBeatEnTablatura(beat));
@@ -9601,8 +9806,8 @@
 // ========== FIN BLOQUE 58 | JS-TABS-EXPORT-MIDI ==========
 
 // ========== INICIO BLOQUE 59 | JS-TABS-EXPORT-XML-VISOR ==========
-    function exportarMusicXmlTab() {
-      if (!alphaTabApi || !alphaTabApi.score) return;
+    function construirContenidoMusicXmlTab() {
+      if (!alphaTabApi || !alphaTabApi.score) return "";
       const score = alphaTabApi.score;
       const masterBars = score.masterBars || [];
       const bpm = Math.round(Number(document.getElementById("lblBpmTabValor")?.innerText || tabBpmOriginalArchivo || 120));
@@ -9660,14 +9865,20 @@
         xml += `  </part>\n`;
       });
       xml += `</score-partwise>`;
-
-      const blob = new Blob([xml], { type: "application/vnd.recordare.musicxml+xml;charset=utf-8" });
-      const nomBase = (tabNombreArchivoActual || "tablatura").replace(/\.[^/.]+$/, "");
-      bajarBlob(blob, `${nomBase}.musicxml`);
-      cerrarModalTabId("modalExportarTab");
-      elEstado.innerText = "✅ MusicXML exportado para Guitar Pro";
+      return xml;
     }
 
+    function exportarMusicXmlTab() {
+      const xml = construirContenidoMusicXmlTab();
+      if (!xml) return;
+      const blob = new Blob([xml], { type: "application/vnd.recordare.musicxml+xml;charset=utf-8" });
+      const nomBase = (tabNombreArchivoActual || "tablatura").replace(/\.[^/.]+$/, "");
+      bajarBlob(blob, `${nomBase}.musicxml`, "Tablaturas", () => {
+        tabTieneCambiosSinExportar = false;
+        elEstado.innerText = "✅ MusicXML exportado para Guitar Pro";
+      });
+      cerrarModalTabId("modalExportarTab");
+    }
     const STORAGE_KEY_ALPHATAB_CFG = "geostudio_alphatab_visual_v1";
 
     const ELEMENTOS_ALPHATAB_LISTA = [
@@ -10075,7 +10286,7 @@
     const REGEX_LINEA_ACORDE_BLOC = /^(?:\s*(?:\[?(?:Do|Re|Mi|Fa|Sol|La|Si|[A-G])(?:#|b)?(?:m|maj|min|dim|aug|sus|add|M)?[0-9]*(?:\/(?:Do|Re|Mi|Fa|Sol|La|Si|[A-G])(?:#|b)?)?\]?|\|+|\/+|-+|x\d+|\(\s*x?\d+x?\s*\))(?:\s+|$))+$/;
 
     const MAPA_BASE_BLOC = { 'C':0, 'Do':0, 'D':2, 'Re':2, 'E':4, 'Mi':4, 'F':5, 'Fa':5, 'G':7, 'Sol':7, 'A':9, 'La':9, 'B':11, 'Si':11 };
-    const ESCALA_SOST_BLOC = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    const ESCALA_SOST_BLOC = ESCALA_NOTAS;
     const ESCALA_BEM_BLOC = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
     const ESCALA_LAT_SOST_BLOC = ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
     const ESCALA_LAT_BEM_BLOC = ['Do', 'Reb', 'Re', 'Mib', 'Mi', 'Fa', 'Solb', 'Sol', 'Lab', 'La', 'Sib', 'Si'];
@@ -10089,6 +10300,7 @@
     let tabRutaNativaApk = "";
     let modoEdicionHojaLetraActivo = false;
     let tamanoLetraBlocPx = Math.max(14, Number(localStorage.getItem("geostudio_fs_letras_v2") || 14));
+    let contextoExploradorNativoApk = "letras";
 
     function esEntornoApkConFilesystem() {
       return Boolean(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem);
@@ -10101,6 +10313,108 @@
       });
     }
 
+    function abrirSelectorArchivoLetraInteligente() {
+      if (esEntornoApkConFilesystem()) {
+        abrirExploradorNativoApk("letras");
+        return;
+      }
+      const inp = document.getElementById("archivoLetraLocal");
+      if (inp) { inp.value = ""; inp.click(); }
+    }
+
+    function abrirSelectorArchivoTabInteligente() {
+      if (esEntornoApkConFilesystem()) {
+        abrirExploradorNativoApk("tabs");
+        return;
+      }
+      const inp = document.getElementById("archivoGuitarPro");
+      if (inp) { inp.value = ""; inp.click(); }
+    }
+
+    function abrirSelectorSistemaFallbackApk() {
+      cerrarModalTabId("modalExploradorNativoApk");
+      const idInp = contextoExploradorNativoApk === "tabs" ? "archivoGuitarPro" : "archivoLetraLocal";
+      const inp = document.getElementById(idInp);
+      if (inp) { inp.value = ""; inp.click(); }
+    }
+
+    async function abrirExploradorNativoApk(tipo) {
+      contextoExploradorNativoApk = tipo === "tabs" ? "tabs" : "letras";
+      const subcarpeta = contextoExploradorNativoApk === "tabs" ? "GeoStudio/Tablaturas" : "GeoStudio/Cancionero";
+      const regexExt = contextoExploradorNativoApk === "tabs"
+        ? /\.(gp|gp3|gp4|gp5|gpx|xml|musicxml|mid|midi)$/i
+        : /\.(txt|cho|chordpro)$/i;
+
+      const tit = document.getElementById("tituloExploradorNativoApk");
+      const lista = document.getElementById("listaArchivosNativosApk");
+      const modal = document.getElementById("modalExploradorNativoApk");
+      if (!tit || !lista || !modal) return;
+
+      tit.innerText = `📂 Documentos/${subcarpeta}`;
+      lista.innerHTML = `<div style="text-align:center; color:var(--geo-texto-sub); font-size:14px; padding:16px;">⏳ Leyendo carpeta...</div>`;
+      modal.style.display = "flex";
+
+      try {
+        const capFs = window.Capacitor.Plugins.Filesystem;
+        if (typeof capFs.mkdir === "function") {
+          await capFs.mkdir({ path: subcarpeta, directory: "DOCUMENTS", recursive: true }).catch(() => {});
+        }
+        const res = await capFs.readdir({ path: subcarpeta, directory: "DOCUMENTS" });
+        const crudos = (res && res.files) ? res.files : [];
+        const nombres = crudos
+          .map(f => typeof f === "string" ? f : (f && f.name ? f.name : ""))
+          .filter(n => n && regexExt.test(n))
+          .sort((a, b) => a.localeCompare(b));
+
+        lista.innerHTML = "";
+        if (!nombres.length) {
+          lista.innerHTML = `<div style="text-align:center; color:var(--geo-texto-sub); font-size:14px; padding:18px 10px; line-height:1.5;">Aún no hay archivos en <strong>Documentos/${subcarpeta}</strong>.<br><br>Guarda uno con <strong>💾</strong> o toca <strong>📱 Otro</strong> para buscar en otra carpeta del teléfono.</div>`;
+          return;
+        }
+
+        nombres.forEach(nom => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-m";
+          btn.style.cssText = "width:100%; min-height:42px; justify-content:flex-start; text-align:left; padding:8px 10px; font-weight:700;";
+          btn.innerHTML = `<span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${contextoExploradorNativoApk === "tabs" ? "🎼" : "📄"} ${escaparHtmlBloc(nom)}</span>`;
+          btn.onclick = () => abrirArchivoDesdeNativoApk(`${subcarpeta}/${nom}`, nom);
+          lista.appendChild(btn);
+        });
+      } catch (e) {
+        lista.innerHTML = `<div style="text-align:center; color:var(--geo-texto-sub); font-size:14px; padding:16px;">No se pudo leer la carpeta. Toca <strong>📱 Otro</strong> para elegir desde el sistema.</div>`;
+      }
+    }
+
+    async function abrirArchivoDesdeNativoApk(rutaRelativa, nombreArchivo) {
+      cerrarModalTabId("modalExploradorNativoApk");
+      try {
+        const capFs = window.Capacitor.Plugins.Filesystem;
+        const leido = await capFs.readFile({ path: rutaRelativa, directory: "DOCUMENTS" });
+        const b64 = String(leido && leido.data ? leido.data : "");
+        const bytesU8 = base64AUint8ArrayComunidad(b64);
+
+        if (contextoExploradorNativoApk === "tabs") {
+          await abrirBytesTablatura(nombreArchivo, bytesU8);
+          tabRutaNativaApk = rutaRelativa;
+          tabTieneCambiosSinExportar = false;
+          elEstado.innerText = `📂 "${nombreArchivo}" abierta desde Tablaturas`;
+        } else {
+          const textoCrudo = new TextDecoder("utf-8").decode(bytesU8);
+          if (typeof activarModoLecturaHojaLetra === "function") activarModoLecturaHojaLetra();
+          const parsed = parsearTextoCancionParaAtril(nombreArchivo, textoCrudo);
+          letraActualMovil = { id: "apk_" + Date.now(), ...parsed, rutaNativaApk: rutaRelativa };
+          if (typeof limpiarHistorialLetra === "function") limpiarHistorialLetra();
+          restablecerVistaCompletaPorDefectoLetra();
+          letraTieneCambiosSinExportar = false;
+          reiniciarScrollLetraMovil();
+          renderizarVisorLetraBloc();
+          elEstado.innerText = `📂 "${parsed.titulo}" abierta desde Cancionero`;
+        }
+      } catch (e) {
+        elEstado.innerText = "❌ No se pudo abrir el archivo desde Documents/GeoStudio.";
+      }
+    }
     function aplicarTamanoLetraBlocUI() {
       document.documentElement.style.setProperty("--geo-fs-letras", tamanoLetraBlocPx + "px");
       const btn = document.getElementById("btnTamanoLetraBlocVal");
@@ -10660,9 +10974,15 @@
       cifradoLatinoActivoMovil = letraActualMovil.lineas.some(l => esLineaAcordesBloc(l) && /\b(?:Do|Re|Mi|Fa|Sol|La|Si)\b/.test(l));
       const btnCif = document.getElementById("btnCifradoLetraMovil");
       if (btnCif) btnCif.innerText = cifradoLatinoActivoMovil ? "Do-Re" : "ABC";
-      preferirBemolesLetra = letraActualMovil.lineas.some(l => esLineaAcordesBloc(l) && /(?:Db|Eb|Gb|Ab|Bb|Reb|Mib|Solb|Lab|Sib)/.test(l));
+      preferirBemolesLetra = false;
       const btnSB = document.getElementById("btnAlternarSostBemLetra");
-      if (btnSB) btnSB.innerText = preferirBemolesLetra ? "♭" : "♯";
+      if (btnSB) btnSB.innerText = "♯";
+      if (letraActualMovil.lineas.length) {
+        letraActualMovil.lineas = transformarAcordesEnLineasBloc(letraActualMovil.lineas, 0, cifradoLatinoActivoMovil, false);
+        if (letraActualMovil.tonoOriginal) {
+          letraActualMovil.tonoOriginal = transformarTokenAcordeBloc(letraActualMovil.tonoOriginal, 0, cifradoLatinoActivoMovil, false);
+        }
+      }
     }
 
     function parsearTextoCancionParaAtril(nombreArchivo, textoCrudo) {
@@ -10716,7 +11036,6 @@
       if (!titulo && nombreArchivo) titulo = nombreArchivo.replace(/\.[^/.]+$/, "");
       return { titulo, artista, tonoOriginal, semitonos, lineas: cuerpo, lineasOriginalesBase: cuerpo.slice() };
     }
-
     function cargarArchivoLetraMovil(inp) {
       const f = inp.files && inp.files[0];
       if (!f) return;
@@ -10806,8 +11125,28 @@
         abrirModalExportarTab();
         return;
       }
-      exportarMusicXmlTab();
-      tabTieneCambiosSinExportar = false;
+      const xml = construirContenidoMusicXmlTab();
+      if (!xml) return;
+      const capFs = window.Capacitor.Plugins.Filesystem;
+      const nomBase = (tabNombreArchivoActual || "tablatura").replace(/\.[^/.]+$/, "");
+      const nombreLimpio = `${nomBase.replace(/[^a-z0-9áéíóúñ\s_-]/gi, "_")}.musicxml`;
+      const rutaFinal = (tabRutaNativaApk && /\.musicxml$/i.test(tabRutaNativaApk))
+        ? tabRutaNativaApk
+        : `GeoStudio/Tablaturas/${nombreLimpio}`;
+
+      try {
+        if (typeof capFs.mkdir === "function") {
+          await capFs.mkdir({ path: "GeoStudio/Tablaturas", directory: "DOCUMENTS", recursive: true }).catch(() => {});
+        }
+        const blob = new Blob([xml], { type: "application/vnd.recordare.musicxml+xml;charset=utf-8" });
+        const b64 = await blobABase64Puro(blob);
+        await capFs.writeFile({ path: rutaFinal, data: b64, directory: "DOCUMENTS" });
+        tabRutaNativaApk = rutaFinal;
+        tabTieneCambiosSinExportar = false;
+        elEstado.innerText = `💾 Guardado en Documentos/${rutaFinal}`;
+      } catch (e) {
+        exportarMusicXmlTab();
+      }
     }
 
     function ejecutarLimpiezaHojaLetra() {
@@ -10857,7 +11196,6 @@
         elEstado.innerText = "📄 Nueva tablatura en blanco (4 compases)";
       } catch (e) {}
     }
-
     function solicitarNuevaTablaturaMovil() {
       cerrarPanelesFlotantesTab();
       detenerTablatura();
@@ -11006,6 +11344,65 @@
 // ========== INICIO BLOQUE 67 | JS-LETRAS-DESHACER-HOJA ==========
     let historialDeshacerLetra = [];
     let historialEdicionHojaSteps = [];
+    let timerAutoBorradorLetra = null;
+    const STORAGE_KEY_BORRADOR_LETRA = "geostudio_borrador_letra_v1";
+
+    function programarAutoGuardadoBorradorLetra() {
+      if (timerAutoBorradorLetra) clearTimeout(timerAutoBorradorLetra);
+      timerAutoBorradorLetra = setTimeout(() => {
+        try {
+          const tit = document.getElementById("inpEditTituloLetraM")?.value || "";
+          const art = document.getElementById("inpEditArtistaLetraM")?.value || "";
+          const txt = document.getElementById("txtAreaEditorLetraM")?.value || "";
+          if (!tit.trim() && !art.trim() && !txt.trim()) {
+            localStorage.removeItem(STORAGE_KEY_BORRADOR_LETRA);
+            return;
+          }
+          localStorage.setItem(STORAGE_KEY_BORRADOR_LETRA, JSON.stringify({
+            tit, art, txt, fecha: Date.now()
+          }));
+        } catch (e) {}
+      }, 3000);
+    }
+
+    function descartarBorradorAutoLetraM() {
+      try { localStorage.removeItem(STORAGE_KEY_BORRADOR_LETRA); } catch (e) {}
+      const ban = document.getElementById("bannerBorradorLetraM");
+      if (ban) ban.style.display = "none";
+    }
+
+    function recuperarBorradorAutoLetraM() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_BORRADOR_LETRA);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        descartarBorradorAutoLetraM();
+        if (typeof activarModoEdicionHojaLetra === "function") activarModoEdicionHojaLetra(true);
+        const inpTit = document.getElementById("inpEditTituloLetraM");
+        const inpArt = document.getElementById("inpEditArtistaLetraM");
+        const ta = document.getElementById("txtAreaEditorLetraM");
+        if (inpTit) inpTit.value = data.tit || "";
+        if (inpArt) inpArt.value = data.art || "";
+        if (ta) ta.value = data.txt || "";
+        actualizarTonoAutomaticoHojaDirecta();
+        registrarPasoEdicionHojaLetra();
+        elEstado.innerText = "🔄 Borrador recuperado";
+      } catch (e) {}
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_BORRADOR_LETRA);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data && (data.tit || data.txt)) {
+          const ban = document.getElementById("bannerBorradorLetraM");
+          const lbl = document.getElementById("txtBannerBorradorLetraM");
+          if (lbl && data.tit) lbl.innerText = `🔄 Borrador: "${data.tit}"`;
+          if (ban) ban.style.display = "flex";
+        }
+      } catch (e) {}
+    });
 
     function limpiarHistorialLetra() {
       historialDeshacerLetra = [];
@@ -11066,6 +11463,7 @@
       if (ult && ult.tit === tit && ult.art === art && ult.txt === txt) return;
       historialEdicionHojaSteps.push({ tit, art, txt, pos });
       if (historialEdicionHojaSteps.length > 150) historialEdicionHojaSteps.shift();
+      programarAutoGuardadoBorradorLetra();
     }
 
     function deshacerPasoLetraMovil() {
@@ -11089,6 +11487,7 @@
           ta.scrollTop = scrollPrev;
         }
         actualizarTonoAutomaticoHojaDirecta();
+        programarAutoGuardadoBorradorLetra();
         if (typeof fijarViewportInmovilAhora === "function") fijarViewportInmovilAhora();
         return;
       }
@@ -11170,6 +11569,7 @@
     function aplicarEdicionLetraMovil() {
       registrarHistorialLetra();
       sincronizarMemoriaDesdeHojaEdit();
+      if (typeof descartarBorradorAutoLetraM === "function") descartarBorradorAutoLetraM();
       restablecerVistaCompletaPorDefectoLetra();
       activarModoLecturaHojaLetra();
       reiniciarScrollLetraMovil();
@@ -12388,7 +12788,7 @@
         const v = localStorage.getItem(k);
         if (v !== null) datos[k] = v;
       });
-      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V124", fecha: new Date().toISOString(), datos };
+      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V125", fecha: new Date().toISOString(), datos };
       bajarBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), "respaldo_total_geostudio.json", "", () => {
         elEstado.innerText = "✅ Configuración completa exportada";
       });
