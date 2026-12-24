@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.23.V120";
+    window.APP_BUILD_ID = "2026.12.23.V123";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -315,7 +315,8 @@
     .zona-reproductor-fija,
     .panel-tab,
     #tabPistas.activo,
-    #tabRadio.activo {
+    #tabRadio.activo,
+    #tabTempo.activo {
       width: 100%;
       box-sizing: border-box;
       padding-left: 10px !important;
@@ -347,7 +348,7 @@
     .btn-mini-m svg { width: clamp(15px, 4.2vw, 20px); height: clamp(15px, 4.2vw, 20px); fill: currentColor; display: block; }
     .panel-tab { display: none; padding-top: 0; padding-bottom: 8px; }
     .panel-tab.activo { display: block; }
-    #tabPistas.activo, #tabRadio.activo {
+    #tabPistas.activo, #tabRadio.activo, #tabTempo.activo {
       flex: 1;
       min-height: 0;
       display: flex;
@@ -425,15 +426,56 @@
 /* ========== INICIO BLOQUE 04 | CSS-CONTROLES-NAV ========== */
     .onda-box-m {
       width: 100%;
-      height: clamp(40px, 11vw, 52px);
+      height: clamp(44px, 12vw, 58px);
       background: var(--geo-card);
       border: none;
       border-radius: 7px;
       overflow: hidden;
-      margin-bottom: 4px;
+      margin-bottom: 0;
       touch-action: none;
     }
     .onda-box-m canvas { width: 100%; height: 100%; display: block; }
+    .pista-flex-vertical-wrap {
+      display: flex;
+      align-items: stretch;
+      gap: 7px;
+      width: 100%;
+    }
+    .pista-izq-onda-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .pista-vol-vertical-col {
+      flex: 0 0 42px;
+      width: 42px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+      border-left: 1px solid var(--geo-borde-sutil);
+      padding-left: 6px;
+    }
+    .pista-vol-vertical-col .btn-mini-m {
+      min-height: 26px !important;
+      height: 26px !important;
+      width: 34px !important;
+      padding: 0 !important;
+    }
+    .slider-vertical-geo {
+      -webkit-appearance: slider-vertical;
+      writing-mode: vertical-lr;
+      direction: rtl;
+      width: 24px;
+      flex: 1;
+      min-height: 46px;
+      margin: 0;
+      accent-color: var(--geo-acento);
+      cursor: pointer;
+    }
     .pista-vol-m { display: flex; align-items: center; gap: clamp(7px, 2vw, 10px); font-size: var(--geo-fs-ui); color: var(--geo-texto); }
     .pista-vol-m input[type="range"] { flex: 1; height: clamp(20px, 5.5vw, 26px); accent-color: var(--geo-acento); }
     .grid-2-m { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; align-items: stretch; }
@@ -446,24 +488,62 @@
       gap: 1px;
       width: 100%;
     }
+    .card-metronomo-expand {
+      flex: 1;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 7px;
+    }
     .bloque-unificado-ensayo {
       width: 100%;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: stretch;
       background: var(--geo-celda);
       border: 1px solid var(--geo-borde-celda);
       border-radius: 8px;
       overflow: hidden;
-      margin-bottom: 7px;
+      margin-bottom: 0;
+    }
+    .metro-controles-izq {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .metro-vol-vertical-col {
+      flex: 0 0 46px;
+      width: 46px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 6px 4px;
+      border-left: 1px solid var(--geo-borde-celda);
+      background: var(--geo-rep-inner);
+      color: var(--geo-texto);
+    }
+    .metro-vol-vertical-col .btn-mini-m {
+      min-height: 28px !important;
+      height: 28px !important;
+      width: 36px !important;
+      padding: 0 !important;
     }
     .fila-unificada-3 {
       display: grid;
       grid-template-columns: 1.05fr 0.9fr 1.05fr;
       width: 100%;
+      flex: 1;
       align-items: stretch;
     }
     .fila-unificada-tempo {
       display: grid;
       grid-template-columns: 1.15fr 0.85fr 1fr;
       width: 100%;
+      flex: 1;
       align-items: stretch;
       border-top: 1px solid var(--geo-borde-celda);
     }
@@ -487,22 +567,6 @@
     }
     .fila-unificada-3 > .btn-m.btn-estado-hundido {
       border: 2px solid var(--geo-acento) !important;
-    }
-    .subfila-vol-unificada {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 8px;
-      border-top: 1px solid var(--geo-borde-celda);
-      background: var(--geo-rep-inner);
-      font-size: var(--geo-fs-ui);
-      color: var(--geo-texto);
-    }
-    .subfila-vol-unificada input[type="range"] {
-      flex: 1;
-      min-width: 0;
-      accent-color: var(--geo-acento);
-      height: clamp(22px, 6vw, 28px);
     }
     .grupo-triple-ensayo-full {
       display: grid !important;
@@ -1281,20 +1345,25 @@
 <!-- ========== FIN BLOQUE 07 | HTML-REP-CABECERA ========== -->
 
 <!-- ========== INICIO BLOQUE 08 | HTML-REP-CONTROLES ========== -->
-      <!-- TARJETA DE PISTA CON ALTURA FIJA DESDE EL ARRANQUE -->
+      <!-- TARJETA DE PISTA CON ONDA AMPLIA A LA IZQUIERDA Y VOLUMEN VERTICAL A LA DERECHA -->
       <div id="contenedorListaPistas">
         <div class="pista-card-m" id="fila_local_full">
-          <div class="pista-top-m">
-            <span class="pista-nombre-m" id="tituloPistaRep" style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:400; color:var(--geo-texto);">Sin pista cargada</span>
-            <span id="bloqueTiemposRep" style="font-size:14px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--geo-texto); flex-shrink:0;"><span id="tiempoActual">00:00</span> / <span id="tiempoTotal">00:00</span></span>
-          </div>
-          <div class="onda-box-m" id="boxOndaRep"><canvas class="canvas-onda" id="canvasOnda_local_full"></canvas></div>
-          <div class="pista-vol-m">
-            <input type="range" id="volSlider_local_full" min="0" max="150" value="100" oninput="actualizarVolumenPista(this.value)" />
-            <span id="volLbl_local_full" style="min-width:42px; font-weight:700; font-size:14px; color:var(--geo-texto);">100%</span>
-            <button type="button" class="btn-mini-m" onclick="resetearVolumenPista()" title="Restaurar volumen normal" aria-label="Restaurar volumen">
-              <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
-            </button>
+          <div class="pista-flex-vertical-wrap">
+            <div class="pista-izq-onda-col">
+              <div class="pista-top-m">
+                <span class="pista-nombre-m" id="tituloPistaRep" style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:400; color:var(--geo-texto);">Sin pista cargada</span>
+                <span id="bloqueTiemposRep" style="font-size:14px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--geo-texto); flex-shrink:0;"><span id="tiempoActual">00:00</span> / <span id="tiempoTotal">00:00</span></span>
+              </div>
+              <div class="onda-box-m" id="boxOndaRep"><canvas class="canvas-onda" id="canvasOnda_local_full"></canvas></div>
+            </div>
+
+            <div class="pista-vol-vertical-col">
+              <button type="button" class="btn-mini-m" onclick="resetearVolumenPista()" title="Restaurar volumen normal" aria-label="Restaurar volumen">
+                <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+              </button>
+              <span id="volLbl_local_full" style="font-weight:700; font-size:12px; color:var(--geo-texto); font-variant-numeric:tabular-nums;">100%</span>
+              <input type="range" id="volSlider_local_full" class="slider-vertical-geo" min="0" max="150" value="100" oninput="actualizarVolumenPista(this.value)" aria-label="Volumen de pista" />
+            </div>
           </div>
         </div>
       </div>
@@ -1553,66 +1622,71 @@
 <!-- ========== FIN BLOQUE 11 | HTML-MP3-EXPLORADOR ========== -->
 
 <!-- ========== INICIO BLOQUE 12 | HTML-ENSAYO-CONTROLES ========== -->
-  <!-- PESTAÑA 2: ENSAYO (TARJETA ÚNICA: METRÓNOMO, BPM Y TONO) -->
+  <!-- PESTAÑA 2: ENSAYO (TARJETA METRÓNOMO ESTIRADA + TARJETA TONO/VELOCIDAD + EXPORTAR MP3 ABAJO) -->
   <div class="panel-tab" id="tabTempo">
-    <div class="card-m">
-      <div class="card-titulo-m"><span>🥁 Metrónomo, BPM y Tono</span></div>
-
-      <!-- FILA 1: TEMPO BASE (IZQ) Y TONALIDAD (DER) -->
-      <div class="grid-2-m" style="margin-bottom:7px;">
-        <div class="chip-m">⏱️ Tempo Base <span id="valorBpm">-- BPM</span></div>
-        <div class="chip-m">🎹 Tonalidad <span id="valorTonalidadActual">--</span></div>
+    <!-- TARJETA 1: METRÓNOMO CON VOLUMEN VERTICAL LARGO (SIN ICONO PARLANTE) -->
+    <div class="card-m card-metronomo-expand">
+      <div class="card-titulo-m">
+        <span>🥁 Metrónomo</span>
+        <span style="font-size:13px; color:var(--geo-texto);">⏱️ <strong id="valorBpm">-- BPM</strong></span>
       </div>
 
-      <!-- FILA 2: BLOQUE UNIFICADO DE METRÓNOMO (3 NIVELES PEGADOS) -->
       <div class="bloque-unificado-ensayo" id="bloqueUnificadoMetronomo">
-        <!-- NIVEL 1: ON/OFF + LED | BPM NUMÉRICO | FUENTE (BASE / MANUAL / TAP) -->
-        <div class="fila-unificada-3">
-          <button type="button" class="btn-m" id="btnMetronomo" onclick="alternarMetronomo()" style="padding:4px 4px; font-weight:800;">
-            <span class="led-m" id="ledMetro"></span>
-            <span>🥁</span>
-            <span id="textoMetro">OFF</span>
-          </button>
-          <input type="number" id="inputBpmMetro" class="input-m" min="40" max="245" value="120" autocomplete="off" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onchange="cambiarBpmManualMetro()" oninput="cambiarBpmManualMetro()" title="BPM" style="text-align:center; font-weight:800; font-variant-numeric:tabular-nums; padding:4px 4px;" />
-          <select id="selectFuenteMetro" class="select-m" onchange="cambiarFuenteMetronomo(this.value)" title="Fuente a seguir" style="padding:4px 4px; text-align:center;">
-            <option value="base" selected>⏱️ Base</option>
-            <option value="manual">✍️ Manual</option>
-            <option value="tap">🎯 TAP</option>
-          </select>
+        <div class="metro-controles-izq">
+          <!-- NIVEL 1: ON/OFF + LED | BPM NUMÉRICO | FUENTE (BASE / MANUAL / TAP) -->
+          <div class="fila-unificada-3">
+            <button type="button" class="btn-m" id="btnMetronomo" onclick="alternarMetronomo()" style="padding:4px 4px; font-weight:800;">
+              <span class="led-m" id="ledMetro"></span>
+              <span>🥁</span>
+              <span id="textoMetro">OFF</span>
+            </button>
+            <input type="number" id="inputBpmMetro" class="input-m" min="40" max="245" value="120" autocomplete="off" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onchange="cambiarBpmManualMetro()" oninput="cambiarBpmManualMetro()" title="BPM" style="text-align:center; font-weight:800; font-variant-numeric:tabular-nums; padding:4px 4px;" />
+            <select id="selectFuenteMetro" class="select-m" onchange="cambiarFuenteMetronomo(this.value)" title="Fuente a seguir" style="padding:4px 4px; text-align:center;">
+              <option value="base" selected>⏱️ Base</option>
+              <option value="manual">✍️ Manual</option>
+              <option value="tap">🎯 TAP</option>
+            </select>
+          </div>
+
+          <!-- NIVEL 2: ACENTO | COMPÁS | TAP TEMPO -->
+          <div class="fila-unificada-tempo">
+            <select id="selectCadaCompasesMetro" class="select-m" onchange="actualizarConfigCompasMetro()" title="Acentuar primer tiempo" style="padding:4px 4px; text-align:center;">
+              <option value="0" selected>🔔 Sin acento</option>
+              <option value="1">🔔 Cada 1c</option>
+              <option value="2">🔔 Cada 2c</option>
+              <option value="3">🔔 Cada 3c</option>
+              <option value="4">🔔 Cada 4c</option>
+              <option value="6">🔔 Cada 6c</option>
+              <option value="8">🔔 Cada 8c</option>
+            </select>
+            <select id="selectCompasMetro" class="select-m" onchange="actualizarConfigCompasMetro()" title="Compás" style="padding:4px 4px; text-align:center; font-weight:800;">
+              <option value="1">1/4</option><option value="2">2/4</option><option value="3">3/4</option>
+              <option value="4" selected>4/4</option><option value="5">5/4</option><option value="6_4">6/4</option>
+              <option value="6_8">6/8</option><option value="7">7/4</option><option value="9">9/8</option><option value="12">12/8</option>
+            </select>
+            <button type="button" class="btn-m" id="btnTapTempo" onclick="registrarTapTempo()" style="font-weight:800; padding:4px 4px; white-space:nowrap;">👆 TAP</button>
+          </div>
         </div>
 
-        <!-- NIVEL 2: ACENTO | COMPÁS | TAP TEMPO -->
-        <div class="fila-unificada-tempo">
-          <select id="selectCadaCompasesMetro" class="select-m" onchange="actualizarConfigCompasMetro()" title="Acentuar primer tiempo" style="padding:4px 4px; text-align:center;">
-            <option value="0" selected>🔔 Sin acento</option>
-            <option value="1">🔔 Cada 1c</option>
-            <option value="2">🔔 Cada 2c</option>
-            <option value="3">🔔 Cada 3c</option>
-            <option value="4">🔔 Cada 4c</option>
-            <option value="6">🔔 Cada 6c</option>
-            <option value="8">🔔 Cada 8c</option>
-          </select>
-          <select id="selectCompasMetro" class="select-m" onchange="actualizarConfigCompasMetro()" title="Compás" style="padding:4px 4px; text-align:center; font-weight:800;">
-            <option value="1">1/4</option><option value="2">2/4</option><option value="3">3/4</option>
-            <option value="4" selected>4/4</option><option value="5">5/4</option><option value="6_4">6/4</option>
-            <option value="6_8">6/8</option><option value="7">7/4</option><option value="9">9/8</option><option value="12">12/8</option>
-          </select>
-          <button type="button" class="btn-m" id="btnTapTempo" onclick="registrarTapTempo()" style="font-weight:800; padding:4px 4px; white-space:nowrap;">👆 TAP</button>
-        </div>
-
-        <!-- NIVEL 3: VOLUMEN DEL METRÓNOMO -->
-        <div class="subfila-vol-unificada">
-          <span style="white-space:nowrap;">🔊</span>
-          <input type="range" id="sliderVolMetro" min="0" max="150" value="100" oninput="actualizarVolumenMetro(this.value)" />
-          <span id="textoVolMetro" style="font-weight:800; min-width:42px; text-align:center; font-variant-numeric:tabular-nums;">100%</span>
+        <!-- COLUMNA VERTICAL DE VOLUMEN DEL METRÓNOMO (SIN ICONO PARLANTE) -->
+        <div class="metro-vol-vertical-col">
           <button type="button" class="btn-mini-m" onclick="resetearVolumenMetro()" title="Restaurar volumen normal" aria-label="Restaurar volumen">
             <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
           </button>
+          <span id="textoVolMetro" style="font-weight:800; font-size:12px; text-align:center; font-variant-numeric:tabular-nums;">100%</span>
+          <input type="range" id="sliderVolMetro" class="slider-vertical-geo" min="0" max="150" value="100" oninput="actualizarVolumenMetro(this.value)" aria-label="Volumen del metrónomo" />
         </div>
       </div>
+    </div>
 
-      <!-- FILA 3: TONO (-1 / 0 ST / +1) A LA IZQUIERDA Y VELOCIDAD (-5% / 100% / +5%) A LA DERECHA -->
-      <div class="grid-2-m" style="margin-bottom:7px;">
+    <!-- TARJETA 2: TONALIDAD A LO ANCHO ARRIBA + TONO (IZQ) Y VELOCIDAD (DER) ABAJO -->
+    <div class="card-m" style="flex-shrink:0; margin-bottom:7px;">
+      <div class="chip-m" style="width:100%; flex-direction:row; justify-content:center; gap:6px; margin-bottom:7px;">
+        <span>🎹 Tonalidad:</span>
+        <span id="valorTonalidadActual" style="display:inline; margin-top:0; font-weight:800;">--</span>
+      </div>
+
+      <div class="grid-2-m">
         <div class="grupo-triple-fijo grupo-triple-ensayo-full" title="Cambiar tono por semitonos">
           <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarTono(-1)" title="Bajar 1 semitono">-1</button>
           <button type="button" class="btn-mini-m btn-centro-6c" onclick="reiniciarTono()" title="Resetear tono a 0 st" style="font-weight:800;"><span id="textoSemitonos">0 st</span></button>
@@ -1624,10 +1698,10 @@
           <button type="button" class="btn-mini-m btn-paso-3c" onclick="cambiarVelocidad(5)" title="Subir 5%">+5%</button>
         </div>
       </div>
-
-      <!-- FILA 4: EXPORTAR MP3 ANCHO COMPLETO -->
-      <button type="button" class="btn-m" id="btnDescargarOffline" onclick="descargarAudioOfflineTranspuesto()" disabled title="Exportar MP3 con Tono y Velocidad" style="width:100%; font-weight:800;">⬇️ Exportar MP3</button>
     </div>
+
+    <!-- BOTÓN EXPORTAR MP3 ANCLADO HASTA EL TOPE INFERIOR -->
+    <button type="button" class="btn-m" id="btnDescargarOffline" onclick="descargarAudioOfflineTranspuesto()" disabled title="Exportar MP3 con Tono y Velocidad" style="width:100%; flex-shrink:0; font-weight:800;">⬇️ Exportar MP3</button>
   </div>
 <!-- ========== FIN BLOQUE 12 | HTML-ENSAYO-CONTROLES ========== -->
 
@@ -2889,7 +2963,132 @@
       }
     }
 
-    function crearProcesadorPitch(ctx) {
+    let workletPitchRegistradoCtx = null;
+    let workletPitchSoportado = Boolean(window.AudioWorkletNode);
+
+    async function asegurarModuloWorkletPitch(ctx) {
+      if (!ctx || !ctx.audioWorklet || !workletPitchSoportado) return false;
+      if (workletPitchRegistradoCtx === ctx) return true;
+      try {
+        const codigoWorklet = `
+          class GeoPitchProcessor extends AudioWorkletProcessor {
+            static get parameterDescriptors() {
+              return [
+                { name: "semitonos", defaultValue: 0, minValue: -12, maxValue: 12, automationRate: "k-rate" },
+                { name: "velocidad", defaultValue: 100, minValue: 50, maxValue: 150, automationRate: "k-rate" },
+                { name: "canal", defaultValue: 0, minValue: 0, maxValue: 3, automationRate: "k-rate" }
+              ];
+            }
+            constructor() {
+              super();
+              this.grainSize = 2048;
+              this.bufLen = 8192;
+              this.mask = 8191;
+              this.bufL = new Float32Array(this.bufLen);
+              this.bufR = new Float32Array(this.bufLen);
+              this.writeIdx = 0;
+              this.phase = 0;
+              this.port.onmessage = (ev) => {
+                if (ev.data === "reset") {
+                  this.bufL.fill(0);
+                  this.bufR.fill(0);
+                  this.writeIdx = 0;
+                  this.phase = 0;
+                }
+              };
+            }
+            process(inputs, outputs, parameters) {
+              const input = inputs[0];
+              const output = outputs[0];
+              if (!input || !input.length || !output || !output.length) return true;
+              const inL = input[0];
+              const inR = input[1] || inL;
+              const outL = output[0];
+              const outR = output[1] || outL;
+              const n = outL.length;
+              const semi = parameters.semitonos[0];
+              const vel = parameters.velocidad[0];
+              const ch = Math.round(parameters.canal[0]);
+
+              if (semi === 0 && vel === 100) {
+                for (let i = 0; i < n; i++) {
+                  const l = inL[i], r = inR[i];
+                  if (ch === 1) { outL[i] = l; outR[i] = l; }
+                  else if (ch === 2) { outL[i] = r; outR[i] = r; }
+                  else if (ch === 3) { const m = (l + r) * 0.5; outL[i] = m; outR[i] = m; }
+                  else { outL[i] = l; outR[i] = r; }
+                }
+                return true;
+              }
+
+              const velF = vel / 100;
+              const ratio = Math.pow(2, semi / 12) / velF;
+              const gs = this.grainSize;
+              const mask = this.mask;
+              const bL = this.bufL, bR = this.bufR;
+              let wIdx = this.writeIdx, ph = this.phase;
+
+              for (let i = 0; i < n; i++) {
+                bL[wIdx] = inL[i];
+                bR[wIdx] = inR[i];
+                const p1 = ph, p2 = (ph + 0.5) % 1.0;
+                const pos1 = wIdx - gs * (1.0 - p1) + this.bufLen;
+                const b1 = Math.floor(pos1), f1 = pos1 - b1;
+                const pos2 = wIdx - gs * (1.0 - p2) + this.bufLen;
+                const b2 = Math.floor(pos2), f2 = pos2 - b2;
+                const w1 = Math.sin(Math.PI * p1), w2 = Math.sin(Math.PI * p2);
+
+                let l = (bL[b1 & mask] + (bL[(b1 + 1) & mask] - bL[b1 & mask]) * f1) * w1
+                      + (bL[b2 & mask] + (bL[(b2 + 1) & mask] - bL[b2 & mask]) * f2) * w2;
+                let r = (bR[b1 & mask] + (bR[(b1 + 1) & mask] - bR[b1 & mask]) * f1) * w1
+                      + (bR[b2 & mask] + (bR[(b2 + 1) & mask] - bR[b2 & mask]) * f2) * w2;
+
+                if (ch === 1) { outL[i] = l; outR[i] = l; }
+                else if (ch === 2) { outL[i] = r; outR[i] = r; }
+                else if (ch === 3) { const m = (l + r) * 0.5; outL[i] = m; outR[i] = m; }
+                else { outL[i] = l; outR[i] = r; }
+
+                ph += (ratio - 1.0) / gs;
+                if (ph < 0) ph += 1.0;
+                if (ph >= 1.0) ph -= 1.0;
+                wIdx = (wIdx + 1) & mask;
+              }
+              this.writeIdx = wIdx;
+              this.phase = ph;
+              return true;
+            }
+          }
+          registerProcessor("geo-pitch-processor", GeoPitchProcessor);
+        `;
+        const blob = new Blob([codigoWorklet], { type: "application/javascript" });
+        const url = URL.createObjectURL(blob);
+        await ctx.audioWorklet.addModule(url);
+        URL.revokeObjectURL(url);
+        workletPitchRegistradoCtx = ctx;
+        return true;
+      } catch (e) {
+        workletPitchSoportado = false;
+        return false;
+      }
+    }
+    function codigoCanalSalidaNumerico() {
+      if (canalSalidaActual === "left") return 1;
+      if (canalSalidaActual === "right") return 2;
+      if (canalSalidaActual === "mono") return 3;
+      return 0;
+    }
+
+    function sincronizarParametrosPitchEnVivo() {
+      if (!nodoPitchUnico || !audioCtx) return;
+      if (nodoPitchUnico._esWorklet && nodoPitchUnico.parameters) {
+        const t = audioCtx.currentTime;
+        nodoPitchUnico.parameters.get("semitonos")?.setValueAtTime(semitonosActuales, t);
+        nodoPitchUnico.parameters.get("velocidad")?.setValueAtTime(velocidadPorcentaje, t);
+        nodoPitchUnico.parameters.get("canal")?.setValueAtTime(codigoCanalSalidaNumerico(), t);
+      }
+    }
+
+    function crearProcesadorPitchFallback(ctx) {
       const bufferSize = PERFIL_HARDWARE.tamanoBufferPitch || 2048;
       const node = ctx.createScriptProcessor(bufferSize, 2, 2);
       const bufL = new Float32Array(bufferSize * 4), bufR = new Float32Array(bufferSize * 4);
@@ -2920,9 +3119,31 @@
       return node;
     }
 
+    async function obtenerProcesadorPitchOptimo(ctx) {
+      const okW = await asegurarModuloWorkletPitch(ctx);
+      if (okW) {
+        try {
+          const wn = new AudioWorkletNode(ctx, "geo-pitch-processor", {
+            numberOfInputs: 1,
+            numberOfOutputs: 1,
+            outputChannelCount: [2]
+          });
+          wn._esWorklet = true;
+          wn.limpiarBuffer = () => { try { wn.port.postMessage("reset"); } catch (e) {} };
+          return wn;
+        } catch (e) {
+          workletPitchSoportado = false;
+        }
+      }
+      return crearProcesadorPitchFallback(ctx);
+    }
+
     function cambiarCanalSalidaAudio(val) {
       canalSalidaActual = val || "stereo";
-      if (modoReproduccion === "mix") dispararPistaUnica(obtenerTiempoActualReproduccion());
+      sincronizarParametrosPitchEnVivo();
+      if (modoReproduccion === "mix" && (usandoMotorNativoBg || !nodoPitchUnico || !nodoPitchUnico._esWorklet)) {
+        dispararPistaUnica(obtenerTiempoActualReproduccion());
+      }
     }
 
     function calcularTonalidadTranspuesta(base, delta) {
@@ -2934,7 +3155,10 @@
       semitonosActuales = Math.max(-6, Math.min(6, semitonosActuales + d));
       document.getElementById("textoSemitonos").innerText = `${semitonosActuales > 0 ? "+" : ""}${semitonosActuales} st`;
       document.getElementById("valorTonalidadActual").innerText = calcularTonalidadTranspuesta(tonalidadOriginal, semitonosActuales);
-      if (modoReproduccion === "mix") dispararPistaUnica(obtenerTiempoActualReproduccion());
+      sincronizarParametrosPitchEnVivo();
+      if (modoReproduccion === "mix" && (usandoMotorNativoBg || !nodoPitchUnico || !nodoPitchUnico._esWorklet)) {
+        dispararPistaUnica(obtenerTiempoActualReproduccion());
+      }
     }
     function reiniciarTono() { semitonosActuales = 0; cambiarTono(0); }
     function cambiarVelocidad(d) {
@@ -3466,7 +3690,7 @@
       if (nodoPitchUnico) { try { nodoPitchUnico.disconnect(); } catch (e) {} }
     }
 
-    function dispararPistaUnica(desde) {
+    async function dispararPistaUnica(desde) {
       detenerFuenteActiva();
       offsetPausa = Math.max(0, Math.min(desde, duracionTotalPistas));
 
@@ -3486,21 +3710,29 @@
       }
 
       usandoMotorNativoBg = false;
+      if (!audioBufferActual && typeof analizarPistaActualBajoDemanda === "function") {
+        await analizarPistaActualBajoDemanda();
+      }
       if (!audioBufferActual) return;
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      tiempoInicioContexto = audioCtx.currentTime + 0.03;
-      const velF = velocidadPorcentaje / 100;
+      if (audioCtx.state === "suspended") await audioCtx.resume();
+
       const destinoFinal = obtenerSalidaMaestraLimpia(audioCtx);
       if (!nodoMezclaPitch || nodoMezclaPitch.context !== audioCtx) nodoMezclaPitch = audioCtx.createGain();
       if (semitonosActuales === 0 && velocidadPorcentaje === 100 && canalSalidaActual === "stereo") {
         nodoMezclaPitch.connect(destinoFinal);
       } else {
-        if (!nodoPitchUnico || nodoPitchUnico.context !== audioCtx) nodoPitchUnico = crearProcesadorPitch(audioCtx);
+        if (!nodoPitchUnico || nodoPitchUnico.context !== audioCtx) {
+          nodoPitchUnico = await obtenerProcesadorPitchOptimo(audioCtx);
+        }
         nodoPitchUnico.limpiarBuffer();
+        sincronizarParametrosPitchEnVivo();
         nodoMezclaPitch.connect(nodoPitchUnico);
         nodoPitchUnico.connect(destinoFinal);
       }
+
+      tiempoInicioContexto = audioCtx.currentTime + 0.03;
+      const velF = velocidadPorcentaje / 100;
       const g = audioCtx.createGain();
       g.gain.setValueAtTime(calcularFactorGananciaBoost(volumenPista) * factorDuckingAudio, audioCtx.currentTime);
       const src = audioCtx.createBufferSource();
@@ -4782,7 +5014,6 @@
       cajaCrear.appendChild(filaInp);
       cont.appendChild(cajaCrear);
     }
-
     function renderizarContenidoModalCanciones(conAutoScroll = false) {
       actualizarEstiloBotonesOrdenModal();
       actualizarBarraSeleccionMultiple();
@@ -4833,13 +5064,15 @@
         const coincidencias = buscarCoincidenciasInteligentes(palabras);
         if (!coincidencias.length) {
           cont.innerHTML = `<div style="text-align:center; color:var(--geo-texto-sub); font-size:14px; padding:18px 8px;">No se encontraron canciones o artistas con esa búsqueda.</div>`;
+          cont.scrollTop = 0;
           return;
         }
         const colaBusq = coincidencias.map(c => c.item);
         coincidencias.forEach(({ item, idx }) => {
           cont.appendChild(crearFilaPistaExplorador(item, idx, colaBusq, `Búsqueda (${colaBusq.length})`, true));
         });
-        if (conAutoScroll) hacerAutoScrollACancionActiva(true);
+        cont.scrollTop = 0;
+        requestAnimationFrame(() => { cont.scrollTop = 0; });
         return;
       }
 
@@ -4964,6 +5197,49 @@
       return { artist: "", title: limpio };
     }
 
+    let indexacionId3EnCurso = false;
+
+    async function indexarMetadatosId3EnSegundoPlano(items) {
+      if (indexacionId3EnCurso || !Array.isArray(items) || !items.length) return;
+      indexacionId3EnCurso = true;
+      let huboCambios = false;
+      try {
+        for (let i = 0; i < items.length; i++) {
+          const it = items[i];
+          if (!it || it._id3Indexado) continue;
+          it._id3Indexado = true;
+          let archivo = it.file;
+          if (!archivo && it.handle) {
+            try {
+              if ((await it.handle.queryPermission({ mode: "read" })) === "granted") {
+                archivo = await it.handle.getFile();
+              }
+            } catch (e) {}
+          }
+          if (!archivo) continue;
+          try {
+            const headBuf = await archivo.slice(0, 65536).arrayBuffer();
+            const meta = extraerTituloYArtistaDesdeAudio(headBuf, archivo.name);
+            if (meta.titulo && meta.titulo !== it.title) { it.title = meta.titulo; huboCambios = true; }
+            if (meta.artista && meta.artista !== it.artist) { it.artist = meta.artista; huboCambios = true; }
+          } catch (e) {}
+
+          if ((i + 1) % 12 === 0) {
+            if (huboCambios && typeof renderizarContenidoModalCanciones === "function") {
+              renderizarContenidoModalCanciones(false);
+            }
+            await new Promise(r => setTimeout(r, 35));
+          }
+        }
+        if (huboCambios) {
+          if (typeof renderizarContenidoModalCanciones === "function") renderizarContenidoModalCanciones(false);
+          if (typeof guardarListaPersistenteMovil === "function") await guardarListaPersistenteMovil();
+        }
+      } finally {
+        indexacionId3EnCurso = false;
+      }
+    }
+
     async function procesarNuevosItemsPlaylist(nuevos) {
       if (!listasReproduccionMap["General"]) listasReproduccionMap["General"] = [];
       const biblio = listasReproduccionMap["General"];
@@ -5016,8 +5292,10 @@
       } else {
         document.getElementById("badgeModoActivo").innerText = `${Math.max(1, indicePlaylistActual + 1)}/${obtenerColaActivaActual().length}`;
       }
+      if (soloNuevos.length > 0) {
+        setTimeout(() => indexarMetadatosId3EnSegundoPlano(soloNuevos), 400);
+      }
     }
-
     function decodificarTextoEtiquetaId3Seguro(enc, slice) {
       if (!slice || !slice.length) return "";
       let datos = slice;
@@ -6802,9 +7080,9 @@
       new Uint8Array(buf, 44).fill(128);
       audioAnclaNotificacion = new Audio(URL.createObjectURL(new Blob([buf], { type: "audio/wav" })));
       audioAnclaNotificacion.loop = true;
-      audioAnclaNotificacion.volume = 0.15;
+      audioAnclaNotificacion.volume = 0.05;
       audioAnclaNotificacion.addEventListener("pause", () => {
-        if (modoFuenteActual === "pista" && modoReproduccion === "mix") {
+        if (modoFuenteActual === "pista" && modoReproduccion === "mix" && !usandoMotorNativoBg) {
           alternarPlayPausaMix();
         }
       });
@@ -6826,13 +7104,17 @@
 
     function sincronizarMediaSessionMovil() {
       try {
-        const ancla = asegurarAudioAnclaNotificacion();
         const sonando = (modoReproduccion === "mix" || modoReproduccion === "radio");
-        if (modoReproduccion === "mix") {
+        const requiereAncla = (modoReproduccion === "mix" && !usandoMotorNativoBg);
+        if (requiereAncla) {
+          const ancla = asegurarAudioAnclaNotificacion();
           ancla.play().catch(() => {});
-          if (audioCtx && audioCtx.state !== "running") audioCtx.resume().catch(() => {});
-        } else {
-          ancla.pause();
+        } else if (audioAnclaNotificacion && !audioAnclaNotificacion.paused) {
+          audioAnclaNotificacion.pause();
+        }
+
+        if (sonando && audioCtx && audioCtx.state !== "running") {
+          audioCtx.resume().catch(() => {});
         }
 
         if (!("mediaSession" in navigator)) return;
@@ -10614,7 +10896,6 @@
       }
       contextoNuevoDocPendiente = "";
     }
-
     function actualizarTonoAutomaticoHojaDirecta() {
       const ta = document.getElementById("txtAreaEditorLetraM");
       const lbl = document.getElementById("lblTonoAutoHojaEdit");
@@ -10657,26 +10938,69 @@
       window.scrollTo(0, 0);
     }
 
-    (function vincularTecladoInmovilAndroid() {
-      if (!window.visualViewport) return;
-      window.visualViewport.addEventListener("resize", fijarViewportInmovilAhora);
-      window.visualViewport.addEventListener("scroll", fijarViewportInmovilAhora);
-    })();
+    (function controladorUniversalTecladoMovil() {
+      const SEL_CAMPO_TEXTO = "input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']), textarea";
+      const esCampoTexto = (el) => Boolean(el && el.matches && el.matches(SEL_CAMPO_TEXTO));
+      let maxAlturaViewport = window.visualViewport ? window.visualViewport.height : window.innerHeight;
 
-    (function vincularOcultarReproductorConTeclado() {
-      const esCampoTexto = (el) => Boolean(el && el.matches && el.matches("input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']), textarea"));
+      const restaurarInterfazTrasTeclado = (quitarFoco = false) => {
+        document.body.classList.remove("teclado-movil-abierto");
+        if (quitarFoco && esCampoTexto(document.activeElement)) {
+          try { document.activeElement.blur(); } catch (e) {}
+        }
+        fijarViewportInmovilAhora();
+      };
+
       document.addEventListener("focusin", (e) => {
-        if (esCampoTexto(e.target) && !e.target.closest(".modal-tab-overlay, #modalAjustesSkin")) {
+        if (!esCampoTexto(e.target)) return;
+        if (!e.target.hasAttribute("enterkeyhint") && e.target.tagName === "INPUT") {
+          e.target.setAttribute("enterkeyhint", "done");
+        }
+        if (!e.target.closest(".modal-tab-overlay, #modalAjustesSkin")) {
           document.body.classList.add("teclado-movil-abierto");
         }
+        fijarViewportInmovilAhora();
       });
+
       document.addEventListener("focusout", () => {
         setTimeout(() => {
           if (!esCampoTexto(document.activeElement)) {
-            document.body.classList.remove("teclado-movil-abierto");
+            restaurarInterfazTrasTeclado(false);
           }
         }, 120);
       });
+
+      document.addEventListener("pointerdown", (e) => {
+        const activo = document.activeElement;
+        if (!esCampoTexto(activo)) return;
+        if (e.target && (e.target === activo || e.target.closest(SEL_CAMPO_TEXTO))) return;
+        if (e.target && e.target.closest("#btnLimpiarBusqueda, #btnDeshacerLetra")) return;
+        restaurarInterfazTrasTeclado(true);
+      }, true);
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && e.target && e.target.tagName === "INPUT" && esCampoTexto(e.target)) {
+          if (!e.target.onkeydown) {
+            e.preventDefault();
+            restaurarInterfazTrasTeclado(true);
+          }
+        }
+      });
+
+      if (window.visualViewport) {
+        const alCambiarViewport = () => {
+          const hAct = window.visualViewport.height;
+          if (hAct > maxAlturaViewport) maxAlturaViewport = hAct;
+          const tecladoVisibleAhora = (maxAlturaViewport - hAct) > 130;
+          if (!tecladoVisibleAhora && document.body.classList.contains("teclado-movil-abierto")) {
+            restaurarInterfazTrasTeclado(true);
+          } else {
+            fijarViewportInmovilAhora();
+          }
+        };
+        window.visualViewport.addEventListener("resize", alCambiarViewport);
+        window.visualViewport.addEventListener("scroll", fijarViewportInmovilAhora);
+      }
     })();
 // ========== FIN BLOQUE 66 | JS-LETRAS-NUEVO-DESHACER ==========
 
@@ -12065,7 +12389,7 @@
         const v = localStorage.getItem(k);
         if (v !== null) datos[k] = v;
       });
-      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V120", fecha: new Date().toISOString(), datos };
+      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V123", fecha: new Date().toISOString(), datos };
       bajarBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), "respaldo_total_geostudio.json", "", () => {
         elEstado.innerText = "✅ Configuración completa exportada";
       });
