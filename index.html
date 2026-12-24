@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.23.V126";
+    window.APP_BUILD_ID = "2026.12.23.V127";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -1651,7 +1651,7 @@
 <!-- ========== FIN BLOQUE 11 | HTML-MP3-EXPLORADOR ========== -->
 
 <!-- ========== INICIO BLOQUE 12 | HTML-ENSAYO-CONTROLES ========== -->
-  <!-- PESTAÑA 2: ENSAYO (TARJETA METRÓNOMO SIMÉTRICA AL REPRODUCTOR + TONO/VELOCIDAD + AFINADOR Y EXPORTAR ABAJO) -->
+  <!-- PESTAÑA 2: ENSAYO (TARJETA METRÓNOMO SIMÉTRICA AL REPRODUCTOR + TONO/VELOCIDAD/440HZ + AFINADOR Y EXPORTAR ABAJO) -->
   <div class="panel-tab" id="tabTempo">
     <!-- TARJETA 1: METRÓNOMO SIMÉTRICO CON FRANJA DERECHA VERTICAL DE ALTURA COMPLETA -->
     <div class="card-m card-metronomo-expand" id="cardMetronomoPrincipal">
@@ -1715,11 +1715,14 @@
       </div>
     </div>
 
-    <!-- TARJETA 2: TONALIDAD A LO ANCHO ARRIBA + TONO (IZQ) Y VELOCIDAD (DER) ABAJO -->
+    <!-- TARJETA 2: TONALIDAD + BOTÓN OPCIONAL AUTO 440 HZ + TONO Y VELOCIDAD -->
     <div class="card-m" style="flex-shrink:0; margin-bottom:7px;">
-      <div class="chip-m" style="width:100%; flex-direction:row; justify-content:center; gap:6px; margin-bottom:7px;">
-        <span>🎹 Tonalidad:</span>
-        <span id="valorTonalidadActual" style="display:inline; margin-top:0; font-weight:800;">--</span>
+      <div style="display:flex; gap:5px; align-items:stretch; margin-bottom:7px;">
+        <div class="chip-m" style="flex:1; min-width:0; flex-direction:row; justify-content:center; gap:5px; padding:5px 6px;">
+          <span>🎹</span>
+          <span id="valorTonalidadActual" style="display:inline; margin-top:0; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">--</span>
+        </div>
+        <button type="button" class="btn-mini-m" id="btnAutoCalibrar440" onclick="alternarCalibracionAuto440()" disabled title="Calibrar automáticamente la afinación de la pista a 440 Hz estándar" style="flex-shrink:0; padding:5px 9px; font-weight:800; white-space:nowrap;">🎯 Auto 440 Hz</button>
       </div>
 
       <div class="grid-2-m">
@@ -1739,7 +1742,7 @@
     <!-- FILA INFERIOR: AFINADOR CROMÁTICO (IZQ) Y EXPORTAR MP3 (DER) -->
     <div class="grid-2-m" style="width:100%; flex-shrink:0; margin-bottom:0;">
       <button type="button" class="btn-m" id="btnAbrirAfinadorCromatico" onclick="abrirModalAfinadorCromatico()" title="Afinador Cromático de Precisión (Afinar y Octavar)" style="font-weight:800;">🎸 Afinador</button>
-      <button type="button" class="btn-m" id="btnDescargarOffline" onclick="descargarAudioOfflineTranspuesto()" disabled title="Exportar MP3 con Tono y Velocidad" style="font-weight:800;">⬇️ Exportar MP3</button>
+      <button type="button" class="btn-m" id="btnDescargarOffline" onclick="descargarAudioOfflineTranspuesto()" disabled title="Exportar MP3 con Tono, Velocidad y Calibración 440 Hz" style="font-weight:800;">⬇️ Exportar MP3</button>
     </div>
   </div>
 <!-- ========== FIN BLOQUE 12 | HTML-ENSAYO-CONTROLES ========== -->
@@ -2575,17 +2578,23 @@
       </div>
 
       <!-- PANTALLA DE LECTURA PRINCIPAL -->
-      <div id="boxPantallaAfinador" style="background:var(--geo-bg); border:2px solid var(--geo-borde-card); border-radius:12px; padding:14px 10px; margin-bottom:10px;">
+      <div id="boxPantallaAfinador" style="background:var(--geo-bg); border:2px solid var(--geo-borde-card); border-radius:12px; padding:14px 10px; margin-bottom:10px; transition:background-color 0.15s ease, border-color 0.15s ease;">
         <div id="lblEstadoAfinador" style="font-size:12px; font-weight:800; color:var(--geo-acento); margin-bottom:4px;">👂 Pulsa una cuerda con firmeza...</div>
 
         <div style="display:flex; align-items:baseline; justify-content:center; gap:2px; margin:4px 0;">
-          <span id="lblNotaAfinador" style="font-size:56px; font-weight:900; line-height:1; color:var(--geo-texto); font-variant-numeric:tabular-nums;">--</span>
+          <span id="lblNotaAfinador" style="font-size:56px; font-weight:900; line-height:1; color:var(--geo-texto); font-variant-numeric:tabular-nums; transition:color 0.15s ease, text-shadow 0.15s ease;">--</span>
           <span id="lblOctavaAfinador" style="font-size:24px; font-weight:800; color:var(--geo-acento);"></span>
         </div>
 
-        <!-- MEDIDOR VISUAL DE CENTS (-50 a +50) -->
-        <div style="position:relative; width:100%; height:22px; background:var(--geo-celda); border:1px solid var(--geo-borde-celda); border-radius:999px; margin:10px 0 6px 0; overflow:hidden;">
+        <!-- MEDIDOR VISUAL DE CENTS (-50 a +50) CON 7 MARCAS VERTICALES GUÍA -->
+        <div style="position:relative; width:100%; height:24px; background:var(--geo-celda); border:1px solid var(--geo-borde-celda); border-radius:999px; margin:10px 0 6px 0; overflow:hidden;">
+          <div style="position:absolute; left:10%; top:4px; bottom:4px; width:1.5px; background:rgba(148,163,184,0.45); z-index:1;"></div>
+          <div style="position:absolute; left:25%; top:3px; bottom:3px; width:1.5px; background:rgba(148,163,184,0.65); z-index:1;"></div>
+          <div style="position:absolute; left:40%; top:4px; bottom:4px; width:1.5px; background:rgba(34,197,94,0.55); z-index:1;"></div>
           <div style="position:absolute; left:50%; top:0; bottom:0; width:3px; background:#22c55e; transform:translateX(-50%); z-index:2;"></div>
+          <div style="position:absolute; left:60%; top:4px; bottom:4px; width:1.5px; background:rgba(34,197,94,0.55); z-index:1;"></div>
+          <div style="position:absolute; left:75%; top:3px; bottom:3px; width:1.5px; background:rgba(148,163,184,0.65); z-index:1;"></div>
+          <div style="position:absolute; left:90%; top:4px; bottom:4px; width:1.5px; background:rgba(148,163,184,0.45); z-index:1;"></div>
           <div id="agujaAfinadorBar" style="position:absolute; left:50%; top:2px; bottom:2px; width:14px; border-radius:999px; background:#64748b; transform:translateX(-50%); transition:left 0.08s ease-out, background-color 0.12s ease; z-index:3;"></div>
         </div>
 
@@ -2596,7 +2605,7 @@
         </div>
 
         <div class="grid-2-m">
-          <div class="chip-m" style="padding:5px;">
+          <div id="boxChipDesviacionAfinador" class="chip-m" style="padding:5px; transition:background-color 0.15s ease, border-color 0.15s ease;">
             <span style="font-size:11px;">Desviación:</span>
             <span id="lblCentsAfinador" style="font-weight:900; font-variant-numeric:tabular-nums;">0.0 cents</span>
           </div>
@@ -3182,6 +3191,115 @@
         return false;
       }
     }
+    let centsCalibracion440 = 0;
+    let hzDetectadoPistaActual = 440;
+    let calibracion440Activa = false;
+
+    function obtenerSemitonosTotalesCon440() {
+      return semitonosActuales + (calibracion440Activa ? (centsCalibracion440 / 100) : 0);
+    }
+
+    function detectarFrecuenciaReferenciaBuffer(audioBuffer) {
+      const sr = audioBuffer.sampleRate;
+      const data = audioBuffer.getChannelData(0);
+      const tamV = 2048;
+      const maxMuestras = Math.min(data.length, sr * 22);
+      const binsCents = new Float32Array(100);
+
+      for (let pos = Math.floor(sr * 2); pos < maxMuestras - tamV; pos += tamV * 3) {
+        let rms = 0;
+        for (let i = 0; i < tamV; i += 8) rms += data[pos + i] * data[pos + i];
+        if (Math.sqrt(rms / (tamV / 8)) < 0.025) continue;
+
+        for (let nota = 0; nota < 12; nota++) {
+          for (let oct = 2; oct <= 4; oct++) {
+            const midi = 12 * (oct + 1) + nota;
+            for (let cOff = -48; cOff <= 48; cOff += 4) {
+              const freq = 440 * Math.pow(2, (midi - 69 + cOff / 100) / 12);
+              const k = (tamV * freq) / sr;
+              const cosW = Math.cos((2 * Math.PI * k) / tamV);
+              let q0 = 0, q1 = 0, q2 = 0;
+              for (let n = 0; n < tamV; n += 4) {
+                q0 = 2 * cosW * q1 - q2 + data[pos + n];
+                q2 = q1;
+                q1 = q0;
+              }
+              const mag = Math.sqrt(Math.max(0, q1 * q1 + q2 * q2 - q1 * q2 * 2 * cosW));
+              binsCents[cOff + 50] += mag;
+            }
+          }
+        }
+      }
+
+      let mejorIdx = 50, maxVal = -1;
+      for (let i = 2; i < 98; i += 4) {
+        if (binsCents[i] > maxVal) {
+          maxVal = binsCents[i];
+          mejorIdx = i;
+        }
+      }
+      const desvCents = mejorIdx - 50;
+      const hzReal = Math.round(440 * Math.pow(2, desvCents / 1200));
+      return { desvCents, hzReal };
+    }
+
+    function actualizarBotonAuto440UI() {
+      const btn = document.getElementById("btnAutoCalibrar440");
+      if (!btn) return;
+      btn.disabled = (modoFuenteActual !== "pista" || (!audioBufferActual && !archivoPistaActualPendiente));
+      if (!calibracion440Activa) {
+        btn.innerText = "🎯 Auto 440 Hz";
+        btn.classList.remove("btn-estado-hundido");
+        btn.style.border = "1px solid var(--geo-borde-btn)";
+      } else {
+        btn.innerText = `🎯 ${hzDetectadoPistaActual} → 440 Hz`;
+        btn.classList.add("btn-estado-hundido");
+        btn.style.border = "2px solid var(--geo-acento)";
+      }
+    }
+
+    async function alternarCalibracionAuto440() {
+      if (modoFuenteActual !== "pista") return;
+      if (calibracion440Activa) {
+        calibracion440Activa = false;
+        centsCalibracion440 = 0;
+        actualizarBotonAuto440UI();
+        sincronizarParametrosPitchEnVivo();
+        if (modoReproduccion === "mix") dispararPistaUnica(obtenerTiempoActualReproduccion());
+        elEstado.innerText = "🔄 Afinación original de la pista restaurada";
+        return;
+      }
+
+      const btn = document.getElementById("btnAutoCalibrar440");
+      if (btn) btn.innerText = "⏳ Analizando Hz...";
+      if (!audioBufferActual && typeof analizarPistaActualBajoDemanda === "function") {
+        await analizarPistaActualBajoDemanda();
+      }
+      if (!audioBufferActual) {
+        actualizarBotonAuto440UI();
+        return;
+      }
+
+      const { desvCents, hzReal } = detectarFrecuenciaReferenciaBuffer(audioBufferActual);
+      hzDetectadoPistaActual = hzReal;
+      if (Math.abs(desvCents) <= 3 || hzReal === 440) {
+        calibracion440Activa = false;
+        centsCalibracion440 = 0;
+        if (btn) {
+          btn.innerText = "✅ Ya está en 440 Hz";
+          setTimeout(() => actualizarBotonAuto440UI(), 2200);
+        }
+        elEstado.innerText = "✅ Esta canción ya está afinada en 440 Hz estándar";
+        return;
+      }
+
+      centsCalibracion440 = -desvCents;
+      calibracion440Activa = true;
+      actualizarBotonAuto440UI();
+      sincronizarParametrosPitchEnVivo();
+      if (modoReproduccion === "mix") dispararPistaUnica(obtenerTiempoActualReproduccion());
+      elEstado.innerText = `🎯 Calibrada: ${hzReal} Hz → 440 Hz`;
+    }
     function codigoCanalSalidaNumerico() {
       if (canalSalidaActual === "left") return 1;
       if (canalSalidaActual === "right") return 2;
@@ -3193,7 +3311,7 @@
       if (!nodoPitchUnico || !audioCtx) return;
       if (nodoPitchUnico._esWorklet && nodoPitchUnico.parameters) {
         const t = audioCtx.currentTime;
-        nodoPitchUnico.parameters.get("semitonos")?.setValueAtTime(semitonosActuales, t);
+        nodoPitchUnico.parameters.get("semitonos")?.setValueAtTime(obtenerSemitonosTotalesCon440(), t);
         nodoPitchUnico.parameters.get("velocidad")?.setValueAtTime(velocidadPorcentaje, t);
         nodoPitchUnico.parameters.get("canal")?.setValueAtTime(codigoCanalSalidaNumerico(), t);
       }
@@ -3208,11 +3326,12 @@
       node.onaudioprocess = (e) => {
         const inL = e.inputBuffer.getChannelData(0), inR = e.inputBuffer.getChannelData(1);
         const outL = e.outputBuffer.getChannelData(0), outR = e.outputBuffer.getChannelData(1);
-        if (semitonosActuales === 0 && velocidadPorcentaje === 100) {
+        const semiTot = obtenerSemitonosTotalesCon440();
+        if (semiTot === 0 && velocidadPorcentaje === 100) {
           aplicarCanalASalida(inL, inR, outL, outR, bufferSize);
           return;
         }
-        const velF = velocidadPorcentaje / 100, ratio = Math.pow(2, semitonosActuales / 12) / velF, mask = bufL.length - 1;
+        const velF = velocidadPorcentaje / 100, ratio = Math.pow(2, semiTot / 12) / velF, mask = bufL.length - 1;
         for (let i = 0; i < bufferSize; i++) {
           bufL[writeIdx] = inL[i]; bufR[writeIdx] = inR[i];
           const p1 = phase, p2 = (phase + 0.5) % 1.0;
@@ -3805,7 +3924,8 @@
       detenerFuenteActiva();
       offsetPausa = Math.max(0, Math.min(desde, duracionTotalPistas));
 
-      const usarNativo = Boolean(urlBlobAudioNativo && semitonosActuales === 0 && velocidadPorcentaje === 100 && canalSalidaActual === "stereo");
+      const semiTot = obtenerSemitonosTotalesCon440();
+      const usarNativo = Boolean(urlBlobAudioNativo && semiTot === 0 && velocidadPorcentaje === 100 && canalSalidaActual === "stereo");
       if (usarNativo) {
         usandoMotorNativoBg = true;
         const elNat = asegurarAudioNativoSegundoPlano();
@@ -3830,7 +3950,7 @@
 
       const destinoFinal = obtenerSalidaMaestraLimpia(audioCtx);
       if (!nodoMezclaPitch || nodoMezclaPitch.context !== audioCtx) nodoMezclaPitch = audioCtx.createGain();
-      if (semitonosActuales === 0 && velocidadPorcentaje === 100 && canalSalidaActual === "stereo") {
+      if (semiTot === 0 && velocidadPorcentaje === 100 && canalSalidaActual === "stereo") {
         nodoMezclaPitch.connect(destinoFinal);
       } else {
         if (!nodoPitchUnico || nodoPitchUnico.context !== audioCtx) {
@@ -5491,7 +5611,6 @@
     let archivoPistaActualPendiente = null;
     let pistaActualAnalizadaOk = false;
     const cacheAnalisisPistasMap = new Map();
-
     function generarOndaInstantaneaVisual(semillaStr) {
       let h = 2166136261;
       const s = String(semillaStr || "geostudio");
@@ -5528,6 +5647,7 @@
         setTimeout(() => res(isFinite(elNat.duration) && elNat.duration > 0 ? elNat.duration : 0), 900);
       });
     }
+
     async function analizarPistaActualBajoDemanda() {
       if (pistaActualAnalizadaOk || !archivoPistaActualPendiente || modoFuenteActual !== "pista") return;
       const f = archivoPistaActualPendiente;
@@ -5542,6 +5662,10 @@
         let an = cacheAnalisisPistasMap.get(claveCache);
         if (!an) {
           an = analizarAudioBufferLocal(buf);
+          if (cacheAnalisisPistasMap.size >= 28) {
+            const primeraClave = cacheAnalisisPistasMap.keys().next().value;
+            cacheAnalisisPistasMap.delete(primeraClave);
+          }
           cacheAnalisisPistasMap.set(claveCache, an);
         }
         bpmBaseDetectado = an.bpm;
@@ -5556,6 +5680,7 @@
         document.getElementById("valorTonalidadActual").innerText = calcularTonalidadTranspuesta(tonalidadOriginal, semitonosActuales);
         const bo = document.getElementById("btnDescargarOffline");
         if (bo) bo.disabled = false;
+        if (typeof actualizarBotonAuto440UI === "function") actualizarBotonAuto440UI();
 
         const cv = document.getElementById("canvasOnda_local_full");
         if (cv) {
@@ -5566,7 +5691,6 @@
         sincronizarMediaSessionMovil();
       } catch (e) {}
     }
-
     async function cargarCancionDePlaylist(idx, autoPlay) {
       const cola = obtenerColaActivaActual();
       if (idx < 0 || idx >= cola.length) {
@@ -5615,6 +5739,9 @@
 
       detenerTodo();
       limpiarBucleAB();
+      calibracion440Activa = false;
+      centsCalibracion440 = 0;
+      hzDetectadoPistaActual = 440;
       fuenteMetronomoActual = "base";
       listaBeatsMetronomoTap = null;
       const selF = document.getElementById("selectFuenteMetro");
@@ -5677,6 +5804,7 @@
       document.getElementById("badgeModoActivo").innerText = `${idx + 1}/${cola.length}`;
       const bo = document.getElementById("btnDescargarOffline");
       if (bo) bo.disabled = false;
+      if (typeof actualizarBotonAuto440UI === "function") actualizarBotonAuto440UI();
 
       const barrasIniciales = cacheHit ? cacheHit.barras : generarOndaInstantaneaVisual(f.name);
       construirPistaUnica(barrasIniciales, durRapida);
@@ -5729,7 +5857,8 @@
       const signo = semitonosActuales > 0 ? "+" : "";
       const sTono = semitonosActuales !== 0 ? `_${signo}${semitonosActuales}st` : "";
       const sVel = velocidadPorcentaje !== 100 ? `_${velocidadPorcentaje}pct` : "";
-      return `${sTono}${sVel}`;
+      const s440 = calibracion440Activa ? "_440Hz" : "";
+      return `${sTono}${sVel}${s440}`;
     }
 
     function obtenerUrlLameJsParaWorker() {
@@ -6077,7 +6206,7 @@
 
         const blobMp3 = await exportarMp3EnWorkerBg(
           audioBufferActual,
-          semitonosActuales,
+          obtenerSemitonosTotalesCon440(),
           velocidadPorcentaje,
           (pct) => {
             if (btn) btn.innerText = `⏳ Exportando ${pct}%...`;
@@ -7328,7 +7457,6 @@
       onDuckStart: () => window.aplicarDuckingAudio(true),
       onDuckEnd: () => window.aplicarDuckingAudio(false)
     };
-
     function sincronizarMediaSessionMovil() {
       try {
         const sonando = (modoReproduccion === "mix" || modoReproduccion === "radio");
@@ -7358,10 +7486,12 @@
         navigator.mediaSession.setActionHandler("nexttrack", () => cancionSiguiente());
       } catch (e) {}
     }
+
     let wakeLockMovil = null;
     async function mantenerPantallaEncendidaMovil() {
       try {
-        const debeMantenerEncendida = (tabActivaActualId === "tabTabs" || tabActivaActualId === "tabLetras") || Boolean(wakeLockActivadoUsuario);
+        const afinadorAbierto = document.getElementById("modalAfinadorCromatico")?.style.display === "flex";
+        const debeMantenerEncendida = (tabActivaActualId === "tabTabs" || tabActivaActualId === "tabLetras") || afinadorAbierto || Boolean(wakeLockActivadoUsuario);
         if (!debeMantenerEncendida) {
           if (wakeLockMovil) {
             await wakeLockMovil.release().catch(() => {});
@@ -11246,7 +11376,6 @@
       if (btnG) btnG.innerText = esEntornoApkConFilesystem() ? "💾" : "⬇️";
       document.getElementById("modalConfirmarNuevoDoc").style.display = "flex";
     }
-
     async function ejecutarNuevaTablaturaEnBlanco() {
       detenerTablatura();
       tabTieneCambiosSinExportar = false;
@@ -11327,6 +11456,7 @@
         rutaNativaApk: letraActualMovil.rutaNativaApk || ""
       };
     }
+
     function fijarViewportInmovilAhora() {
       if (!document.body.classList.contains("modo-pantalla-fija")) return;
       if (!document.body.classList.contains("editando-hoja-letra")) {
@@ -11416,9 +11546,10 @@
     let afinadorBufferFloat = null;
     let afinadorUmbralRms = 0.055;
     let afinadorRefHz = 440;
-    let afinadorEstadoFase = "esperando"; // "esperando" | "ataque" | "capturando" | "congelado"
+    let afinadorEstadoFase = "esperando";
     let afinadorTsGolpe = 0;
     let afinadorPicoRmsGolpe = 0;
+    let afinadorRmsPrevio = 0;
     let afinadorMuestrasMidi = [];
     let afinadorLecturaFija = null;
     function detectarFrecuenciaYinEstable(buf, sampleRate) {
@@ -11451,7 +11582,7 @@
 
       let tauElegido = -1;
       for (let tau = minLag; tau <= maxLag; tau++) {
-        if (yinBuf[tau] < 0.12) {
+        if (yinBuf[tau] < 0.18) {
           while (tau + 1 <= maxLag && yinBuf[tau + 1] < yinBuf[tau]) tau++;
           tauElegido = tau;
           break;
@@ -11469,7 +11600,7 @@
       return { rms, freq: sampleRate / tauRefinado };
     }
 
-    function pintarUIAfinador(midiFloat, freqHz, estadoTxt, esExacto) {
+    function pintarUIAfinador(midiFloat, freqHz, estadoTxt) {
       const lblNota = document.getElementById("lblNotaAfinador");
       const lblOct = document.getElementById("lblOctavaAfinador");
       const lblCents = document.getElementById("lblCentsAfinador");
@@ -11477,15 +11608,17 @@
       const lblEst = document.getElementById("lblEstadoAfinador");
       const aguja = document.getElementById("agujaAfinadorBar");
       const box = document.getElementById("boxPantallaAfinador");
+      const chipDesv = document.getElementById("boxChipDesviacionAfinador");
 
       if (lblEst && estadoTxt) lblEst.innerText = estadoTxt;
       if (!midiFloat || midiFloat <= 0) {
-        if (lblNota) lblNota.innerText = "--";
-        if (lblOct) lblOct.innerText = "";
-        if (lblCents) lblCents.innerText = "0.0 cents";
+        if (lblNota) { lblNota.innerText = "--"; lblNota.style.color = "var(--geo-texto)"; lblNota.style.textShadow = "none"; }
+        if (lblOct) { lblOct.innerText = ""; lblOct.style.color = "var(--geo-acento)"; }
+        if (lblCents) { lblCents.innerText = "0.0 cents"; lblCents.style.color = ""; }
         if (lblHz) lblHz.innerText = "-- Hz";
         if (aguja) { aguja.style.left = "50%"; aguja.style.background = "#64748b"; }
-        if (box) box.style.borderColor = "var(--geo-borde-card)";
+        if (box) { box.style.borderColor = "var(--geo-borde-card)"; box.style.background = "var(--geo-bg)"; }
+        if (chipDesv) { chipDesv.style.removeProperty("background"); chipDesv.style.removeProperty("border-color"); }
         return;
       }
 
@@ -11493,20 +11626,43 @@
       const cents = (midiFloat - midiEntero) * 100;
       const idxNota = ((midiEntero % 12) + 12) % 12;
       const octava = Math.floor(midiEntero / 12) - 1;
-      const afinado = Math.abs(cents) <= 1.5;
-      const cerca = Math.abs(cents) <= 6.0;
+      const afinado = Math.abs(cents) <= 2.0;
+      const cerca = Math.abs(cents) <= 6.5;
       const colorEstado = afinado ? "#22c55e" : (cerca ? "#f59e0b" : "#ef4444");
 
-      if (lblNota) lblNota.innerText = ESCALA_NOTAS[idxNota] || "--";
-      if (lblOct) lblOct.innerText = String(octava);
-      if (lblCents) lblCents.innerText = `${cents > 0 ? "+" : ""}${cents.toFixed(1)} cents`;
+      if (lblNota) {
+        lblNota.innerText = ESCALA_NOTAS[idxNota] || "--";
+        lblNota.style.color = afinado ? "#22c55e" : "var(--geo-texto)";
+        lblNota.style.textShadow = afinado ? "0 0 16px rgba(34,197,94,0.65)" : "none";
+      }
+      if (lblOct) {
+        lblOct.innerText = String(octava);
+        lblOct.style.color = afinado ? "#22c55e" : "var(--geo-acento)";
+      }
+      if (lblCents) {
+        const signo = cents > 0 ? "+" : "";
+        lblCents.innerText = afinado ? `✅ ${signo}${cents.toFixed(1)} cents` : `${signo}${cents.toFixed(1)} cents`;
+        lblCents.style.color = afinado ? "#ffffff" : "";
+      }
       if (lblHz) lblHz.innerText = `${freqHz.toFixed(1)} Hz`;
       if (aguja) {
         const pctPos = Math.max(4, Math.min(96, 50 + cents));
         aguja.style.left = `${pctPos}%`;
         aguja.style.background = colorEstado;
       }
-      if (box) box.style.borderColor = afinado ? "#22c55e" : "var(--geo-borde-card)";
+      if (box) {
+        box.style.borderColor = afinado ? "#22c55e" : "var(--geo-borde-card)";
+        box.style.background = afinado ? "rgba(34, 197, 94, 0.16)" : "var(--geo-bg)";
+      }
+      if (chipDesv) {
+        if (afinado) {
+          chipDesv.style.setProperty("background", "#16a34a", "important");
+          chipDesv.style.setProperty("border-color", "#4ade80", "important");
+        } else {
+          chipDesv.style.removeProperty("background");
+          chipDesv.style.removeProperty("border-color");
+        }
+      }
     }
 
     function cicloAnalisisAfinador() {
@@ -11514,6 +11670,8 @@
       afinadorAnalyserNode.getFloatTimeDomainData(afinadorBufferFloat);
       const { rms, freq } = detectarFrecuenciaYinEstable(afinadorBufferFloat, audioCtx.sampleRate);
       const ahora = performance.now();
+      const esNuevoGolpeBrusco = (rms >= afinadorUmbralRms) && (rms > afinadorRmsPrevio * 1.45) && ((ahora - afinadorTsGolpe) > 160);
+      afinadorRmsPrevio = rms;
 
       if (rms < afinadorUmbralRms) {
         if (afinadorEstadoFase === "capturando" && afinadorMuestrasMidi.length > 0) {
@@ -11527,7 +11685,7 @@
         return;
       }
 
-      if (afinadorEstadoFase === "esperando" || (afinadorEstadoFase === "congelado" && rms > afinadorPicoRmsGolpe * 0.85)) {
+      if (afinadorEstadoFase === "esperando" || esNuevoGolpeBrusco) {
         afinadorEstadoFase = "ataque";
         afinadorTsGolpe = ahora;
         afinadorPicoRmsGolpe = rms;
@@ -11539,17 +11697,17 @@
       if (rms > afinadorPicoRmsGolpe) afinadorPicoRmsGolpe = rms;
 
       if (afinadorEstadoFase === "ataque") {
-        if ((ahora - afinadorTsGolpe) >= 85) afinadorEstadoFase = "capturando";
+        if ((ahora - afinadorTsGolpe) >= 55) afinadorEstadoFase = "capturando";
       } else if (afinadorEstadoFase === "capturando") {
-        if (rms < afinadorPicoRmsGolpe * 0.52 && afinadorMuestrasMidi.length >= 4) {
+        if (rms < afinadorPicoRmsGolpe * 0.50 && afinadorMuestrasMidi.length >= 3) {
           afinadorEstadoFase = "congelado";
           const lblEst = document.getElementById("lblEstadoAfinador");
           if (lblEst) lblEst.innerText = "📌 Lectura fija (Pulsa otra cuerda)";
         } else if (freq > 0) {
           const midiVal = 69 + 12 * Math.log2(freq / afinadorRefHz);
-          if (!afinadorMuestrasMidi.length || Math.abs(midiVal - afinadorMuestrasMidi[afinadorMuestrasMidi.length - 1]) < 0.8) {
+          if (!afinadorMuestrasMidi.length || Math.abs(midiVal - afinadorMuestrasMidi[afinadorMuestrasMidi.length - 1]) < 0.75) {
             afinadorMuestrasMidi.push(midiVal);
-            if (afinadorMuestrasMidi.length > 8) afinadorMuestrasMidi.shift();
+            if (afinadorMuestrasMidi.length > 7) afinadorMuestrasMidi.shift();
             const promMidi = afinadorMuestrasMidi.reduce((a, b) => a + b, 0) / afinadorMuestrasMidi.length;
             const promFreq = afinadorRefHz * Math.pow(2, (promMidi - 69) / 12);
             afinadorLecturaFija = { midi: promMidi, freq: promFreq };
@@ -11573,6 +11731,7 @@
     function limpiarLecturaAfinador() {
       afinadorEstadoFase = "esperando";
       afinadorPicoRmsGolpe = 0;
+      afinadorRmsPrevio = 0;
       afinadorMuestrasMidi = [];
       afinadorLecturaFija = null;
       pintarUIAfinador(0, 0, "👂 Pulsa una cuerda con firmeza...");
@@ -11585,6 +11744,7 @@
       if (typeof detenerTablatura === "function" && tabSonando) detenerTablatura();
       limpiarLecturaAfinador();
       m.style.display = "flex";
+      if (typeof mantenerPantallaEncendidaMovil === "function") mantenerPantallaEncendidaMovil();
 
       try {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -11617,6 +11777,7 @@
       }
       const m = document.getElementById("modalAfinadorCromatico");
       if (m) m.style.display = "none";
+      if (typeof mantenerPantallaEncendidaMovil === "function") mantenerPantallaEncendidaMovil();
     }
 // ========== FIN BLOQUE 66 | JS-LETRAS-NUEVO-DESHACER ==========
 
