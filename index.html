@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.23.V114";
+    window.APP_BUILD_ID = "2026.12.23.V115";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -426,7 +426,6 @@
       overflow: hidden;
       margin-bottom: 7px;
     }
-    .bloque-unificado-ensayo:last-child { margin-bottom: 0; }
     .fila-unificada-3 {
       display: grid;
       grid-template-columns: 1.05fr 1.2fr 0.75fr;
@@ -435,9 +434,10 @@
     }
     .fila-unificada-tempo {
       display: grid;
-      grid-template-columns: 0.9fr 1.15fr 0.95fr;
+      grid-template-columns: 0.95fr 1.1fr 0.95fr;
       width: 100%;
       align-items: stretch;
+      border-top: 1px solid var(--geo-borde-btn);
     }
     .fila-unificada-3 > *,
     .fila-unificada-tempo > * {
@@ -1517,22 +1517,20 @@
 <!-- ========== FIN BLOQUE 11 | HTML-MP3-EXPLORADOR ========== -->
 
 <!-- ========== INICIO BLOQUE 12 | HTML-ENSAYO-CONTROLES ========== -->
-  <!-- PESTAÑA 2: ENSAYO (METRÓNOMO, CUENTA REGRESIVA, TONO Y VELOCIDAD) -->
+  <!-- PESTAÑA 2: ENSAYO (TARJETA ÚNICA: METRÓNOMO, BPM Y TONO) -->
   <div class="panel-tab" id="tabTempo">
     <div class="card-m">
-      <div class="card-titulo-m"><span>🥁 Metrónomo y Cuenta Previa</span></div>
+      <div class="card-titulo-m"><span>🥁 Metrónomo, BPM y Tono</span></div>
 
-      <!-- FILA 1: TEMPO BASE (IZQ) Y CUENTA REGRESIVA (DER) -->
+      <!-- FILA 1: TEMPO BASE (IZQ) Y TONALIDAD (DER) -->
       <div class="grid-2-m" style="margin-bottom:7px;">
         <div class="chip-m">⏱️ Tempo Base <span id="valorBpm">-- BPM</span></div>
-        <label class="check-box-m">
-          <span>⏳ Cuenta previa</span>
-          <input type="checkbox" id="chkCountInEnsayo" autocomplete="off" />
-        </label>
+        <div class="chip-m">🎹 Tonalidad <span id="valorTonalidadActual">--</span></div>
       </div>
 
-      <!-- FILA 2: BLOQUE UNIFICADO [LED + 🥁 + OFF/ON | ACENTO | COMPÁS] + [VOLUMEN] -->
+      <!-- FILA 2: BLOQUE UNIFICADO DE METRÓNOMO (3 NIVELES PEGADOS) -->
       <div class="bloque-unificado-ensayo" id="bloqueUnificadoMetronomo">
+        <!-- NIVEL 1: ON/OFF + LED | ACENTO | COMPÁS -->
         <div class="fila-unificada-3">
           <button type="button" class="btn-m" id="btnMetronomo" onclick="alternarMetronomo()" style="padding:4px 4px; font-weight:800;">
             <span class="led-m" id="ledMetro"></span>
@@ -1555,6 +1553,17 @@
           </select>
         </div>
 
+        <!-- NIVEL 2: BPM NUMÉRICO | TAP TEMPO | FUENTE (SOLO TAP Y BASE) -->
+        <div class="fila-unificada-tempo">
+          <input type="number" id="inputBpmMetro" class="input-m" min="40" max="245" value="120" autocomplete="off" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onchange="cambiarBpmManualMetro()" oninput="cambiarBpmManualMetro()" title="BPM" style="text-align:center; font-weight:800; font-variant-numeric:tabular-nums; padding:4px 4px;" />
+          <button type="button" class="btn-m" id="btnTapTempo" onclick="registrarTapTempo()" style="font-weight:800; padding:4px 4px; white-space:nowrap;">👆 TAP</button>
+          <select id="selectFuenteMetro" class="select-m" onchange="cambiarFuenteMetronomo(this.value)" title="Fuente a seguir" style="padding:4px 4px; text-align:center;">
+            <option value="tap" selected>🎯 TAP</option>
+            <option value="base">⏱️ Base</option>
+          </select>
+        </div>
+
+        <!-- NIVEL 3: VOLUMEN DEL METRÓNOMO -->
         <div class="subfila-vol-unificada">
           <span style="white-space:nowrap;">🔊</span>
           <input type="range" id="sliderVolMetro" min="0" max="150" value="100" oninput="actualizarVolumenMetro(this.value)" />
@@ -1565,42 +1574,22 @@
         </div>
       </div>
 
-      <!-- FILA 3: BLOQUE UNIFICADO [BPM NUMÉRICO | TAP TEMPO | SEGUIR (TAP POR DEFECTO)] -->
-      <div class="bloque-unificado-ensayo" id="bloqueUnificadoTempo">
-        <div class="fila-unificada-tempo">
-          <input type="number" id="inputBpmMetro" class="input-m" min="40" max="245" value="120" autocomplete="off" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onchange="cambiarBpmManualMetro()" oninput="cambiarBpmManualMetro()" title="BPM" style="text-align:center; font-weight:800; font-variant-numeric:tabular-nums; padding:4px 4px;" />
-          <button type="button" class="btn-m" id="btnTapTempo" onclick="registrarTapTempo()" style="font-weight:800; padding:4px 4px; white-space:nowrap;">👆 TAP</button>
-          <select id="selectFuenteMetro" class="select-m" onchange="cambiarFuenteMetronomo(this.value)" title="Fuente a seguir" style="padding:4px 4px; text-align:center;">
-            <option value="tap" selected>🎯 TAP</option>
-            <option value="base">⏱️ Base</option>
-            <option value="envivo">📈 Vivo</option>
-          </select>
-        </div>
-      </div>
-    </div>
-
-    <div class="card-m">
-      <div class="card-titulo-m"><span>🎸 Tono y Velocidad</span></div>
-
-      <!-- FILA 1: TONALIDAD (IZQ) Y TONO -1 / 0 ST / +1 (DER) -->
+      <!-- FILA 3: TONO (-1 / 0 ST / +1) A LA IZQUIERDA Y VELOCIDAD (-5% / 100% / +5%) A LA DERECHA -->
       <div class="grid-2-m" style="margin-bottom:7px;">
-        <div class="chip-m">🎹 Tonalidad <span id="valorTonalidadActual">--</span></div>
         <div class="grupo-triple-fijo grupo-triple-ensayo-full" title="Cambiar tono por semitonos">
           <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarTono(-1)" title="Bajar 1 semitono">-1</button>
           <button type="button" class="btn-mini-m btn-centro-6c" onclick="reiniciarTono()" title="Resetear tono a 0 st" style="font-weight:800;"><span id="textoSemitonos">0 st</span></button>
           <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarTono(1)" title="Subir 1 semitono">+1</button>
         </div>
-      </div>
-
-      <!-- FILA 2: VELOCIDAD -5% / 100% / +5% (IZQ) Y EXPORTAR MP3 (DER) -->
-      <div class="grid-2-m">
         <div class="grupo-triple-fijo grupo-triple-ensayo-full" title="Cambiar velocidad de reproducción">
           <button type="button" class="btn-mini-m btn-paso-3c" onclick="cambiarVelocidad(-5)" title="Bajar 5%">-5%</button>
           <button type="button" class="btn-mini-m btn-centro-4c" onclick="reiniciarVelocidad()" title="Resetear velocidad a 100%" style="font-weight:800;"><span id="textoVelocidad">100%</span></button>
           <button type="button" class="btn-mini-m btn-paso-3c" onclick="cambiarVelocidad(5)" title="Subir 5%">+5%</button>
         </div>
-        <button type="button" class="btn-m" id="btnDescargarOffline" onclick="descargarAudioOfflineTranspuesto()" disabled title="Exportar MP3 con Tono y Velocidad" style="width:100%; font-weight:800;">⬇️ Exportar MP3</button>
       </div>
+
+      <!-- FILA 4: EXPORTAR MP3 ANCHO COMPLETO -->
+      <button type="button" class="btn-m" id="btnDescargarOffline" onclick="descargarAudioOfflineTranspuesto()" disabled title="Exportar MP3 con Tono y Velocidad" style="width:100%; font-weight:800;">⬇️ Exportar MP3</button>
     </div>
   </div>
 <!-- ========== FIN BLOQUE 12 | HTML-ENSAYO-CONTROLES ========== -->
@@ -2507,10 +2496,10 @@
 
     let metronomoActivo = false, fuenteMetronomoActual = "tap";
     let tiemposPorCompasMetro = 4, acentoPrimerTiempoActivo = false, cadaCuantosCompasesAcento = 1, contadorGolpesCompas = 0;
-    let listaBeatsSegundos = [], ultimoBeatProgramado = -1;
+    let listaBeatsSegundos = [];
     let listaBeatsMetronomoTap = null, ultimoBeatMetroProgramado = -1, ultimoBeatBaseProgramado = -1;
     let volumenMetroFactor = 1.0, timerMetroIndependiente = null;
-    let tiemposTapTempo = [], historialBpmEnVivo = [];
+    let tiemposTapTempo = [];
 
     const ESCALA_NOTAS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
@@ -2578,15 +2567,15 @@
       }, Math.round(60000 / bpm));
     }
     function cambiarFuenteMetronomo(val) {
-      fuenteMetronomoActual = val || "tap";
+      fuenteMetronomoActual = val === "base" ? "base" : "tap";
       contadorGolpesCompas = 0;
-      ultimoBeatProgramado = -1; ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1;
+      ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1;
       const inp = document.getElementById("inputBpmMetro");
       if (fuenteMetronomoActual === "base" && bpmBaseDetectado > 0) {
         const bpmAjustado = Math.max(40, Math.min(245, Math.round(bpmBaseDetectado * (velocidadPorcentaje / 100))));
         if (inp) inp.value = bpmAjustado;
         if (modoReproduccion === "ninguno" && metronomoActivo) iniciarMetronomoIndependiente();
-      } else if (fuenteMetronomoActual === "tap") {
+      } else {
         const bpmM = Math.max(40, Math.min(245, Number(inp?.value || 120) || 120));
         aplicarGridTapConBpm(bpmM);
       }
@@ -2657,7 +2646,7 @@
       if (metronomoActivo) {
         if (btn) btn.classList.add("btn-estado-hundido");
         txt.innerText = "ON";
-        contadorGolpesCompas = 0; ultimoBeatProgramado = -1; ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1;
+        contadorGolpesCompas = 0; ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1;
 
         if (modoReproduccion === "mix" && bpmBaseDetectado > 0) {
           fuenteMetronomoActual = "base";
@@ -3502,14 +3491,14 @@
       ultimoFinCancionMs = ahoraFin;
 
       if (bucleABActivo && puntoBucleA !== null && puntoBucleB !== null) {
-        ultimoBeatProgramado = -1; ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1; contadorGolpesCompas = 0;
+        ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1; contadorGolpesCompas = 0;
         cambiandoCancionAutomatico = false;
         dispararPistaUnica(puntoBucleA);
         iniciarTimerCursor();
         return;
       }
       if (modoRepetirEstado === "one") {
-        ultimoBeatProgramado = -1; ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1; contadorGolpesCompas = 0;
+        ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1; contadorGolpesCompas = 0;
         cambiandoCancionAutomatico = false;
         if (usandoMotorNativoBg && audioNativoEl) {
           offsetPausa = 0;
@@ -3569,7 +3558,7 @@
         const ahoraMs = performance.now();
         if (act >= limiteB && (ahoraMs - ultimoSaltoBucleMs) > 220) {
           ultimoSaltoBucleMs = ahoraMs;
-          ultimoBeatProgramado = -1; ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1; contadorGolpesCompas = 0;
+          ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1; contadorGolpesCompas = 0;
           if (usandoMotorNativoBg && audioNativoEl) {
             offsetPausa = puntoBucleA;
             try { audioNativoEl.currentTime = puntoBucleA; } catch (e) {}
@@ -3590,25 +3579,7 @@
       }
 
       if (modoReproduccion === "mix") {
-        const vent = 0.12 * velF, bpmEsperado = bpmBaseDetectado * velF;
-        for (let i = 0; i < listaBeatsSegundos.length; i++) {
-          const tb = listaBeatsSegundos[i];
-          if (tb >= act - 0.015 && tb <= act + vent && i > ultimoBeatProgramado) {
-            ultimoBeatProgramado = i;
-            if (i > 0) {
-              const diff = listaBeatsSegundos[i] - listaBeatsSegundos[i - 1];
-              if (diff > 0.25) {
-                const candBpm = (60 / diff) * velF;
-                if (Math.abs(candBpm - bpmEsperado) <= bpmEsperado * 0.12) {
-                  historialBpmEnVivo.push(candBpm);
-                  if (historialBpmEnVivo.length > 4) historialBpmEnVivo.shift();
-                }
-              }
-            }
-            if (metronomoActivo && fuenteMetronomoActual === "envivo") programarClicMetronomoEnTiempo((tb - act) / velF);
-            break;
-          }
-        }
+        const vent = 0.12 * velF;
         if (metronomoActivo && fuenteMetronomoActual === "base" && bpmBaseDetectado > 0) {
           const pb = 60 / bpmBaseDetectado, idx = Math.floor((act + vent) / pb), tbb = idx * pb;
           if (tbb >= act - 0.015 && tbb <= act + vent && idx > ultimoBeatBaseProgramado) {
@@ -3625,12 +3596,6 @@
         }
       }
       document.querySelectorAll("canvas.canvas-onda").forEach(cv => { if (cv._picosOnda) dibujarOndaCanvas(cv, cv._picosOnda, modoReproduccion !== "ninguno" ? act / tot : 0); });
-    }
-
-    let timerCountIn = null;
-
-    function cancelarCountInActivo() {
-      if (timerCountIn) { clearTimeout(timerCountIn); timerCountIn = null; }
     }
 
     function iniciarTimerCursor() {
@@ -3655,7 +3620,6 @@
     }
 
     function detenerTodo() {
-      cancelarCountInActivo();
       detenerFuenteActiva();
       cortarConexionRadio();
       detenerMetronomoIndependiente();
@@ -3670,11 +3634,9 @@
       offsetPausa = 0;
       modoReproduccion = "ninguno";
       contadorGolpesCompas = 0;
-      ultimoBeatProgramado = -1;
       ultimoBeatMetroProgramado = -1;
       ultimoBeatBaseProgramado = -1;
       listaBeatsMetronomoTap = null;
-      historialBpmEnVivo = [];
       document.getElementById("labelModoReproduccion").innerText = "Detenido";
       actualizarGananciasEnVivo();
       actualizarBotonesVisuales();
@@ -3695,11 +3657,6 @@
         } else if (indiceRadioActual >= 0 && indiceRadioActual < listaRadiosGuardadas.length) {
           reproducirEmisoraRadio(indiceRadioActual);
         }
-        return;
-      }
-
-      if (timerCountIn) {
-        detenerTodo();
         return;
       }
 
@@ -3724,7 +3681,6 @@
       dispararPistaUnica(modoReproduccion !== "ninguno" ? obtenerTiempoActualReproduccion() : 0);
       modoReproduccion = "mix";
       contadorGolpesCompas = 0;
-      ultimoBeatProgramado = -1;
       ultimoBeatMetroProgramado = -1;
       ultimoBeatBaseProgramado = -1;
       actualizarGananciasEnVivo();
@@ -3747,24 +3703,6 @@
         return;
       }
       detenerMetronomoIndependiente();
-      cancelarCountInActivo();
-
-      const usarCuentaRegresiva = Boolean(tabActivaActualId === "tabTempo" && document.getElementById("chkCountInEnsayo")?.checked);
-      if (usarCuentaRegresiva && modoReproduccion === "ninguno") {
-        const velF = velocidadPorcentaje / 100;
-        const bpmActual = Math.max(40, Math.min(245, bpmBaseDetectado * velF));
-        const pasoSeg = 60 / bpmActual;
-        document.getElementById("labelModoReproduccion").innerText = "Cuenta 1-2-3-4...";
-        for (let i = 0; i < 4; i++) {
-          programarClicMetronomoEnTiempo(i * pasoSeg, i);
-        }
-        timerCountIn = setTimeout(() => {
-          timerCountIn = null;
-          arrancarAudioPistaDirecto();
-        }, Math.round(4 * pasoSeg * 1000));
-        return;
-      }
-
       arrancarAudioPistaDirecto();
     }
 
@@ -3772,7 +3710,6 @@
       if (modoFuenteActual === "radio" || (!audioBufferActual && !urlBlobAudioNativo) || duracionTotalPistas <= 0) return;
       const tNuevo = Math.max(0, Math.min(duracionTotalPistas - 0.1, obtenerTiempoActualReproduccion() + delta));
       offsetPausa = tNuevo;
-      ultimoBeatProgramado = -1;
       ultimoBeatMetroProgramado = -1;
       ultimoBeatBaseProgramado = -1;
       if (modoReproduccion === "mix") {
@@ -3793,7 +3730,7 @@
         if (modoFuenteActual === "radio" || (!audioBufferActual && !urlBlobAudioNativo) || duracionTotalPistas <= 0) return;
         const r = boxOnda.getBoundingClientRect();
         offsetPausa = Math.max(0, Math.min(1, (clientX - r.left) / r.width)) * duracionTotalPistas;
-        ultimoBeatProgramado = -1; ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1;
+        ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1;
         if (modoReproduccion === "mix") {
           if (usandoMotorNativoBg && audioNativoEl) {
             try { audioNativoEl.currentTime = offsetPausa; } catch (e) {}
@@ -5282,43 +5219,6 @@
 // ========== FIN BLOQUE 37 | JS-AUDIO-DECODE-CARGA ==========
 
 // ========== INICIO BLOQUE 38 | JS-AUDIO-EXPORT-MP3 ==========
-    function aplicarPitchYVelocidadABuffer(bufferOrigen, semitonos, velPct) {
-      if (semitonos === 0 && velPct === 100) return bufferOrigen;
-      const sr = bufferOrigen.sampleRate;
-      const numCanales = bufferOrigen.numberOfChannels;
-      const velF = velPct / 100;
-      const lenOut = Math.max(1, Math.floor(bufferOrigen.length / velF));
-      const outBuf = audioCtx.createBuffer(numCanales, lenOut, sr);
-      const pitchRatio = Math.pow(2, semitonos / 12) / velF;
-      const grainSize = 2048;
-
-      for (let c = 0; c < numCanales; c++) {
-        const inData = bufferOrigen.getChannelData(c);
-        const outData = outBuf.getChannelData(c);
-        const maxIdx = Math.max(0, inData.length - 2);
-        let phase = 0;
-        for (let i = 0; i < lenOut; i++) {
-          const posSrc = Math.min(maxIdx, i * velF);
-          const p1 = phase;
-          const p2 = (phase + 0.5) % 1.0;
-
-          const idx1 = Math.max(0, Math.min(maxIdx, posSrc - grainSize * (1.0 - p1)));
-          const b1 = Math.floor(idx1), f1 = idx1 - b1;
-          const s1 = inData[b1] + (inData[b1 + 1] - inData[b1]) * f1;
-
-          const idx2 = Math.max(0, Math.min(maxIdx, posSrc - grainSize * (1.0 - p2)));
-          const b2 = Math.floor(idx2), f2 = idx2 - b2;
-          const s2 = inData[b2] + (inData[b2 + 1] - inData[b2]) * f2;
-
-          outData[i] = s1 * Math.sin(Math.PI * p1) + s2 * Math.sin(Math.PI * p2);
-          phase += (pitchRatio - 1.0) / grainSize;
-          if (phase < 0) phase += 1.0;
-          if (phase >= 1.0) phase -= 1.0;
-        }
-      }
-      return outBuf;
-    }
-
     function sufijoExportacionActual() {
       const signo = semitonosActuales > 0 ? "+" : "";
       const sTono = semitonosActuales !== 0 ? `_${signo}${semitonosActuales}st` : "";
@@ -5326,37 +5226,135 @@
       return `${sTono}${sVel}`;
     }
 
-    function exportarMp3Movil(buf) {
-      if (typeof lamejs === "undefined") throw new Error("LAMEJS_NO_CARGADO");
-      const esCopia = (semitonosActuales !== 0 || velocidadPorcentaje !== 100);
-      let proc = aplicarPitchYVelocidadABuffer(buf, semitonosActuales, velocidadPorcentaje);
-      const sr = proc.sampleRate;
-      const ch = Math.min(2, proc.numberOfChannels);
-      const enc = new lamejs.Mp3Encoder(ch, sr, 192);
-      const len = proc.length;
-      const cL = proc.getChannelData(0);
-      const cR = ch > 1 ? proc.getChannelData(1) : null;
-
-      const bloque = 1152 * 16;
-      const lChunk = new Int16Array(bloque);
-      const rChunk = ch > 1 ? new Int16Array(bloque) : null;
-      const out = [];
-
-      for (let i = 0; i < len; i += bloque) {
-        const n = Math.min(bloque, len - i);
-        for (let j = 0; j < n; j++) {
-          lChunk[j] = Math.max(-1, Math.min(1, cL[i + j])) * 32767;
-          if (rChunk) rChunk[j] = Math.max(-1, Math.min(1, cR[i + j])) * 32767;
-        }
-        const b = rChunk
-          ? enc.encodeBuffer(lChunk.subarray(0, n), rChunk.subarray(0, n))
-          : enc.encodeBuffer(lChunk.subarray(0, n));
-        if (b.length) out.push(b);
+    function obtenerUrlLameJsParaWorker() {
+      const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
+      if (window.Capacitor || window.location.protocol === "file:") {
+        try { return new URL("libs/lame.min.js", window.location.href).href; } catch (e) { return cdnLame; }
       }
-      const end = enc.flush();
-      if (end.length) out.push(end);
-      if (esCopia) proc = null;
-      return new Blob(out, { type: "audio/mp3" });
+      return cdnLame;
+    }
+
+    function exportarMp3EnWorkerBg(buf, semitonos, velPct, onProgreso) {
+      return new Promise((resolve, reject) => {
+        const sr = buf.sampleRate;
+        const ch = Math.min(2, buf.numberOfChannels);
+        const cL = new Float32Array(buf.getChannelData(0));
+        const cR = ch > 1 ? new Float32Array(buf.getChannelData(1)) : null;
+        const urlLame = obtenerUrlLameJsParaWorker();
+
+        const codigoWorker = `
+          self.onmessage = function(e) {
+            const { cL, cR, sr, ch, semitonos, velPct, urlLame } = e.data;
+            try {
+              if (typeof lamejs === "undefined") {
+                try { importScripts(urlLame); } catch (err) {
+                  importScripts("https://jsdelivr.net");
+                }
+              }
+              if (typeof lamejs === "undefined") throw new Error("LAMEJS_NO_CARGADO");
+
+              const velF = velPct / 100;
+              const lenIn = cL.length;
+              const lenOut = Math.max(1, Math.floor(lenIn / velF));
+              const aplicarFX = (semitonos !== 0 || velPct !== 100);
+              const pitchRatio = Math.pow(2, semitonos / 12) / velF;
+              const grainSize = 2048;
+              const maxIdx = Math.max(0, lenIn - 2);
+
+              const enc = new lamejs.Mp3Encoder(ch, sr, 192);
+              const bloque = 1152 * 16;
+              const lChunk = new Int16Array(bloque);
+              const rChunk = ch > 1 ? new Int16Array(bloque) : null;
+              const out = [];
+
+              let phaseL = 0, phaseR = 0, ultimoPct = -1;
+
+              for (let i = 0; i < lenOut; i += bloque) {
+                const n = Math.min(bloque, lenOut - i);
+                for (let j = 0; j < n; j++) {
+                  const idxOut = i + j;
+                  let sL = 0, sR = 0;
+                  if (!aplicarFX) {
+                    sL = cL[idxOut];
+                    if (rChunk) sR = cR[idxOut];
+                  } else {
+                    const posSrc = Math.min(maxIdx, idxOut * velF);
+                    const p1L = phaseL, p2L = (phaseL + 0.5) % 1.0;
+                    const idx1L = Math.max(0, Math.min(maxIdx, posSrc - grainSize * (1.0 - p1L)));
+                    const b1L = Math.floor(idx1L), f1L = idx1L - b1L;
+                    const v1L = cL[b1L] + (cL[b1L + 1] - cL[b1L]) * f1L;
+                    const idx2L = Math.max(0, Math.min(maxIdx, posSrc - grainSize * (1.0 - p2L)));
+                    const b2L = Math.floor(idx2L), f2L = idx2L - b2L;
+                    const v2L = cL[b2L] + (cL[b2L + 1] - cL[b2L]) * f2L;
+                    sL = v1L * Math.sin(Math.PI * p1L) + v2L * Math.sin(Math.PI * p2L);
+                    phaseL += (pitchRatio - 1.0) / grainSize;
+                    if (phaseL < 0) phaseL += 1.0; if (phaseL >= 1.0) phaseL -= 1.0;
+
+                    if (rChunk) {
+                      const p1R = phaseR, p2R = (phaseR + 0.5) % 1.0;
+                      const idx1R = Math.max(0, Math.min(maxIdx, posSrc - grainSize * (1.0 - p1R)));
+                      const b1R = Math.floor(idx1R), f1R = idx1R - b1R;
+                      const v1R = cR[b1R] + (cR[b1R + 1] - cR[b1R]) * f1R;
+                      const idx2R = Math.max(0, Math.min(maxIdx, posSrc - grainSize * (1.0 - p2R)));
+                      const b2R = Math.floor(idx2R), f2R = idx2R - b2R;
+                      const v2R = cR[b2R] + (cR[b2R + 1] - cR[b2R]) * f2R;
+                      sR = v1R * Math.sin(Math.PI * p1R) + v2R * Math.sin(Math.PI * p2R);
+                      phaseR += (pitchRatio - 1.0) / grainSize;
+                      if (phaseR < 0) phaseR += 1.0; if (phaseR >= 1.0) phaseR -= 1.0;
+                    }
+                  }
+                  lChunk[j] = Math.max(-1, Math.min(1, sL)) * 32767;
+                  if (rChunk) rChunk[j] = Math.max(-1, Math.min(1, sR)) * 32767;
+                }
+                const mp3buf = rChunk
+                  ? enc.encodeBuffer(lChunk.subarray(0, n), rChunk.subarray(0, n))
+                  : enc.encodeBuffer(lChunk.subarray(0, n));
+                if (mp3buf.length) out.push(mp3buf);
+
+                const pct = Math.min(99, Math.round((i / lenOut) * 100));
+                if (pct !== ultimoPct && pct % 5 === 0) {
+                  ultimoPct = pct;
+                  self.postMessage({ tipo: "progreso", pct });
+                }
+              }
+              const end = enc.flush();
+              if (end.length) out.push(end);
+              self.postMessage({ tipo: "listo", partes: out });
+            } catch (err) {
+              self.postMessage({ tipo: "error", msg: err && err.message ? err.message : "ERROR_WORKER" });
+            }
+          };
+        `;
+        const blobWorker = new Blob([codigoWorker], { type: "application/javascript" });
+        const urlWorker = URL.createObjectURL(blobWorker);
+        const worker = new Worker(urlWorker);
+
+        const limpiar = () => {
+          try { worker.terminate(); } catch (e) {}
+          try { URL.revokeObjectURL(urlWorker); } catch (e) {}
+        };
+
+        worker.onmessage = (ev) => {
+          const d = ev.data || {};
+          if (d.tipo === "progreso") {
+            if (typeof onProgreso === "function") onProgreso(d.pct);
+          } else if (d.tipo === "listo") {
+            limpiar();
+            resolve(new Blob(d.partes, { type: "audio/mp3" }));
+          } else if (d.tipo === "error") {
+            limpiar();
+            reject(new Error(d.msg || "ERROR_MP3"));
+          }
+        };
+
+        worker.onerror = (err) => {
+          limpiar();
+          reject(err);
+        };
+
+        const transferibles = cR ? [cL.buffer, cR.buffer] : [cL.buffer];
+        worker.postMessage({ cL, cR, sr, ch, semitonos, velPct, urlLame }, transferibles);
+      });
     }
 
     function blobABase64Puro(blob) {
@@ -5443,21 +5441,42 @@
       m.style.display = "flex";
     }
 
+    let exportandoMp3EnCurso = false;
+
     async function descargarAudioOfflineTranspuesto() {
-      if (!audioBufferActual && typeof analizarPistaActualBajoDemanda === "function") {
-        await analizarPistaActualBajoDemanda();
+      if (exportandoMp3EnCurso) return;
+      const btn = document.getElementById("btnDescargarOffline");
+      exportandoMp3EnCurso = true;
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = "⏳ Preparando audio...";
       }
-      if (!audioBufferActual) return;
-      if (typeof lamejs === "undefined") {
-        elEstado.innerText = "⚠️ El conversor MP3 aún no cargó. Verifica tu conexión a internet e intenta de nuevo.";
-        return;
-      }
-      await new Promise(r => setTimeout(r, 40));
+
       try {
-        const blobMp3 = exportarMp3Movil(audioBufferActual);
+        if (!audioBufferActual && typeof analizarPistaActualBajoDemanda === "function") {
+          await analizarPistaActualBajoDemanda();
+        }
+        if (!audioBufferActual) return;
+
+        const blobMp3 = await exportarMp3EnWorkerBg(
+          audioBufferActual,
+          semitonosActuales,
+          velocidadPorcentaje,
+          (pct) => {
+            if (btn) btn.innerText = `⏳ Exportando ${pct}%...`;
+          }
+        );
         bajarBlob(blobMp3, `${nombreActual}${sufijoExportacionActual() || "_Original"}.mp3`, "MP3");
       } catch (err) {
-        elEstado.innerText = "❌ Error al generar el MP3. Intenta nuevamente.";
+        elEstado.innerText = err && err.message === "LAMEJS_NO_CARGADO"
+          ? "⚠️ El conversor MP3 aún no cargó. Verifica tu conexión a internet e intenta de nuevo."
+          : "❌ Error al generar el MP3. Intenta nuevamente.";
+      } finally {
+        exportandoMp3EnCurso = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = "⬇️ Exportar MP3";
+        }
       }
     }
 // ========== FIN BLOQUE 38 | JS-AUDIO-EXPORT-MP3 ==========
@@ -11922,7 +11941,7 @@
         const v = localStorage.getItem(k);
         if (v !== null) datos[k] = v;
       });
-      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V114", fecha: new Date().toISOString(), datos };
+      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V115", fecha: new Date().toISOString(), datos };
       bajarBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), "respaldo_total_geostudio.json", "", () => {
         elEstado.innerText = "✅ Configuración completa exportada";
       });
