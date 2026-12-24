@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.23.V117";
+    window.APP_BUILD_ID = "2026.12.23.V118";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -185,10 +185,6 @@
       cursor: pointer;
     }
     .btn-modo-fila svg { width: clamp(16px, 4.4vw, 21px); height: clamp(16px, 4.4vw, 21px); }
-    .btn-modo-fila.activo, .btn-modo-fila.activo-uno {
-      border: 2px solid var(--geo-acento, #e4e4e7);
-      color: var(--geo-texto-btn-rep, var(--geo-texto-btn, #ffffff));
-    }
     .grupo-bucle-cab { display: inline-flex; align-items: center; gap: 1px; }
     .btn-modo-cab {
       background: var(--geo-btn, #27272a);
@@ -206,10 +202,6 @@
       cursor: pointer;
     }
     .btn-modo-cab svg { width: clamp(15px, 4.2vw, 20px); height: clamp(15px, 4.2vw, 20px); }
-    .btn-modo-cab.activo {
-      border: 2px solid var(--geo-acento, #e4e4e7);
-      color: var(--geo-texto-btn-rep, var(--geo-texto-btn, #ffffff));
-    }
     #cardReproductorPrincipal .btn-m,
     #cardReproductorPrincipal .btn-modo-fila,
     #cardReproductorPrincipal .btn-modo-cab,
@@ -219,6 +211,15 @@
       color: var(--geo-texto-btn-rep, var(--geo-texto-btn, #ffffff));
       font-weight: var(--geo-fw-btn-rep, var(--geo-fw-btn, 400));
       text-shadow: var(--geo-ts-btn-rep, var(--geo-ts-btn, none));
+    }
+    #cardReproductorPrincipal .btn-modo-fila.activo,
+    #cardReproductorPrincipal .btn-modo-fila.activo-uno,
+    #cardReproductorPrincipal .btn-modo-cab.activo,
+    .btn-modo-fila.activo,
+    .btn-modo-fila.activo-uno,
+    .btn-modo-cab.activo {
+      border: 2px solid var(--geo-acento, #e4e4e7) !important;
+      color: var(--geo-texto-btn-rep, var(--geo-texto-btn, #ffffff));
     }
     #cardReproductorPrincipal .btn-m svg,
     #cardReproductorPrincipal .btn-modo-fila svg,
@@ -12026,7 +12027,7 @@
         const v = localStorage.getItem(k);
         if (v !== null) datos[k] = v;
       });
-      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V117", fecha: new Date().toISOString(), datos };
+      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V118", fecha: new Date().toISOString(), datos };
       bajarBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), "respaldo_total_geostudio.json", "", () => {
         elEstado.innerText = "✅ Configuración completa exportada";
       });
