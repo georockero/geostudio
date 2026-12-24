@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.23.V127";
+    window.APP_BUILD_ID = "2026.12.23.V128";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -3199,50 +3199,89 @@
       return semitonosActuales + (calibracion440Activa ? (centsCalibracion440 / 100) : 0);
     }
 
+    function calcularFftRealMagnitud(re, im) {
+      const n = re.length;
+      for (let i = 1, j = 0; i < n; i++) {
+        let bit = n >> 1;
+        for (; j & bit; bit >>= 1) j ^= bit;
+        j ^= bit;
+        if (i < j) {
+          const tr = re[i]; re[i] = re[j]; re[j] = tr;
+          const ti = im[i]; im[i] = im[j]; im[j] = ti;
+        }
+      }
+      for (let len = 2; len <= n; len <<= 1) {
+        const ang = (-2 * Math.PI) / len;
+        const wLenR = Math.cos(ang), wLenI = Math.sin(ang);
+        for (let i = 0; i < n; i += len) {
+          let wR = 1, wI = 0;
+          const half = len >> 1;
+          for (let j = 0; j < half; j++) {
+            const uR = re[i + j], uI = im[i + j];
+            const vR = re[i + j + half] * wR - im[i + j + half] * wI;
+            const vI = re[i + j + half] * wI + im[i + j + half] * wR;
+            re[i + j] = uR + vR; im[i + j] = uI + vI;
+            re[i + j + half] = uR - vR; im[i + j + half] = uI - vI;
+            const nxtR = wR * wLenR - wI * wLenI;
+            wI = wR * wLenI + wI * wLenR;
+            wR = nxtR;
+          }
+        }
+      }
+    }
+
     function detectarFrecuenciaReferenciaBuffer(audioBuffer) {
       const sr = audioBuffer.sampleRate;
       const data = audioBuffer.getChannelData(0);
-      const tamV = 2048;
-      const maxMuestras = Math.min(data.length, sr * 22);
-      const binsCents = new Float32Array(100);
+      const fftSize = 8192;
+      const hann = new Float32Array(fftSize);
+      for (let i = 0; i < fftSize; i++) hann[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (fftSize - 1)));
 
-      for (let pos = Math.floor(sr * 2); pos < maxMuestras - tamV; pos += tamV * 3) {
+      const re = new Float32Array(fftSize);
+      const im = new Float32Array(fftSize);
+      const mag = new Float32Array(fftSize >> 1);
+      const minBin = Math.max(4, Math.floor((80 * fftSize) / sr));
+      const maxBin = Math.min((fftSize >> 1) - 3, Math.ceil((450 * fftSize) / sr));
+
+      const muestrasDesv = [];
+      const ini = Math.min(data.length - fftSize, Math.floor(sr * 5));
+      const fin = Math.min(data.length - fftSize, Math.floor(sr * 55));
+      const paso = Math.max(fftSize, Math.floor((fin - ini) / 28));
+
+      for (let pos = Math.max(0, ini); pos < fin; pos += paso) {
         let rms = 0;
-        for (let i = 0; i < tamV; i += 8) rms += data[pos + i] * data[pos + i];
-        if (Math.sqrt(rms / (tamV / 8)) < 0.025) continue;
+        for (let i = 0; i < fftSize; i += 8) rms += data[pos + i] * data[pos + i];
+        if (Math.sqrt(rms / (fftSize / 8)) < 0.025) continue;
 
-        for (let nota = 0; nota < 12; nota++) {
-          for (let oct = 2; oct <= 4; oct++) {
-            const midi = 12 * (oct + 1) + nota;
-            for (let cOff = -48; cOff <= 48; cOff += 4) {
-              const freq = 440 * Math.pow(2, (midi - 69 + cOff / 100) / 12);
-              const k = (tamV * freq) / sr;
-              const cosW = Math.cos((2 * Math.PI * k) / tamV);
-              let q0 = 0, q1 = 0, q2 = 0;
-              for (let n = 0; n < tamV; n += 4) {
-                q0 = 2 * cosW * q1 - q2 + data[pos + n];
-                q2 = q1;
-                q1 = q0;
-              }
-              const mag = Math.sqrt(Math.max(0, q1 * q1 + q2 * q2 - q1 * q2 * 2 * cosW));
-              binsCents[cOff + 50] += mag;
-            }
+        for (let i = 0; i < fftSize; i++) { re[i] = data[pos + i] * hann[i]; im[i] = 0; }
+        calcularFftRealMagnitud(re, im);
+
+        let promMag = 0;
+        for (let b = minBin; b <= maxBin; b++) {
+          mag[b] = Math.hypot(re[b], im[b]);
+          promMag += mag[b];
+        }
+        promMag /= Math.max(1, maxBin - minBin + 1);
+
+        for (let b = minBin + 1; b < maxBin; b++) {
+          if (mag[b] > promMag * 4.5 && mag[b] > mag[b - 1] && mag[b] >= mag[b + 1]) {
+            const denom = mag[b - 1] - 2 * mag[b] + mag[b + 1];
+            const delta = denom !== 0 ? 0.5 * (mag[b - 1] - mag[b + 1]) / denom : 0;
+            const freqPico = ((b + Math.max(-0.5, Math.min(0.5, delta))) * sr) / fftSize;
+            const midiExacto = 69 + 12 * Math.log2(freqPico / 440);
+            const desvCents = (midiExacto - Math.round(midiExacto)) * 100;
+            if (Math.abs(desvCents) <= 45) muestrasDesv.push(desvCents);
           }
         }
       }
 
-      let mejorIdx = 50, maxVal = -1;
-      for (let i = 2; i < 98; i += 4) {
-        if (binsCents[i] > maxVal) {
-          maxVal = binsCents[i];
-          mejorIdx = i;
-        }
-      }
-      const desvCents = mejorIdx - 50;
-      const hzReal = Math.round(440 * Math.pow(2, desvCents / 1200));
-      return { desvCents, hzReal };
+      if (muestrasDesv.length < 8) return { desvCents: 0, hzReal: 440 };
+      muestrasDesv.sort((a, b) => a - b);
+      const medianaCents = muestrasDesv[muestrasDesv.length >> 1];
+      const desvRedondeada = Math.abs(medianaCents) <= 4.5 ? 0 : Math.round(medianaCents);
+      const hzReal = Math.round(440 * Math.pow(2, desvRedondeada / 1200));
+      return { desvCents: desvRedondeada, hzReal };
     }
-
     function actualizarBotonAuto440UI() {
       const btn = document.getElementById("btnAutoCalibrar440");
       if (!btn) return;
@@ -3282,7 +3321,7 @@
 
       const { desvCents, hzReal } = detectarFrecuenciaReferenciaBuffer(audioBufferActual);
       hzDetectadoPistaActual = hzReal;
-      if (Math.abs(desvCents) <= 3 || hzReal === 440) {
+      if (Math.abs(desvCents) <= 4 || hzReal === 440) {
         calibracion440Activa = false;
         centsCalibracion440 = 0;
         if (btn) {
@@ -3300,6 +3339,7 @@
       if (modoReproduccion === "mix") dispararPistaUnica(obtenerTiempoActualReproduccion());
       elEstado.innerText = `🎯 Calibrada: ${hzReal} Hz → 440 Hz`;
     }
+
     function codigoCanalSalidaNumerico() {
       if (canalSalidaActual === "left") return 1;
       if (canalSalidaActual === "right") return 2;
