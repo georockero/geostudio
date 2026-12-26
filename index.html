@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.25.V139";
+    window.APP_BUILD_ID = "2026.12.26.V140";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -1376,6 +1376,49 @@
       padding: 4px;
       background: rgba(148, 163, 184, 0.08);
     }
+    .drum-fila-box {
+      background: var(--geo-celda);
+      border: 1px solid var(--geo-borde-celda);
+      border-radius: 8px;
+      padding: 6px;
+    }
+    .drum-fila-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .drum-grid-pasos {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 3px;
+    }
+    .drum-paso-btn {
+      height: 30px;
+      border-radius: 5px;
+      border: 1px solid var(--geo-borde-btn);
+      background: var(--geo-bg);
+      color: var(--geo-texto-sub);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 0;
+      cursor: pointer;
+    }
+    .drum-paso-btn.grupo-impar {
+      filter: brightness(1.16);
+    }
+    .drum-paso-btn.activo {
+      background: var(--geo-acento);
+      color: #09090b;
+      border-color: var(--geo-acento);
+    }
+    .drum-paso-btn.en-curso {
+      outline: 2px solid #22c55e;
+      outline-offset: -2px;
+    }
   </style>
 </head>
 <!-- ========== FIN BLOQUE 06 | CSS-CANCIONERO-DISENO ========== -->
@@ -1694,7 +1737,7 @@
 <!-- ========== FIN BLOQUE 11 | HTML-MP3-EXPLORADOR ========== -->
 
 <!-- ========== INICIO BLOQUE 12 | HTML-ENSAYO-CONTROLES ========== -->
-  <!-- PESTAÑA 2: ENSAYO (TARJETA METRÓNOMO ESTILO CABINA + TONO/VELOCIDAD/440HZ + AFINADOR Y EXPORTAR ABAJO) -->
+  <!-- PESTAÑA 2: ENSAYO (TARJETA METRÓNOMO ESTILO CABINA + TONO/VELOCIDAD/440HZ + AFINADOR, CAJA RITMOS Y EXPORTAR ABAJO) -->
   <div class="panel-tab" id="tabTempo">
     <!-- TARJETA 1: METRÓNOMO ESTILO CABINA DE ESTUDIO CON FRANJA DERECHA VERTICAL -->
     <div class="card-m card-metronomo-expand" id="cardMetronomoPrincipal">
@@ -1787,10 +1830,11 @@
       </div>
     </div>
 
-    <!-- FILA INFERIOR: AFINADOR CROMÁTICO (IZQ) Y EXPORTAR MP3 (DER) -->
-    <div class="grid-2-m" style="width:100%; flex-shrink:0; margin-bottom:0;">
-      <button type="button" class="btn-m" id="btnAbrirAfinadorCromatico" onclick="abrirModalAfinadorCromatico()" title="Afinador Cromático de Precisión (Afinar y Octavar)" style="font-weight:800;">🎸 Afinador</button>
-      <button type="button" class="btn-m" id="btnDescargarOffline" onclick="descargarAudioOfflineTranspuesto()" disabled title="Exportar MP3 con Tono, Velocidad y Calibración 440 Hz" style="font-weight:800;">⬇️ Exportar MP3</button>
+    <!-- FILA INFERIOR: AFINADOR, CAJA DE RITMOS Y EXPORTAR MP3 -->
+    <div class="grid-3-m" style="width:100%; flex-shrink:0; margin-bottom:0;">
+      <button type="button" class="btn-m" id="btnAbrirAfinadorCromatico" onclick="abrirModalAfinadorCromatico()" title="Afinador Cromático de Precisión (Afinar y Octavar)" style="font-weight:800; padding:6px 4px;">🎸 Afinador</button>
+      <button type="button" class="btn-m" id="btnAbrirCajaRitmos" onclick="abrirModalCajaRitmos()" title="Caja de Ritmos en bucle con volúmenes independientes" style="font-weight:800; padding:6px 4px;">🥁 Ritmos</button>
+      <button type="button" class="btn-m" id="btnDescargarOffline" onclick="descargarAudioOfflineTranspuesto()" disabled title="Exportar MP3 con Tono, Velocidad y Calibración 440 Hz" style="font-weight:800; padding:6px 4px;">⬇️ MP3</button>
     </div>
   </div>
 <!-- ========== FIN BLOQUE 12 | HTML-ENSAYO-CONTROLES ========== -->
@@ -2616,7 +2660,6 @@
       <div id="listaArchivosNativosApk" style="flex:1; min-height:80px; overflow-y:auto; display:flex; flex-direction:column; gap:5px;"></div>
     </div>
   </div>
-
   <!-- MODAL AFINADOR CROMÁTICO DE PRECISIÓN (AFINAR Y OCTAVAR CON CAPTURA DE GOLPE FUERTE) -->
   <div id="modalAfinadorCromatico" class="modal-tab-overlay">
     <div class="modal-tab-card" style="max-width:390px; text-align:center;">
@@ -2684,6 +2727,53 @@
       </div>
 
       <button type="button" class="btn-m" style="width:100%; min-height:38px; font-weight:800;" onclick="limpiarLecturaAfinador()">🔄 Limpiar lectura</button>
+    </div>
+  </div>
+
+  <!-- MODAL CAJA DE RITMOS EN BUCLE (4 PIEZAS + VOLUMEN INDIVIDUAL Y MASTER + PRESETS + MIDI) -->
+  <div id="modalCajaRitmos" class="modal-tab-overlay">
+    <div class="modal-tab-card" style="max-width:460px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px; padding-bottom:5px; border-bottom:1px solid var(--geo-borde-sutil);">
+        <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">🥁 Caja de Ritmos (Bucle)</span>
+        <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarModalCajaRitmos()" style="font-weight:900;">✕</button>
+      </div>
+
+      <!-- TRANSPORTE + BPM + SELECTOR 8/16 PASOS -->
+      <div style="display:flex; align-items:center; gap:5px; margin-bottom:7px; flex-wrap:wrap;">
+        <button type="button" id="btnPlayCajaRitmos" class="btn-m btn-play-m btn-ico-real" onclick="alternarPlayCajaRitmos()" title="Play / Stop">▶</button>
+        <div class="grupo-triple-fijo">
+          <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarBpmCajaRitmos(-5)">-5</button>
+          <button type="button" class="btn-mini-m btn-centro-7c" style="font-weight:800;"><span id="lblBpmCajaRitmos">120</span>&nbsp;BPM</button>
+          <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarBpmCajaRitmos(5)">+5</button>
+        </div>
+        <select id="selPasosCajaRitmos" class="select-m" style="width:auto; flex:1; min-width:86px; padding:4px 6px; font-weight:800;" onchange="cambiarPasosCajaRitmos(this.value)">
+          <option value="8">8 pasos</option>
+          <option value="16" selected>16 pasos</option>
+        </select>
+      </div>
+
+      <!-- VOLUMEN MASTER DE LA CAJA DE RITMOS -->
+      <div style="display:flex; align-items:center; gap:6px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:8px; padding:5px 8px; margin-bottom:7px; font-size:13px;">
+        <span style="font-weight:800; white-space:nowrap;">🔊 Master:</span>
+        <input type="range" id="sliderVolMasterDrum" min="0" max="150" value="100" style="flex:1; accent-color:var(--geo-acento);" oninput="cambiarVolumenMasterDrum(this.value)" />
+        <span id="lblVolMasterDrum" style="font-weight:800; min-width:38px; text-align:right; font-variant-numeric:tabular-nums;">100%</span>
+      </div>
+
+      <!-- PRESETS DE FÁBRICA Y MIS RITMOS GUARDADOS -->
+      <div style="display:flex; gap:5px; margin-bottom:7px;">
+        <select id="selPresetCajaRitmos" class="select-m" style="flex:1; min-width:0; padding:5px;" onchange="cargarPresetORitmoGuardado(this.value)"></select>
+        <button type="button" class="btn-mini-m btn-ico-real" onclick="guardarRitmoPersonalizadoPrompt()" title="Guardar ritmo actual">💾</button>
+        <button type="button" id="btnBorrarRitmoGuardado" class="btn-mini-m btn-ico-real" style="display:none;" onclick="borrarRitmoPersonalizadoActual()" title="Borrar ritmo guardado">🗑️</button>
+      </div>
+
+      <!-- CUADRÍCULA DE LAS 4 PIEZAS CON VOLUMEN INDIVIDUAL -->
+      <div id="contenedorFilasCajaRitmos" style="display:flex; flex-direction:column; gap:6px; margin-bottom:8px;"></div>
+
+      <!-- ACCIONES INFERIORES: LIMPIAR Y EXPORTAR MIDI -->
+      <div class="grid-2-m">
+        <button type="button" class="btn-m" style="min-height:36px;" onclick="limpiarCuadriculaCajaRitmos()">🧹 Limpiar</button>
+        <button type="button" class="btn-m" style="min-height:36px; border-color:var(--geo-acento); font-weight:800;" onclick="exportarCajaRitmosMidi()">⬇️ Exportar MIDI</button>
+      </div>
     </div>
   </div>
 <!-- ========== FIN BLOQUE 23 | HTML-LETRAS-MODAL-PUB-AYUDA ========== -->
@@ -13197,7 +13287,8 @@
       "georockero_fs_v2", "georockero_wl_v2", "georockero_btn_sz_v1", "geostudio_layout_actual_v2",
       "georockero_radios_v1", "geostudio_afinaciones_custom_v1", "geostudio_alphatab_visual_v1",
       "geostudio_fs_letras_v2", "geostudio_tab_sync_ms", "geostudio_tab_expr_v1",
-      "georockero_aleatorio_v1", "georockero_repetir_v1", "geostudio_tab_noche_v1", "geostudio_letras_dia_v1"
+      "georockero_aleatorio_v1", "georockero_repetir_v1", "geostudio_tab_noche_v1", "geostudio_letras_dia_v1",
+      "geostudio_drum_ritmos_v1", "geostudio_drum_vols_v1"
     ];
 
     function exportarConfiguracionCompletaJson() {
@@ -13207,7 +13298,7 @@
         const v = localStorage.getItem(k);
         if (v !== null) datos[k] = v;
       });
-      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V139", fecha: new Date().toISOString(), datos };
+      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V140", fecha: new Date().toISOString(), datos };
       bajarBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), "respaldo_total_geostudio.json", "", () => {
         elEstado.innerText = "✅ Configuración completa exportada";
       });
@@ -13262,6 +13353,419 @@
       }
     });
 // ========== FIN BLOQUE 73 | JS-RESPALDO-CONFIG-TOTAL ==========
+
+// ========== INICIO BLOQUE 74 | JS-CAJA-RITMOS-BUCLE ==========
+    const PIEZAS_CAJA_RITMOS = [
+      { id: "hh_open", nombre: "Hi-Hat Abierto", midi: 46 },
+      { id: "hh_closed", nombre: "Hi-Hat Cerrado", midi: 42 },
+      { id: "snare", nombre: "Redoblante / Caja", midi: 38 },
+      { id: "kick", nombre: "Bombo", midi: 36 }
+    ];
+
+    const PRESETS_CAJA_RITMOS = {
+      metal_doble: {
+        nombre: "🤘 Metal Doble Bombo",
+        pasos: 16,
+        bpm: 140,
+        grid: {
+          hh_open:   new Array(0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0),
+          hh_closed: new Array(1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0),
+          snare:     new Array(0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0),
+          kick:      new Array(1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1)
+        }
+      },
+      thrash_beat: {
+        nombre: "🔥 Thrash / Skank Beat",
+        pasos: 16,
+        bpm: 170,
+        grid: {
+          hh_open:   new Array(1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0),
+          hh_closed: new Array(0,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0),
+          snare:     new Array(0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0),
+          kick:      new Array(1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0)
+        }
+      },
+      metal_galope: {
+        nombre: "⚡ Heavy Metal Galope",
+        pasos: 16,
+        bpm: 135,
+        grid: {
+          hh_open:   new Array(0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,1,0),
+          hh_closed: new Array(1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,0,0),
+          snare:     new Array(0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0),
+          kick:      new Array(1,0,1,1, 1,0,1,1, 1,0,1,1, 1,0,1,1)
+        }
+      },
+      rock_clasico: {
+        nombre: "🎸 Rock Clásico",
+        pasos: 8,
+        bpm: 115,
+        grid: {
+          hh_open:   new Array(0,0,0,0, 0,0,0,1),
+          hh_closed: new Array(1,1,1,1, 1,1,1,0),
+          snare:     new Array(0,0,1,0, 0,0,1,0),
+          kick:      new Array(1,0,0,1, 1,0,0,0)
+        }
+      },
+      pop_balada: {
+        nombre: "🎤 Pop / Balada Rock",
+        pasos: 8,
+        bpm: 92,
+        grid: {
+          hh_open:   new Array(0,0,0,0, 0,0,0,0),
+          hh_closed: new Array(1,1,1,1, 1,1,1,1),
+          snare:     new Array(0,0,1,0, 0,0,1,0),
+          kick:      new Array(1,0,0,1, 0,1,0,0)
+        }
+      }
+    };
+
+    let drumPasosActivos = 16;
+    let drumGridEstado = JSON.parse(JSON.stringify(PRESETS_CAJA_RITMOS.metal_doble.grid));
+    let drumVolMaster = 1.0;
+    let drumVolPiezas = { hh_open: 0.9, hh_closed: 0.95, snare: 1.15, kick: 1.2 };
+    let drumSonando = false;
+    let drumTimerId = null;
+    let drumPasoIdx = 0;
+    let drumProximoTiempoCtx = 0;
+    let drumRitmosGuardados = {};
+    let drumPresetSeleccionadoId = "metal_doble";
+    let drumNodoHiHatAbierto = null;
+
+    function cargarConfigCajaRitmosLocal() {
+      try {
+        const rawVols = localStorage.getItem("geostudio_drum_vols_v1");
+        if (rawVols) {
+          const parsed = JSON.parse(rawVols);
+          if (typeof parsed.master === "number") drumVolMaster = parsed.master;
+          if (parsed.piezas && typeof parsed.piezas === "object") {
+            drumVolPiezas = { ...drumVolPiezas, ...parsed.piezas };
+          }
+        }
+        const rawRit = localStorage.getItem("geostudio_drum_ritmos_v1");
+        if (rawRit) drumRitmosGuardados = JSON.parse(rawRit) || {};
+      } catch (e) {}
+    }
+
+    function guardarVolumenesCajaRitmosLocal() {
+      try {
+        localStorage.setItem("geostudio_drum_vols_v1", JSON.stringify({
+          master: drumVolMaster,
+          piezas: drumVolPiezas
+        }));
+      } catch (e) {}
+    }
+
+    function guardarRitmosUsuarioLocal() {
+      try {
+        localStorage.setItem("geostudio_drum_ritmos_v1", JSON.stringify(drumRitmosGuardados));
+      } catch (e) {}
+    }
+    function dispararPiezaCajaRitmos(piezaId, midi, t0) {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const volP = Math.max(0, Math.min(1.5, Number(drumVolPiezas[piezaId] ?? 1)));
+      const volTotal = Math.max(0, Math.min(2.2, volP * drumVolMaster));
+      if (volTotal <= 0.002) return;
+
+      if (piezaId === "hh_closed" && drumNodoHiHatAbierto) {
+        try { drumNodoHiHatAbierto.stop(t0); } catch (e) {}
+        drumNodoHiHatAbierto = null;
+      }
+
+      const sampleReal = tabSamplesBateriaReal[midi];
+      if (sampleReal && sampleReal.buffer) {
+        try {
+          const src = audioCtx.createBufferSource();
+          src.buffer = sampleReal.buffer;
+          const g = audioCtx.createGain();
+          g.gain.setValueAtTime(volTotal * 0.72, t0);
+          src.connect(g);
+          g.connect(obtenerSalidaLimpiaTabs(audioCtx) || audioCtx.destination);
+          src.start(t0);
+          if (piezaId === "hh_open") drumNodoHiHatAbierto = src;
+          return;
+        } catch (e) {}
+      }
+      dispararBateriaGMExacta(midi, t0, volTotal);
+    }
+
+    function planificarPasoCajaRitmos() {
+      if (!drumSonando || !audioCtx) return;
+      const bpm = Math.max(40, Math.min(245, bpmActualMetronomo || 120));
+      const segPorPaso = (60 / bpm) / (drumPasosActivos === 16 ? 4 : 2);
+
+      while (drumProximoTiempoCtx < audioCtx.currentTime + 0.12) {
+        const pasoActual = drumPasoIdx;
+        const tDisparo = Math.max(audioCtx.currentTime, drumProximoTiempoCtx);
+
+        PIEZAS_CAJA_RITMOS.forEach(pz => {
+          const fila = drumGridEstado[pz.id] || [];
+          if (fila[pasoActual]) dispararPiezaCajaRitmos(pz.id, pz.midi, tDisparo);
+        });
+
+        const retrasoMs = Math.max(0, (tDisparo - audioCtx.currentTime) * 1000);
+        setTimeout(() => {
+          document.querySelectorAll(".drum-paso-btn.en-curso").forEach(b => b.classList.remove("en-curso"));
+          document.querySelectorAll(`.drum-paso-btn[data-paso="${pasoActual}"]`).forEach(b => b.classList.add("en-curso"));
+        }, retrasoMs);
+
+        drumPasoIdx = (drumPasoIdx + 1) % drumPasosActivos;
+        drumProximoTiempoCtx += segPorPaso;
+      }
+    }
+
+    function detenerCajaRitmos() {
+      drumSonando = false;
+      if (drumTimerId) { clearInterval(drumTimerId); drumTimerId = null; }
+      document.querySelectorAll(".drum-paso-btn.en-curso").forEach(b => b.classList.remove("en-curso"));
+      const btn = document.getElementById("btnPlayCajaRitmos");
+      if (btn) {
+        btn.innerText = "▶";
+        btn.className = "btn-m btn-play-m btn-ico-real";
+      }
+    }
+
+    async function alternarPlayCajaRitmos() {
+      if (drumSonando) {
+        detenerCajaRitmos();
+        return;
+      }
+      detenerTodo();
+      if (typeof detenerTablatura === "function") detenerTablatura();
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") await audioCtx.resume();
+      await cargarSamplesBateriaFluidR3Real();
+
+      drumSonando = true;
+      drumPasoIdx = 0;
+      drumProximoTiempoCtx = audioCtx.currentTime + 0.03;
+      const btn = document.getElementById("btnPlayCajaRitmos");
+      if (btn) {
+        btn.innerText = "⏹️";
+        btn.className = "btn-m btn-stop-m btn-ico-real btn-estado-hundido";
+      }
+      planificarPasoCajaRitmos();
+      drumTimerId = setInterval(planificarPasoCajaRitmos, 25);
+    }
+
+    function ajustarBpmCajaRitmos(delta) {
+      const nuevo = Math.max(40, Math.min(245, (bpmActualMetronomo || 120) + delta));
+      aplicarNuevoBpmMetronomo(nuevo, "manual", false, true);
+      const lbl = document.getElementById("lblBpmCajaRitmos");
+      if (lbl) lbl.innerText = String(nuevo);
+    }
+
+    function cambiarVolumenMasterDrum(val) {
+      const pct = Math.max(0, Math.min(150, Number(val) || 0));
+      drumVolMaster = pct / 100;
+      const lbl = document.getElementById("lblVolMasterDrum");
+      if (lbl) lbl.innerText = `${pct}%`;
+      guardarVolumenesCajaRitmosLocal();
+    }
+
+    function cambiarVolumenPiezaDrum(piezaId, val) {
+      const pct = Math.max(0, Math.min(150, Number(val) || 0));
+      drumVolPiezas[piezaId] = pct / 100;
+      const lbl = document.getElementById(`lblVolPieza_${piezaId}`);
+      if (lbl) lbl.innerText = `${pct}%`;
+      guardarVolumenesCajaRitmosLocal();
+    }
+    function cambiarPasosCajaRitmos(val) {
+      const n = Number(val) === 8 ? 8 : 16;
+      drumPasosActivos = n;
+      PIEZAS_CAJA_RITMOS.forEach(pz => {
+        const arr = drumGridEstado[pz.id] || [];
+        if (arr.length < n) {
+          drumGridEstado[pz.id] = arr.concat(new Array(n - arr.length).fill(0));
+        } else if (arr.length > n) {
+          drumGridEstado[pz.id] = arr.slice(0, n);
+        }
+      });
+      if (drumPasoIdx >= n) drumPasoIdx = 0;
+      renderizarCuadriculaCajaRitmos();
+    }
+
+    function renderizarCuadriculaCajaRitmos() {
+      const cont = document.getElementById("contenedorFilasCajaRitmos");
+      if (!cont) return;
+      cont.innerHTML = "";
+      PIEZAS_CAJA_RITMOS.forEach(pz => {
+        const pct = Math.round((drumVolPiezas[pz.id] ?? 1) * 100);
+        const box = document.createElement("div");
+        box.className = "drum-fila-box";
+
+        const head = document.createElement("div");
+        head.className = "drum-fila-head";
+        head.innerHTML = `
+          <span style="min-width:118px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${pz.nombre}</span>
+          <input type="range" min="0" max="150" value="${pct}" style="flex:1; height:18px; accent-color:var(--geo-acento);" oninput="cambiarVolumenPiezaDrum('${pz.id}', this.value)" />
+          <span id="lblVolPieza_${pz.id}" style="min-width:36px; text-align:right; font-variant-numeric:tabular-nums;">${pct}%</span>
+        `;
+
+        const grid = document.createElement("div");
+        grid.className = "drum-grid-pasos";
+        const fila = drumGridEstado[pz.id] || [];
+        for (let i = 0; i < drumPasosActivos; i++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "drum-paso-btn" + (fila[i] ? " activo" : "") + (Math.floor(i / 4) % 2 === 1 ? " grupo-impar" : "");
+          btn.setAttribute("data-paso", String(i));
+          btn.textContent = (i % (drumPasosActivos === 16 ? 4 : 2) === 0) ? String((i / (drumPasosActivos === 16 ? 4 : 2)) + 1) : "·";
+          btn.onclick = () => {
+            drumGridEstado[pz.id][i] = drumGridEstado[pz.id][i] ? 0 : 1;
+            btn.classList.toggle("activo", Boolean(drumGridEstado[pz.id][i]));
+            if (drumGridEstado[pz.id][i] && !drumSonando) {
+              if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+              if (audioCtx.state === "suspended") audioCtx.resume();
+              cargarSamplesBateriaFluidR3Real().then(() => dispararPiezaCajaRitmos(pz.id, pz.midi, audioCtx.currentTime));
+            }
+          };
+          grid.appendChild(btn);
+        }
+
+        box.appendChild(head);
+        box.appendChild(grid);
+        cont.appendChild(box);
+      });
+    }
+
+    function actualizarSelectPresetsCajaRitmos() {
+      const sel = document.getElementById("selPresetCajaRitmos");
+      if (!sel) return;
+      sel.innerHTML = "";
+      const grpFab = document.createElement("optgroup");
+      grpFab.label = "Presets de Fábrica";
+      Object.keys(PRESETS_CAJA_RITMOS).forEach(k => {
+        const o = document.createElement("option");
+        o.value = k;
+        o.textContent = PRESETS_CAJA_RITMOS[k].nombre;
+        grpFab.appendChild(o);
+      });
+      sel.appendChild(grpFab);
+
+      const keysUsr = Object.keys(drumRitmosGuardados);
+      if (keysUsr.length) {
+        const grpUsr = document.createElement("optgroup");
+        grpUsr.label = "Mis Ritmos Guardados";
+        keysUsr.forEach(k => {
+          const o = document.createElement("option");
+          o.value = `usr_${k}`;
+          o.textContent = `⭐ ${k}`;
+          grpUsr.appendChild(o);
+        });
+        sel.appendChild(grpUsr);
+      }
+      sel.value = drumPresetSeleccionadoId;
+      const btnDel = document.getElementById("btnBorrarRitmoGuardado");
+      if (btnDel) btnDel.style.display = drumPresetSeleccionadoId.startsWith("usr_") ? "inline-flex" : "none";
+    }
+
+    function cargarPresetORitmoGuardado(id) {
+      drumPresetSeleccionadoId = id;
+      let data = id.startsWith("usr_") ? drumRitmosGuardados[id.slice(4)] : PRESETS_CAJA_RITMOS[id];
+      if (!data) return;
+      drumPasosActivos = data.pasos === 8 ? 8 : 16;
+      drumGridEstado = JSON.parse(JSON.stringify(data.grid));
+      const selP = document.getElementById("selPasosCajaRitmos");
+      if (selP) selP.value = String(drumPasosActivos);
+      if (data.bpm) {
+        aplicarNuevoBpmMetronomo(data.bpm, "manual", false, true);
+        const lblB = document.getElementById("lblBpmCajaRitmos");
+        if (lblB) lblB.innerText = String(data.bpm);
+      }
+      const btnDel = document.getElementById("btnBorrarRitmoGuardado");
+      if (btnDel) btnDel.style.display = id.startsWith("usr_") ? "inline-flex" : "none";
+      renderizarCuadriculaCajaRitmos();
+    }
+
+    function guardarRitmoPersonalizadoPrompt() {
+      const nomRaw = prompt("Nombre para guardar este ritmo (Ej. Riff Metal 1):");
+      if (!nomRaw || !nomRaw.trim()) return;
+      const nom = nomRaw.trim().slice(0, 28);
+      drumRitmosGuardados[nom] = {
+        pasos: drumPasosActivos,
+        bpm: bpmActualMetronomo || 120,
+        grid: JSON.parse(JSON.stringify(drumGridEstado))
+      };
+      drumPresetSeleccionadoId = `usr_${nom}`;
+      guardarRitmosUsuarioLocal();
+      actualizarSelectPresetsCajaRitmos();
+      elEstado.innerText = `💾 Ritmo "${nom}" guardado`;
+    }
+
+    function borrarRitmoPersonalizadoActual() {
+      if (!drumPresetSeleccionadoId.startsWith("usr_")) return;
+      const nom = drumPresetSeleccionadoId.slice(4);
+      if (!confirm(`¿Eliminar el ritmo "${nom}"?`)) return;
+      delete drumRitmosGuardados[nom];
+      guardarRitmosUsuarioLocal();
+      cargarPresetORitmoGuardado("metal_doble");
+      actualizarSelectPresetsCajaRitmos();
+      elEstado.innerText = `🗑️ Ritmo "${nom}" eliminado`;
+    }
+
+    function limpiarCuadriculaCajaRitmos() {
+      PIEZAS_CAJA_RITMOS.forEach(pz => {
+        drumGridEstado[pz.id] = new Array(drumPasosActivos).fill(0);
+      });
+      renderizarCuadriculaCajaRitmos();
+    }
+
+    function exportarCajaRitmosMidi() {
+      const PPQ = 480;
+      const bpm = Math.max(40, Math.min(245, bpmActualMetronomo || 120));
+      const mpqn = Math.round(60000000 / bpm);
+      const ticksPaso = drumPasosActivos === 16 ? 120 : 240;
+      const evTempo = [
+        { tick: 0, data: [0xFF, 0x51, 0x03, (mpqn >> 16) & 0xFF, (mpqn >> 8) & 0xFF, mpqn & 0xFF] },
+        { tick: 0, data: [0xFF, 0x58, 0x04, 4, 2, 24, 8] }
+      ];
+      const evDrums = [];
+      for (let i = 0; i < drumPasosActivos; i++) {
+        const tOn = i * ticksPaso;
+        const tOff = tOn + Math.max(40, ticksPaso - 15);
+        PIEZAS_CAJA_RITMOS.forEach(pz => {
+          if ((drumGridEstado[pz.id] || [])[i]) {
+            const vel = Math.max(1, Math.min(127, Math.round(95 * (drumVolPiezas[pz.id] ?? 1) * drumVolMaster)));
+            evDrums.push({ tick: tOn, orden: 2, data: [0x99, pz.midi, vel] });
+            evDrums.push({ tick: tOff, orden: 1, data: [0x89, pz.midi, 0] });
+          }
+        });
+      }
+      evDrums.sort((a, b) => (a.tick - b.tick) || (a.orden - b.orden));
+      const tr0 = construirTrackBinarioMidi(evTempo);
+      const tr1 = construirTrackBinarioMidi(evDrums);
+      const header = [0x4D, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 1, 0, 2, (PPQ >> 8) & 0xFF, PPQ & 0xFF];
+      const blob = new Blob([new Uint8Array([...header, ...tr0, ...tr1])], { type: "audio/midi" });
+      bajarBlob(blob, `Ritmo_GeoStudio_${bpm}BPM.mid`, "Tablaturas", () => {
+        elEstado.innerText = "✅ Ritmo exportado a archivo MIDI (.mid)";
+      });
+    }
+
+    function abrirModalCajaRitmos() {
+      cargarConfigCajaRitmosLocal();
+      const m = document.getElementById("modalCajaRitmos");
+      if (!m) return;
+      const lblB = document.getElementById("lblBpmCajaRitmos");
+      if (lblB) lblB.innerText = String(bpmActualMetronomo || 120);
+      const slM = document.getElementById("sliderVolMasterDrum");
+      const lblM = document.getElementById("lblVolMasterDrum");
+      const pctM = Math.round(drumVolMaster * 100);
+      if (slM) slM.value = String(pctM);
+      if (lblM) lblM.innerText = `${pctM}%`;
+      const selP = document.getElementById("selPasosCajaRitmos");
+      if (selP) selP.value = String(drumPasosActivos);
+      actualizarSelectPresetsCajaRitmos();
+      renderizarCuadriculaCajaRitmos();
+      m.style.display = "flex";
+    }
+
+    function cerrarModalCajaRitmos() {
+      detenerCajaRitmos();
+      const m = document.getElementById("modalCajaRitmos");
+      if (m) m.style.display = "none";
+    }
+// ========== FIN BLOQUE 74 | JS-CAJA-RITMOS-BUCLE ==========
   </script>
 </body>
 </html>
