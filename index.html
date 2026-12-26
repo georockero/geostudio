@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.26.V143";
+    window.APP_BUILD_ID = "2026.12.26.V144";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -1545,11 +1545,11 @@
           </div>
         </div>
 
-        <!-- FRANJA DERECHA VERTICAL: % ARRIBA -> SLIDER EN MEDIO -> RESET ABAJO -->
+        <!-- FRANJA DERECHA VERTICAL: % ARRIBA -> SLIDER EN MEDIO (0 A 100%) -> RESET ABAJO -->
         <div class="vol-rail-fullheight">
           <span id="volLbl_local_full" style="font-weight:700; font-size:11px; color:var(--geo-texto); font-variant-numeric:tabular-nums;">100%</span>
-          <input type="range" id="volSlider_local_full" class="slider-vertical-geo" min="0" max="150" value="100" style="--vol-fill:66.7%;" oninput="actualizarVolumenPista(this.value)" aria-label="Volumen de pista" />
-          <button type="button" class="btn-mini-m" onclick="resetearVolumenPista()" title="Restaurar volumen normal" aria-label="Restaurar volumen">
+          <input type="range" id="volSlider_local_full" class="slider-vertical-geo" min="0" max="100" value="100" style="--vol-fill:100%;" oninput="actualizarVolumenPista(this.value)" aria-label="Volumen de pista" />
+          <button type="button" class="btn-mini-m" onclick="resetearVolumenPista()" title="Restaurar volumen máximo limpio (100%)" aria-label="Restaurar volumen">
             <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
           </button>
         </div>
@@ -1832,11 +1832,11 @@
           </div>
         </div>
 
-        <!-- FRANJA DERECHA VERTICAL: % ARRIBA -> SLIDER EN MEDIO -> RESET ABAJO -->
+        <!-- FRANJA DERECHA VERTICAL: % ARRIBA -> SLIDER EN MEDIO (0 A 100%) -> RESET ABAJO -->
         <div class="vol-rail-fullheight">
           <span id="textoVolMetro" style="font-weight:800; font-size:11px; text-align:center; font-variant-numeric:tabular-nums;">100%</span>
-          <input type="range" id="sliderVolMetro" class="slider-vertical-geo" min="0" max="150" value="100" style="--vol-fill:66.7%;" oninput="actualizarVolumenMetro(this.value)" aria-label="Volumen del metrónomo" />
-          <button type="button" class="btn-mini-m" onclick="resetearVolumenMetro()" title="Restaurar volumen normal" aria-label="Restaurar volumen">
+          <input type="range" id="sliderVolMetro" class="slider-vertical-geo" min="0" max="100" value="100" style="--vol-fill:100%;" oninput="actualizarVolumenMetro(this.value)" aria-label="Volumen del metrónomo" />
+          <button type="button" class="btn-mini-m" onclick="resetearVolumenMetro()" title="Restaurar volumen máximo limpio (100%)" aria-label="Restaurar volumen">
             <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
           </button>
         </div>
@@ -2767,6 +2767,7 @@
       <button type="button" class="btn-m" style="width:100%; min-height:38px; font-weight:800;" onclick="limpiarLecturaAfinador()">🔄 Limpiar lectura</button>
     </div>
   </div>
+
   <!-- MODAL CAJA DE RITMOS EN BUCLE (4 PIEZAS + VOLUMEN INDIVIDUAL Y MASTER + PRESETS + MIDI) -->
   <div id="modalCajaRitmos" class="modal-tab-overlay">
     <div class="modal-tab-card" style="max-width:460px; padding:10px;">
@@ -2789,11 +2790,11 @@
         </select>
       </div>
 
-      <!-- VOLUMEN MASTER DE LA CAJA DE RITMOS (SLIDER + CASILLA NUMÉRICA EDITABLE) -->
+      <!-- VOLUMEN MASTER DE LA CAJA DE RITMOS (0 A 100%) -->
       <div style="display:flex; align-items:center; gap:5px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:7px; padding:3px 7px; margin-bottom:5px; font-size:13px;">
         <span style="font-weight:800; white-space:nowrap;">🔊 Master:</span>
-        <input type="range" id="sliderVolMasterDrum" min="0" max="150" value="100" style="flex:1; height:20px; accent-color:var(--geo-acento);" oninput="cambiarVolumenMasterDrum(this.value)" />
-        <input type="number" id="inpVolMasterDrum" inputmode="numeric" min="0" max="150" value="100" onfocus="this.select()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onblur="cambiarVolumenMasterDrum(this.value)" title="Volumen Master (0 - 150%)" style="width:44px; height:24px; border:1px solid var(--geo-borde-btn); border-radius:5px; background:var(--geo-input); color:var(--geo-texto-input); font-size:12px; font-weight:800; text-align:center; padding:0 2px; outline:none; font-variant-numeric:tabular-nums;" />
+        <input type="range" id="sliderVolMasterDrum" min="0" max="100" value="100" style="flex:1; height:20px; accent-color:var(--geo-acento);" oninput="cambiarVolumenMasterDrum(this.value)" />
+        <input type="number" id="inpVolMasterDrum" inputmode="numeric" min="0" max="100" value="100" onfocus="this.select()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onblur="cambiarVolumenMasterDrum(this.value)" title="Volumen Master (0 - 100%)" style="width:44px; height:24px; border:1px solid var(--geo-borde-btn); border-radius:5px; background:var(--geo-input); color:var(--geo-texto-input); font-size:12px; font-weight:800; text-align:center; padding:0 2px; outline:none; font-variant-numeric:tabular-nums;" />
         <span style="font-weight:800; font-size:12px;">%</span>
       </div>
 
@@ -2908,7 +2909,7 @@
     let tiemposPorCompasMetro = 4, acentoPrimerTiempoActivo = false, cadaCuantosCompasesAcento = 1, contadorGolpesCompas = 0;
     let subdivisionMetro = 1;
     let listaBeatsMetronomoTap = null, ultimoBeatMetroProgramado = -1;
-    let volumenMetroFactor = 1.0, timerMetroIndependiente = null;
+    let volumenMetroFactor = 1.45, timerMetroIndependiente = null;
     let tiemposTapTempo = [];
 
     const ESCALA_NOTAS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -2931,12 +2932,12 @@
     }
 
     function actualizarVolumenMetro(val) {
-      const pct = Math.max(0, Math.min(150, Number(val) || 0));
-      volumenMetroFactor = pct / 100;
+      const pct = Math.max(0, Math.min(100, Number(val) || 0));
+      volumenMetroFactor = (pct / 100) * 1.45;
       const lbl = document.getElementById("textoVolMetro");
       if (lbl) lbl.innerText = `${pct}%`;
       const sl = document.getElementById("sliderVolMetro");
-      if (sl) sl.style.setProperty("--vol-fill", `${((pct / 150) * 100).toFixed(1)}%`);
+      if (sl) sl.style.setProperty("--vol-fill", `${pct.toFixed(1)}%`);
     }
     function resetearVolumenMetro() {
       const sl = document.getElementById("sliderVolMetro");
@@ -2969,7 +2970,7 @@
 
       osc.frequency.setValueAtTime(freqIni, tIni);
       osc.frequency.exponentialRampToValueAtTime(freqFin, tIni + durRamp);
-      gain.gain.setValueAtTime(Math.max(0.002, Math.min(1.45, nivelBase)), tIni);
+      gain.gain.setValueAtTime(Math.max(0.002, Math.min(1.5, nivelBase)), tIni);
       gain.gain.exponentialRampToValueAtTime(0.001, tIni + durStop);
       osc.connect(gain);
       const salidaMetro = (typeof obtenerSalidaProtegidaMetro === "function")
@@ -3353,7 +3354,6 @@
         }
       }
     }
-
     function detectarFrecuenciaReferenciaBuffer(audioBuffer) {
       const sr = audioBuffer.sampleRate;
       const data = audioBuffer.getChannelData(0);
@@ -3575,28 +3575,28 @@
       if (!ctx) return null;
       if (!nodoPreampMaestro || nodoPreampMaestro.context !== ctx) {
         const esApkNativo = Boolean(window.Capacitor || window.location.protocol === "file:");
-        const gananciaBasePlataforma = esApkNativo ? 1.65 : 1.95;
+        const gananciaBasePlataforma = esApkNativo ? 1.85 : 2.10;
         nodoPreampMaestro = ctx.createGain();
         nodoPreampMaestro.gain.setValueAtTime(gananciaBasePlataforma, ctx.currentTime);
 
         nodoFiltroSubGrave = ctx.createBiquadFilter();
         nodoFiltroSubGrave.type = "highpass";
-        nodoFiltroSubGrave.frequency.setValueAtTime(75, ctx.currentTime);
-        nodoFiltroSubGrave.Q.setValueAtTime(0.7, ctx.currentTime);
+        nodoFiltroSubGrave.frequency.setValueAtTime(95, ctx.currentTime);
+        nodoFiltroSubGrave.Q.setValueAtTime(0.75, ctx.currentTime);
 
         nodoNiveladorMaestro = ctx.createDynamicsCompressor();
-        nodoNiveladorMaestro.threshold.setValueAtTime(-11.0, ctx.currentTime);
-        nodoNiveladorMaestro.knee.setValueAtTime(14.0, ctx.currentTime);
-        nodoNiveladorMaestro.ratio.setValueAtTime(3.5, ctx.currentTime);
-        nodoNiveladorMaestro.attack.setValueAtTime(0.008, ctx.currentTime);
-        nodoNiveladorMaestro.release.setValueAtTime(0.18, ctx.currentTime);
+        nodoNiveladorMaestro.threshold.setValueAtTime(-12.0, ctx.currentTime);
+        nodoNiveladorMaestro.knee.setValueAtTime(12.0, ctx.currentTime);
+        nodoNiveladorMaestro.ratio.setValueAtTime(4.0, ctx.currentTime);
+        nodoNiveladorMaestro.attack.setValueAtTime(0.006, ctx.currentTime);
+        nodoNiveladorMaestro.release.setValueAtTime(0.16, ctx.currentTime);
 
         nodoLimitadorMaestro = ctx.createDynamicsCompressor();
-        nodoLimitadorMaestro.threshold.setValueAtTime(-1.2, ctx.currentTime);
-        nodoLimitadorMaestro.knee.setValueAtTime(3.0, ctx.currentTime);
-        nodoLimitadorMaestro.ratio.setValueAtTime(16.0, ctx.currentTime);
+        nodoLimitadorMaestro.threshold.setValueAtTime(-0.5, ctx.currentTime);
+        nodoLimitadorMaestro.knee.setValueAtTime(1.5, ctx.currentTime);
+        nodoLimitadorMaestro.ratio.setValueAtTime(20.0, ctx.currentTime);
         nodoLimitadorMaestro.attack.setValueAtTime(0.001, ctx.currentTime);
-        nodoLimitadorMaestro.release.setValueAtTime(0.06, ctx.currentTime);
+        nodoLimitadorMaestro.release.setValueAtTime(0.05, ctx.currentTime);
 
         nodoPreampMaestro.connect(nodoFiltroSubGrave);
         nodoFiltroSubGrave.connect(nodoNiveladorMaestro);
@@ -3610,11 +3610,11 @@
       if (!ctx) return null;
       if (!nodoLimitadorMetro || nodoLimitadorMetro.context !== ctx) {
         nodoLimitadorMetro = ctx.createDynamicsCompressor();
-        nodoLimitadorMetro.threshold.setValueAtTime(-2.0, ctx.currentTime);
-        nodoLimitadorMetro.knee.setValueAtTime(5.0, ctx.currentTime);
-        nodoLimitadorMetro.ratio.setValueAtTime(12.0, ctx.currentTime);
+        nodoLimitadorMetro.threshold.setValueAtTime(-0.8, ctx.currentTime);
+        nodoLimitadorMetro.knee.setValueAtTime(3.0, ctx.currentTime);
+        nodoLimitadorMetro.ratio.setValueAtTime(16.0, ctx.currentTime);
         nodoLimitadorMetro.attack.setValueAtTime(0.001, ctx.currentTime);
-        nodoLimitadorMetro.release.setValueAtTime(0.07, ctx.currentTime);
+        nodoLimitadorMetro.release.setValueAtTime(0.06, ctx.currentTime);
         nodoLimitadorMetro.connect(ctx.destination);
       }
       return nodoLimitadorMetro;
@@ -3693,8 +3693,8 @@
     }
 
     function calcularFactorGananciaBoost(volBase) {
-      if (volBase <= 1.0) return Math.max(0, volBase);
-      return 1.0 + ((volBase - 1.0) * 2.4);
+      if (volBase <= 0.7) return Math.max(0, volBase * 1.428);
+      return 1.0 + ((volBase - 0.7) * 1.5);
     }
 
     function actualizarGananciasEnVivo() {
@@ -3713,18 +3713,18 @@
     }
 
     function actualizarVolumenPista(val, desdeHardware = false) {
-      const pct = Math.max(0, Math.min(150, Number(val)));
+      const pct = Math.max(0, Math.min(100, Number(val)));
       volumenPista = pct / 100;
       const s = document.getElementById("volSlider_local_full");
       if (s) {
         if (Number(s.value) !== pct) s.value = pct;
-        s.style.setProperty("--vol-fill", `${((pct / 150) * 100).toFixed(1)}%`);
+        s.style.setProperty("--vol-fill", `${pct.toFixed(1)}%`);
       }
       const lbl = document.getElementById("volLbl_local_full");
       if (lbl) lbl.innerText = `${pct}%`;
       actualizarGananciasEnVivo();
       if (!desdeHardware && window.GeoNativeAudio && typeof window.GeoNativeAudio.setSystemVolume === "function") {
-        try { window.GeoNativeAudio.setSystemVolume(Math.min(100, pct)); } catch (e) {}
+        try { window.GeoNativeAudio.setSystemVolume(pct); } catch (e) {}
       }
     }
 
@@ -7708,20 +7708,28 @@
     let tabBucleActivo = false, tabZoomActual = 1.0, tabTonoActual = 0, tabEsHorizontal = false, tabAcordesActivos = true;
     let tabAutoScrollPausadoHasta = 0;
     let tabSamplesBateriaReal = {};
-    let tabBusGainMaestro = null, tabBusCompresorMaestro = null;
+    let tabBusGainMaestro = null, tabBusFiltroSubGrave = null, tabBusCompresorMaestro = null;
 
     function obtenerSalidaLimpiaTabs(ctx) {
       if (!ctx) return null;
       if (!tabBusGainMaestro || tabBusGainMaestro.context !== ctx) {
         tabBusGainMaestro = ctx.createGain();
-        tabBusGainMaestro.gain.setValueAtTime(0.60, ctx.currentTime);
+        tabBusGainMaestro.gain.setValueAtTime(0.88, ctx.currentTime);
+
+        tabBusFiltroSubGrave = ctx.createBiquadFilter();
+        tabBusFiltroSubGrave.type = "highpass";
+        tabBusFiltroSubGrave.frequency.setValueAtTime(90, ctx.currentTime);
+        tabBusFiltroSubGrave.Q.setValueAtTime(0.75, ctx.currentTime);
+
         tabBusCompresorMaestro = ctx.createDynamicsCompressor();
-        tabBusCompresorMaestro.threshold.setValueAtTime(-6, ctx.currentTime);
-        tabBusCompresorMaestro.knee.setValueAtTime(14, ctx.currentTime);
-        tabBusCompresorMaestro.ratio.setValueAtTime(8, ctx.currentTime);
+        tabBusCompresorMaestro.threshold.setValueAtTime(-2.5, ctx.currentTime);
+        tabBusCompresorMaestro.knee.setValueAtTime(8, ctx.currentTime);
+        tabBusCompresorMaestro.ratio.setValueAtTime(12, ctx.currentTime);
         tabBusCompresorMaestro.attack.setValueAtTime(0.002, ctx.currentTime);
-        tabBusCompresorMaestro.release.setValueAtTime(0.12, ctx.currentTime);
-        tabBusGainMaestro.connect(tabBusCompresorMaestro);
+        tabBusCompresorMaestro.release.setValueAtTime(0.09, ctx.currentTime);
+
+        tabBusGainMaestro.connect(tabBusFiltroSubGrave);
+        tabBusFiltroSubGrave.connect(tabBusCompresorMaestro);
         tabBusCompresorMaestro.connect(ctx.destination);
       }
       return tabBusGainMaestro;
@@ -13502,14 +13510,19 @@
     let drumRitmosGuardados = {};
     let drumPresetSeleccionadoId = "pop_rock";
     let drumNodoHiHatAbierto = null;
+
     function cargarConfigCajaRitmosLocal() {
       try {
         const rawVols = localStorage.getItem("geostudio_drum_vols_v1");
         if (rawVols) {
           const parsed = JSON.parse(rawVols);
-          if (typeof parsed.master === "number") drumVolMaster = parsed.master;
+          if (typeof parsed.master === "number") drumVolMaster = Math.max(0, Math.min(1.0, parsed.master));
           if (parsed.piezas && typeof parsed.piezas === "object") {
-            drumVolPiezas = { ...drumVolPiezas, ...parsed.piezas };
+            const pNorm = {};
+            Object.keys(parsed.piezas).forEach(k => {
+              pNorm[k] = Math.max(0, Math.min(1.0, Number(parsed.piezas[k]) || 0));
+            });
+            drumVolPiezas = { ...drumVolPiezas, ...pNorm };
           }
         }
         const rawRit = localStorage.getItem("geostudio_drum_ritmos_v1");
@@ -13577,8 +13590,8 @@
     function dispararPiezaCajaRitmos(piezaId, midi, t0, hayAbiertoEnEstePaso = false) {
       if ((piezaId === "hh_open" || piezaId === "hh_closed") && !drumHiHatActivos[piezaId]) return;
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const volP = Math.max(0, Math.min(1.5, Number(drumVolPiezas[piezaId] ?? 1)));
-      const volTotal = Math.max(0, Math.min(2.2, volP * drumVolMaster));
+      const volP = Math.max(0, Math.min(1.0, Number(drumVolPiezas[piezaId] ?? 1)));
+      const volTotal = Math.max(0, Math.min(1.5, volP * drumVolMaster * 1.30));
       if (volTotal <= 0.002) return;
 
       if (piezaId === "hh_closed" && !hayAbiertoEnEstePaso && drumNodoHiHatAbierto) {
@@ -13685,7 +13698,7 @@
     }
 
     function cambiarVolumenMasterDrum(val) {
-      const pct = Math.max(0, Math.min(150, Math.round(Number(val) || 0)));
+      const pct = Math.max(0, Math.min(100, Math.round(Number(val) || 0)));
       drumVolMaster = pct / 100;
       const sl = document.getElementById("sliderVolMasterDrum");
       const inp = document.getElementById("inpVolMasterDrum");
@@ -13695,7 +13708,7 @@
     }
 
     function cambiarVolumenPiezaDrum(piezaId, val) {
-      const pct = Math.max(0, Math.min(150, Math.round(Number(val) || 0)));
+      const pct = Math.max(0, Math.min(100, Math.round(Number(val) || 0)));
       drumVolPiezas[piezaId] = pct / 100;
       const inp = document.getElementById(`inpVolPieza_${piezaId}`);
       if (inp && Number(inp.value) !== pct) inp.value = String(pct);
@@ -13763,7 +13776,7 @@
         ctrlVol.className = "drum-vol-ctrl";
         ctrlVol.innerHTML = `
           <button type="button" class="btn-mini-m" onclick="ajustarVolumenPiezaDelta('${pz.id}', -1)">-1</button>
-          <input type="number" id="inpVolPieza_${pz.id}" inputmode="numeric" min="0" max="150" value="${pct}" onfocus="this.select()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onblur="cambiarVolumenPiezaDrum('${pz.id}', this.value)" />
+          <input type="number" id="inpVolPieza_${pz.id}" inputmode="numeric" min="0" max="100" value="${pct}" onfocus="this.select()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onblur="cambiarVolumenPiezaDrum('${pz.id}', this.value)" />
           <button type="button" class="btn-mini-m" onclick="ajustarVolumenPiezaDelta('${pz.id}', 1)">+1</button>
         `;
 
@@ -13901,7 +13914,7 @@
         PIEZAS_CAJA_RITMOS.forEach(pz => {
           if ((pz.id === "hh_open" || pz.id === "hh_closed") && !drumHiHatActivos[pz.id]) return;
           if ((drumGridEstado[pz.id] || [])[i]) {
-            const vel = Math.max(1, Math.min(127, Math.round(95 * (drumVolPiezas[pz.id] ?? 1) * drumVolMaster)));
+            const vel = Math.max(1, Math.min(127, Math.round(115 * (drumVolPiezas[pz.id] ?? 1) * drumVolMaster)));
             evDrums.push({ tick: tOn, orden: 2, data: [0x99, pz.midi, vel] });
             evDrums.push({ tick: tOff, orden: 1, data: [0x89, pz.midi, 0] });
           }
@@ -13928,7 +13941,7 @@
 
       const slM = document.getElementById("sliderVolMasterDrum");
       const inpM = document.getElementById("inpVolMasterDrum");
-      const pctM = Math.round(drumVolMaster * 100);
+      const pctM = Math.round(Math.min(1.0, drumVolMaster) * 100);
       if (slM) slM.value = String(pctM);
       if (inpM) inpM.value = String(pctM);
 
