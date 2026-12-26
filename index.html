@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.26.V140";
+    window.APP_BUILD_ID = "2026.12.26.V141";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -1379,26 +1379,63 @@
     .drum-fila-box {
       background: var(--geo-celda);
       border: 1px solid var(--geo-borde-celda);
-      border-radius: 8px;
-      padding: 6px;
+      border-radius: 7px;
+      padding: 4px 5px;
+      transition: opacity 0.14s ease;
+    }
+    .drum-fila-box.drum-fila-inactiva {
+      opacity: 0.42;
     }
     .drum-fila-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 5px;
+      gap: 5px;
+      margin-bottom: 3px;
       font-size: 13px;
       font-weight: 800;
+    }
+    .drum-vol-ctrl {
+      display: inline-flex;
+      align-items: stretch;
+      border: 1px solid var(--geo-borde-btn);
+      border-radius: 5px;
+      overflow: hidden;
+      background: var(--geo-btn);
+      flex-shrink: 0;
+    }
+    .drum-vol-ctrl button {
+      border: none !important;
+      border-radius: 0 !important;
+      min-height: 24px !important;
+      height: 24px !important;
+      padding: 0 6px !important;
+      font-size: 12px !important;
+      font-weight: 800 !important;
+    }
+    .drum-vol-ctrl input {
+      width: 40px;
+      height: 24px;
+      border: none;
+      border-left: 1px solid var(--geo-borde-btn);
+      border-right: 1px solid var(--geo-borde-btn);
+      background: var(--geo-input);
+      color: var(--geo-texto-input);
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      padding: 0 2px;
+      outline: none;
+      font-variant-numeric: tabular-nums;
     }
     .drum-grid-pasos {
       display: grid;
       grid-template-columns: repeat(8, 1fr);
-      gap: 3px;
+      gap: 2px;
     }
     .drum-paso-btn {
-      height: 30px;
-      border-radius: 5px;
+      height: 23px;
+      border-radius: 4px;
       border: 1px solid var(--geo-borde-btn);
       background: var(--geo-bg);
       color: var(--geo-texto-sub);
@@ -2660,6 +2697,7 @@
       <div id="listaArchivosNativosApk" style="flex:1; min-height:80px; overflow-y:auto; display:flex; flex-direction:column; gap:5px;"></div>
     </div>
   </div>
+
   <!-- MODAL AFINADOR CROMÁTICO DE PRECISIÓN (AFINAR Y OCTAVAR CON CAPTURA DE GOLPE FUERTE) -->
   <div id="modalAfinadorCromatico" class="modal-tab-overlay">
     <div class="modal-tab-card" style="max-width:390px; text-align:center;">
@@ -2729,50 +2767,50 @@
       <button type="button" class="btn-m" style="width:100%; min-height:38px; font-weight:800;" onclick="limpiarLecturaAfinador()">🔄 Limpiar lectura</button>
     </div>
   </div>
-
   <!-- MODAL CAJA DE RITMOS EN BUCLE (4 PIEZAS + VOLUMEN INDIVIDUAL Y MASTER + PRESETS + MIDI) -->
   <div id="modalCajaRitmos" class="modal-tab-overlay">
-    <div class="modal-tab-card" style="max-width:460px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px; padding-bottom:5px; border-bottom:1px solid var(--geo-borde-sutil);">
+    <div class="modal-tab-card" style="max-width:460px; padding:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px; padding-bottom:4px; border-bottom:1px solid var(--geo-borde-sutil);">
         <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">🥁 Caja de Ritmos (Bucle)</span>
         <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarModalCajaRitmos()" style="font-weight:900;">✕</button>
       </div>
 
-      <!-- TRANSPORTE + BPM + SELECTOR 8/16 PASOS -->
-      <div style="display:flex; align-items:center; gap:5px; margin-bottom:7px; flex-wrap:wrap;">
+      <!-- TRANSPORTE + BPM EDITABLE + SELECTOR 8/16 PASOS -->
+      <div style="display:flex; align-items:center; gap:4px; margin-bottom:5px;">
         <button type="button" id="btnPlayCajaRitmos" class="btn-m btn-play-m btn-ico-real" onclick="alternarPlayCajaRitmos()" title="Play / Stop">▶</button>
         <div class="grupo-triple-fijo">
           <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarBpmCajaRitmos(-5)">-5</button>
-          <button type="button" class="btn-mini-m btn-centro-7c" style="font-weight:800;"><span id="lblBpmCajaRitmos">120</span>&nbsp;BPM</button>
+          <input type="number" id="inpBpmCajaRitmos" inputmode="numeric" min="40" max="245" value="120" onfocus="this.select()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onblur="confirmarBpmDirectoCajaRitmos()" title="Escribir BPM (40 - 245)" style="width:52px; border:none; border-left:1px solid var(--geo-borde-btn); border-right:1px solid var(--geo-borde-btn); background:var(--geo-input); color:var(--geo-texto-input); font-size:14px; font-weight:900; text-align:center; padding:0 2px; outline:none; font-variant-numeric:tabular-nums;" />
           <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarBpmCajaRitmos(5)">+5</button>
         </div>
-        <select id="selPasosCajaRitmos" class="select-m" style="width:auto; flex:1; min-width:86px; padding:4px 6px; font-weight:800;" onchange="cambiarPasosCajaRitmos(this.value)">
+        <select id="selPasosCajaRitmos" class="select-m" style="flex:1; min-width:76px; padding:4px 5px; font-weight:800;" onchange="cambiarPasosCajaRitmos(this.value)">
           <option value="8">8 pasos</option>
           <option value="16" selected>16 pasos</option>
         </select>
       </div>
 
-      <!-- VOLUMEN MASTER DE LA CAJA DE RITMOS -->
-      <div style="display:flex; align-items:center; gap:6px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:8px; padding:5px 8px; margin-bottom:7px; font-size:13px;">
+      <!-- VOLUMEN MASTER DE LA CAJA DE RITMOS (SLIDER + CASILLA NUMÉRICA EDITABLE) -->
+      <div style="display:flex; align-items:center; gap:5px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:7px; padding:3px 7px; margin-bottom:5px; font-size:13px;">
         <span style="font-weight:800; white-space:nowrap;">🔊 Master:</span>
-        <input type="range" id="sliderVolMasterDrum" min="0" max="150" value="100" style="flex:1; accent-color:var(--geo-acento);" oninput="cambiarVolumenMasterDrum(this.value)" />
-        <span id="lblVolMasterDrum" style="font-weight:800; min-width:38px; text-align:right; font-variant-numeric:tabular-nums;">100%</span>
+        <input type="range" id="sliderVolMasterDrum" min="0" max="150" value="100" style="flex:1; height:20px; accent-color:var(--geo-acento);" oninput="cambiarVolumenMasterDrum(this.value)" />
+        <input type="number" id="inpVolMasterDrum" inputmode="numeric" min="0" max="150" value="100" onfocus="this.select()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onblur="cambiarVolumenMasterDrum(this.value)" title="Volumen Master (0 - 150%)" style="width:44px; height:24px; border:1px solid var(--geo-borde-btn); border-radius:5px; background:var(--geo-input); color:var(--geo-texto-input); font-size:12px; font-weight:800; text-align:center; padding:0 2px; outline:none; font-variant-numeric:tabular-nums;" />
+        <span style="font-weight:800; font-size:12px;">%</span>
       </div>
 
       <!-- PRESETS DE FÁBRICA Y MIS RITMOS GUARDADOS -->
-      <div style="display:flex; gap:5px; margin-bottom:7px;">
-        <select id="selPresetCajaRitmos" class="select-m" style="flex:1; min-width:0; padding:5px;" onchange="cargarPresetORitmoGuardado(this.value)"></select>
+      <div style="display:flex; gap:4px; margin-bottom:5px;">
+        <select id="selPresetCajaRitmos" class="select-m" style="flex:1; min-width:0; padding:4px 6px;" onchange="cargarPresetORitmoGuardado(this.value)"></select>
         <button type="button" class="btn-mini-m btn-ico-real" onclick="guardarRitmoPersonalizadoPrompt()" title="Guardar ritmo actual">💾</button>
         <button type="button" id="btnBorrarRitmoGuardado" class="btn-mini-m btn-ico-real" style="display:none;" onclick="borrarRitmoPersonalizadoActual()" title="Borrar ritmo guardado">🗑️</button>
       </div>
 
       <!-- CUADRÍCULA DE LAS 4 PIEZAS CON VOLUMEN INDIVIDUAL -->
-      <div id="contenedorFilasCajaRitmos" style="display:flex; flex-direction:column; gap:6px; margin-bottom:8px;"></div>
+      <div id="contenedorFilasCajaRitmos" style="display:flex; flex-direction:column; gap:4px; margin-bottom:6px;"></div>
 
       <!-- ACCIONES INFERIORES: LIMPIAR Y EXPORTAR MIDI -->
       <div class="grid-2-m">
-        <button type="button" class="btn-m" style="min-height:36px;" onclick="limpiarCuadriculaCajaRitmos()">🧹 Limpiar</button>
-        <button type="button" class="btn-m" style="min-height:36px; border-color:var(--geo-acento); font-weight:800;" onclick="exportarCajaRitmosMidi()">⬇️ Exportar MIDI</button>
+        <button type="button" class="btn-m" style="min-height:34px; padding:4px;" onclick="limpiarCuadriculaCajaRitmos()">🧹 Limpiar</button>
+        <button type="button" class="btn-m" style="min-height:34px; padding:4px; border-color:var(--geo-acento); font-weight:800;" onclick="exportarCajaRitmosMidi()">⬇️ Exportar MIDI</button>
       </div>
     </div>
   </div>
@@ -3099,6 +3137,9 @@
       metronomoActivo = !metronomoActivo;
       const btn = document.getElementById("btnMetronomo"), txt = document.getElementById("textoMetro");
       if (metronomoActivo) {
+        if (typeof detenerCajaRitmos === "function" && typeof drumSonando !== "undefined" && drumSonando) {
+          detenerCajaRitmos();
+        }
         if (btn) btn.classList.add("btn-estado-hundido");
         txt.innerText = "ON";
         contadorGolpesCompas = 0;
@@ -13358,40 +13399,62 @@
     const PIEZAS_CAJA_RITMOS = [
       { id: "hh_open", nombre: "Hi-Hat Abierto", midi: 46 },
       { id: "hh_closed", nombre: "Hi-Hat Cerrado", midi: 42 },
-      { id: "snare", nombre: "Redoblante / Caja", midi: 38 },
+      { id: "snare", nombre: "Redoblante", midi: 38 },
       { id: "kick", nombre: "Bombo", midi: 36 }
     ];
 
     const PRESETS_CAJA_RITMOS = {
+      groove_metal: {
+        nombre: "🤘 Groove Metal (Tu-Pa Tu-Tu-Pa)",
+        pasos: 16,
+        bpm: 130,
+        grid: {
+          hh_open:   new Array(1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0),
+          hh_closed: new Array(1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0),
+          snare:     new Array(0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0),
+          kick:      new Array(1,0,0,0, 0,0,1,0, 1,0,0,0, 0,0,0,0)
+        }
+      },
+      hard_rock_beat: {
+        nombre: "🔥 Hard Rock / Heavy Beat",
+        pasos: 16,
+        bpm: 120,
+        grid: {
+          hh_open:   new Array(1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0),
+          hh_closed: new Array(1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0),
+          snare:     new Array(0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0),
+          kick:      new Array(1,0,0,0, 0,0,0,0, 1,0,1,0, 0,0,0,0)
+        }
+      },
       metal_doble: {
-        nombre: "🤘 Metal Doble Bombo",
+        nombre: "⚡ Metal Doble Bombo",
         pasos: 16,
         bpm: 140,
         grid: {
-          hh_open:   new Array(0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0),
+          hh_open:   new Array(1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0),
           hh_closed: new Array(1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0),
           snare:     new Array(0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0),
           kick:      new Array(1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1)
         }
       },
       thrash_beat: {
-        nombre: "🔥 Thrash / Skank Beat",
+        nombre: "💥 Thrash / Skank Beat",
         pasos: 16,
         bpm: 170,
         grid: {
-          hh_open:   new Array(1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0),
-          hh_closed: new Array(0,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0),
+          hh_open:   new Array(1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0),
+          hh_closed: new Array(1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0),
           snare:     new Array(0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0),
           kick:      new Array(1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0)
         }
       },
       metal_galope: {
-        nombre: "⚡ Heavy Metal Galope",
+        nombre: "🐎 Heavy Metal Galope",
         pasos: 16,
         bpm: 135,
         grid: {
-          hh_open:   new Array(0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,1,0),
-          hh_closed: new Array(1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,0,0),
+          hh_open:   new Array(1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0),
+          hh_closed: new Array(1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0),
           snare:     new Array(0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0),
           kick:      new Array(1,0,1,1, 1,0,1,1, 1,0,1,1, 1,0,1,1)
         }
@@ -13401,8 +13464,8 @@
         pasos: 8,
         bpm: 115,
         grid: {
-          hh_open:   new Array(0,0,0,0, 0,0,0,1),
-          hh_closed: new Array(1,1,1,1, 1,1,1,0),
+          hh_open:   new Array(1,1,1,1, 1,1,1,1),
+          hh_closed: new Array(1,1,1,1, 1,1,1,1),
           snare:     new Array(0,0,1,0, 0,0,1,0),
           kick:      new Array(1,0,0,1, 1,0,0,0)
         }
@@ -13412,7 +13475,7 @@
         pasos: 8,
         bpm: 92,
         grid: {
-          hh_open:   new Array(0,0,0,0, 0,0,0,0),
+          hh_open:   new Array(1,1,1,1, 1,1,1,1),
           hh_closed: new Array(1,1,1,1, 1,1,1,1),
           snare:     new Array(0,0,1,0, 0,0,1,0),
           kick:      new Array(1,0,0,1, 0,1,0,0)
@@ -13421,17 +13484,17 @@
     };
 
     let drumPasosActivos = 16;
-    let drumGridEstado = JSON.parse(JSON.stringify(PRESETS_CAJA_RITMOS.metal_doble.grid));
+    let drumGridEstado = JSON.parse(JSON.stringify(PRESETS_CAJA_RITMOS.groove_metal.grid));
     let drumVolMaster = 1.0;
-    let drumVolPiezas = { hh_open: 0.9, hh_closed: 0.95, snare: 1.15, kick: 1.2 };
+    let drumVolPiezas = { hh_open: 0.25, hh_closed: 0.25, snare: 1.0, kick: 1.0 };
+    let drumHiHatActivos = { hh_open: false, hh_closed: true };
     let drumSonando = false;
     let drumTimerId = null;
     let drumPasoIdx = 0;
     let drumProximoTiempoCtx = 0;
     let drumRitmosGuardados = {};
-    let drumPresetSeleccionadoId = "metal_doble";
+    let drumPresetSeleccionadoId = "groove_metal";
     let drumNodoHiHatAbierto = null;
-
     function cargarConfigCajaRitmosLocal() {
       try {
         const rawVols = localStorage.getItem("geostudio_drum_vols_v1");
@@ -13461,14 +13524,58 @@
         localStorage.setItem("geostudio_drum_ritmos_v1", JSON.stringify(drumRitmosGuardados));
       } catch (e) {}
     }
-    function dispararPiezaCajaRitmos(piezaId, midi, t0) {
+
+    function hayColisionHiHats() {
+      const fOpen = drumGridEstado.hh_open || [];
+      const fClosed = drumGridEstado.hh_closed || [];
+      for (let i = 0; i < drumPasosActivos; i++) {
+        if (fOpen[i] && fClosed[i]) return true;
+      }
+      return false;
+    }
+
+    function sincronizarEstadoHiHats(preferidoId = null) {
+      const chocan = hayColisionHiHats();
+      if (!chocan) {
+        drumHiHatActivos.hh_open = true;
+        drumHiHatActivos.hh_closed = true;
+        return;
+      }
+      if (preferidoId === "hh_open") {
+        drumHiHatActivos.hh_open = true;
+        drumHiHatActivos.hh_closed = false;
+      } else if (preferidoId === "hh_closed") {
+        drumHiHatActivos.hh_open = false;
+        drumHiHatActivos.hh_closed = true;
+      } else if (drumHiHatActivos.hh_open && drumHiHatActivos.hh_closed) {
+        drumHiHatActivos.hh_open = false;
+        drumHiHatActivos.hh_closed = true;
+      }
+    }
+
+    function alternarCheckHiHatDrum(piezaId, marcado) {
+      if (piezaId !== "hh_open" && piezaId !== "hh_closed") return;
+      const otroId = piezaId === "hh_open" ? "hh_closed" : "hh_open";
+      const chocan = hayColisionHiHats();
+      if (marcado) {
+        drumHiHatActivos[piezaId] = true;
+        if (chocan) drumHiHatActivos[otroId] = false;
+      } else {
+        drumHiHatActivos[piezaId] = false;
+        if (chocan && !drumHiHatActivos[otroId]) drumHiHatActivos[otroId] = true;
+      }
+      renderizarCuadriculaCajaRitmos();
+    }
+
+    function dispararPiezaCajaRitmos(piezaId, midi, t0, hayAbiertoEnEstePaso = false) {
+      if ((piezaId === "hh_open" || piezaId === "hh_closed") && !drumHiHatActivos[piezaId]) return;
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       const volP = Math.max(0, Math.min(1.5, Number(drumVolPiezas[piezaId] ?? 1)));
       const volTotal = Math.max(0, Math.min(2.2, volP * drumVolMaster));
       if (volTotal <= 0.002) return;
 
-      if (piezaId === "hh_closed" && drumNodoHiHatAbierto) {
-        try { drumNodoHiHatAbierto.stop(t0); } catch (e) {}
+      if (piezaId === "hh_closed" && !hayAbiertoEnEstePaso && drumNodoHiHatAbierto) {
+        try { drumNodoHiHatAbierto.stop(t0 + 0.03); } catch (e) {}
         drumNodoHiHatAbierto = null;
       }
 
@@ -13497,10 +13604,11 @@
       while (drumProximoTiempoCtx < audioCtx.currentTime + 0.12) {
         const pasoActual = drumPasoIdx;
         const tDisparo = Math.max(audioCtx.currentTime, drumProximoTiempoCtx);
+        const hayOpenPaso = Boolean(drumHiHatActivos.hh_open && (drumGridEstado.hh_open || [])[pasoActual]);
 
         PIEZAS_CAJA_RITMOS.forEach(pz => {
           const fila = drumGridEstado[pz.id] || [];
-          if (fila[pasoActual]) dispararPiezaCajaRitmos(pz.id, pz.midi, tDisparo);
+          if (fila[pasoActual]) dispararPiezaCajaRitmos(pz.id, pz.midi, tDisparo, hayOpenPaso);
         });
 
         const retrasoMs = Math.max(0, (tDisparo - audioCtx.currentTime) * 1000);
@@ -13530,6 +13638,9 @@
         detenerCajaRitmos();
         return;
       }
+      if (typeof metronomoActivo !== "undefined" && metronomoActivo && typeof alternarMetronomo === "function") {
+        alternarMetronomo();
+      }
       detenerTodo();
       if (typeof detenerTablatura === "function") detenerTablatura();
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -13547,29 +13658,51 @@
       planificarPasoCajaRitmos();
       drumTimerId = setInterval(planificarPasoCajaRitmos, 25);
     }
-
     function ajustarBpmCajaRitmos(delta) {
       const nuevo = Math.max(40, Math.min(245, (bpmActualMetronomo || 120) + delta));
       aplicarNuevoBpmMetronomo(nuevo, "manual", false, true);
-      const lbl = document.getElementById("lblBpmCajaRitmos");
-      if (lbl) lbl.innerText = String(nuevo);
+      const inp = document.getElementById("inpBpmCajaRitmos");
+      if (inp) inp.value = String(nuevo);
+    }
+
+    function confirmarBpmDirectoCajaRitmos() {
+      const inp = document.getElementById("inpBpmCajaRitmos");
+      if (!inp) return;
+      const raw = Number(inp.value);
+      const valido = (!isFinite(raw) || raw <= 0)
+        ? (bpmActualMetronomo || 120)
+        : Math.max(40, Math.min(245, Math.round(raw)));
+      inp.value = String(valido);
+      aplicarNuevoBpmMetronomo(valido, "manual", false, true);
     }
 
     function cambiarVolumenMasterDrum(val) {
-      const pct = Math.max(0, Math.min(150, Number(val) || 0));
+      const pct = Math.max(0, Math.min(150, Math.round(Number(val) || 0)));
       drumVolMaster = pct / 100;
-      const lbl = document.getElementById("lblVolMasterDrum");
-      if (lbl) lbl.innerText = `${pct}%`;
+      const sl = document.getElementById("sliderVolMasterDrum");
+      const inp = document.getElementById("inpVolMasterDrum");
+      if (sl && Number(sl.value) !== pct) sl.value = String(pct);
+      if (inp && Number(inp.value) !== pct) inp.value = String(pct);
       guardarVolumenesCajaRitmosLocal();
     }
 
     function cambiarVolumenPiezaDrum(piezaId, val) {
-      const pct = Math.max(0, Math.min(150, Number(val) || 0));
+      const pct = Math.max(0, Math.min(150, Math.round(Number(val) || 0)));
       drumVolPiezas[piezaId] = pct / 100;
-      const lbl = document.getElementById(`lblVolPieza_${piezaId}`);
-      if (lbl) lbl.innerText = `${pct}%`;
+      const inp = document.getElementById(`inpVolPieza_${piezaId}`);
+      if (inp && Number(inp.value) !== pct) inp.value = String(pct);
       guardarVolumenesCajaRitmosLocal();
+      if (piezaId === "hh_open" || piezaId === "hh_closed") {
+        sincronizarEstadoHiHats(piezaId);
+        renderizarCuadriculaCajaRitmos();
+      }
     }
+
+    function ajustarVolumenPiezaDelta(piezaId, delta) {
+      const actualPct = Math.round((drumVolPiezas[piezaId] ?? 1) * 100);
+      cambiarVolumenPiezaDrum(piezaId, actualPct + delta);
+    }
+
     function cambiarPasosCajaRitmos(val) {
       const n = Number(val) === 8 ? 8 : 16;
       drumPasosActivos = n;
@@ -13582,6 +13715,7 @@
         }
       });
       if (drumPasoIdx >= n) drumPasoIdx = 0;
+      sincronizarEstadoHiHats();
       renderizarCuadriculaCajaRitmos();
     }
 
@@ -13590,17 +13724,43 @@
       if (!cont) return;
       cont.innerHTML = "";
       PIEZAS_CAJA_RITMOS.forEach(pz => {
+        const esHiHat = (pz.id === "hh_open" || pz.id === "hh_closed");
+        const activa = !esHiHat || Boolean(drumHiHatActivos[pz.id]);
         const pct = Math.round((drumVolPiezas[pz.id] ?? 1) * 100);
+
         const box = document.createElement("div");
-        box.className = "drum-fila-box";
+        box.className = "drum-fila-box" + (!activa ? " drum-fila-inactiva" : "");
 
         const head = document.createElement("div");
         head.className = "drum-fila-head";
-        head.innerHTML = `
-          <span style="min-width:118px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${pz.nombre}</span>
-          <input type="range" min="0" max="150" value="${pct}" style="flex:1; height:18px; accent-color:var(--geo-acento);" oninput="cambiarVolumenPiezaDrum('${pz.id}', this.value)" />
-          <span id="lblVolPieza_${pz.id}" style="min-width:36px; text-align:right; font-variant-numeric:tabular-nums;">${pct}%</span>
+
+        const izq = document.createElement("div");
+        izq.style.cssText = "display:flex; align-items:center; gap:6px; min-width:0; flex:1;";
+        const lblNom = document.createElement("span");
+        lblNom.style.cssText = "overflow:hidden; text-overflow:ellipsis; white-space:nowrap;";
+        lblNom.textContent = pz.nombre;
+        izq.appendChild(lblNom);
+
+        if (esHiHat) {
+          const chk = document.createElement("input");
+          chk.type = "checkbox";
+          chk.checked = activa;
+          chk.title = `Activar / desactivar ${pz.nombre}`;
+          chk.style.cssText = "width:17px; height:17px; margin:0; accent-color:var(--geo-acento); flex-shrink:0; cursor:pointer;";
+          chk.onchange = () => alternarCheckHiHatDrum(pz.id, chk.checked);
+          izq.appendChild(chk);
+        }
+
+        const ctrlVol = document.createElement("div");
+        ctrlVol.className = "drum-vol-ctrl";
+        ctrlVol.innerHTML = `
+          <button type="button" class="btn-mini-m" onclick="ajustarVolumenPiezaDelta('${pz.id}', -1)">-1</button>
+          <input type="number" id="inpVolPieza_${pz.id}" inputmode="numeric" min="0" max="150" value="${pct}" onfocus="this.select()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onblur="cambiarVolumenPiezaDrum('${pz.id}', this.value)" />
+          <button type="button" class="btn-mini-m" onclick="ajustarVolumenPiezaDelta('${pz.id}', 1)">+1</button>
         `;
+
+        head.appendChild(izq);
+        head.appendChild(ctrlVol);
 
         const grid = document.createElement("div");
         grid.className = "drum-grid-pasos";
@@ -13613,11 +13773,16 @@
           btn.textContent = (i % (drumPasosActivos === 16 ? 4 : 2) === 0) ? String((i / (drumPasosActivos === 16 ? 4 : 2)) + 1) : "·";
           btn.onclick = () => {
             drumGridEstado[pz.id][i] = drumGridEstado[pz.id][i] ? 0 : 1;
-            btn.classList.toggle("activo", Boolean(drumGridEstado[pz.id][i]));
+            if (esHiHat) {
+              sincronizarEstadoHiHats(pz.id);
+              renderizarCuadriculaCajaRitmos();
+            } else {
+              btn.classList.toggle("activo", Boolean(drumGridEstado[pz.id][i]));
+            }
             if (drumGridEstado[pz.id][i] && !drumSonando) {
               if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
               if (audioCtx.state === "suspended") audioCtx.resume();
-              cargarSamplesBateriaFluidR3Real().then(() => dispararPiezaCajaRitmos(pz.id, pz.midi, audioCtx.currentTime));
+              cargarSamplesBateriaFluidR3Real().then(() => dispararPiezaCajaRitmos(pz.id, pz.midi, audioCtx.currentTime, pz.id === "hh_open"));
             }
           };
           grid.appendChild(btn);
@@ -13628,7 +13793,6 @@
         cont.appendChild(box);
       });
     }
-
     function actualizarSelectPresetsCajaRitmos() {
       const sel = document.getElementById("selPresetCajaRitmos");
       if (!sel) return;
@@ -13660,7 +13824,7 @@
       if (btnDel) btnDel.style.display = drumPresetSeleccionadoId.startsWith("usr_") ? "inline-flex" : "none";
     }
 
-    function cargarPresetORitmoGuardado(id) {
+    function cargarPresetORitmoGuardado(id, conservarBpmActual = false) {
       drumPresetSeleccionadoId = id;
       let data = id.startsWith("usr_") ? drumRitmosGuardados[id.slice(4)] : PRESETS_CAJA_RITMOS[id];
       if (!data) return;
@@ -13668,11 +13832,12 @@
       drumGridEstado = JSON.parse(JSON.stringify(data.grid));
       const selP = document.getElementById("selPasosCajaRitmos");
       if (selP) selP.value = String(drumPasosActivos);
-      if (data.bpm) {
+      if (!conservarBpmActual && data.bpm && fuenteMetronomoActual !== "tap") {
         aplicarNuevoBpmMetronomo(data.bpm, "manual", false, true);
-        const lblB = document.getElementById("lblBpmCajaRitmos");
-        if (lblB) lblB.innerText = String(data.bpm);
+        const inpB = document.getElementById("inpBpmCajaRitmos");
+        if (inpB) inpB.value = String(data.bpm);
       }
+      sincronizarEstadoHiHats("hh_closed");
       const btnDel = document.getElementById("btnBorrarRitmoGuardado");
       if (btnDel) btnDel.style.display = id.startsWith("usr_") ? "inline-flex" : "none";
       renderizarCuadriculaCajaRitmos();
@@ -13699,7 +13864,7 @@
       if (!confirm(`¿Eliminar el ritmo "${nom}"?`)) return;
       delete drumRitmosGuardados[nom];
       guardarRitmosUsuarioLocal();
-      cargarPresetORitmoGuardado("metal_doble");
+      cargarPresetORitmoGuardado("groove_metal", true);
       actualizarSelectPresetsCajaRitmos();
       elEstado.innerText = `🗑️ Ritmo "${nom}" eliminado`;
     }
@@ -13708,6 +13873,7 @@
       PIEZAS_CAJA_RITMOS.forEach(pz => {
         drumGridEstado[pz.id] = new Array(drumPasosActivos).fill(0);
       });
+      sincronizarEstadoHiHats();
       renderizarCuadriculaCajaRitmos();
     }
 
@@ -13725,6 +13891,7 @@
         const tOn = i * ticksPaso;
         const tOff = tOn + Math.max(40, ticksPaso - 15);
         PIEZAS_CAJA_RITMOS.forEach(pz => {
+          if ((pz.id === "hh_open" || pz.id === "hh_closed") && !drumHiHatActivos[pz.id]) return;
           if ((drumGridEstado[pz.id] || [])[i]) {
             const vel = Math.max(1, Math.min(127, Math.round(95 * (drumVolPiezas[pz.id] ?? 1) * drumVolMaster)));
             evDrums.push({ tick: tOn, orden: 2, data: [0x99, pz.midi, vel] });
@@ -13746,15 +13913,20 @@
       cargarConfigCajaRitmosLocal();
       const m = document.getElementById("modalCajaRitmos");
       if (!m) return;
-      const lblB = document.getElementById("lblBpmCajaRitmos");
-      if (lblB) lblB.innerText = String(bpmActualMetronomo || 120);
+      const bpmSync = Math.max(40, Math.min(245, Number(document.getElementById("inputBpmMetro")?.value) || bpmActualMetronomo || 120));
+      bpmActualMetronomo = bpmSync;
+      const inpB = document.getElementById("inpBpmCajaRitmos");
+      if (inpB) inpB.value = String(bpmSync);
+
       const slM = document.getElementById("sliderVolMasterDrum");
-      const lblM = document.getElementById("lblVolMasterDrum");
+      const inpM = document.getElementById("inpVolMasterDrum");
       const pctM = Math.round(drumVolMaster * 100);
       if (slM) slM.value = String(pctM);
-      if (lblM) lblM.innerText = `${pctM}%`;
+      if (inpM) inpM.value = String(pctM);
+
       const selP = document.getElementById("selPasosCajaRitmos");
       if (selP) selP.value = String(drumPasosActivos);
+      sincronizarEstadoHiHats("hh_closed");
       actualizarSelectPresetsCajaRitmos();
       renderizarCuadriculaCajaRitmos();
       m.style.display = "flex";
