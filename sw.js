@@ -1,4 +1,3 @@
-const CACHE_NAME = "geostudio-core-v131";
 const CACHE_CDN = "geostudio-cdn-v1";
 const ARCHIVOS_BASE = [
   "./",
@@ -16,15 +15,29 @@ function pedirFrescoDesdeRed(urlStr) {
   });
 }
 
+async function obtenerNombreCacheCoreDinamico() {
+  try {
+    const res = await pedirFrescoDesdeRed("./index.html");
+    if (res && res.status === 200) {
+      const txt = await res.text();
+      const m = txt.match(/APP_BUILD_ID\s*=\s*"([^"]+)"/);
+      if (m && m[1]) return `geostudio-core-${m[1]}`;
+    }
+  } catch (e) {}
+  return "geostudio-core-auto";
+}
+
 self.addEventListener("install", (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      Promise.all(
-        ARCHIVOS_BASE.map((ruta) =>
-          pedirFrescoDesdeRed(ruta)
-            .then((res) => (res && res.status === 200 ? cache.put(ruta, res) : null))
-            .catch(() => {})
+    obtenerNombreCacheCoreDinamico().then((cacheName) =>
+      caches.open(cacheName).then((cache) =>
+        Promise.all(
+          ARCHIVOS_BASE.map((ruta) =>
+            pedirFrescoDesdeRed(ruta)
+              .then((res) => (res && res.status === 200 ? cache.put(ruta, res) : null))
+              .catch(() => {})
+          )
         )
       )
     )
@@ -33,15 +46,17 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys()
-      .then((keys) =>
-        Promise.all(
-          keys
-            .filter((k) => k !== CACHE_NAME && k !== CACHE_CDN)
-            .map((k) => caches.delete(k))
+    obtenerNombreCacheCoreDinamico().then((cacheActual) =>
+      caches.keys()
+        .then((keys) =>
+          Promise.all(
+            keys
+              .filter((k) => k.startsWith("geostudio-core") && k !== cacheActual && k !== CACHE_CDN)
+              .map((k) => caches.delete(k))
+          )
         )
-      )
-      .then(() => self.clients.claim())
+        .then(() => self.clients.claim())
+    )
   );
 });
 
@@ -56,11 +71,14 @@ self.addEventListener("fetch", (event) => {
         .then((res) => {
           if (res && res.status === 200) {
             const copia = res.clone();
-            caches.open(CACHE_NAME).then((c) => {
-              c.put(req, copia.clone());
-              if (req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("index.html")) {
-                c.put("./index.html", copia);
-              }
+            caches.keys().then((keys) => {
+              const target = keys.find((k) => k.startsWith("geostudio-core")) || "geostudio-core-auto";
+              caches.open(target).then((c) => {
+                c.put(req, copia.clone());
+                if (req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("index.html")) {
+                  c.put("./index.html", copia);
+                }
+              });
             });
           }
           return res;

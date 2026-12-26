@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.25.V131";
+    window.APP_BUILD_ID = "2026.12.25.V133";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -1661,13 +1661,13 @@
             <span>🥁 Metrónomo</span>
           </div>
 
-          <!-- CELDA INFORMATIVA BPM BASE + AJUSTE RÁPIDO ÷2 Y ×2 -->
+          <!-- CELDA INFORMATIVA BPM BASE (RESET AL TOCAR) + AJUSTE RÁPIDO ÷2 Y ×2 -->
           <div style="display:flex; align-items:stretch; gap:4px; width:100%; margin-bottom:4px;">
             <button type="button" class="btn-mini-m btn-paso-2c" onclick="multiplicarBpmBaseMetro(0.5)" title="Dividir BPM Base entre 2" style="min-height:28px !important; height:28px !important; font-weight:800;">÷2</button>
-            <div class="chip-m" style="flex:1; min-width:0; flex-direction:row; justify-content:center; gap:5px; padding:2px 6px;">
+            <button type="button" class="chip-m" onclick="resetearBpmBaseMetro()" title="Restaurar BPM Base original detectado" style="flex:1; min-width:0; min-height:28px !important; height:28px !important; flex-direction:row; justify-content:center; gap:5px; padding:2px 6px; cursor:pointer;">
               <span>⏱️ Base:</span>
               <span id="valorBpm" style="display:inline; margin-top:0; font-weight:800;">-- BPM</span>
-            </div>
+            </button>
             <button type="button" class="btn-mini-m btn-paso-2c" onclick="multiplicarBpmBaseMetro(2)" title="Multiplicar BPM Base por 2" style="min-height:28px !important; height:28px !important; font-weight:800;">×2</button>
           </div>
 
@@ -2813,7 +2813,7 @@
         programarClicMetronomoEnTiempo(0);
       }, Math.round(60000 / bpm));
     }
-    function buscarGolpeRealMasCercano(tObj, tol = 0.065) {
+    function buscarGolpeRealMasCercano(tObj, tol = 0.13) {
       if (!listaBeatsSegundos || !listaBeatsSegundos.length) return tObj;
       let mejorT = tObj, minD = tol;
       for (let i = 0; i < listaBeatsSegundos.length; i++) {
@@ -2822,7 +2822,7 @@
       }
       return mejorT;
     }
-    function construirGridMetronomoConBpm(bpmCal, usarAnclaTap) {
+    function construirGridMetronomoConBpm(bpmCal, usarAnclaReal = true, dispararYa = false) {
       if (modoReproduccion === "ninguno") {
         if (metronomoActivo) iniciarMetronomoIndependiente();
         return;
@@ -2830,7 +2830,7 @@
       if (duracionTotalPistas > 0) {
         const velF = velocidadPorcentaje / 100;
         const pos = obtenerTiempoActualReproduccion();
-        const ancla = usarAnclaTap ? buscarGolpeRealMasCercano(pos, 0.065) : pos;
+        const ancla = usarAnclaReal ? buscarGolpeRealMasCercano(pos, 0.13) : pos;
         const paso = (60 / bpmCal) * velF;
         const grid = [];
         for (let t = ancla; t >= 0; t -= paso) grid.unshift(t);
@@ -2838,6 +2838,14 @@
         listaBeatsMetronomoTap = grid;
         contadorGolpesCompas = 0;
         ultimoBeatMetroProgramado = -1;
+        ultimoBeatBaseProgramado = -1;
+        if (dispararYa) {
+          const idxAncla = grid.findIndex(t => Math.abs(t - ancla) < 0.001);
+          if (idxAncla !== -1) {
+            ultimoBeatMetroProgramado = idxAncla;
+            programarClicMetronomoEnTiempo(Math.max(0, (ancla - pos) / velF), 0);
+          }
+        }
       }
     }
     function cambiarFuenteMetronomo(val) {
@@ -2846,14 +2854,19 @@
       ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1;
       const inp = document.getElementById("inputBpmMetro");
       if (fuenteMetronomoActual === "base") {
-        const bpmAjustado = Math.max(40, Math.min(245, Math.round((bpmBaseDetectado || 120) * (velocidadPorcentaje / 100))));
+        const bpmBase = bpmBaseDetectado || 120;
+        const bpmAjustado = Math.max(40, Math.min(245, Math.round(bpmBase * (velocidadPorcentaje / 100))));
         if (inp) inp.value = bpmAjustado;
-        listaBeatsMetronomoTap = null;
-        if (modoReproduccion === "ninguno" && metronomoActivo) iniciarMetronomoIndependiente();
+        if (modoReproduccion === "ninguno") {
+          listaBeatsMetronomoTap = null;
+          if (metronomoActivo) iniciarMetronomoIndependiente();
+        } else {
+          construirGridMetronomoConBpm(bpmBase, true, metronomoActivo);
+        }
       } else {
         const bpmM = Math.max(40, Math.min(245, Number(inp?.value || bpmBaseDetectado || 120) || 120));
         if (inp) inp.value = bpmM;
-        construirGridMetronomoConBpm(bpmM, fuenteMetronomoActual === "tap");
+        construirGridMetronomoConBpm(bpmM, fuenteMetronomoActual === "tap", false);
       }
     }
     function registrarTapTempo() {
@@ -2873,7 +2886,7 @@
         contadorGolpesCompas = 0;
         programarClicMetronomoEnTiempo(0, 0);
         const bpmAct = Math.max(40, Math.min(245, Number(document.getElementById("inputBpmMetro")?.value || bpmBaseDetectado || 120) || 120));
-        construirGridMetronomoConBpm(bpmAct, true);
+        construirGridMetronomoConBpm(bpmAct, true, false);
         return;
       }
       let suma = 0;
@@ -2888,7 +2901,7 @@
       bpmCal = Math.max(40, Math.min(245, bpmCal));
       const inp = document.getElementById("inputBpmMetro");
       if (inp) inp.value = bpmCal;
-      construirGridMetronomoConBpm(bpmCal, true);
+      construirGridMetronomoConBpm(bpmCal, true, false);
     }
     function cambiarBpmManualMetro() {
       const raw = Number(document.getElementById("inputBpmMetro")?.value);
@@ -2896,7 +2909,22 @@
       const selF = document.getElementById("selectFuenteMetro");
       if (selF) selF.value = "manual";
       fuenteMetronomoActual = "manual";
-      construirGridMetronomoConBpm(Math.round(raw), false);
+      construirGridMetronomoConBpm(Math.round(raw), false, false);
+    }
+    function aplicarCambioBpmBaseEnVivo(nuevoBpm, mensajeToast) {
+      bpmBaseDetectado = nuevoBpm;
+      const lbl = document.getElementById("valorBpm");
+      if (lbl) lbl.innerText = `${bpmBaseDetectado} BPM`;
+      if (fuenteMetronomoActual === "base") {
+        const inp = document.getElementById("inputBpmMetro");
+        if (inp) inp.value = Math.max(40, Math.min(245, Math.round(bpmBaseDetectado * (velocidadPorcentaje / 100))));
+        if (modoReproduccion === "ninguno") {
+          if (metronomoActivo) iniciarMetronomoIndependiente();
+        } else {
+          construirGridMetronomoConBpm(bpmBaseDetectado, true, metronomoActivo);
+        }
+      }
+      elEstado.innerText = mensajeToast;
     }
     function multiplicarBpmBaseMetro(factor) {
       if (!bpmBaseDetectado || bpmBaseDetectado <= 0) return;
@@ -2913,17 +2941,12 @@
         return;
       }
       multiplicadorOctavaBase = nuevoMult;
-      bpmBaseDetectado = candidato;
-      const lbl = document.getElementById("valorBpm");
-      if (lbl) lbl.innerText = `${bpmBaseDetectado} BPM`;
-      if (fuenteMetronomoActual === "base") {
-        const inp = document.getElementById("inputBpmMetro");
-        if (inp) inp.value = Math.max(40, Math.min(245, Math.round(bpmBaseDetectado * (velocidadPorcentaje / 100))));
-        ultimoBeatBaseProgramado = -1;
-        contadorGolpesCompas = 0;
-        if (modoReproduccion === "ninguno" && metronomoActivo) iniciarMetronomoIndependiente();
-      }
-      elEstado.innerText = `⏱️ BPM Base ajustado a ${bpmBaseDetectado} BPM`;
+      aplicarCambioBpmBaseEnVivo(candidato, `⏱️ BPM Base ajustado a ${candidato} BPM`);
+    }
+    function resetearBpmBaseMetro() {
+      if (!bpmOriginalDetectado || bpmOriginalDetectado <= 0) return;
+      multiplicadorOctavaBase = 1;
+      aplicarCambioBpmBaseEnVivo(bpmOriginalDetectado, `↺ BPM Base restaurado a ${bpmOriginalDetectado} BPM`);
     }
     function alternarMetronomo() {
       metronomoActivo = !metronomoActivo;
@@ -2939,18 +2962,23 @@
         if (modoElegido === "manual") {
           fuenteMetronomoActual = "manual";
           const bpmM = Math.max(40, Math.min(245, Number(inp?.value || 120) || 120));
-          construirGridMetronomoConBpm(bpmM, false);
+          construirGridMetronomoConBpm(bpmM, false, true);
         } else if (modoElegido === "tap") {
           fuenteMetronomoActual = "tap";
           const bpmT = Math.max(40, Math.min(245, Number(inp?.value || 120) || 120));
-          construirGridMetronomoConBpm(bpmT, true);
+          construirGridMetronomoConBpm(bpmT, true, true);
         } else {
           fuenteMetronomoActual = "base";
           if (selF) selF.value = "base";
-          const bpmB = Math.max(40, Math.min(245, Math.round((bpmBaseDetectado || 120) * (velocidadPorcentaje / 100))));
+          const bpmBase = bpmBaseDetectado || 120;
+          const bpmB = Math.max(40, Math.min(245, Math.round(bpmBase * (velocidadPorcentaje / 100))));
           if (inp) inp.value = bpmB;
-          listaBeatsMetronomoTap = null;
-          if (modoReproduccion === "ninguno") iniciarMetronomoIndependiente();
+          if (modoReproduccion === "ninguno") {
+            listaBeatsMetronomoTap = null;
+            iniciarMetronomoIndependiente();
+          } else {
+            construirGridMetronomoConBpm(bpmBase, true, true);
+          }
         }
       } else {
         if (btn) btn.classList.remove("btn-estado-hundido");
@@ -3027,31 +3055,47 @@
         fCaja[i] = (diffG[i] * normG * 0.65) + (diffM[i] * normM * 0.35);
       }
 
-      const minL = Math.max(10, Math.floor((60 / 240) / 0.01));
+      const minL = Math.max(10, Math.floor((60 / 245) / 0.01));
       const maxL = Math.min(145, Math.floor((60 / 42) / 0.01));
-      const normalizarOctavaBase = (valorBpm) => {
-        let b = Math.round(valorBpm);
-        while (b < 88 && b > 0) b *= 2;
-        while (b > 176) b = Math.round(b / 2);
-        return b;
-      };
 
       const evaluarTramo = (iniIdx, finIdx) => {
         if (finIdx - iniIdx < 200) return { bpm: 120, claridad: 0, ini: iniIdx, fin: finIdx };
-        let mejorLag = Math.floor((60 / 130) / 0.01), mejorCorr = -1, sumaCorr = 0, conteoLags = 0;
+        const corrArr = new Float32Array(maxL + 1);
+        let sumaCorr = 0, conteoLags = 0;
+
         for (let l = minL; l <= maxL; l++) {
           let c = 0;
           for (let i = iniIdx; i < finIdx; i++) c += fCaja[i] * fCaja[i + l];
-          const candBpm = 60 / (l * 0.01);
-          const peso = (candBpm >= 92 && candBpm <= 172) ? 1.18 : 1.0;
-          const score = c * peso;
-          sumaCorr += score;
+          corrArr[l] = c;
+          sumaCorr += c;
           conteoLags++;
-          if (score > mejorCorr) { mejorCorr = score; mejorLag = l; }
         }
+
         const prom = conteoLags > 0 ? (sumaCorr / conteoLags) : 1;
-        const claridad = prom > 0 ? (mejorCorr / prom) : 0;
-        return { bpm: normalizarOctavaBase(60 / (mejorLag * 0.01)), claridad, ini: iniIdx, fin: finIdx };
+        let mejorBpm = 120, mejorScore = -1, mejorCorrBruta = 0;
+
+        // Comb Filter (Peine de Pulsos) dentro de ventana humana 88-185 BPM
+        for (let bCand = 88; bCand <= 185; bCand++) {
+          const l1 = Math.round((60 / bCand) / 0.01);
+          const l2 = Math.round((60 / (bCand * 0.5)) / 0.01);
+          const l3 = Math.round((60 / (bCand * 2)) / 0.01);
+
+          const c1 = (l1 >= minL && l1 <= maxL) ? corrArr[l1] : 0;
+          const c2 = (l2 >= minL && l2 <= maxL) ? corrArr[l2] : 0;
+          const c3 = (l3 >= minL && l3 <= maxL) ? corrArr[l3] : 0;
+
+          const bonoOro = (bCand >= 115 && bCand <= 165) ? 1.15 : 1.0;
+          const score = (c1 * 1.0 + c2 * 0.60 + c3 * 0.40) * bonoOro;
+
+          if (score > mejorScore) {
+            mejorScore = score;
+            mejorBpm = bCand;
+            mejorCorrBruta = Math.max(c1, c2);
+          }
+        }
+
+        const claridad = prom > 0 ? (mejorCorrBruta / prom) : 0;
+        return { bpm: mejorBpm, claridad, ini: iniIdx, fin: finIdx };
       };
 
       const totalFrames = Math.max(0, fCaja.length - maxL - 10);
@@ -4236,20 +4280,22 @@
         return;
       }
 
-      if (modoReproduccion === "mix") {
+      if (modoReproduccion === "mix" && metronomoActivo) {
         const vent = 0.12 * velF;
-        if (metronomoActivo && fuenteMetronomoActual === "base" && bpmBaseDetectado > 0) {
-          const pb = 60 / bpmBaseDetectado, idx = Math.floor((act + vent) / pb), tbb = idx * pb;
-          if (tbb >= act - 0.015 && tbb <= act + vent && idx > ultimoBeatBaseProgramado) {
-            ultimoBeatBaseProgramado = idx; programarClicMetronomoEnTiempo((tbb - act) / velF, idx);
-          }
-        }
-        if (metronomoActivo && (fuenteMetronomoActual === "tap" || fuenteMetronomoActual === "manual") && listaBeatsMetronomoTap) {
+        if (listaBeatsMetronomoTap) {
           for (let i = 0; i < listaBeatsMetronomoTap.length; i++) {
             const ttb = listaBeatsMetronomoTap[i];
             if (ttb >= act - 0.015 && ttb <= act + vent && i > ultimoBeatMetroProgramado) {
-              ultimoBeatMetroProgramado = i; programarClicMetronomoEnTiempo((ttb - act) / velF); break;
+              ultimoBeatMetroProgramado = i;
+              programarClicMetronomoEnTiempo((ttb - act) / velF);
+              break;
             }
+          }
+        } else if (fuenteMetronomoActual === "base" && bpmBaseDetectado > 0) {
+          const pb = 60 / bpmBaseDetectado, idx = Math.floor((act + vent) / pb), tbb = idx * pb;
+          if (tbb >= act - 0.015 && tbb <= act + vent && idx > ultimoBeatBaseProgramado) {
+            ultimoBeatBaseProgramado = idx;
+            programarClicMetronomoEnTiempo((tbb - act) / velF, idx);
           }
         }
       }
@@ -9125,7 +9171,7 @@
       cambiarBpmDirectoTab(tabBpmOriginalArchivo);
     }
 
-    let regSwGlobal = null, recargandoPorUpdate = false, ultimoChequeoUpdate = 0;
+    let regSwGlobal = null, recargandoPorUpdate = false, ultimoChequeoUpdate = 0, avisoUpdateDescartado = false;
 
     async function aplicarActualizacionPendiente() {
       if (recargandoPorUpdate) return;
@@ -9137,10 +9183,23 @@
       window.location.reload();
     }
 
+    function mostrarAvisoActualizacionDiscreto() {
+      if (avisoUpdateDescartado) return;
+      const ban = document.getElementById("bannerUpdateM");
+      if (ban && ban.style.display !== "flex") {
+        ban.style.display = "flex";
+        const btnLuego = ban.querySelector("button:last-child");
+        if (btnLuego && !btnLuego._descarteVinculado) {
+          btnLuego._descarteVinculado = true;
+          btnLuego.addEventListener("click", () => { avisoUpdateDescartado = true; });
+        }
+      }
+    }
+
     async function verificarActualizacionRemotaMovil(forzar = false) {
       if (window.Capacitor || window.location.protocol === "file:") return;
       const ahora = Date.now();
-      if (!forzar && (ahora - ultimoChequeoUpdate) < 15000) return;
+      if (!forzar && (ahora - ultimoChequeoUpdate) < 20000) return;
       if (!navigator.onLine || recargandoPorUpdate) return;
       ultimoChequeoUpdate = ahora;
       try {
@@ -9158,31 +9217,18 @@
         const m = txt.match(/APP_BUILD_ID\s*=\s*"([^"]+)"/);
         const buildRemoto = m ? m[1] : "";
         if (buildRemoto && buildRemoto !== window.APP_BUILD_ID) {
-          const hayTrabajoAbierto = Boolean(audioBufferActual || pistasTabActuales.length > 0 || modoReproduccion !== "ninguno" || tabSonando);
-          if (!hayTrabajoAbierto) {
-            aplicarActualizacionPendiente();
-          } else {
-            const ban = document.getElementById("bannerUpdateM");
-            if (ban) ban.style.display = "flex";
-          }
+          mostrarAvisoActualizacionDiscreto();
         }
       } catch (e) {}
     }
 
     if ("serviceWorker" in navigator && window.location.protocol.startsWith("http") && !window.Capacitor) {
-      verificarActualizacionRemotaMovil(true);
       window.addEventListener("load", async () => {
         try {
           regSwGlobal = await navigator.serviceWorker.register("sw.js", { updateViaCache: "none" });
           regSwGlobal.update().catch(() => {});
           navigator.serviceWorker.addEventListener("controllerchange", () => {
-            const hayTrabajoAbierto = Boolean(audioBufferActual || pistasTabActuales.length > 0 || modoReproduccion !== "ninguno" || tabSonando);
-            if (!hayTrabajoAbierto && !recargandoPorUpdate) {
-              aplicarActualizacionPendiente();
-            } else {
-              const ban = document.getElementById("bannerUpdateM");
-              if (ban) ban.style.display = "flex";
-            }
+            if (!recargandoPorUpdate) mostrarAvisoActualizacionDiscreto();
           });
         } catch (e) {}
       });
