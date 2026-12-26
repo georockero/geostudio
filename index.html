@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.26.V142";
+    window.APP_BUILD_ID = "2026.12.26.V143";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -13408,7 +13408,7 @@
         grupo: "Ritmos Básicos",
         nombre: "🥁 Pop / Rock",
         pasos: 16,
-        bpm: 115,
+        bpm: 120,
         grid: {
           hh_open:   new Array(1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0),
           hh_closed: new Array(1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0),
@@ -13420,7 +13420,7 @@
         grupo: "Ritmos Básicos",
         nombre: "🤘 Rock Clásico",
         pasos: 16,
-        bpm: 130,
+        bpm: 120,
         grid: {
           hh_open:   new Array(1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0),
           hh_closed: new Array(1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0),
@@ -13444,7 +13444,7 @@
         grupo: "Ritmos Básicos",
         nombre: "🎤 Balada / Pop",
         pasos: 8,
-        bpm: 92,
+        bpm: 120,
         grid: {
           hh_open:   new Array(1,1,1,1, 1,1,1,1),
           hh_closed: new Array(1,1,1,1, 1,1,1,1),
@@ -13456,7 +13456,7 @@
         grupo: "Ritmos Metal",
         nombre: "⚡ Metal Doble Bombo",
         pasos: 16,
-        bpm: 140,
+        bpm: 120,
         grid: {
           hh_open:   new Array(1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0),
           hh_closed: new Array(1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0),
@@ -13468,7 +13468,7 @@
         grupo: "Ritmos Metal",
         nombre: "💥 Thrash / Skank Beat",
         pasos: 16,
-        bpm: 170,
+        bpm: 120,
         grid: {
           hh_open:   new Array(1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0),
           hh_closed: new Array(1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0),
@@ -13480,7 +13480,7 @@
         grupo: "Ritmos Metal",
         nombre: "🐎 Heavy Metal Galope",
         pasos: 16,
-        bpm: 135,
+        bpm: 120,
         grid: {
           hh_open:   new Array(1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0),
           hh_closed: new Array(1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0),
@@ -13502,7 +13502,6 @@
     let drumRitmosGuardados = {};
     let drumPresetSeleccionadoId = "pop_rock";
     let drumNodoHiHatAbierto = null;
-
     function cargarConfigCajaRitmosLocal() {
       try {
         const rawVols = localStorage.getItem("geostudio_drum_vols_v1");
@@ -13666,6 +13665,7 @@
       planificarPasoCajaRitmos();
       drumTimerId = setInterval(planificarPasoCajaRitmos, 25);
     }
+
     function ajustarBpmCajaRitmos(delta) {
       const nuevo = Math.max(40, Math.min(245, (bpmActualMetronomo || 120) + delta));
       aplicarNuevoBpmMetronomo(nuevo, "manual", false, true);
@@ -13837,7 +13837,7 @@
       if (btnDel) btnDel.style.display = drumPresetSeleccionadoId.startsWith("usr_") ? "inline-flex" : "none";
     }
 
-    function cargarPresetORitmoGuardado(id, conservarBpmActual = false) {
+    function cargarPresetORitmoGuardado(id) {
       drumPresetSeleccionadoId = id;
       let data = id.startsWith("usr_") ? drumRitmosGuardados[id.slice(4)] : PRESETS_CAJA_RITMOS[id];
       if (!data) return;
@@ -13845,11 +13845,6 @@
       drumGridEstado = JSON.parse(JSON.stringify(data.grid));
       const selP = document.getElementById("selPasosCajaRitmos");
       if (selP) selP.value = String(drumPasosActivos);
-      if (!conservarBpmActual && data.bpm && fuenteMetronomoActual !== "tap") {
-        aplicarNuevoBpmMetronomo(data.bpm, "manual", false, true);
-        const inpB = document.getElementById("inpBpmCajaRitmos");
-        if (inpB) inpB.value = String(data.bpm);
-      }
       sincronizarEstadoHiHats("hh_closed");
       const btnDel = document.getElementById("btnBorrarRitmoGuardado");
       if (btnDel) btnDel.style.display = id.startsWith("usr_") ? "inline-flex" : "none";
@@ -13877,7 +13872,7 @@
       if (!confirm(`¿Eliminar el ritmo "${nom}"?`)) return;
       delete drumRitmosGuardados[nom];
       guardarRitmosUsuarioLocal();
-      cargarPresetORitmoGuardado("pop_rock", true);
+      cargarPresetORitmoGuardado("pop_rock");
       actualizarSelectPresetsCajaRitmos();
       elEstado.innerText = `🗑️ Ritmo "${nom}" eliminado`;
     }
