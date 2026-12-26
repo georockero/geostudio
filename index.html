@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.25.V136";
+    window.APP_BUILD_ID = "2026.12.25.V137";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -488,7 +488,7 @@
     }
     .slider-vertical-geo::-webkit-slider-runnable-track {
       width: 6px;
-      background: var(--geo-borde-sutil, #3f3f46);
+      background: linear-gradient(to top, var(--geo-acento, #4ade80) 0%, var(--geo-acento, #4ade80) var(--vol-fill, 66.7%), var(--geo-borde-sutil, #3f3f46) var(--vol-fill, 66.7%), var(--geo-borde-sutil, #3f3f46) 100%);
       border-radius: 999px;
     }
     .slider-vertical-geo::-webkit-slider-thumb {
@@ -504,7 +504,7 @@
     }
     .slider-vertical-geo::-moz-range-track {
       width: 6px;
-      background: var(--geo-borde-sutil, #3f3f46);
+      background: linear-gradient(to top, var(--geo-acento, #4ade80) 0%, var(--geo-acento, #4ade80) var(--vol-fill, 66.7%), var(--geo-borde-sutil, #3f3f46) var(--vol-fill, 66.7%), var(--geo-borde-sutil, #3f3f46) 100%);
       border-radius: 999px;
     }
     .slider-vertical-geo::-moz-range-thumb {
@@ -537,48 +537,103 @@
       padding: 8px 10px !important;
       overflow: hidden;
     }
-    .bloque-unificado-ensayo {
+    .metro-cabina-grid {
+      display: grid;
+      grid-template-columns: 0.84fr 1.16fr;
+      gap: 6px;
+      flex: 1;
+      min-height: 0;
       width: 100%;
-      background: var(--geo-celda);
-      border: 1px solid var(--geo-borde-celda);
-      border-radius: 8px;
+      align-items: stretch;
+    }
+    .metro-display-box {
+      display: flex;
+      flex-direction: column;
+      background: var(--geo-input, var(--geo-celda));
+      border: 1.5px solid var(--geo-borde-input, var(--geo-borde-celda));
+      border-radius: 9px;
       overflow: hidden;
-      margin-top: 0;
-      margin-bottom: 0;
+      min-width: 0;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
     }
-    .fila-unificada-3 {
-      display: grid;
-      grid-template-columns: 1.05fr 0.9fr 1.05fr;
+    .metro-display-box.fuente-activa {
+      border: 2px solid var(--geo-acento) !important;
+    }
+    .metro-bpm-gigante {
+      flex: 1;
       width: 100%;
-      align-items: stretch;
-    }
-    .fila-unificada-tempo {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr 1fr;
-      width: 100%;
-      align-items: stretch;
-      border-top: 1px solid var(--geo-borde-celda);
-    }
-    .fila-unificada-3 > *,
-    .fila-unificada-tempo > * {
+      min-height: 0;
       border: none !important;
       border-radius: 0 !important;
-      margin: 0 !important;
-      min-height: 36px !important;
-      height: 36px !important;
-      width: 100% !important;
-      min-width: 0 !important;
+      background: transparent !important;
+      color: var(--geo-texto-input, var(--geo-texto)) !important;
+      font-size: clamp(32px, 8.8vw, 40px) !important;
+      font-weight: 900 !important;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      padding: 0 4px !important;
+      outline: none;
+      touch-action: manipulation;
     }
-    .fila-unificada-3 > * + *,
-    .fila-unificada-tempo > * + * {
+    .metro-bpm-pasos-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      height: 34px;
+      flex-shrink: 0;
+      border-top: 1px solid var(--geo-borde-celda);
+    }
+    .metro-bpm-pasos-row > button {
+      border: none !important;
+      border-radius: 0 !important;
+      min-height: 34px !important;
+      height: 34px !important;
+      font-size: 20px !important;
+      font-weight: 900 !important;
+      padding: 0 !important;
+      touch-action: manipulation;
+    }
+    .metro-bpm-pasos-row > button + button {
       border-left: 1px solid var(--geo-borde-celda) !important;
     }
-    .fila-unificada-3 > .btn-m,
-    .fila-unificada-tempo > .btn-m {
-      border: 1px solid var(--geo-borde-btn) !important;
-      border-radius: 6px !important;
+    .metro-controles-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+      min-width: 0;
     }
-    .fila-unificada-3 > .btn-m.btn-estado-hundido {
+    .metro-botones-cuadrados-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      flex: 1;
+      min-height: 0;
+    }
+    .metro-botones-cuadrados-row > .btn-m {
+      width: 100%;
+      height: 100%;
+      min-height: 0 !important;
+      padding: 4px 2px !important;
+      flex-direction: column;
+      gap: 3px;
+      font-weight: 800;
+      touch-action: manipulation;
+    }
+    .metro-selects-3 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr 0.9fr;
+      gap: 3px;
+      height: 34px;
+      flex-shrink: 0;
+    }
+    .metro-selects-3 > .select-m {
+      min-height: 34px !important;
+      height: 34px !important;
+      padding: 2px 2px !important;
+      font-size: 13px !important;
+      text-align: center;
+    }
+    .btn-tap-fuente-activa {
       border: 2px solid var(--geo-acento) !important;
     }
     .grupo-triple-ensayo-full {
@@ -593,7 +648,7 @@
       max-width: none !important;
       padding: 0 2px !important;
     }
-    .btn-mini-m { border-radius: 5px; }
+    .btn-mini-m { border-radius: 5px; touch-action: manipulation; }
     body.botones-grandes-activo {
       --geo-btn-ico-w: 48px;
       --geo-btn-ico-h: 48px;
@@ -1413,7 +1468,7 @@
         <!-- FRANJA DERECHA VERTICAL: % ARRIBA -> SLIDER EN MEDIO -> RESET ABAJO -->
         <div class="vol-rail-fullheight">
           <span id="volLbl_local_full" style="font-weight:700; font-size:11px; color:var(--geo-texto); font-variant-numeric:tabular-nums;">100%</span>
-          <input type="range" id="volSlider_local_full" class="slider-vertical-geo" min="0" max="150" value="100" oninput="actualizarVolumenPista(this.value)" aria-label="Volumen de pista" />
+          <input type="range" id="volSlider_local_full" class="slider-vertical-geo" min="0" max="150" value="100" style="--vol-fill:66.7%;" oninput="actualizarVolumenPista(this.value)" aria-label="Volumen de pista" />
           <button type="button" class="btn-mini-m" onclick="resetearVolumenPista()" title="Restaurar volumen normal" aria-label="Restaurar volumen">
             <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
           </button>
@@ -1651,9 +1706,9 @@
 <!-- ========== FIN BLOQUE 11 | HTML-MP3-EXPLORADOR ========== -->
 
 <!-- ========== INICIO BLOQUE 12 | HTML-ENSAYO-CONTROLES ========== -->
-  <!-- PESTAÑA 2: ENSAYO (TARJETA METRÓNOMO SIMÉTRICA AL REPRODUCTOR + TONO/VELOCIDAD/440HZ + AFINADOR Y EXPORTAR ABAJO) -->
+  <!-- PESTAÑA 2: ENSAYO (TARJETA METRÓNOMO ESTILO CABINA + TONO/VELOCIDAD/440HZ + AFINADOR Y EXPORTAR ABAJO) -->
   <div class="panel-tab" id="tabTempo">
-    <!-- TARJETA 1: METRÓNOMO SIMÉTRICO CON FRANJA DERECHA VERTICAL DE ALTURA COMPLETA -->
+    <!-- TARJETA 1: METRÓNOMO ESTILO CABINA DE ESTUDIO CON FRANJA DERECHA VERTICAL -->
     <div class="card-m card-metronomo-expand" id="cardMetronomoPrincipal">
       <div class="rep-card-split-wrap" style="flex:1;">
         <div class="rep-card-main-col">
@@ -1661,49 +1716,50 @@
             <span>🥁 Metrónomo</span>
           </div>
 
-          <!-- CELDA INFORMATIVA BPM BASE + CICLO POR TOQUES ÷1.5/÷2/÷2.5/÷3/÷4 Y ×1.5/×2/×2.5/×3 -->
-          <div style="display:flex; align-items:stretch; gap:4px; width:100%; margin-bottom:4px;">
-            <button type="button" id="btnDivBpmBase" class="btn-mini-m btn-paso-2c" onclick="ciclarDivisionBpmBase()" title="Ciclar divisiones: ÷1.5 → ÷2 → ÷2.5 → ÷3 → ÷4 → Original" style="min-height:28px !important; height:28px !important; font-weight:800;">÷2</button>
-            <div class="chip-m" style="flex:1; min-width:0; flex-direction:row; justify-content:center; gap:5px; padding:2px 6px;">
-              <span>⏱️ Base:</span>
-              <span id="valorBpm" style="display:inline; margin-top:0; font-weight:800;">-- BPM</span>
-            </div>
-            <button type="button" id="btnMulBpmBase" class="btn-mini-m btn-paso-2c" onclick="ciclarMultiplicacionBpmBase()" title="Ciclar multiplicaciones: ×1.5 → ×2 → ×2.5 → ×3 → Original" style="min-height:28px !important; height:28px !important; font-weight:800;">×2</button>
-          </div>
-
-          <div class="bloque-unificado-ensayo" id="bloqueUnificadoMetronomo">
-            <!-- NIVEL 1: ON/OFF + LED | BPM NUMÉRICO | TAP TEMPO -->
-            <div class="fila-unificada-3">
-              <button type="button" class="btn-m" id="btnMetronomo" onclick="alternarMetronomo()" style="padding:4px 4px; font-weight:800;">
-                <span class="led-m" id="ledMetro"></span>
-                <span>🥁</span>
-                <span id="textoMetro">OFF</span>
-              </button>
-              <input type="number" id="inputBpmMetro" class="input-m" min="40" max="245" value="120" autocomplete="off" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onchange="cambiarBpmManualMetro()" oninput="cambiarBpmManualMetro()" title="BPM" style="text-align:center; font-weight:800; font-variant-numeric:tabular-nums; padding:4px 4px;" />
-              <button type="button" class="btn-m" id="btnTapTempo" onclick="registrarTapTempo()" style="font-weight:800; padding:4px 4px; white-space:nowrap;">👆 TAP</button>
+          <div class="metro-cabina-grid">
+            <!-- COLUMNA IZQUIERDA: DISPLAY GIGANTE DE BPM + BOTONES -1 / +1 -->
+            <div class="metro-display-box fuente-activa" id="boxDisplayBpmMetro">
+              <input type="number" id="inputBpmMetro" class="metro-bpm-gigante" inputmode="numeric" min="40" max="245" value="120" autocomplete="off" enterkeyhint="done" onfocus="this.select()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onblur="confirmarBpmManualMetro()" title="BPM (40 - 245)" />
+              <div class="metro-bpm-pasos-row">
+                <button type="button" class="btn-mini-m" onpointerdown="event.preventDefault(); ajustarBpmManualPaso(-1);" title="Bajar 1 BPM">−</button>
+                <button type="button" class="btn-mini-m" onpointerdown="event.preventDefault(); ajustarBpmManualPaso(1);" title="Subir 1 BPM">+</button>
+              </div>
             </div>
 
-            <!-- NIVEL 2: ACENTO | COMPÁS | FUENTE (BASE / MANUAL / TAP) -->
-            <div class="fila-unificada-tempo">
-              <select id="selectCadaCompasesMetro" class="select-m" onchange="actualizarConfigCompasMetro()" title="Acentuar primer tiempo" style="padding:4px 4px; text-align:center;">
-                <option value="0" selected>🔔 Sin acento</option>
-                <option value="1">🔔 Cada 1c</option>
-                <option value="2">🔔 Cada 2c</option>
-                <option value="3">🔔 Cada 3c</option>
-                <option value="4">🔔 Cada 4c</option>
-                <option value="6">🔔 Cada 6c</option>
-                <option value="8">🔔 Cada 8c</option>
-              </select>
-              <select id="selectCompasMetro" class="select-m" onchange="actualizarConfigCompasMetro()" title="Compás" style="padding:4px 4px; text-align:center; font-weight:800;">
-                <option value="1">1/4</option><option value="2">2/4</option><option value="3">3/4</option>
-                <option value="4" selected>4/4</option><option value="5">5/4</option><option value="6_4">6/4</option>
-                <option value="6_8">6/8</option><option value="7">7/4</option><option value="9">9/8</option><option value="12">12/8</option>
-              </select>
-              <select id="selectFuenteMetro" class="select-m" onchange="cambiarFuenteMetronomo(this.value)" title="Fuente a seguir" style="padding:4px 4px; text-align:center;">
-                <option value="base" selected>⏱️ Base</option>
-                <option value="manual">✍️ Manual</option>
-                <option value="tap">🎯 TAP</option>
-              </select>
+            <!-- COLUMNA DERECHA: [TAP | ON/OFF] ARRIBA + [ACENTO | COMPÁS | SUBDIVISIÓN] ABAJO -->
+            <div class="metro-controles-col">
+              <div class="metro-botones-cuadrados-row">
+                <button type="button" class="btn-m" id="btnTapTempo" onpointerdown="event.preventDefault(); registrarTapTempo();">
+                  <span>👆</span>
+                  <span>TAP</span>
+                </button>
+                <button type="button" class="btn-m" id="btnMetronomo" onpointerdown="event.preventDefault(); alternarMetronomo();">
+                  <span class="led-m" id="ledMetro"></span>
+                  <span>🥁 <span id="textoMetro">OFF</span></span>
+                </button>
+              </div>
+              <div class="metro-selects-3">
+                <select id="selectCadaCompasesMetro" class="select-m" onchange="actualizarConfigCompasMetro()" title="Acentuar primer tiempo">
+                  <option value="0" selected>🔔 Sin</option>
+                  <option value="1">🔔 1c</option>
+                  <option value="2">🔔 2c</option>
+                  <option value="3">🔔 3c</option>
+                  <option value="4">🔔 4c</option>
+                  <option value="6">🔔 6c</option>
+                  <option value="8">🔔 8c</option>
+                </select>
+                <select id="selectCompasMetro" class="select-m" onchange="actualizarConfigCompasMetro()" title="Compás" style="font-weight:800;">
+                  <option value="1">1/4</option><option value="2">2/4</option><option value="3">3/4</option>
+                  <option value="4" selected>4/4</option><option value="5">5/4</option><option value="6_4">6/4</option>
+                  <option value="6_8">6/8</option><option value="7">7/4</option><option value="9">9/8</option><option value="12">12/8</option>
+                </select>
+                <select id="selectSubdivMetro" class="select-m" onchange="actualizarSubdivisionMetro()" title="Subdivisión (Negras, Corcheas, Tresillos, Semicorcheas)" style="font-weight:800;">
+                  <option value="1" selected>♩ 1×</option>
+                  <option value="2">♪ 2×</option>
+                  <option value="3">3×</option>
+                  <option value="4">♬ 4×</option>
+                </select>
+              </div>
             </div>
           </div>
         </div>
@@ -1711,7 +1767,7 @@
         <!-- FRANJA DERECHA VERTICAL: % ARRIBA -> SLIDER EN MEDIO -> RESET ABAJO -->
         <div class="vol-rail-fullheight">
           <span id="textoVolMetro" style="font-weight:800; font-size:11px; text-align:center; font-variant-numeric:tabular-nums;">100%</span>
-          <input type="range" id="sliderVolMetro" class="slider-vertical-geo" min="0" max="150" value="100" oninput="actualizarVolumenMetro(this.value)" aria-label="Volumen del metrónomo" />
+          <input type="range" id="sliderVolMetro" class="slider-vertical-geo" min="0" max="150" value="100" style="--vol-fill:66.7%;" oninput="actualizarVolumenMetro(this.value)" aria-label="Volumen del metrónomo" />
           <button type="button" class="btn-mini-m" onclick="resetearVolumenMetro()" title="Restaurar volumen normal" aria-label="Restaurar volumen">
             <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
           </button>
@@ -2726,13 +2782,13 @@
 
     let nombreActual = "", audioBufferActual = null, audioCtx = null;
     let modoReproduccion = "ninguno", timerCursor = null;
-    let semitonosActuales = 0, tonalidadOriginal = "C Mayor", bpmBaseDetectado = 120, velocidadPorcentaje = 100;
+    let semitonosActuales = 0, tonalidadOriginal = "C Mayor", velocidadPorcentaje = 100;
     let canalSalidaActual = "stereo";
 
-    let metronomoActivo = false, fuenteMetronomoActual = "base";
+    let metronomoActivo = false, fuenteMetronomoActual = "manual", bpmActualMetronomo = 120;
     let tiemposPorCompasMetro = 4, acentoPrimerTiempoActivo = false, cadaCuantosCompasesAcento = 1, contadorGolpesCompas = 0;
-    let listaBeatsSegundos = [];
-    let listaBeatsMetronomoTap = null, ultimoBeatMetroProgramado = -1, ultimoBeatBaseProgramado = -1;
+    let subdivisionMetro = 1;
+    let listaBeatsMetronomoTap = null, ultimoBeatMetroProgramado = -1;
     let volumenMetroFactor = 1.0, timerMetroIndependiente = null;
     let tiemposTapTempo = [];
 
@@ -2747,108 +2803,149 @@
       contadorGolpesCompas = 0;
     }
 
+    function actualizarSubdivisionMetro() {
+      const valSub = Number(document.getElementById("selectSubdivMetro")?.value || 1);
+      subdivisionMetro = Math.max(1, Math.min(4, valSub));
+      if (typeof construirGridMetronomoConBpm === "function") {
+        construirGridMetronomoConBpm(bpmActualMetronomo, false, true);
+      }
+    }
+
     function actualizarVolumenMetro(val) {
-      volumenMetroFactor = Math.max(0, Math.min(1.5, Number(val) / 100));
-      document.getElementById("textoVolMetro").innerText = `${val}%`;
+      const pct = Math.max(0, Math.min(150, Number(val) || 0));
+      volumenMetroFactor = pct / 100;
+      const lbl = document.getElementById("textoVolMetro");
+      if (lbl) lbl.innerText = `${pct}%`;
+      const sl = document.getElementById("sliderVolMetro");
+      if (sl) sl.style.setProperty("--vol-fill", `${((pct / 150) * 100).toFixed(1)}%`);
     }
     function resetearVolumenMetro() {
-      document.getElementById("sliderVolMetro").value = 100;
+      const sl = document.getElementById("sliderVolMetro");
+      if (sl) sl.value = 100;
       actualizarVolumenMetro(100);
     }
 
-    function programarClicMetronomoEnTiempo(retrasoSeg, indiceGolpe = null) {
+    function programarClicMetronomoEnTiempo(retrasoSeg, indiceGolpe = null, esSubdivision = false) {
       if (volumenMetroFactor <= 0.001) return;
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === "suspended") audioCtx.resume();
 
-      const golpeActual = (indiceGolpe !== null) ? indiceGolpe : contadorGolpesCompas++;
-      const totalCiclo = tiemposPorCompasMetro * cadaCuantosCompasesAcento;
-      const esAcento = acentoPrimerTiempoActivo && ((golpeActual % totalCiclo) === 0);
+      let esAcento = false;
+      if (!esSubdivision) {
+        const golpeActual = (indiceGolpe !== null) ? indiceGolpe : contadorGolpesCompas++;
+        const totalCiclo = tiemposPorCompasMetro * cadaCuantosCompasesAcento;
+        esAcento = acentoPrimerTiempoActivo && ((golpeActual % totalCiclo) === 0);
+      }
 
       const tIni = audioCtx.currentTime + Math.max(0, retrasoSeg);
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = "triangle";
-      osc.frequency.setValueAtTime(esAcento ? 1560 : 1040, tIni);
-      osc.frequency.exponentialRampToValueAtTime(esAcento ? 1180 : 780, tIni + 0.055);
-      const nivelBase = (esAcento ? 1.05 : 0.80) * volumenMetroFactor;
+
+      const freqIni = esSubdivision ? 720 : (esAcento ? 1560 : 1040);
+      const freqFin = esSubdivision ? 540 : (esAcento ? 1180 : 780);
+      const durRamp = esSubdivision ? 0.036 : 0.055;
+      const durStop = esSubdivision ? 0.045 : 0.072;
+      const nivelBase = (esSubdivision ? 0.36 : (esAcento ? 1.05 : 0.80)) * volumenMetroFactor;
+
+      osc.frequency.setValueAtTime(freqIni, tIni);
+      osc.frequency.exponentialRampToValueAtTime(freqFin, tIni + durRamp);
       gain.gain.setValueAtTime(Math.max(0.002, Math.min(1.45, nivelBase)), tIni);
-      gain.gain.exponentialRampToValueAtTime(0.001, tIni + 0.068);
+      gain.gain.exponentialRampToValueAtTime(0.001, tIni + durStop);
       osc.connect(gain);
       const salidaMetro = (typeof obtenerSalidaProtegidaMetro === "function")
         ? obtenerSalidaProtegidaMetro(audioCtx)
         : audioCtx.destination;
       gain.connect(salidaMetro);
-      osc.start(tIni); osc.stop(tIni + 0.072);
+      osc.start(tIni); osc.stop(tIni + durStop + 0.005);
 
-      setTimeout(() => {
-        const led = document.getElementById("ledMetro");
-        if (led) {
-          led.className = "led-m on";
-          if (esAcento) { led.style.background = "#4ade80"; led.style.boxShadow = "0 0 10px #4ade80"; }
-          setTimeout(() => { led.className = "led-m"; led.style.background = ""; led.style.boxShadow = ""; }, 85);
-        }
-      }, Math.max(0, retrasoSeg * 1000));
+      if (!esSubdivision) {
+        setTimeout(() => {
+          const led = document.getElementById("ledMetro");
+          if (led) {
+            led.className = "led-m on";
+            if (esAcento) { led.style.background = "#4ade80"; led.style.boxShadow = "0 0 10px #4ade80"; }
+            setTimeout(() => { led.className = "led-m"; led.style.background = ""; led.style.boxShadow = ""; }, 85);
+          }
+        }, Math.max(0, retrasoSeg * 1000));
+      }
     }
 // ========== FIN BLOQUE 24 | JS-AUDIO-NUCLEO-METRO ==========
 
 // ========== INICIO BLOQUE 25 | JS-AUDIO-TAP-ANALISIS ==========
-    let bpmOriginalDetectado = 120;
-    let multiplicadorOctavaBase = 1;
     let anclaMaestraMetronomoSeg = null;
+    let proximoTiempoMetroIndepCtx = 0;
+    let pasoSubdivIndepIdx = 0;
 
     function detenerMetronomoIndependiente() {
       if (timerMetroIndependiente) { clearInterval(timerMetroIndependiente); timerMetroIndependiente = null; }
     }
+
     function iniciarMetronomoIndependiente() {
       detenerMetronomoIndependiente();
       if (!metronomoActivo || modoReproduccion !== "ninguno") return;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
       contadorGolpesCompas = 0;
-      const inpVal = Number(document.getElementById("inputBpmMetro")?.value || 0);
-      const bpm = fuenteMetronomoActual === "base"
-        ? Math.max(40, Math.min(245, Math.round((bpmBaseDetectado || 120) * (velocidadPorcentaje / 100))))
-        : Math.max(40, Math.min(245, inpVal || bpmBaseDetectado || 120));
-      programarClicMetronomoEnTiempo(0);
-      timerMetroIndependiente = setInterval(() => {
+      pasoSubdivIndepIdx = 0;
+      proximoTiempoMetroIndepCtx = audioCtx.currentTime + 0.02;
+
+      const planificarLookahead = () => {
         if (!metronomoActivo || modoReproduccion !== "ninguno") { detenerMetronomoIndependiente(); return; }
-        programarClicMetronomoEnTiempo(0);
-      }, Math.round(60000 / bpm));
+        const bpm = Math.max(40, Math.min(245, bpmActualMetronomo || 120));
+        const sub = Math.max(1, Math.min(4, subdivisionMetro || 1));
+        const pasoSub = (60 / bpm) / sub;
+        while (proximoTiempoMetroIndepCtx < audioCtx.currentTime + 0.12) {
+          const retraso = Math.max(0, proximoTiempoMetroIndepCtx - audioCtx.currentTime);
+          const esSub = (pasoSubdivIndepIdx % sub) !== 0;
+          programarClicMetronomoEnTiempo(retraso, null, esSub);
+          pasoSubdivIndepIdx++;
+          proximoTiempoMetroIndepCtx += pasoSub;
+        }
+      };
+
+      planificarLookahead();
+      timerMetroIndependiente = setInterval(planificarLookahead, 25);
     }
-    function buscarGolpeRealMasCercano(tObj, tol = 0.13) {
-      if (!listaBeatsSegundos || !listaBeatsSegundos.length) return tObj;
-      let mejorT = tObj, minD = tol;
-      for (let i = 0; i < listaBeatsSegundos.length; i++) {
-        const d = Math.abs(listaBeatsSegundos[i] - tObj);
-        if (d < minD) { minD = d; mejorT = listaBeatsSegundos[i]; }
-      }
-      return mejorT;
+
+    function actualizarIndicadorFuenteMetronomoUI() {
+      const boxDisp = document.getElementById("boxDisplayBpmMetro");
+      const btnTap = document.getElementById("btnTapTempo");
+      const esTap = (fuenteMetronomoActual === "tap");
+      if (boxDisp) boxDisp.classList.toggle("fuente-activa", !esTap);
+      if (btnTap) btnTap.classList.toggle("btn-tap-fuente-activa", esTap);
     }
-    function construirGridMetronomoConBpm(bpmCal, usarAnclaReal = true, dispararYa = false, conservarAnclaMaestra = false) {
+
+    function construirGridMetronomoConBpm(bpmCal, dispararYa = false, conservarAncla = false) {
       if (modoReproduccion === "ninguno") {
-        if (metronomoActivo) iniciarMetronomoIndependiente();
+        if (metronomoActivo && !conservarAncla) iniciarMetronomoIndependiente();
         return;
       }
       if (duracionTotalPistas > 0) {
         const velF = velocidadPorcentaje / 100;
         const pos = obtenerTiempoActualReproduccion();
-        let ancla = pos;
-        if (conservarAnclaMaestra && anclaMaestraMetronomoSeg !== null) {
-          ancla = anclaMaestraMetronomoSeg;
-        } else {
-          ancla = usarAnclaReal ? buscarGolpeRealMasCercano(pos, 0.13) : pos;
-          anclaMaestraMetronomoSeg = ancla;
-        }
-        const paso = (60 / bpmCal) * velF;
-        const grid = [];
-        for (let t = ancla; t >= 0; t -= paso) grid.unshift(t);
-        for (let t = ancla + paso; t < duracionTotalPistas; t += paso) grid.push(t);
-        listaBeatsMetronomoTap = grid;
-        ultimoBeatBaseProgramado = -1;
+        const ancla = (conservarAncla && anclaMaestraMetronomoSeg !== null) ? anclaMaestraMetronomoSeg : pos;
+        if (!conservarAncla) anclaMaestraMetronomoSeg = ancla;
 
-        if (conservarAnclaMaestra) {
+        const sub = Math.max(1, Math.min(4, subdivisionMetro || 1));
+        const paso = ((60 / bpmCal) * velF) / sub;
+        const grid = [];
+        let kNeg = 0;
+        for (let t = ancla; t >= 0; t -= paso) {
+          grid.unshift({ t, esSub: (Math.abs(kNeg) % sub) !== 0 });
+          kNeg--;
+        }
+        let kPos = 1;
+        for (let t = ancla + paso; t < duracionTotalPistas; t += paso) {
+          grid.push({ t, esSub: (kPos % sub) !== 0 });
+          kPos++;
+        }
+        listaBeatsMetronomoTap = grid;
+
+        if (conservarAncla) {
           let ultimoIdxPasado = -1;
           for (let i = 0; i < grid.length; i++) {
-            if (grid[i] <= pos + 0.01) ultimoIdxPasado = i;
+            if (grid[i].t <= pos + 0.01) ultimoIdxPasado = i;
             else break;
           }
           ultimoBeatMetroProgramado = ultimoIdxPasado;
@@ -2858,200 +2955,80 @@
         contadorGolpesCompas = 0;
         ultimoBeatMetroProgramado = -1;
         if (dispararYa) {
-          const idxAncla = grid.findIndex(t => Math.abs(t - ancla) < 0.001);
+          const idxAncla = grid.findIndex(item => Math.abs(item.t - ancla) < 0.001);
           if (idxAncla !== -1) {
             ultimoBeatMetroProgramado = idxAncla;
-            programarClicMetronomoEnTiempo(Math.max(0, (ancla - pos) / velF), 0);
+            programarClicMetronomoEnTiempo(0, 0, false);
           }
         }
       }
     }
-    function cambiarFuenteMetronomo(val) {
-      fuenteMetronomoActual = (val === "tap" || val === "manual") ? val : "base";
-      contadorGolpesCompas = 0;
-      ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1;
+
+    function aplicarNuevoBpmMetronomo(nuevoBpm, origen, dispararYa = false, conservarAncla = true) {
+      const clamped = Math.max(40, Math.min(245, Math.round(Number(nuevoBpm) || 120)));
+      bpmActualMetronomo = clamped;
+      fuenteMetronomoActual = (origen === "tap") ? "tap" : "manual";
       const inp = document.getElementById("inputBpmMetro");
-      if (fuenteMetronomoActual === "base") {
-        const bpmBase = bpmBaseDetectado || 120;
-        const bpmAjustado = Math.max(40, Math.min(245, Math.round(bpmBase * (velocidadPorcentaje / 100))));
-        if (inp) inp.value = bpmAjustado;
-        if (modoReproduccion === "ninguno") {
-          listaBeatsMetronomoTap = null;
-          if (metronomoActivo) iniciarMetronomoIndependiente();
-        } else {
-          construirGridMetronomoConBpm(bpmBase, true, metronomoActivo, false);
-        }
-      } else {
-        const bpmM = Math.max(40, Math.min(245, Number(inp?.value || bpmBaseDetectado || 120) || 120));
-        if (inp) inp.value = bpmM;
-        construirGridMetronomoConBpm(bpmM, fuenteMetronomoActual === "tap", false, false);
-      }
+      if (inp && Number(inp.value) !== clamped) inp.value = String(clamped);
+      actualizarIndicadorFuenteMetronomoUI();
+      construirGridMetronomoConBpm(clamped, dispararYa, conservarAncla);
     }
+
     function registrarTapTempo() {
       const ahora = performance.now();
       if (tiemposTapTempo.length > 0 && (ahora - tiemposTapTempo[tiemposTapTempo.length - 1]) > 2000) tiemposTapTempo = [];
       tiemposTapTempo.push(ahora);
-      if (tiemposTapTempo.length > 6) tiemposTapTempo.shift();
-      const selF = document.getElementById("selectFuenteMetro");
-      if (selF) selF.value = "tap";
+      if (tiemposTapTempo.length > 5) tiemposTapTempo.shift();
+
       fuenteMetronomoActual = "tap";
-      const btn = document.getElementById("btnTapTempo");
-      if (btn) {
-        btn.style.border = "2px solid var(--geo-acento)";
-        setTimeout(() => { btn.style.border = ""; }, 130);
-      }
+      actualizarIndicadorFuenteMetronomoUI();
+
       if (tiemposTapTempo.length === 1) {
-        contadorGolpesCompas = 0;
-        programarClicMetronomoEnTiempo(0, 0);
-        const bpmAct = Math.max(40, Math.min(245, Number(document.getElementById("inputBpmMetro")?.value || bpmBaseDetectado || 120) || 120));
-        construirGridMetronomoConBpm(bpmAct, true, false, false);
+        if (metronomoActivo) {
+          contadorGolpesCompas = 0;
+          programarClicMetronomoEnTiempo(0, 0, false);
+          construirGridMetronomoConBpm(bpmActualMetronomo, false, false);
+        }
         return;
       }
+
       let suma = 0;
       for (let i = 1; i < tiemposTapTempo.length; i++) suma += (tiemposTapTempo[i] - tiemposTapTempo[i - 1]);
-      const bpmCrudo = 60000 / (suma / (tiemposTapTempo.length - 1));
-      let bpmCal = Math.round(bpmCrudo);
-      const velF = velocidadPorcentaje / 100;
-      [1, 1.5, 2, 2.5, 3, 0.5, 1 / 1.5, 1 / 2.5, 1 / 3].forEach(m => {
-        const cand = (bpmBaseDetectado * velF) * m;
-        if (Math.abs(cand - bpmCrudo) <= 5) bpmCal = Math.round(cand);
-      });
-      bpmCal = Math.max(40, Math.min(245, bpmCal));
+      const bpmProm = Math.round(60000 / (suma / (tiemposTapTempo.length - 1)));
+      aplicarNuevoBpmMetronomo(bpmProm, "tap", false, true);
+    }
+
+    function confirmarBpmManualMetro() {
       const inp = document.getElementById("inputBpmMetro");
-      if (inp) inp.value = bpmCal;
-      construirGridMetronomoConBpm(bpmCal, true, false, false);
-    }
-    function cambiarBpmManualMetro() {
-      const raw = Number(document.getElementById("inputBpmMetro")?.value);
-      if (!raw || raw < 40 || raw > 245) return;
-      const selF = document.getElementById("selectFuenteMetro");
-      if (selF) selF.value = "manual";
-      fuenteMetronomoActual = "manual";
-      construirGridMetronomoConBpm(Math.round(raw), false, false, false);
-    }
-    let indiceCicloDivBase = -1;
-    let indiceCicloMulBase = -1;
-
-    function actualizarEtiquetasBotonesSubdivBase() {
-      const btnD = document.getElementById("btnDivBpmBase");
-      const btnM = document.getElementById("btnMulBpmBase");
-      const pasosDiv = ["÷1.5", "÷2", "÷2.5", "÷3", "÷4"];
-      const pasosMul = ["×1.5", "×2", "×2.5", "×3"];
-      if (btnD) btnD.innerText = (indiceCicloDivBase >= 0 && indiceCicloDivBase < pasosDiv.length) ? pasosDiv[indiceCicloDivBase] : "÷2";
-      if (btnM) btnM.innerText = (indiceCicloMulBase >= 0 && indiceCicloMulBase < pasosMul.length) ? pasosMul[indiceCicloMulBase] : "×2";
+      if (!inp) return;
+      const raw = Number(inp.value);
+      const valido = (!isFinite(raw) || raw <= 0)
+        ? (bpmActualMetronomo || 120)
+        : Math.max(40, Math.min(245, Math.round(raw)));
+      inp.value = String(valido);
+      aplicarNuevoBpmMetronomo(valido, "manual", false, true);
     }
 
-    function aplicarCambioBpmBaseEnVivo(nuevoBpm, mensajeToast) {
-      bpmBaseDetectado = nuevoBpm;
-      const lbl = document.getElementById("valorBpm");
-      if (lbl) lbl.innerText = `${bpmBaseDetectado} BPM`;
-      if (fuenteMetronomoActual === "base") {
-        const inp = document.getElementById("inputBpmMetro");
-        if (inp) inp.value = Math.max(40, Math.min(245, Math.round(bpmBaseDetectado * (velocidadPorcentaje / 100))));
-        if (modoReproduccion === "ninguno") {
-          if (metronomoActivo) iniciarMetronomoIndependiente();
-        } else {
-          construirGridMetronomoConBpm(bpmBaseDetectado, true, false, true);
-        }
-      }
-      if (mensajeToast) elEstado.innerText = mensajeToast;
-    }
-
-    function ciclarDivisionBpmBase() {
-      if (!bpmBaseDetectado || bpmBaseDetectado <= 0) return;
-      if (!bpmOriginalDetectado || bpmOriginalDetectado <= 0) bpmOriginalDetectado = bpmBaseDetectado;
-      indiceCicloMulBase = -1;
-      const listaDiv = [
-        { mult: 1 / 1.5, etq: "÷1.5" },
-        { mult: 1 / 2, etq: "÷2" },
-        { mult: 1 / 2.5, etq: "÷2.5" },
-        { mult: 1 / 3, etq: "÷3" },
-        { mult: 1 / 4, etq: "÷4" }
-      ];
-
-      for (let intento = 0; intento <= listaDiv.length; intento++) {
-        indiceCicloDivBase++;
-        if (indiceCicloDivBase >= listaDiv.length) {
-          indiceCicloDivBase = -1;
-          multiplicadorOctavaBase = 1;
-          actualizarEtiquetasBotonesSubdivBase();
-          aplicarCambioBpmBaseEnVivo(bpmOriginalDetectado, `⏱️ BPM Base original: ${bpmOriginalDetectado} BPM`);
-          return;
-        }
-        const paso = listaDiv[indiceCicloDivBase];
-        const cand = Math.round(bpmOriginalDetectado * paso.mult);
-        if (cand >= 50 && cand <= 245 && cand !== bpmBaseDetectado) {
-          multiplicadorOctavaBase = paso.mult;
-          actualizarEtiquetasBotonesSubdivBase();
-          aplicarCambioBpmBaseEnVivo(cand, `⏱️ BPM Base (${paso.etq}): ${cand} BPM`);
-          return;
-        }
-      }
-    }
-
-    function ciclarMultiplicacionBpmBase() {
-      if (!bpmBaseDetectado || bpmBaseDetectado <= 0) return;
-      if (!bpmOriginalDetectado || bpmOriginalDetectado <= 0) bpmOriginalDetectado = bpmBaseDetectado;
-      indiceCicloDivBase = -1;
-      const listaMul = [
-        { mult: 1.5, etq: "×1.5" },
-        { mult: 2, etq: "×2" },
-        { mult: 2.5, etq: "×2.5" },
-        { mult: 3, etq: "×3" }
-      ];
-
-      for (let intento = 0; intento <= listaMul.length; intento++) {
-        indiceCicloMulBase++;
-        if (indiceCicloMulBase >= listaMul.length) {
-          indiceCicloMulBase = -1;
-          multiplicadorOctavaBase = 1;
-          actualizarEtiquetasBotonesSubdivBase();
-          aplicarCambioBpmBaseEnVivo(bpmOriginalDetectado, `⏱️ BPM Base original: ${bpmOriginalDetectado} BPM`);
-          return;
-        }
-        const paso = listaMul[indiceCicloMulBase];
-        const cand = Math.round(bpmOriginalDetectado * paso.mult);
-        if (cand >= 50 && cand <= 245 && cand !== bpmBaseDetectado) {
-          multiplicadorOctavaBase = paso.mult;
-          actualizarEtiquetasBotonesSubdivBase();
-          aplicarCambioBpmBaseEnVivo(cand, `⏱️ BPM Base (${paso.etq}): ${cand} BPM`);
-          return;
-        }
-      }
+    function ajustarBpmManualPaso(delta) {
+      const actual = Number(document.getElementById("inputBpmMetro")?.value) || bpmActualMetronomo || 120;
+      aplicarNuevoBpmMetronomo(actual + delta, "manual", false, true);
     }
 
     function alternarMetronomo() {
       metronomoActivo = !metronomoActivo;
       const btn = document.getElementById("btnMetronomo"), txt = document.getElementById("textoMetro");
-      const selF = document.getElementById("selectFuenteMetro");
-      const inp = document.getElementById("inputBpmMetro");
       if (metronomoActivo) {
         if (btn) btn.classList.add("btn-estado-hundido");
         txt.innerText = "ON";
-        contadorGolpesCompas = 0; ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1;
+        contadorGolpesCompas = 0;
+        ultimoBeatMetroProgramado = -1;
         anclaMaestraMetronomoSeg = null;
-
-        const modoElegido = selF ? selF.value : fuenteMetronomoActual;
-        if (modoElegido === "manual") {
-          fuenteMetronomoActual = "manual";
-          const bpmM = Math.max(40, Math.min(245, Number(inp?.value || 120) || 120));
-          construirGridMetronomoConBpm(bpmM, false, true, false);
-        } else if (modoElegido === "tap") {
-          fuenteMetronomoActual = "tap";
-          const bpmT = Math.max(40, Math.min(245, Number(inp?.value || 120) || 120));
-          construirGridMetronomoConBpm(bpmT, true, true, false);
+        actualizarIndicadorFuenteMetronomoUI();
+        if (modoReproduccion === "ninguno") {
+          listaBeatsMetronomoTap = null;
+          iniciarMetronomoIndependiente();
         } else {
-          fuenteMetronomoActual = "base";
-          if (selF) selF.value = "base";
-          const bpmBase = bpmBaseDetectado || 120;
-          const bpmB = Math.max(40, Math.min(245, Math.round(bpmBase * (velocidadPorcentaje / 100))));
-          if (inp) inp.value = bpmB;
-          if (modoReproduccion === "ninguno") {
-            listaBeatsMetronomoTap = null;
-            iniciarMetronomoIndependiente();
-          } else {
-            construirGridMetronomoConBpm(bpmBase, true, true, false);
-          }
+          construirGridMetronomoConBpm(bpmActualMetronomo, true, false);
         }
       } else {
         if (btn) btn.classList.remove("btn-estado-hundido");
@@ -3060,8 +3037,9 @@
         detenerMetronomoIndependiente();
       }
     }
+
     function analizarAudioBufferLocal(audioBuffer) {
-      const sr = audioBuffer.sampleRate, data = audioBuffer.getChannelData(0), dur = audioBuffer.duration;
+      const sr = audioBuffer.sampleRate, data = audioBuffer.getChannelData(0);
       const pts = 60, tamB = Math.floor(data.length / pts), picos = [];
       for (let i = 0; i < pts; i++) {
         let maxP = 0, ini = i * tamB, fin = Math.min(data.length, ini + tamB);
@@ -3070,115 +3048,6 @@
       }
       const maxG = Math.max(...picos) || 1;
       const barras = picos.map(p => Math.max(6, Math.min(100, Math.round((p / maxG) * 100))));
-
-      const f0 = 135, Q = 1.5;
-      const w0 = (2 * Math.PI * f0) / sr;
-      const alpha = Math.sin(w0) / (2 * Q);
-      const a0 = 1 + alpha;
-      const nb0 = alpha / a0, nb2 = -alpha / a0;
-      const na1 = (-2 * Math.cos(w0)) / a0, na2 = (1 - alpha) / a0;
-
-      const hop = Math.max(1, Math.floor(sr * 0.01));
-      const maxMuestrasAnalisis = Math.min(data.length, sr * 210);
-      const energia135 = [];
-      let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
-
-      for (let i = 0; i < maxMuestrasAnalisis - hop; i += hop) {
-        let sumaCuad = 0, cnt = 0;
-        for (let j = 0; j < hop; j += 4) {
-          const x0 = data[i + j];
-          const y0 = nb0 * x0 + nb2 * x2 - na1 * y1 - na2 * y2;
-          x2 = x1; x1 = x0; y2 = y1; y1 = y0;
-          sumaCuad += y0 * y0;
-          cnt++;
-        }
-        energia135.push(Math.sqrt(sumaCuad / Math.max(1, cnt)));
-      }
-
-      const fCaja = new Float32Array(energia135.length);
-      for (let i = 1; i < energia135.length; i++) {
-        const diff = energia135[i] - energia135[i - 1];
-        fCaja[i] = diff > 0 ? diff : 0;
-      }
-
-      const minL = Math.max(24, Math.floor((60 / 245) / 0.01));
-      const maxL = Math.min(120, Math.floor((60 / 50) / 0.01));
-
-      const evaluarTramoPuro = (iniIdx, finIdx) => {
-        if (finIdx - iniIdx < 200) return { bpm: 120, claridad: 0, ini: iniIdx, fin: finIdx };
-        let mejorLag = Math.floor((60 / 120) / 0.01), mejorCorr = -1, sumaCorr = 0, conteoLags = 0;
-        for (let l = minL; l <= maxL; l++) {
-          let c = 0;
-          for (let i = iniIdx; i < finIdx; i++) c += fCaja[i] * fCaja[i + l];
-          sumaCorr += c;
-          conteoLags++;
-          if (c > mejorCorr) { mejorCorr = c; mejorLag = l; }
-        }
-        const prom = conteoLags > 0 ? (sumaCorr / conteoLags) : 1;
-        const claridad = prom > 0 ? (mejorCorr / prom) : 0;
-        return { bpm: Math.round(60 / (mejorLag * 0.01)), claridad, ini: iniIdx, fin: finIdx };
-      };
-
-      const totalFrames = Math.max(0, fCaja.length - maxL - 10);
-      const winTramo = Math.min(1200, Math.max(300, Math.floor(totalFrames * 0.28)));
-      const puntosInicio = [
-        Math.floor(totalFrames * 0.20),
-        Math.floor(totalFrames * 0.50),
-        Math.floor(totalFrames * 0.75)
-      ];
-
-      const votos = puntosInicio.map(pIni => {
-        const ini = Math.max(0, Math.min(totalFrames - winTramo, pIni));
-        return evaluarTramoPuro(ini, ini + winTramo);
-      });
-
-      let ganador = votos[0];
-      let mejorPuntajeVoto = -1;
-      for (let i = 0; i < votos.length; i++) {
-        let soporte = votos[i].claridad;
-        for (let j = 0; j < votos.length; j++) {
-          if (i !== j && Math.abs(votos[i].bpm - votos[j].bpm) <= 2) {
-            soporte += votos[j].claridad * 1.2;
-          }
-        }
-        if (soporte > mejorPuntajeVoto) {
-          mejorPuntajeVoto = soporte;
-          ganador = votos[i];
-        }
-      }
-
-      const bpm = Math.max(50, Math.min(245, ganador.bpm || 120));
-      bpmOriginalDetectado = bpm;
-      multiplicadorOctavaBase = 1;
-      indiceCicloDivBase = -1;
-      indiceCicloMulBase = -1;
-      anclaMaestraMetronomoSeg = null;
-      if (typeof actualizarEtiquetasBotonesSubdivBase === "function") actualizarEtiquetasBotonesSubdivBase();
-      const iniEstrofa = ganador.ini;
-      const finEstrofa = ganador.fin;
-// ========== FIN BLOQUE 25 | JS-AUDIO-TAP-ANALISIS ==========
-
-// ========== INICIO BLOQUE 26 | JS-AUDIO-PITCH-MOTOR ==========
-      const pasoN = 60 / bpm, pasoF = Math.max(1, Math.round(pasoN / 0.01));
-      let mFase = 0, maxEF = -1;
-      for (let f = 0; f < pasoF; f++) {
-        let sF = 0;
-        for (let p = iniEstrofa + f; p < finEstrofa; p += pasoF) sF += fCaja[p];
-        if (sF > maxEF) { maxEF = sF; mFase = f; }
-      }
-
-      const marg = Math.max(1, Math.min(4, Math.round(pasoF * 0.08)));
-      const tAncla = (iniEstrofa + mFase) * 0.01;
-      const beats = [];
-      for (let t = tAncla - Math.floor(tAncla / pasoN) * pasoN; t < dur; t += pasoN) {
-        if (t < 0) continue;
-        const idxE = Math.round(t / 0.01);
-        let mIdx = idxE, mImp = 0;
-        for (let k = Math.max(0, idxE - marg); k <= Math.min(fCaja.length - 1, idxE + marg); k++) {
-          if (fCaja[k] > mImp) { mImp = fCaja[k]; mIdx = k; }
-        }
-        beats.push(mImp > 0.001 ? (mIdx * 0.01) : t);
-      }
 
       const chroma = new Float32Array(12), muestraA = Math.min(data.length, sr * 12), tamV = 2048;
       for (let pos = 0; pos < muestraA - tamV; pos += tamV * 4) {
@@ -3201,9 +3070,11 @@
         if (sM > mSc) { mSc = sM; tonoDet = `${ESCALA_NOTAS[i]} Mayor`; }
         if (sm > mSc) { mSc = sm; tonoDet = `${ESCALA_NOTAS[i]} Menor`; }
       }
-      return { bpm, tono: tonoDet, barras, beats };
+      return { tono: tonoDet, barras };
     }
+// ========== FIN BLOQUE 25 | JS-AUDIO-TAP-ANALISIS ==========
 
+// ========== INICIO BLOQUE 26 | JS-AUDIO-PITCH-MOTOR ==========
     function aplicarCanalASalida(inL, inR, outL, outR, n) {
       for (let i = 0; i < n; i++) {
         const l = inL[i], r = inR[i];
@@ -3470,7 +3341,6 @@
       if (modoReproduccion === "mix") dispararPistaUnica(obtenerTiempoActualReproduccion());
       elEstado.innerText = `🎯 Calibrada: ${hzReal} Hz → 440 Hz`;
     }
-
     function codigoCanalSalidaNumerico() {
       if (canalSalidaActual === "left") return 1;
       if (canalSalidaActual === "right") return 2;
@@ -3565,11 +3435,10 @@
     function cambiarVelocidad(d) {
       velocidadPorcentaje = Math.max(50, Math.min(120, velocidadPorcentaje + d));
       document.getElementById("textoVelocidad").innerText = `${velocidadPorcentaje}%`;
-      if (fuenteMetronomoActual === "base" && bpmBaseDetectado > 0) {
-        const inp = document.getElementById("inputBpmMetro");
-        if (inp) inp.value = Math.max(40, Math.min(245, Math.round(bpmBaseDetectado * (velocidadPorcentaje / 100))));
+      if (modoReproduccion === "mix") {
+        dispararPistaUnica(obtenerTiempoActualReproduccion());
+        construirGridMetronomoConBpm(bpmActualMetronomo, false, true);
       }
-      if (modoReproduccion === "mix") dispararPistaUnica(obtenerTiempoActualReproduccion());
     }
     function reiniciarVelocidad() { velocidadPorcentaje = 100; cambiarVelocidad(0); }
 
@@ -3725,7 +3594,10 @@
       const pct = Math.max(0, Math.min(150, Number(val)));
       volumenPista = pct / 100;
       const s = document.getElementById("volSlider_local_full");
-      if (s && Number(s.value) !== pct) s.value = pct;
+      if (s) {
+        if (Number(s.value) !== pct) s.value = pct;
+        s.style.setProperty("--vol-fill", `${((pct / 150) * 100).toFixed(1)}%`);
+      }
       const lbl = document.getElementById("volLbl_local_full");
       if (lbl) lbl.innerText = `${pct}%`;
       actualizarGananciasEnVivo();
@@ -3808,7 +3680,7 @@
 
       const estiloRoot = getComputedStyle(document.documentElement);
       const colorOndaActiva = (estiloRoot.getPropertyValue("--geo-onda") || "").trim() || "#4ade80";
-      const colorOndaInactiva = (typeof temaSkinActual !== "undefined" && temaSkinActual && temaSkinActual.modo === "dia") ? "#cbd5e1" : "#64748b";
+      const colorOndaInactiva = (typeof temaSkinActual !== "undefined" && temaSkinActual && temaSkinActual.modo === "dia") ? "#94a3b8" : "#64748b";
 
       if (!picos || !picos.length) {
         ctx.strokeStyle = colorOndaInactiva; ctx.lineWidth = 2;
@@ -3959,7 +3831,6 @@
       const estabaSonando = (modoReproduccion === "mix");
       offsetPausa = 0;
       ultimoBeatMetroProgramado = -1;
-      ultimoBeatBaseProgramado = -1;
       if (estabaSonando) {
         if (usandoMotorNativoBg && audioNativoEl) {
           try {
@@ -4211,6 +4082,28 @@
 
 // ========== INICIO BLOQUE 30 | JS-AUDIO-BUCLE-STOP ==========
     let ultimoFinCancionMs = 0;
+    let timerAudioMetroMix = null;
+
+    function detenerTimerAudioMetroMix() {
+      if (timerAudioMetroMix) { clearInterval(timerAudioMetroMix); timerAudioMetroMix = null; }
+    }
+
+    function revisarDisparoMetronomoEnMix() {
+      if (modoReproduccion !== "mix" || !metronomoActivo || !listaBeatsMetronomoTap) return;
+      const act = obtenerTiempoActualReproduccion();
+      const velF = velocidadPorcentaje / 100;
+      const vent = 0.085 * velF;
+      for (let i = 0; i < listaBeatsMetronomoTap.length; i++) {
+        const item = listaBeatsMetronomoTap[i];
+        const ttb = (typeof item === "number") ? item : item.t;
+        const esSub = Boolean(item && item.esSub);
+        if (ttb >= act - 0.015 && ttb <= act + vent && i > ultimoBeatMetroProgramado) {
+          ultimoBeatMetroProgramado = i;
+          programarClicMetronomoEnTiempo((ttb - act) / velF, null, esSub);
+          break;
+        }
+      }
+    }
 
     function manejarFinDeCancionPlaylist() {
       const ahoraFin = performance.now();
@@ -4218,14 +4111,14 @@
       ultimoFinCancionMs = ahoraFin;
 
       if (bucleABActivo && puntoBucleA !== null && puntoBucleB !== null) {
-        ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1; contadorGolpesCompas = 0;
+        ultimoBeatMetroProgramado = -1; contadorGolpesCompas = 0;
         cambiandoCancionAutomatico = false;
         dispararPistaUnica(puntoBucleA);
         iniciarTimerCursor();
         return;
       }
       if (modoRepetirEstado === "one") {
-        ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1; contadorGolpesCompas = 0;
+        ultimoBeatMetroProgramado = -1; contadorGolpesCompas = 0;
         cambiandoCancionAutomatico = false;
         if (usandoMotorNativoBg && audioNativoEl) {
           offsetPausa = 0;
@@ -4285,7 +4178,7 @@
         const ahoraMs = performance.now();
         if (act >= limiteB && (ahoraMs - ultimoSaltoBucleMs) > 220) {
           ultimoSaltoBucleMs = ahoraMs;
-          ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1; contadorGolpesCompas = 0;
+          ultimoBeatMetroProgramado = -1; contadorGolpesCompas = 0;
           if (usandoMotorNativoBg && audioNativoEl) {
             offsetPausa = puntoBucleA;
             try { audioNativoEl.currentTime = puntoBucleA; } catch (e) {}
@@ -4305,35 +4198,19 @@
         return;
       }
 
-      if (modoReproduccion === "mix" && metronomoActivo) {
-        const vent = 0.12 * velF;
-        if (listaBeatsMetronomoTap) {
-          for (let i = 0; i < listaBeatsMetronomoTap.length; i++) {
-            const ttb = listaBeatsMetronomoTap[i];
-            if (ttb >= act - 0.015 && ttb <= act + vent && i > ultimoBeatMetroProgramado) {
-              ultimoBeatMetroProgramado = i;
-              programarClicMetronomoEnTiempo((ttb - act) / velF);
-              break;
-            }
-          }
-        } else if (fuenteMetronomoActual === "base" && bpmBaseDetectado > 0) {
-          const pb = 60 / bpmBaseDetectado, idx = Math.floor((act + vent) / pb), tbb = idx * pb;
-          if (tbb >= act - 0.015 && tbb <= act + vent && idx > ultimoBeatBaseProgramado) {
-            ultimoBeatBaseProgramado = idx;
-            programarClicMetronomoEnTiempo((tbb - act) / velF, idx);
-          }
-        }
-      }
+      revisarDisparoMetronomoEnMix();
       document.querySelectorAll("canvas.canvas-onda").forEach(cv => { if (cv._picosOnda) dibujarOndaCanvas(cv, cv._picosOnda, modoReproduccion !== "ninguno" ? act / tot : 0); });
     }
 
     function iniciarTimerCursor() {
-      if (timerCursor) clearInterval(timerCursor);
+      detenerTimerCursor();
       timerCursor = setInterval(actualizarProgresoVisual, PERFIL_HARDWARE.intervaloCursorMs || 110);
+      timerAudioMetroMix = setInterval(revisarDisparoMetronomoEnMix, 25);
     }
 
     function detenerTimerCursor() {
       if (timerCursor) { clearInterval(timerCursor); timerCursor = null; }
+      detenerTimerAudioMetroMix();
     }
 // ========== FIN BLOQUE 30 | JS-AUDIO-BUCLE-STOP ==========
 
@@ -4364,26 +4241,12 @@
         const tMet = document.getElementById("textoMetro");
         if (tMet) tMet.innerText = "OFF";
       }
-      if (typeof bpmOriginalDetectado !== "undefined" && bpmOriginalDetectado > 0) {
-        multiplicadorOctavaBase = 1;
-        if (typeof indiceCicloDivBase !== "undefined") indiceCicloDivBase = -1;
-        if (typeof indiceCicloMulBase !== "undefined") indiceCicloMulBase = -1;
-        if (typeof anclaMaestraMetronomoSeg !== "undefined") anclaMaestraMetronomoSeg = null;
-        if (typeof actualizarEtiquetasBotonesSubdivBase === "function") actualizarEtiquetasBotonesSubdivBase();
-        bpmBaseDetectado = bpmOriginalDetectado;
-        const lblBpm = document.getElementById("valorBpm");
-        if (lblBpm && lblBpm.innerText !== "-- BPM") lblBpm.innerText = `${bpmBaseDetectado} BPM`;
-        if (fuenteMetronomoActual === "base") {
-          const inpBpm = document.getElementById("inputBpmMetro");
-          if (inpBpm) inpBpm.value = Math.max(40, Math.min(245, Math.round(bpmBaseDetectado * (velocidadPorcentaje / 100))));
-          listaBeatsMetronomoTap = null;
-        }
-      }
+      anclaMaestraMetronomoSeg = null;
+      listaBeatsMetronomoTap = null;
       offsetPausa = 0;
       modoReproduccion = "ninguno";
       contadorGolpesCompas = 0;
       ultimoBeatMetroProgramado = -1;
-      ultimoBeatBaseProgramado = -1;
       document.getElementById("labelModoReproduccion").innerText = "Detenido";
       actualizarGananciasEnVivo();
       actualizarBotonesVisuales();
@@ -4429,10 +4292,8 @@
       modoReproduccion = "mix";
       contadorGolpesCompas = 0;
       ultimoBeatMetroProgramado = -1;
-      ultimoBeatBaseProgramado = -1;
-      if (fuenteMetronomoActual === "manual" || fuenteMetronomoActual === "tap") {
-        const bpmM = Math.max(40, Math.min(245, Number(document.getElementById("inputBpmMetro")?.value || 120) || 120));
-        construirGridMetronomoConBpm(bpmM, fuenteMetronomoActual === "tap");
+      if (metronomoActivo) {
+        construirGridMetronomoConBpm(bpmActualMetronomo, false, false);
       }
       actualizarGananciasEnVivo();
       actualizarBotonesVisuales();
@@ -4462,7 +4323,6 @@
       const tNuevo = Math.max(0, Math.min(duracionTotalPistas - 0.1, obtenerTiempoActualReproduccion() + delta));
       offsetPausa = tNuevo;
       ultimoBeatMetroProgramado = -1;
-      ultimoBeatBaseProgramado = -1;
       if (modoReproduccion === "mix") {
         if (usandoMotorNativoBg && audioNativoEl) {
           try { audioNativoEl.currentTime = tNuevo; } catch (e) {}
@@ -4481,7 +4341,7 @@
         if (modoFuenteActual === "radio" || (!audioBufferActual && !urlBlobAudioNativo) || duracionTotalPistas <= 0) return;
         const r = boxOnda.getBoundingClientRect();
         offsetPausa = Math.max(0, Math.min(1, (clientX - r.left) / r.width)) * duracionTotalPistas;
-        ultimoBeatMetroProgramado = -1; ultimoBeatBaseProgramado = -1;
+        ultimoBeatMetroProgramado = -1;
         if (modoReproduccion === "mix") {
           if (usandoMotorNativoBg && audioNativoEl) {
             try { audioNativoEl.currentTime = offsetPausa; } catch (e) {}
@@ -5795,10 +5655,10 @@
         artista: textoTieneCaracteresCorruptosOChinos(artista) ? metaNom.artist : artista
       };
     }
-
     let archivoPistaActualPendiente = null;
     let pistaActualAnalizadaOk = false;
     const cacheAnalisisPistasMap = new Map();
+
     function generarOndaInstantaneaVisual(semillaStr) {
       let h = 2166136261;
       const s = String(semillaStr || "geostudio");
@@ -5856,15 +5716,9 @@
           }
           cacheAnalisisPistasMap.set(claveCache, an);
         }
-        bpmBaseDetectado = an.bpm;
         tonalidadOriginal = an.tono;
-        listaBeatsSegundos = an.beats;
         pistaActualAnalizadaOk = true;
 
-        document.getElementById("valorBpm").innerText = `${bpmBaseDetectado} BPM`;
-        if (fuenteMetronomoActual === "base") {
-          document.getElementById("inputBpmMetro").value = Math.max(40, Math.min(245, Math.round(bpmBaseDetectado * (velocidadPorcentaje / 100))));
-        }
         document.getElementById("valorTonalidadActual").innerText = calcularTonalidadTranspuesta(tonalidadOriginal, semitonosActuales);
         const bo = document.getElementById("btnDescargarOffline");
         if (bo) bo.disabled = false;
@@ -5930,14 +5784,9 @@
       calibracion440Activa = false;
       centsCalibracion440 = 0;
       hzDetectadoPistaActual = 440;
-      fuenteMetronomoActual = "base";
-      listaBeatsMetronomoTap = null;
-      const selF = document.getElementById("selectFuenteMetro");
-      if (selF) selF.value = "base";
 
       modoFuenteActual = "pista";
       audioBufferActual = null;
-      listaBeatsSegundos = [];
       duracionTotalPistas = 0;
       archivoPistaActualPendiente = f;
       pistaActualAnalizadaOk = false;
@@ -5978,14 +5827,9 @@
       const cacheHit = cacheAnalisisPistasMap.get(claveCache);
 
       if (cacheHit) {
-        bpmBaseDetectado = cacheHit.bpm;
         tonalidadOriginal = cacheHit.tono;
-        listaBeatsSegundos = cacheHit.beats;
-        document.getElementById("valorBpm").innerText = `${bpmBaseDetectado} BPM`;
-        document.getElementById("inputBpmMetro").value = Math.max(40, Math.min(245, Math.round(bpmBaseDetectado * (velocidadPorcentaje / 100))));
         document.getElementById("valorTonalidadActual").innerText = calcularTonalidadTranspuesta(tonalidadOriginal, semitonosActuales);
       } else {
-        document.getElementById("valorBpm").innerText = "-- BPM";
         document.getElementById("valorTonalidadActual").innerText = "--";
       }
 
@@ -6749,20 +6593,20 @@
         coloresIndividuales: {}
       },
       dia: {
-        modo: "dia", bg: "#ffffff", onda: "#16a34a", card: "#ffffff", acento: "#09090b",
-        navBg: "#ffffff", bordeNav: "#cbd5e1", btn: "#f1f5f9", btnRep: "#f1f5f9", chip: "#f1f5f9", bordeChip: "#cbd5e1",
-        bordeBtn: "#cbd5e1", bordeBtnRep: "#cbd5e1", bordeCard: "#cbd5e1", bordeCelda: "#cbd5e1", celda: "#f1f5f9",
-        inputBg: "#f1f5f9", bordeInput: "#cbd5e1",
-        listaBg: "#f1f5f9", listaBorde: "#cbd5e1",
+        modo: "dia", bg: "#ffffff", onda: "#16a34a", card: "#ffffff", acento: "#000000",
+        navBg: "#ffffff", bordeNav: "#000000", btn: "#ffffff", btnRep: "#ffffff", chip: "#ffffff", bordeChip: "#000000",
+        bordeBtn: "#000000", bordeBtnRep: "#000000", bordeCard: "#000000", bordeCelda: "#000000", celda: "#ffffff",
+        inputBg: "#ffffff", bordeInput: "#000000",
+        listaBg: "#ffffff", listaBorde: "#000000",
         tipografia: {
-          card: { color: "#09090b", bold: false, stroke: "0px" },
-          btn: { color: "#09090b", bold: false, stroke: "0px" },
-          btnRep: { color: "#09090b", bold: false, stroke: "0px" },
-          celda: { color: "#09090b", bold: false, stroke: "0px" },
-          inputBg: { color: "#09090b", bold: false, stroke: "0px" },
-          listaBg: { color: "#09090b", bold: false, stroke: "0px" },
-          chip: { color: "#09090b", bold: false, stroke: "0px" },
-          navBg: { color: "#09090b", bold: false, stroke: "0px" },
+          card: { color: "#000000", bold: false, stroke: "0px" },
+          btn: { color: "#000000", bold: false, stroke: "0px" },
+          btnRep: { color: "#000000", bold: false, stroke: "0px" },
+          celda: { color: "#000000", bold: false, stroke: "0px" },
+          inputBg: { color: "#000000", bold: false, stroke: "0px" },
+          listaBg: { color: "#000000", bold: false, stroke: "0px" },
+          chip: { color: "#000000", bold: false, stroke: "0px" },
+          navBg: { color: "#000000", bold: false, stroke: "0px" },
           acento: { color: "auto", bold: false, stroke: "0px", borderColor: "auto" }
         },
         coloresIndividuales: {}
@@ -6802,9 +6646,10 @@
       { hex: "#db2777", nom: "Rosa" }, { hex: "#0d9488", nom: "Turquesa" }
     ];
     const COLORES_NEUTROS_FIJOS = [
-      { hex: "#09090b", nom: "Negro Puro" }, { hex: "#18181b", nom: "Oscuro Medio" },
-      { hex: "#27272a", nom: "Gris Grafito" }, { hex: "#ffffff", nom: "Blanco Puro" },
-      { hex: "#f1f5f9", nom: "Blanco Hielo" }, { hex: "#cbd5e1", nom: "Gris Plata" }
+      { hex: "#000000", nom: "Negro Puro" }, { hex: "#18181b", nom: "Oscuro Medio" },
+      { hex: "#27272a", nom: "Gris Grafito" }, { hex: "#52525b", nom: "Gris Pizarra" },
+      { hex: "#94a3b8", nom: "Gris Acero" }, { hex: "#cbd5e1", nom: "Gris Plata" },
+      { hex: "#f1f5f9", nom: "Blanco Hielo" }, { hex: "#ffffff", nom: "Blanco Puro" }
     ];
 
     let temaSkinActual = JSON.parse(JSON.stringify(BASES_TEMA_SKIN.noche));
@@ -6825,7 +6670,7 @@
     }
 
     function calcularContrasteTextoHex(hex) {
-      return obtenerLuminanciaHex(hex) > 0.56 ? "#09090b" : "#ffffff";
+      return obtenerLuminanciaHex(hex) > 0.56 ? "#000000" : "#ffffff";
     }
 
     function construirContornoExteriorSolido(grosorStr, colorBorde) {
@@ -6927,7 +6772,7 @@
 
     function obtenerTipografiaSeccion(secId) {
       const esDia = temaSkinActual && temaSkinActual.modo === "dia";
-      const defColor = secId === "acento" ? "auto" : (esDia ? "#09090b" : "#ffffff");
+      const defColor = secId === "acento" ? "auto" : (esDia ? "#000000" : "#ffffff");
       if (!temaSkinActual.tipografia) temaSkinActual.tipografia = {};
       if (!temaSkinActual.tipografia[secId]) {
         temaSkinActual.tipografia[secId] = { color: defColor, bold: false, stroke: "0px", borderColor: "auto" };
@@ -6948,9 +6793,9 @@
 
       const cardFinal = temaSkinActual.card || (esDia ? "#ffffff" : "#18181b");
       const ondaFinal = temaSkinActual.onda || (esDia ? "#16a34a" : "#4ade80");
-      const bordeSutil = esDia ? "#cbd5e1" : "#3f3f46";
+      const bordeSutil = esDia ? "#000000" : "#3f3f46";
       const bordeCelda = temaSkinActual.bordeCelda || bordeSutil;
-      const inputBgFinal = temaSkinActual.inputBg || temaSkinActual.celda || (esDia ? "#f1f5f9" : "#27272a");
+      const inputBgFinal = temaSkinActual.inputBg || temaSkinActual.celda || (esDia ? "#ffffff" : "#27272a");
       const bordeInputFinal = temaSkinActual.bordeInput || temaSkinActual.bordeCelda || bordeSutil;
       const listaBg = temaSkinActual.listaBg || cardFinal;
       const listaBorde = temaSkinActual.listaBorde || bordeSutil;
@@ -6982,10 +6827,10 @@
         bordeAcentoTxt = tAcento.borderColor;
       } else if (tAcento.color === "#ffffff") {
         bordeAcentoTxt = "#000000";
-      } else if (tAcento.color === "#09090b") {
+      } else if (tAcento.color === "#09090b" || tAcento.color === "#000000") {
         bordeAcentoTxt = "#ffffff";
       } else {
-        bordeAcentoTxt = obtenerLuminanciaHex(cardFinal) > 0.56 ? "#000000" : "#ffffff";
+        bordeAcentoTxt = obtenerLuminanciaHex(cardFinal) > 0.56 ? "#ffffff" : "#000000";
       }
 
       const r = document.documentElement.style;
@@ -7068,6 +6913,7 @@
       if (bN) bN.style.border = !esDia ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)";
       if (bD) bD.style.border = esDia ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)";
     }
+
     function aplicarBaseDiaNoche(modo) {
       const base = JSON.parse(JSON.stringify(BASES_TEMA_SKIN[modo] || BASES_TEMA_SKIN.noche));
       aplicarVariablesSkin(base);
@@ -7130,7 +6976,7 @@
           `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:5px;">` +
           `${btnAuto}` +
           `<button type="button" class="btn-mini-m" style="padding:4px 8px; font-size:13px; border:${t.color === "#ffffff" ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)"};" onclick="cambiarTipografiaSeccionSkin('color', '#ffffff')">⚪ Blanca</button>` +
-          `<button type="button" class="btn-mini-m" style="padding:4px 8px; font-size:13px; border:${t.color === "#09090b" ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)"};" onclick="cambiarTipografiaSeccionSkin('color', '#09090b')">⚫ Negra</button>` +
+          `<button type="button" class="btn-mini-m" style="padding:4px 8px; font-size:13px; border:${(t.color === "#09090b" || t.color === "#000000") ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)"};" onclick="cambiarTipografiaSeccionSkin('color', '#000000')">⚫ Negra</button>` +
           `<button type="button" class="btn-mini-m" style="padding:4px 8px; font-size:13px; border:${!t.bold ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)"};" onclick="cambiarTipografiaSeccionSkin('bold', false)">Normal</button>` +
           `<button type="button" class="btn-mini-m" style="padding:4px 8px; font-size:13px; font-weight:800; border:${t.bold ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)"};" onclick="cambiarTipografiaSeccionSkin('bold', true)">Negrita</button>` +
           `</div>` +
@@ -7151,7 +6997,7 @@
       contPal.innerHTML = `${bloqueLetraHtml}` +
         `<div style="font-size:14px; color:var(--geo-texto); margin-bottom:5px;">Colores vivos:</div>` +
         `<div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:5px; margin-bottom:9px;">${crearSwatches(COLORES_VIVOS_FIJOS)}</div>` +
-        `<div style="font-size:14px; color:var(--geo-texto); margin-bottom:5px;">Neutros (3 Oscuros y 3 Claros):</div>` +
+        `<div style="font-size:14px; color:var(--geo-texto); margin-bottom:5px;">Neutros (4 Oscuros y 4 Claros):</div>` +
         `<div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:5px;">${crearSwatches(COLORES_NEUTROS_FIJOS)}</div>`;
     }
 // ========== FIN BLOQUE 41 | JS-AUDIO-TEMAS-PALETA ==========
@@ -7664,7 +7510,7 @@
         navigator.mediaSession.metadata = new MediaMetadata({
           title: nombreActual || "GeoStudio",
           artist: modoFuenteActual === "radio" ? "GeoStudio • Radio FM" : "GeoStudio • Estudio Móvil",
-          album: modoFuenteActual === "radio" ? "En Vivo" : `${bpmBaseDetectado} BPM • ${tonalidadOriginal}`
+          album: modoFuenteActual === "radio" ? "En Vivo" : `${bpmActualMetronomo} BPM • ${tonalidadOriginal}`
         });
         navigator.mediaSession.playbackState = sonando ? "playing" : ((modoReproduccion === "pausado_mix" || modoReproduccion === "pausado_radio") ? "paused" : "none");
         navigator.mediaSession.setActionHandler("play", () => { if (!sonando) alternarPlayPausaMix(); });
@@ -11564,6 +11410,7 @@
       if (btnG) btnG.innerText = esEntornoApkConFilesystem() ? "💾" : "⬇️";
       document.getElementById("modalConfirmarNuevoDoc").style.display = "flex";
     }
+
     async function ejecutarNuevaTablaturaEnBlanco() {
       detenerTablatura();
       tabTieneCambiosSinExportar = false;
@@ -11596,7 +11443,6 @@
       if (btnG) btnG.innerText = esEntornoApkConFilesystem() ? "💾" : "⬇️";
       document.getElementById("modalConfirmarNuevoDoc").style.display = "flex";
     }
-
     function confirmarLimpiarSinGuardarDoc() {
       cerrarModalTabId("modalConfirmarNuevoDoc");
       if (contextoNuevoDocPendiente === "tab") ejecutarNuevaTablaturaEnBlanco();
@@ -11678,7 +11524,7 @@
         if (!e.target.hasAttribute("enterkeyhint") && e.target.tagName === "INPUT") {
           e.target.setAttribute("enterkeyhint", "done");
         }
-        if (!e.target.closest(".modal-tab-overlay, #modalAjustesSkin")) {
+        if (e.target.id !== "inputBpmMetro" && !e.target.closest(".modal-tab-overlay, #modalAjustesSkin")) {
           document.body.classList.add("teclado-movil-abierto");
         }
         fijarViewportInmovilAhora();
@@ -11725,7 +11571,6 @@
         window.visualViewport.addEventListener("scroll", fijarViewportInmovilAhora);
       }
     })();
-
     // ========== MOTOR DEL AFINADOR CROMÁTICO DE PRECISIÓN (YIN + DISPARO POR GOLPE FUERTE) ==========
     let afinadorStreamMic = null;
     let afinadorSourceNode = null;
@@ -11852,7 +11697,6 @@
         }
       }
     }
-
     function cicloAnalisisAfinador() {
       if (!afinadorAnalyserNode || !afinadorBufferFloat) return;
       afinadorAnalyserNode.getFloatTimeDomainData(afinadorBufferFloat);
