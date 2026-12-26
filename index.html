@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.25.V129";
+    window.APP_BUILD_ID = "2026.12.25.V130";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -2987,29 +2987,46 @@
 
       const minL = Math.max(10, Math.floor((60 / 240) / 0.01));
       const maxL = Math.min(145, Math.floor((60 / 42) / 0.01));
-      const normalizarOctavaBase = (valorBpm) => {
-        let b = Math.round(valorBpm);
-        while (b < 85 && b > 0) b *= 2;
-        while (b > 175) b = Math.round(b / 2);
-        return b;
-      };
 
       const evaluarTramo = (iniIdx, finIdx) => {
         if (finIdx - iniIdx < 200) return { bpm: 120, claridad: 0, ini: iniIdx, fin: finIdx };
-        let mejorLag = Math.floor((60 / 130) / 0.01), mejorCorr = -1, sumaCorr = 0, conteoLags = 0;
+        const corrArr = new Float32Array(maxL + 1);
+        let sumaCorr = 0, conteoLags = 0;
+
         for (let l = minL; l <= maxL; l++) {
           let c = 0;
           for (let i = iniIdx; i < finIdx; i++) c += fCaja[i] * fCaja[i + l];
-          const candBpm = 60 / (l * 0.01);
-          const peso = (candBpm >= 85 && candBpm <= 175) ? 1.18 : 1.0;
-          const score = c * peso;
-          sumaCorr += score;
+          corrArr[l] = c;
+          sumaCorr += c;
           conteoLags++;
-          if (score > mejorCorr) { mejorCorr = score; mejorLag = l; }
         }
+
         const prom = conteoLags > 0 ? (sumaCorr / conteoLags) : 1;
-        const claridad = prom > 0 ? (mejorCorr / prom) : 0;
-        return { bpm: normalizarOctavaBase(60 / (mejorLag * 0.01)), claridad, ini: iniIdx, fin: finIdx };
+        let mejorBpm = 120, mejorScore = -1, mejorCorrBruta = 0;
+
+        for (let bCand = 96; bCand <= 175; bCand++) {
+          const l1 = Math.round((60 / bCand) / 0.01);
+          const l2 = Math.round((60 / (bCand * 0.5)) / 0.01);
+          const l3 = Math.round((60 / (bCand * 2)) / 0.01);
+          const lSync = Math.round((60 / (bCand * (2 / 3))) / 0.01);
+
+          const c1 = (l1 >= minL && l1 <= maxL) ? corrArr[l1] : 0;
+          const c2 = (l2 >= minL && l2 <= maxL) ? corrArr[l2] : 0;
+          const c3 = (l3 >= minL && l3 <= maxL) ? corrArr[l3] : 0;
+          const cSync = (lSync >= minL && lSync <= maxL) ? corrArr[lSync] : 0;
+
+          const bonoOro = (bCand >= 105 && bCand <= 155) ? 1.15 : 1.0;
+          const score = (c1 * 1.0 + c2 * 0.65 + c3 * 0.45 + cSync * 0.55) * bonoOro;
+
+          if (score > mejorScore) {
+            mejorScore = score;
+            mejorBpm = bCand;
+            mejorCorrBruta = Math.max(c1, c2, cSync);
+          }
+        }
+
+        const claridad = prom > 0 ? (mejorCorrBruta / prom) : 0;
+        return { bpm: mejorBpm, claridad, ini: iniIdx, fin: finIdx };
       };
 
       const totalFrames = Math.max(0, fCaja.length - maxL - 10);
