@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.25.V130";
+    window.APP_BUILD_ID = "2026.12.25.V131";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -2793,6 +2793,9 @@
 // ========== FIN BLOQUE 24 | JS-AUDIO-NUCLEO-METRO ==========
 
 // ========== INICIO BLOQUE 25 | JS-AUDIO-TAP-ANALISIS ==========
+    let bpmOriginalDetectado = 120;
+    let multiplicadorOctavaBase = 1;
+
     function detenerMetronomoIndependiente() {
       if (timerMetroIndependiente) { clearInterval(timerMetroIndependiente); timerMetroIndependiente = null; }
     }
@@ -2897,9 +2900,20 @@
     }
     function multiplicarBpmBaseMetro(factor) {
       if (!bpmBaseDetectado || bpmBaseDetectado <= 0) return;
-      const nuevo = Math.max(40, Math.min(245, Math.round(bpmBaseDetectado * factor)));
-      if (nuevo === bpmBaseDetectado) return;
-      bpmBaseDetectado = nuevo;
+      if (!bpmOriginalDetectado || Math.abs(bpmBaseDetectado - Math.round(bpmOriginalDetectado * multiplicadorOctavaBase)) > 2) {
+        bpmOriginalDetectado = bpmBaseDetectado;
+        multiplicadorOctavaBase = 1;
+      }
+      const nuevoMult = multiplicadorOctavaBase * factor;
+      const candidato = Math.round(bpmOriginalDetectado * nuevoMult);
+      if (candidato < 50 || candidato > 245) {
+        elEstado.innerText = candidato < 50
+          ? "⚠️ Límite mínimo alcanzado (50 BPM)"
+          : "⚠️ Límite máximo alcanzado (245 BPM)";
+        return;
+      }
+      multiplicadorOctavaBase = nuevoMult;
+      bpmBaseDetectado = candidato;
       const lbl = document.getElementById("valorBpm");
       if (lbl) lbl.innerText = `${bpmBaseDetectado} BPM`;
       if (fuenteMetronomoActual === "base") {
@@ -2955,78 +2969,89 @@
       const maxG = Math.max(...picos) || 1;
       const barras = picos.map(p => Math.max(6, Math.min(100, Math.round((p / maxG) * 100))));
 
-      const f0 = 150, Q = 1.5;
-      const w0 = (2 * Math.PI * f0) / sr;
-      const alpha = Math.sin(w0) / (2 * Q);
-      const b0 = alpha, b1 = 0, b2 = -alpha;
-      const a0 = 1 + alpha, a1 = -2 * Math.cos(w0), a2 = 1 - alpha;
-      const nb0 = b0 / a0, nb1 = b1 / a0, nb2 = b2 / a0, na1 = a1 / a0, na2 = a2 / a0;
+      const crearCoefsBiquad = (f0, Q) => {
+        const w0 = (2 * Math.PI * f0) / sr;
+        const alpha = Math.sin(w0) / (2 * Q);
+        const a0 = 1 + alpha;
+        return {
+          nb0: alpha / a0,
+          nb2: -alpha / a0,
+          na1: (-2 * Math.cos(w0)) / a0,
+          na2: (1 - alpha) / a0
+        };
+      };
+
+      const cGrave = crearCoefsBiquad(150, 1.5);
+      const cMedio = crearCoefsBiquad(1800, 1.4);
 
       const hop = Math.max(1, Math.floor(sr * 0.01));
       const maxMuestrasAnalisis = Math.min(data.length, sr * 210);
-      const energia150 = [];
-      let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+      const energiaGrave = [], energiaMedio = [];
+      let gx1 = 0, gx2 = 0, gy1 = 0, gy2 = 0;
+      let mx1 = 0, mx2 = 0, my1 = 0, my2 = 0;
 
       for (let i = 0; i < maxMuestrasAnalisis - hop; i += hop) {
-        let sumaCuad = 0, cnt = 0;
+        let sumG = 0, sumM = 0, cnt = 0;
         for (let j = 0; j < hop; j += 4) {
           const x0 = data[i + j];
-          const y0 = nb0 * x0 + nb1 * x1 + nb2 * x2 - na1 * y1 - na2 * y2;
-          x2 = x1; x1 = x0; y2 = y1; y1 = y0;
-          sumaCuad += y0 * y0;
+          const yg = cGrave.nb0 * x0 + cGrave.nb2 * gx2 - cGrave.na1 * gy1 - cGrave.na2 * gy2;
+          gx2 = gx1; gx1 = x0; gy2 = gy1; gy1 = yg;
+          sumG += yg * yg;
+
+          const ym = cMedio.nb0 * x0 + cMedio.nb2 * mx2 - cMedio.na1 * my1 - cMedio.na2 * my2;
+          mx2 = mx1; mx1 = x0; my2 = my1; my1 = ym;
+          sumM += ym * ym;
           cnt++;
         }
-        energia150.push(Math.sqrt(sumaCuad / Math.max(1, cnt)));
+        energiaGrave.push(Math.sqrt(sumG / Math.max(1, cnt)));
+        energiaMedio.push(Math.sqrt(sumM / Math.max(1, cnt)));
       }
 
-      const fCaja = new Float32Array(energia150.length);
-      for (let i = 1; i < energia150.length; i++) {
-        const diff = energia150[i] - energia150[i - 1];
-        fCaja[i] = diff > 0 ? diff : 0;
+      const fCaja = new Float32Array(energiaGrave.length);
+      let maxGOnset = 0, maxMOnset = 0;
+      const diffG = new Float32Array(energiaGrave.length);
+      const diffM = new Float32Array(energiaMedio.length);
+
+      for (let i = 1; i < energiaGrave.length; i++) {
+        const dg = energiaGrave[i] - energiaGrave[i - 1];
+        const dm = energiaMedio[i] - energiaMedio[i - 1];
+        diffG[i] = dg > 0 ? dg : 0;
+        diffM[i] = dm > 0 ? dm : 0;
+        if (diffG[i] > maxGOnset) maxGOnset = diffG[i];
+        if (diffM[i] > maxMOnset) maxMOnset = diffM[i];
+      }
+
+      const normG = maxGOnset > 0 ? (1 / maxGOnset) : 0;
+      const normM = maxMOnset > 0 ? (1 / maxMOnset) : 0;
+      for (let i = 1; i < fCaja.length; i++) {
+        fCaja[i] = (diffG[i] * normG * 0.65) + (diffM[i] * normM * 0.35);
       }
 
       const minL = Math.max(10, Math.floor((60 / 240) / 0.01));
       const maxL = Math.min(145, Math.floor((60 / 42) / 0.01));
+      const normalizarOctavaBase = (valorBpm) => {
+        let b = Math.round(valorBpm);
+        while (b < 88 && b > 0) b *= 2;
+        while (b > 176) b = Math.round(b / 2);
+        return b;
+      };
 
       const evaluarTramo = (iniIdx, finIdx) => {
         if (finIdx - iniIdx < 200) return { bpm: 120, claridad: 0, ini: iniIdx, fin: finIdx };
-        const corrArr = new Float32Array(maxL + 1);
-        let sumaCorr = 0, conteoLags = 0;
-
+        let mejorLag = Math.floor((60 / 130) / 0.01), mejorCorr = -1, sumaCorr = 0, conteoLags = 0;
         for (let l = minL; l <= maxL; l++) {
           let c = 0;
           for (let i = iniIdx; i < finIdx; i++) c += fCaja[i] * fCaja[i + l];
-          corrArr[l] = c;
-          sumaCorr += c;
+          const candBpm = 60 / (l * 0.01);
+          const peso = (candBpm >= 92 && candBpm <= 172) ? 1.18 : 1.0;
+          const score = c * peso;
+          sumaCorr += score;
           conteoLags++;
+          if (score > mejorCorr) { mejorCorr = score; mejorLag = l; }
         }
-
         const prom = conteoLags > 0 ? (sumaCorr / conteoLags) : 1;
-        let mejorBpm = 120, mejorScore = -1, mejorCorrBruta = 0;
-
-        for (let bCand = 96; bCand <= 175; bCand++) {
-          const l1 = Math.round((60 / bCand) / 0.01);
-          const l2 = Math.round((60 / (bCand * 0.5)) / 0.01);
-          const l3 = Math.round((60 / (bCand * 2)) / 0.01);
-          const lSync = Math.round((60 / (bCand * (2 / 3))) / 0.01);
-
-          const c1 = (l1 >= minL && l1 <= maxL) ? corrArr[l1] : 0;
-          const c2 = (l2 >= minL && l2 <= maxL) ? corrArr[l2] : 0;
-          const c3 = (l3 >= minL && l3 <= maxL) ? corrArr[l3] : 0;
-          const cSync = (lSync >= minL && lSync <= maxL) ? corrArr[lSync] : 0;
-
-          const bonoOro = (bCand >= 105 && bCand <= 155) ? 1.15 : 1.0;
-          const score = (c1 * 1.0 + c2 * 0.65 + c3 * 0.45 + cSync * 0.55) * bonoOro;
-
-          if (score > mejorScore) {
-            mejorScore = score;
-            mejorBpm = bCand;
-            mejorCorrBruta = Math.max(c1, c2, cSync);
-          }
-        }
-
-        const claridad = prom > 0 ? (mejorCorrBruta / prom) : 0;
-        return { bpm: mejorBpm, claridad, ini: iniIdx, fin: finIdx };
+        const claridad = prom > 0 ? (mejorCorr / prom) : 0;
+        return { bpm: normalizarOctavaBase(60 / (mejorLag * 0.01)), claridad, ini: iniIdx, fin: finIdx };
       };
 
       const totalFrames = Math.max(0, fCaja.length - maxL - 10);
@@ -3058,6 +3083,8 @@
       }
 
       const bpm = ganador.bpm || 120;
+      bpmOriginalDetectado = bpm;
+      multiplicadorOctavaBase = 1;
       const iniEstrofa = ganador.ini;
       const finEstrofa = ganador.fin;
 // ========== FIN BLOQUE 25 | JS-AUDIO-TAP-ANALISIS ==========

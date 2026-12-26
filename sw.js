@@ -1,4 +1,4 @@
-const CACHE_NAME = "geostudio-core-v130";
+const CACHE_NAME = "geostudio-core-v131";
 const CACHE_CDN = "geostudio-cdn-v1";
 const ARCHIVOS_BASE = [
   "./",
