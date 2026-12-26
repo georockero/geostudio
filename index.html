@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.25.V134";
+    window.APP_BUILD_ID = "2026.12.25.V135";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -1661,14 +1661,14 @@
             <span>🥁 Metrónomo</span>
           </div>
 
-          <!-- CELDA INFORMATIVA BPM BASE + AJUSTE RÁPIDO ÷2 Y ×2 -->
+          <!-- CELDA INFORMATIVA BPM BASE + AJUSTE RÁPIDO ÷2/÷3 (TOQUE/HOLD) Y ×2/×3 -->
           <div style="display:flex; align-items:stretch; gap:4px; width:100%; margin-bottom:4px;">
-            <button type="button" class="btn-mini-m btn-paso-2c" onclick="multiplicarBpmBaseMetro(0.5)" title="Dividir BPM Base entre 2" style="min-height:28px !important; height:28px !important; font-weight:800;">÷2</button>
+            <button type="button" id="btnDivBpmBase" class="btn-mini-m btn-paso-2c" title="Toque: ÷2 | Mantener: ÷3" style="min-height:28px !important; height:28px !important; font-weight:800;">÷2</button>
             <div class="chip-m" style="flex:1; min-width:0; flex-direction:row; justify-content:center; gap:5px; padding:2px 6px;">
               <span>⏱️ Base:</span>
               <span id="valorBpm" style="display:inline; margin-top:0; font-weight:800;">-- BPM</span>
             </div>
-            <button type="button" class="btn-mini-m btn-paso-2c" onclick="multiplicarBpmBaseMetro(2)" title="Multiplicar BPM Base por 2" style="min-height:28px !important; height:28px !important; font-weight:800;">×2</button>
+            <button type="button" id="btnMulBpmBase" class="btn-mini-m btn-paso-2c" title="Toque: ×2 | Mantener: ×3" style="min-height:28px !important; height:28px !important; font-weight:800;">×2</button>
           </div>
 
           <div class="bloque-unificado-ensayo" id="bloqueUnificadoMetronomo">
@@ -2894,7 +2894,7 @@
       const bpmCrudo = 60000 / (suma / (tiemposTapTempo.length - 1));
       let bpmCal = Math.round(bpmCrudo);
       const velF = velocidadPorcentaje / 100;
-      [1, 1.5, 2, 0.5, 2 / 3].forEach(m => {
+      [1, 1.5, 2, 0.5, 2 / 3, 3, 1 / 3].forEach(m => {
         const cand = (bpmBaseDetectado * velF) * m;
         if (Math.abs(cand - bpmCrudo) <= 5) bpmCal = Math.round(cand);
       });
@@ -2926,7 +2926,7 @@
       }
       if (mensajeToast) elEstado.innerText = mensajeToast;
     }
-    function multiplicarBpmBaseMetro(factor) {
+    function multiplicarBpmBaseMetro(factor, etiquetaPaso = "") {
       if (!bpmBaseDetectado || bpmBaseDetectado <= 0) return;
       if (!bpmOriginalDetectado || Math.abs(bpmBaseDetectado - Math.round(bpmOriginalDetectado * multiplicadorOctavaBase)) > 2) {
         bpmOriginalDetectado = bpmBaseDetectado;
@@ -2941,8 +2941,46 @@
         return;
       }
       multiplicadorOctavaBase = nuevoMult;
-      aplicarCambioBpmBaseEnVivo(candidato, `⏱️ BPM Base ajustado a ${candidato} BPM`);
+      const prefijo = etiquetaPaso ? ` (${etiquetaPaso})` : "";
+      aplicarCambioBpmBaseEnVivo(candidato, `⏱️ BPM Base${prefijo}: ${candidato} BPM`);
     }
+    function vincularBotonesDivisionMultiplicacionBpm() {
+      const enlazar = (idBtn, factorCorto, etqCorto, factorLargo, etqLargo) => {
+        const btn = document.getElementById(idBtn);
+        if (!btn || btn._holdSubdivVinculado) return;
+        btn._holdSubdivVinculado = true;
+        let timerHold = null, ejecutoLargo = false;
+
+        const limpiar = () => {
+          if (timerHold) { clearTimeout(timerHold); timerHold = null; }
+        };
+
+        btn.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          ejecutoLargo = false;
+          limpiar();
+          timerHold = setTimeout(() => {
+            ejecutoLargo = true;
+            multiplicarBpmBaseMetro(factorLargo, etqLargo);
+          }, 450);
+        });
+
+        const soltar = () => {
+          const fueLargo = ejecutoLargo;
+          limpiar();
+          if (!fueLargo) multiplicarBpmBaseMetro(factorCorto, etqCorto);
+          ejecutoLargo = false;
+        };
+
+        btn.addEventListener("pointerup", soltar);
+        btn.addEventListener("pointercancel", limpiar);
+        btn.addEventListener("pointerleave", limpiar);
+      };
+
+      enlazar("btnDivBpmBase", 0.5, "÷2", 1 / 3, "÷3");
+      enlazar("btnMulBpmBase", 2, "×2", 3, "×3");
+    }
+    window.addEventListener("DOMContentLoaded", vincularBotonesDivisionMultiplicacionBpm);
     function alternarMetronomo() {
       metronomoActivo = !metronomoActivo;
       const btn = document.getElementById("btnMetronomo"), txt = document.getElementById("textoMetro");
