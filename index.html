@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.25.V137";
+    window.APP_BUILD_ID = "2026.12.25.V139";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -1479,18 +1479,6 @@
 <!-- ========== FIN BLOQUE 08 | HTML-REP-CONTROLES ========== -->
 
 <!-- ========== INICIO BLOQUE 09 | HTML-REP-MODALES-BASE ========== -->
-  <div id="modalSubcarpetas" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.82); z-index:950; align-items:center; justify-content:center; padding:14px;">
-    <div style="background:var(--geo-card); border:1px solid var(--geo-borde-card); border-radius:14px; width:100%; max-width:420px; max-height:80vh; display:flex; flex-direction:column; padding:14px;">
-      <div style="font-size:14px; font-weight:800; color:var(--geo-acento); margin-bottom:6px;">📁 Elegir Subcarpetas a Incluir</div>
-      <div style="font-size:14px; color:var(--geo-texto); margin-bottom:10px;">Marca las carpetas que deseas agregar a tu lista:</div>
-      <div id="listaCheckSubcarpetas" style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:6px; margin-bottom:12px;"></div>
-      <div class="grid-2-m">
-        <button type="button" class="btn-m" onclick="cerrarModalSubcarpetas()">Cancelar</button>
-        <button type="button" class="btn-m" onclick="confirmarSubcarpetasSeleccionadas()">✅ Agregar</button>
-      </div>
-    </div>
-  </div>
-
   <div id="modalConfirmarSalida" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.84); z-index:990; align-items:center; justify-content:center; padding:14px;">
     <div style="background:var(--geo-card); border:1px solid var(--geo-borde-card); border-radius:14px; width:100%; max-width:340px; padding:16px; text-align:center;">
       <div style="font-size:14px; font-weight:800; color:var(--geo-acento); margin-bottom:6px;">⚠️ ¿Deseas salir del reproductor?</div>
@@ -2718,6 +2706,9 @@
     let tabActivaActualId = "tabPistas";
 
     function cambiarTabMovil(tabId, btnEl) {
+      if (document.getElementById("modalAfinadorCromatico")?.style.display === "flex" && typeof cerrarModalAfinadorCromatico === "function") {
+        cerrarModalAfinadorCromatico();
+      }
       tabActivaActualId = tabId || "tabPistas";
       document.querySelectorAll(".panel-tab").forEach(p => p.classList.remove("activo"));
       document.querySelectorAll(".nav-btn-m").forEach(b => b.classList.remove("activo"));
@@ -4785,13 +4776,6 @@
     }
 
     const REGEX_AUDIO_VALIDO = /\.(mp3|wav|m4a|ogg|flac|aac)$/i;
-    let gruposSubcarpetasPendientes = {};
-
-    function cerrarModalSubcarpetas() {
-      const m = document.getElementById("modalSubcarpetas");
-      if (m) m.style.display = "none";
-      gruposSubcarpetasPendientes = {};
-    }
 
     function mostrarModalSubcarpetas(grupos) {
       const claves = Object.keys(grupos).sort((a, b) => a.localeCompare(b));
@@ -4799,41 +4783,11 @@
         elEstado.innerText = "⚠️ No se encontraron archivos de audio en esa carpeta.";
         return;
       }
-      if (claves.length === 1) {
-        const items = grupos[claves[0]].sort((a, b) => a.name.localeCompare(b.name));
-        procesarNuevosItemsPlaylist(items);
-        return;
-      }
-      gruposSubcarpetasPendientes = grupos;
-      const cont = document.getElementById("listaCheckSubcarpetas");
-      cont.innerHTML = "";
-      claves.forEach((carpeta) => {
-        const cant = grupos[carpeta].length;
-        const row = document.createElement("label");
-        row.style.cssText = "display:flex; align-items:center; gap:10px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); color:var(--geo-texto); border-radius:8px; padding:10px; font-size:13px; font-weight:700; cursor:pointer;";
-        row.innerHTML = `<input type="checkbox" class="chk-subcarpeta" data-carpeta="${carpeta.replace(/"/g, '&quot;')}" checked style="width:18px; height:18px; accent-color:var(--geo-acento);" />` +
-          `<span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📁 ${carpeta}</span>` +
-          `<span style="color:var(--geo-acento); font-size:11px;">(${cant})</span>`;
-        cont.appendChild(row);
-      });
-      document.getElementById("modalSubcarpetas").style.display = "flex";
-    }
-
-    function confirmarSubcarpetasSeleccionadas() {
-      const chks = document.querySelectorAll(".chk-subcarpeta:checked");
       let seleccionados = [];
-      chks.forEach(c => {
-        const nom = c.getAttribute("data-carpeta");
-        if (gruposSubcarpetasPendientes[nom]) {
-          const ordenados = gruposSubcarpetasPendientes[nom].slice().sort((a, b) => a.name.localeCompare(b.name));
-          seleccionados = seleccionados.concat(ordenados);
-        }
+      claves.forEach((carpeta) => {
+        const ordenados = grupos[carpeta].slice().sort((a, b) => a.name.localeCompare(b.name));
+        seleccionados = seleccionados.concat(ordenados);
       });
-      cerrarModalSubcarpetas();
-      if (!seleccionados.length) {
-        elEstado.innerText = "⚠️ No marcaste ninguna subcarpeta.";
-        return;
-      }
       procesarNuevosItemsPlaylist(seleccionados);
     }
 // ========== FIN BLOQUE 33 | JS-AUDIO-RESPALDO-CARPETAS ==========
@@ -6000,14 +5954,14 @@
         }
         const sr = buf.sampleRate;
         const ch = Math.min(2, buf.numberOfChannels);
-        const cL = new Float32Array(buf.getChannelData(0));
-        const cR = ch > 1 ? new Float32Array(buf.getChannelData(1)) : null;
+        let cL = new Float32Array(buf.getChannelData(0));
+        let cR = ch > 1 ? new Float32Array(buf.getChannelData(1)) : null;
         const urlLame = obtenerUrlLameJsParaWorker();
         const cdnFallback = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
 
         const codigoWorker = `
           self.onmessage = function(e) {
-            const { cL, cR, sr, ch, semitonos, velPct, urlLame, cdnFallback } = e.data;
+            let { cL, cR, sr, ch, semitonos, velPct, urlLame, cdnFallback } = e.data;
             try {
               if (typeof lamejs === "undefined") {
                 try { importScripts(urlLame); } catch (err) {
@@ -6082,8 +6036,10 @@
               }
               const end = enc.flush();
               if (end.length) out.push(end);
+              cL = null; cR = null;
               self.postMessage({ tipo: "listo", partes: out });
             } catch (err) {
+              cL = null; cR = null;
               self.postMessage({ tipo: "error", msg: err && err.message ? err.message : "ERROR_WORKER" });
             }
           };
@@ -6091,6 +6047,7 @@
 
         let worker = null, urlWorker = "";
         const limpiar = () => {
+          cL = null; cR = null;
           try { if (worker) worker.terminate(); } catch (e) {}
           try { if (urlWorker) URL.revokeObjectURL(urlWorker); } catch (e) {}
         };
@@ -6124,8 +6081,10 @@
 
         const transferibles = cR ? [cL.buffer, cR.buffer] : [cL.buffer];
         worker.postMessage({ cL, cR, sr, ch, semitonos, velPct, urlLame, cdnFallback }, transferibles);
+        cL = null; cR = null;
       });
     }
+
     function blobABase64Puro(blob) {
       return new Promise((res, rej) => {
         const reader = new FileReader();
@@ -6250,6 +6209,10 @@
           ? "⚠️ El conversor MP3 aún no cargó. Verifica tu conexión a internet e intenta de nuevo."
           : "❌ Error al generar el MP3. Intenta nuevamente.";
       } finally {
+        if (typeof PERFIL_HARDWARE !== "undefined" && PERFIL_HARDWARE.liberarRamAlCambiarTab && modoReproduccion === "ninguno") {
+          audioBufferActual = null;
+          pistaActualAnalizadaOk = false;
+        }
         if (anclaActiva && typeof audioAnclaNotificacion !== "undefined" && audioAnclaNotificacion && modoReproduccion !== "mix") {
           try { audioAnclaNotificacion.pause(); } catch (e) {}
         }
@@ -6651,7 +6614,6 @@
       { hex: "#94a3b8", nom: "Gris Acero" }, { hex: "#cbd5e1", nom: "Gris Plata" },
       { hex: "#f1f5f9", nom: "Blanco Hielo" }, { hex: "#ffffff", nom: "Blanco Puro" }
     ];
-
     let temaSkinActual = JSON.parse(JSON.stringify(BASES_TEMA_SKIN.noche));
     let objetivoSkinActivo = "card";
     let colorPincelIndividualActivo = "#7c3aed";
@@ -6695,7 +6657,7 @@
       let autoIdx = 0;
       const selTodos = "button, .chip-m, .grupo-triple-fijo, .card-m, .pista-card-m, .onda-box-m, .select-m, .input-m, .check-box-m, .header-movil, .nav-bottom-m, .card-titulo-m";
       document.querySelectorAll(selTodos).forEach(el => {
-        if (el.closest(".modal-tab-overlay, #modalAjustesSkin, #modalSubcarpetas, #modalConfirmarSalida, #modalConfirmarExportarGlobal, #panelModoDisenoVisual, #panelOcultosDiseno, #panelModoPintarVisual, #contenedorItemsExplorador, #contenedorListaRadios, #listaComunidadMovilCont")) return;
+        if (el.closest(".modal-tab-overlay, #modalAjustesSkin, #modalConfirmarSalida, #modalConfirmarExportarGlobal, #panelModoDisenoVisual, #panelOcultosDiseno, #panelModoPintarVisual, #contenedorItemsExplorador, #contenedorListaRadios, #listaComunidadMovilCont")) return;
         if (el.tagName === "BUTTON" && el.closest(".grupo-triple-fijo, .nav-bottom-m")) return;
         if (!el.getAttribute("data-geo-btn-id")) {
           const clave = el.id || `geo_pieza_pintable_${autoIdx++}`;
@@ -6869,7 +6831,6 @@
       r.setProperty("--geo-fw-texto", tCard.bold ? "800" : "400");
       r.setProperty("--geo-ts-texto", construirContornoExteriorSolido(tCard.stroke, bordeDeColor(tCard.color)));
       r.setProperty("--geo-borde-letra", bordeDeColor(tCard.color));
-
       r.setProperty("--geo-celda", temaSkinActual.celda);
       r.setProperty("--geo-borde-celda", bordeCelda);
       r.setProperty("--geo-texto-celda", tCelda.color);
@@ -7366,7 +7327,6 @@
         window.addEventListener("popstate", () => {
           if (salidaAutorizadaUsuario) return;
           const mSkin = document.getElementById("modalAjustesSkin");
-          const mSub = document.getElementById("modalSubcarpetas");
           const mDest = document.getElementById("modalElegirDestinoLista");
           const mExp = document.getElementById("modalConfirmarExportarGlobal");
           const mAfin = document.getElementById("modalAfinadorCromatico");
@@ -7424,7 +7384,6 @@
           }
 
           if (mSkin && mSkin.style.display === "flex") { cerrarModalAjustesSkin(); history.pushState({ geoAppActive: true }, ""); return; }
-          if (mSub && mSub.style.display === "flex") { cerrarModalSubcarpetas(); history.pushState({ geoAppActive: true }, ""); return; }
           if (pMez && pMez.style.display === "block") { pMez.style.display = "none"; history.pushState({ geoAppActive: true }, ""); return; }
           if (pRec && pRec.style.display === "block") { pRec.style.display = "none"; history.pushState({ geoAppActive: true }, ""); return; }
           if (pHer && pHer.style.display === "block") { pHer.style.display = "none"; history.pushState({ geoAppActive: true }, ""); return; }
@@ -11995,7 +11954,6 @@
       document.body.classList.add("editando-hoja-letra");
       const visor = document.getElementById("visorLetrasBloc");
       const hoja = document.getElementById("hojaLetrasEditDirecta");
-      const btnEd = document.getElementById("btnEditarHojaLetra");
       const inpTit = document.getElementById("inpEditTituloLetraM");
       const inpArt = document.getElementById("inpEditArtistaLetraM");
       const ta = document.getElementById("txtAreaEditorLetraM");
@@ -12015,11 +11973,6 @@
 
       if (visor) visor.style.display = "none";
       if (hoja) hoja.style.display = "flex";
-      if (btnEd) {
-        btnEd.innerText = "✅";
-        btnEd.style.border = "2px solid var(--geo-acento)";
-        btnEd.title = "Aplicar y volver a modo lectura";
-      }
       if (esNuevaEnBlanco && inpTit) setTimeout(() => { inpTit.focus({ preventScroll: true }); fijarViewportInmovilAhora(); }, 40);
     }
 
@@ -12028,14 +11981,8 @@
       document.body.classList.remove("editando-hoja-letra");
       const visor = document.getElementById("visorLetrasBloc");
       const hoja = document.getElementById("hojaLetrasEditDirecta");
-      const btnEd = document.getElementById("btnEditarHojaLetra");
       if (hoja) hoja.style.display = "none";
       if (visor) visor.style.display = "block";
-      if (btnEd) {
-        btnEd.innerText = "✏️";
-        btnEd.style.border = "1px solid var(--geo-borde-btn)";
-        btnEd.title = "Editar en la hoja";
-      }
     }
 
     function aplicarEdicionLetraMovil() {
@@ -12384,7 +12331,13 @@
     }
 
     function base64AUint8ArrayComunidad(b64) {
-      const bin = atob(String(b64 || ""));
+      let limpio = String(b64 || "").trim();
+      const idxComa = limpio.indexOf(",");
+      if (idxComa !== -1 && limpio.slice(0, idxComa).includes("base64")) {
+        limpio = limpio.slice(idxComa + 1);
+      }
+      limpio = limpio.replace(/\s+/g, "");
+      const bin = atob(limpio);
       const u8 = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
       return u8;
@@ -12442,7 +12395,6 @@
         return normalizarTextoBusqueda(`${c.titulo || ""} ${aSong} ${gSong} ${c.autorAporte || ""} ${c.nombreArchivo || ""}`).includes(busq);
       });
     }
-
     function actualizarBarraAccionesComunidadM() {
       const barra = document.getElementById("barraAccionesComunidadSel");
       const txtCnt = document.getElementById("txtContadorSelComunidadM");
@@ -12551,7 +12503,6 @@
         cont.appendChild(row);
       });
     }
-
     async function descargarSeleccionComunidadZipM() {
       if (!idsSeleccionadosComunidadM.size) return;
       const cache = obtenerCacheComunidadActivaM();
@@ -12815,11 +12766,9 @@
     let modoDisenoEnVivoActivo = false;
     let elementoArrastradoDiseno = null;
     let fantasmaArrastreDiseno = null;
-    let listaLayoutsGuardadosUsuario = [];
-    let nombreLayoutGuardadoActivo = "";
 
     const SEL_CONTENEDORES_DISENO = ".fila-play-6-m, .grupo-bucle-cab, .letras-fila-1-grid, .letras-fila-2-bar, .tabs-fila-1, .tabs-fila-2, .tabs-fila-3, .fila-compacta-izq, .grid-2-m, .grid-3-m, .fila-diseno-extra, #contenedorCajonHerramientasLetras, #panelHerramientasTab";
-    const SEL_MODALES_EXCLUIDOS_DISENO = ".modal-tab-overlay, #modalAjustesSkin, #modalSubcarpetas, #modalConfirmarSalida, #modalConfirmarExportarGlobal, #panelModoDisenoVisual, #panelOcultosDiseno, .nav-bottom-m, [data-geo-no-drag='1']";
+    const SEL_MODALES_EXCLUIDOS_DISENO = ".modal-tab-overlay, #modalAjustesSkin, #modalConfirmarSalida, #modalConfirmarExportarGlobal, #panelModoDisenoVisual, #panelOcultosDiseno, .nav-bottom-m, [data-geo-no-drag='1']";
 
     function esElementoDentroDeModalExcluido(el) {
       return Boolean(el && el.closest && el.closest(SEL_MODALES_EXCLUIDOS_DISENO));
@@ -12910,7 +12859,6 @@
         fantasmaArrastreDiseno = null;
       }
     }
-
     function actualizarContadorOcultosDiseno() {
       const btn = document.getElementById("btnVerOcultosDiseno");
       if (!btn) return;
@@ -13247,10 +13195,9 @@
     const CLAVES_RESPALDO_COMPLETO_GEO = [
       "georockero_skin_v2", "georockero_temas_lista_v1", "georockero_tema_activo_nom_v1",
       "georockero_fs_v2", "georockero_wl_v2", "georockero_btn_sz_v1", "geostudio_layout_actual_v2",
-      "geostudio_layouts_lista_v2", "geostudio_layout_activo_nom_v2", "georockero_radios_v1",
-      "geostudio_afinaciones_custom_v1", "geostudio_alphatab_visual_v1", "geostudio_fs_letras_v2",
-      "geostudio_tab_sync_ms", "geostudio_tab_expr_v1", "georockero_aleatorio_v1", "georockero_repetir_v1",
-      "geostudio_tab_noche_v1", "geostudio_letras_dia_v1"
+      "georockero_radios_v1", "geostudio_afinaciones_custom_v1", "geostudio_alphatab_visual_v1",
+      "geostudio_fs_letras_v2", "geostudio_tab_sync_ms", "geostudio_tab_expr_v1",
+      "georockero_aleatorio_v1", "georockero_repetir_v1", "geostudio_tab_noche_v1", "geostudio_letras_dia_v1"
     ];
 
     function exportarConfiguracionCompletaJson() {
@@ -13260,7 +13207,7 @@
         const v = localStorage.getItem(k);
         if (v !== null) datos[k] = v;
       });
-      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V126", fecha: new Date().toISOString(), datos };
+      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V139", fecha: new Date().toISOString(), datos };
       bajarBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), "respaldo_total_geostudio.json", "", () => {
         elEstado.innerText = "✅ Configuración completa exportada";
       });
@@ -13295,16 +13242,13 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       try {
-        ["geostudio_layout_actual_v1", "georockero_skin_v1", "georockero_fs_v1", "georockero_wl_v1", "geostudio_fs_letras_v1"].forEach(k => localStorage.removeItem(k));
+        ["geostudio_layout_actual_v1", "georockero_skin_v1", "georockero_fs_v1", "georockero_wl_v1", "geostudio_fs_letras_v1", "geostudio_layouts_lista_v2", "geostudio_layout_activo_nom_v2"].forEach(k => localStorage.removeItem(k));
         if (typeof restaurarNocheTabGuardada === "function") restaurarNocheTabGuardada();
         if (typeof restaurarHojaDiaNocheLetraGuardada === "function") restaurarHojaDiaNocheLetraGuardada();
         const btnSz = localStorage.getItem("georockero_btn_sz_v1") || "normal";
         if (typeof cambiarTamanoBotonesSkin === "function") cambiarTamanoBotonesSkin(btnSz);
         const selBtnSz = document.getElementById("selectTamanoBotonesSkin");
         if (selBtnSz) selBtnSz.value = btnSz;
-        const rawLista = localStorage.getItem("geostudio_layouts_lista_v2");
-        if (rawLista) listaLayoutsGuardadosUsuario = JSON.parse(rawLista) || [];
-        nombreLayoutGuardadoActivo = localStorage.getItem("geostudio_layout_activo_nom_v2") || "";
         const rawAct = localStorage.getItem("geostudio_layout_actual_v2");
         if (rawAct) {
           aplicarMapaDistribucionBotones(JSON.parse(rawAct));

@@ -90,7 +90,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (url.hostname.includes("jsdelivr.net")) {
+  if (url.hostname.includes("jsdelivr.net") || url.hostname.includes("github.io")) {
     event.respondWith(
       caches.match(req).then((cached) => {
         if (cached) return cached;
