@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.26.V141";
+    window.APP_BUILD_ID = "2026.12.26.V142";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -13404,8 +13404,21 @@
     ];
 
     const PRESETS_CAJA_RITMOS = {
-      groove_metal: {
-        nombre: "🤘 Groove Metal (Tu-Pa Tu-Tu-Pa)",
+      pop_rock: {
+        grupo: "Ritmos Básicos",
+        nombre: "🥁 Pop / Rock",
+        pasos: 16,
+        bpm: 115,
+        grid: {
+          hh_open:   new Array(1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0),
+          hh_closed: new Array(1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0),
+          snare:     new Array(0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0),
+          kick:      new Array(1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0)
+        }
+      },
+      rock_clasico: {
+        grupo: "Ritmos Básicos",
+        nombre: "🤘 Rock Clásico",
         pasos: 16,
         bpm: 130,
         grid: {
@@ -13415,8 +13428,9 @@
           kick:      new Array(1,0,0,0, 0,0,1,0, 1,0,0,0, 0,0,0,0)
         }
       },
-      hard_rock_beat: {
-        nombre: "🔥 Hard Rock / Heavy Beat",
+      hard_rock: {
+        grupo: "Ritmos Básicos",
+        nombre: "🔥 Hard Rock",
         pasos: 16,
         bpm: 120,
         grid: {
@@ -13426,7 +13440,20 @@
           kick:      new Array(1,0,0,0, 0,0,0,0, 1,0,1,0, 0,0,0,0)
         }
       },
+      balada_pop: {
+        grupo: "Ritmos Básicos",
+        nombre: "🎤 Balada / Pop",
+        pasos: 8,
+        bpm: 92,
+        grid: {
+          hh_open:   new Array(1,1,1,1, 1,1,1,1),
+          hh_closed: new Array(1,1,1,1, 1,1,1,1),
+          snare:     new Array(0,0,1,0, 0,0,1,0),
+          kick:      new Array(1,0,0,1, 0,1,0,0)
+        }
+      },
       metal_doble: {
+        grupo: "Ritmos Metal",
         nombre: "⚡ Metal Doble Bombo",
         pasos: 16,
         bpm: 140,
@@ -13438,6 +13465,7 @@
         }
       },
       thrash_beat: {
+        grupo: "Ritmos Metal",
         nombre: "💥 Thrash / Skank Beat",
         pasos: 16,
         bpm: 170,
@@ -13449,6 +13477,7 @@
         }
       },
       metal_galope: {
+        grupo: "Ritmos Metal",
         nombre: "🐎 Heavy Metal Galope",
         pasos: 16,
         bpm: 135,
@@ -13458,33 +13487,11 @@
           snare:     new Array(0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0),
           kick:      new Array(1,0,1,1, 1,0,1,1, 1,0,1,1, 1,0,1,1)
         }
-      },
-      rock_clasico: {
-        nombre: "🎸 Rock Clásico",
-        pasos: 8,
-        bpm: 115,
-        grid: {
-          hh_open:   new Array(1,1,1,1, 1,1,1,1),
-          hh_closed: new Array(1,1,1,1, 1,1,1,1),
-          snare:     new Array(0,0,1,0, 0,0,1,0),
-          kick:      new Array(1,0,0,1, 1,0,0,0)
-        }
-      },
-      pop_balada: {
-        nombre: "🎤 Pop / Balada Rock",
-        pasos: 8,
-        bpm: 92,
-        grid: {
-          hh_open:   new Array(1,1,1,1, 1,1,1,1),
-          hh_closed: new Array(1,1,1,1, 1,1,1,1),
-          snare:     new Array(0,0,1,0, 0,0,1,0),
-          kick:      new Array(1,0,0,1, 0,1,0,0)
-        }
       }
     };
 
     let drumPasosActivos = 16;
-    let drumGridEstado = JSON.parse(JSON.stringify(PRESETS_CAJA_RITMOS.groove_metal.grid));
+    let drumGridEstado = JSON.parse(JSON.stringify(PRESETS_CAJA_RITMOS.pop_rock.grid));
     let drumVolMaster = 1.0;
     let drumVolPiezas = { hh_open: 0.25, hh_closed: 0.25, snare: 1.0, kick: 1.0 };
     let drumHiHatActivos = { hh_open: false, hh_closed: true };
@@ -13493,8 +13500,9 @@
     let drumPasoIdx = 0;
     let drumProximoTiempoCtx = 0;
     let drumRitmosGuardados = {};
-    let drumPresetSeleccionadoId = "groove_metal";
+    let drumPresetSeleccionadoId = "pop_rock";
     let drumNodoHiHatAbierto = null;
+
     function cargarConfigCajaRitmosLocal() {
       try {
         const rawVols = localStorage.getItem("geostudio_drum_vols_v1");
@@ -13797,15 +13805,20 @@
       const sel = document.getElementById("selPresetCajaRitmos");
       if (!sel) return;
       sel.innerHTML = "";
-      const grpFab = document.createElement("optgroup");
-      grpFab.label = "Presets de Fábrica";
-      Object.keys(PRESETS_CAJA_RITMOS).forEach(k => {
-        const o = document.createElement("option");
-        o.value = k;
-        o.textContent = PRESETS_CAJA_RITMOS[k].nombre;
-        grpFab.appendChild(o);
+      const gruposFabrica = ["Ritmos Básicos", "Ritmos Metal"];
+      gruposFabrica.forEach(nomGrp => {
+        const grp = document.createElement("optgroup");
+        grp.label = nomGrp;
+        Object.keys(PRESETS_CAJA_RITMOS).forEach(k => {
+          if (PRESETS_CAJA_RITMOS[k].grupo === nomGrp) {
+            const o = document.createElement("option");
+            o.value = k;
+            o.textContent = PRESETS_CAJA_RITMOS[k].nombre;
+            grp.appendChild(o);
+          }
+        });
+        sel.appendChild(grp);
       });
-      sel.appendChild(grpFab);
 
       const keysUsr = Object.keys(drumRitmosGuardados);
       if (keysUsr.length) {
@@ -13864,7 +13877,7 @@
       if (!confirm(`¿Eliminar el ritmo "${nom}"?`)) return;
       delete drumRitmosGuardados[nom];
       guardarRitmosUsuarioLocal();
-      cargarPresetORitmoGuardado("groove_metal", true);
+      cargarPresetORitmoGuardado("pop_rock", true);
       actualizarSelectPresetsCajaRitmos();
       elEstado.innerText = `🗑️ Ritmo "${nom}" eliminado`;
     }
