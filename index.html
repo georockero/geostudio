@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.25.V133";
+    window.APP_BUILD_ID = "2026.12.25.V134";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -1661,13 +1661,13 @@
             <span>🥁 Metrónomo</span>
           </div>
 
-          <!-- CELDA INFORMATIVA BPM BASE (RESET AL TOCAR) + AJUSTE RÁPIDO ÷2 Y ×2 -->
+          <!-- CELDA INFORMATIVA BPM BASE + AJUSTE RÁPIDO ÷2 Y ×2 -->
           <div style="display:flex; align-items:stretch; gap:4px; width:100%; margin-bottom:4px;">
             <button type="button" class="btn-mini-m btn-paso-2c" onclick="multiplicarBpmBaseMetro(0.5)" title="Dividir BPM Base entre 2" style="min-height:28px !important; height:28px !important; font-weight:800;">÷2</button>
-            <button type="button" class="chip-m" onclick="resetearBpmBaseMetro()" title="Restaurar BPM Base original detectado" style="flex:1; min-width:0; min-height:28px !important; height:28px !important; flex-direction:row; justify-content:center; gap:5px; padding:2px 6px; cursor:pointer;">
+            <div class="chip-m" style="flex:1; min-width:0; flex-direction:row; justify-content:center; gap:5px; padding:2px 6px;">
               <span>⏱️ Base:</span>
               <span id="valorBpm" style="display:inline; margin-top:0; font-weight:800;">-- BPM</span>
-            </button>
+            </div>
             <button type="button" class="btn-mini-m btn-paso-2c" onclick="multiplicarBpmBaseMetro(2)" title="Multiplicar BPM Base por 2" style="min-height:28px !important; height:28px !important; font-weight:800;">×2</button>
           </div>
 
@@ -2924,7 +2924,7 @@
           construirGridMetronomoConBpm(bpmBaseDetectado, true, metronomoActivo);
         }
       }
-      elEstado.innerText = mensajeToast;
+      if (mensajeToast) elEstado.innerText = mensajeToast;
     }
     function multiplicarBpmBaseMetro(factor) {
       if (!bpmBaseDetectado || bpmBaseDetectado <= 0) return;
@@ -2942,11 +2942,6 @@
       }
       multiplicadorOctavaBase = nuevoMult;
       aplicarCambioBpmBaseEnVivo(candidato, `⏱️ BPM Base ajustado a ${candidato} BPM`);
-    }
-    function resetearBpmBaseMetro() {
-      if (!bpmOriginalDetectado || bpmOriginalDetectado <= 0) return;
-      multiplicadorOctavaBase = 1;
-      aplicarCambioBpmBaseEnVivo(bpmOriginalDetectado, `↺ BPM Base restaurado a ${bpmOriginalDetectado} BPM`);
     }
     function alternarMetronomo() {
       metronomoActivo = !metronomoActivo;
@@ -2997,105 +2992,52 @@
       const maxG = Math.max(...picos) || 1;
       const barras = picos.map(p => Math.max(6, Math.min(100, Math.round((p / maxG) * 100))));
 
-      const crearCoefsBiquad = (f0, Q) => {
-        const w0 = (2 * Math.PI * f0) / sr;
-        const alpha = Math.sin(w0) / (2 * Q);
-        const a0 = 1 + alpha;
-        return {
-          nb0: alpha / a0,
-          nb2: -alpha / a0,
-          na1: (-2 * Math.cos(w0)) / a0,
-          na2: (1 - alpha) / a0
-        };
-      };
-
-      const cGrave = crearCoefsBiquad(150, 1.5);
-      const cMedio = crearCoefsBiquad(1800, 1.4);
+      const f0 = 135, Q = 1.5;
+      const w0 = (2 * Math.PI * f0) / sr;
+      const alpha = Math.sin(w0) / (2 * Q);
+      const a0 = 1 + alpha;
+      const nb0 = alpha / a0, nb2 = -alpha / a0;
+      const na1 = (-2 * Math.cos(w0)) / a0, na2 = (1 - alpha) / a0;
 
       const hop = Math.max(1, Math.floor(sr * 0.01));
       const maxMuestrasAnalisis = Math.min(data.length, sr * 210);
-      const energiaGrave = [], energiaMedio = [];
-      let gx1 = 0, gx2 = 0, gy1 = 0, gy2 = 0;
-      let mx1 = 0, mx2 = 0, my1 = 0, my2 = 0;
+      const energia135 = [];
+      let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
 
       for (let i = 0; i < maxMuestrasAnalisis - hop; i += hop) {
-        let sumG = 0, sumM = 0, cnt = 0;
+        let sumaCuad = 0, cnt = 0;
         for (let j = 0; j < hop; j += 4) {
           const x0 = data[i + j];
-          const yg = cGrave.nb0 * x0 + cGrave.nb2 * gx2 - cGrave.na1 * gy1 - cGrave.na2 * gy2;
-          gx2 = gx1; gx1 = x0; gy2 = gy1; gy1 = yg;
-          sumG += yg * yg;
-
-          const ym = cMedio.nb0 * x0 + cMedio.nb2 * mx2 - cMedio.na1 * my1 - cMedio.na2 * my2;
-          mx2 = mx1; mx1 = x0; my2 = my1; my1 = ym;
-          sumM += ym * ym;
+          const y0 = nb0 * x0 + nb2 * x2 - na1 * y1 - na2 * y2;
+          x2 = x1; x1 = x0; y2 = y1; y1 = y0;
+          sumaCuad += y0 * y0;
           cnt++;
         }
-        energiaGrave.push(Math.sqrt(sumG / Math.max(1, cnt)));
-        energiaMedio.push(Math.sqrt(sumM / Math.max(1, cnt)));
+        energia135.push(Math.sqrt(sumaCuad / Math.max(1, cnt)));
       }
 
-      const fCaja = new Float32Array(energiaGrave.length);
-      let maxGOnset = 0, maxMOnset = 0;
-      const diffG = new Float32Array(energiaGrave.length);
-      const diffM = new Float32Array(energiaMedio.length);
-
-      for (let i = 1; i < energiaGrave.length; i++) {
-        const dg = energiaGrave[i] - energiaGrave[i - 1];
-        const dm = energiaMedio[i] - energiaMedio[i - 1];
-        diffG[i] = dg > 0 ? dg : 0;
-        diffM[i] = dm > 0 ? dm : 0;
-        if (diffG[i] > maxGOnset) maxGOnset = diffG[i];
-        if (diffM[i] > maxMOnset) maxMOnset = diffM[i];
+      const fCaja = new Float32Array(energia135.length);
+      for (let i = 1; i < energia135.length; i++) {
+        const diff = energia135[i] - energia135[i - 1];
+        fCaja[i] = diff > 0 ? diff : 0;
       }
 
-      const normG = maxGOnset > 0 ? (1 / maxGOnset) : 0;
-      const normM = maxMOnset > 0 ? (1 / maxMOnset) : 0;
-      for (let i = 1; i < fCaja.length; i++) {
-        fCaja[i] = (diffG[i] * normG * 0.65) + (diffM[i] * normM * 0.35);
-      }
+      const minL = Math.max(24, Math.floor((60 / 245) / 0.01));
+      const maxL = Math.min(120, Math.floor((60 / 50) / 0.01));
 
-      const minL = Math.max(10, Math.floor((60 / 245) / 0.01));
-      const maxL = Math.min(145, Math.floor((60 / 42) / 0.01));
-
-      const evaluarTramo = (iniIdx, finIdx) => {
+      const evaluarTramoPuro = (iniIdx, finIdx) => {
         if (finIdx - iniIdx < 200) return { bpm: 120, claridad: 0, ini: iniIdx, fin: finIdx };
-        const corrArr = new Float32Array(maxL + 1);
-        let sumaCorr = 0, conteoLags = 0;
-
+        let mejorLag = Math.floor((60 / 120) / 0.01), mejorCorr = -1, sumaCorr = 0, conteoLags = 0;
         for (let l = minL; l <= maxL; l++) {
           let c = 0;
           for (let i = iniIdx; i < finIdx; i++) c += fCaja[i] * fCaja[i + l];
-          corrArr[l] = c;
           sumaCorr += c;
           conteoLags++;
+          if (c > mejorCorr) { mejorCorr = c; mejorLag = l; }
         }
-
         const prom = conteoLags > 0 ? (sumaCorr / conteoLags) : 1;
-        let mejorBpm = 120, mejorScore = -1, mejorCorrBruta = 0;
-
-        // Comb Filter (Peine de Pulsos) dentro de ventana humana 88-185 BPM
-        for (let bCand = 88; bCand <= 185; bCand++) {
-          const l1 = Math.round((60 / bCand) / 0.01);
-          const l2 = Math.round((60 / (bCand * 0.5)) / 0.01);
-          const l3 = Math.round((60 / (bCand * 2)) / 0.01);
-
-          const c1 = (l1 >= minL && l1 <= maxL) ? corrArr[l1] : 0;
-          const c2 = (l2 >= minL && l2 <= maxL) ? corrArr[l2] : 0;
-          const c3 = (l3 >= minL && l3 <= maxL) ? corrArr[l3] : 0;
-
-          const bonoOro = (bCand >= 115 && bCand <= 165) ? 1.15 : 1.0;
-          const score = (c1 * 1.0 + c2 * 0.60 + c3 * 0.40) * bonoOro;
-
-          if (score > mejorScore) {
-            mejorScore = score;
-            mejorBpm = bCand;
-            mejorCorrBruta = Math.max(c1, c2);
-          }
-        }
-
-        const claridad = prom > 0 ? (mejorCorrBruta / prom) : 0;
-        return { bpm: mejorBpm, claridad, ini: iniIdx, fin: finIdx };
+        const claridad = prom > 0 ? (mejorCorr / prom) : 0;
+        return { bpm: Math.round(60 / (mejorLag * 0.01)), claridad, ini: iniIdx, fin: finIdx };
       };
 
       const totalFrames = Math.max(0, fCaja.length - maxL - 10);
@@ -3108,7 +3050,7 @@
 
       const votos = puntosInicio.map(pIni => {
         const ini = Math.max(0, Math.min(totalFrames - winTramo, pIni));
-        return evaluarTramo(ini, ini + winTramo);
+        return evaluarTramoPuro(ini, ini + winTramo);
       });
 
       let ganador = votos[0];
@@ -3116,8 +3058,8 @@
       for (let i = 0; i < votos.length; i++) {
         let soporte = votos[i].claridad;
         for (let j = 0; j < votos.length; j++) {
-          if (i !== j && Math.abs(votos[i].bpm - votos[j].bpm) <= 3) {
-            soporte += votos[j].claridad * 1.25;
+          if (i !== j && Math.abs(votos[i].bpm - votos[j].bpm) <= 2) {
+            soporte += votos[j].claridad * 1.2;
           }
         }
         if (soporte > mejorPuntajeVoto) {
@@ -3126,7 +3068,7 @@
         }
       }
 
-      const bpm = ganador.bpm || 120;
+      const bpm = Math.max(50, Math.min(245, ganador.bpm || 120));
       bpmOriginalDetectado = bpm;
       multiplicadorOctavaBase = 1;
       const iniEstrofa = ganador.ini;
@@ -4338,6 +4280,17 @@
         if (bMet) bMet.classList.remove("btn-estado-hundido");
         const tMet = document.getElementById("textoMetro");
         if (tMet) tMet.innerText = "OFF";
+      }
+      if (typeof bpmOriginalDetectado !== "undefined" && bpmOriginalDetectado > 0) {
+        multiplicadorOctavaBase = 1;
+        bpmBaseDetectado = bpmOriginalDetectado;
+        const lblBpm = document.getElementById("valorBpm");
+        if (lblBpm && lblBpm.innerText !== "-- BPM") lblBpm.innerText = `${bpmBaseDetectado} BPM`;
+        if (fuenteMetronomoActual === "base") {
+          const inpBpm = document.getElementById("inputBpmMetro");
+          if (inpBpm) inpBpm.value = Math.max(40, Math.min(245, Math.round(bpmBaseDetectado * (velocidadPorcentaje / 100))));
+          listaBeatsMetronomoTap = null;
+        }
       }
       offsetPausa = 0;
       modoReproduccion = "ninguno";
