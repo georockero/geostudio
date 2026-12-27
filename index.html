@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.27.V161";
+    window.APP_BUILD_ID = "2026.12.27.V162";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -8192,13 +8192,11 @@
     }
 
     function normalizarPistasBateriaParaTablatura(score) {
-      let huboPerc = false;
       (score.tracks || []).forEach((tr, trackIdx) => {
         const canalPerc = tr.playbackInfo && (tr.playbackInfo.primaryChannel === 9 || tr.playbackInfo.secondaryChannel === 9);
         const nombreEsBat = /bater[ií]a|\[bat-gm\]|drum/i.test(String(tr.name || ""));
         const esPerc = Boolean(tr._esBateriaGeo || tr.isPercussion || canalPerc || nombreEsBat || (tr.staves || []).some(s => s.isPercussion));
         if (!esPerc) return;
-        huboPerc = true;
         tr._esBateriaGeo = true;
         tr.isPercussion = false;
         if (tr.playbackInfo) {
@@ -8228,9 +8226,6 @@
           stf.percussionArticulations = new Array();
         });
       });
-      if (huboPerc && alphaTabApi && typeof score.finish === "function") {
-        try { score.finish(alphaTabApi.settings); } catch (e) {}
-      }
     }
 // ========== FIN BLOQUE 46 | JS-TABS-RECIENTES-PERC ==========
 
@@ -8862,6 +8857,7 @@
       tabAutoScrollPausadoHasta = performance.now() + 1400;
       saltarATiempoEnTablatura(tDestino, beat);
     }
+
     function vincularGestosPinchZoomTab(visor) {
       if (!visor || visor._pinchZoomTabVinculado) return;
       visor._pinchZoomTabVinculado = true;
@@ -8892,6 +8888,7 @@
 
       visor.addEventListener("touchend", () => { distPinchIni = 0; }, { passive: true });
     }
+    let tabRescateGpxEnCurso = false;
 
     function vincularEventosAlphaTab() {
       if (!alphaTabApi) return;
@@ -8919,6 +8916,19 @@
         tabNotaSeleccionadaRef = null;
         normalizarPistasBateriaParaTablatura(score);
         pistasTabActuales = score.tracks || [];
+
+        if (/\.gpx$/i.test(String(tabNombreArchivoActual || "")) && !tabRescateGpxEnCurso && typeof construirContenidoMusicXmlTab === "function") {
+          const xmlRescate = construirContenidoMusicXmlTab();
+          if (xmlRescate) {
+            tabRescateGpxEnCurso = true;
+            try {
+              alphaTabApi.load(new TextEncoder().encode(xmlRescate));
+              return;
+            } catch (e) {}
+          }
+        }
+        tabRescateGpxEnCurso = false;
+
         tabBpmOriginalArchivo = Math.round(score.tempo || 120);
         const previo = await obtenerRegistroTabReciente(tabNombreArchivoActual);
 
