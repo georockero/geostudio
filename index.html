@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.27.V147";
+    window.APP_BUILD_ID = "2026.12.27.V148";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -2250,6 +2250,38 @@
           <button type="button" class="btn-m" style="min-height:38px;" onclick="exportarMusicXmlTab()">⬇️ MusicXML</button>
           <button type="button" class="btn-m" style="min-height:38px;" onclick="cerrarModalTabId('modalExportarTab'); imprimirTablatura();">🖨️ PDF</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6B: CONFIGURACIÓN AL IMPORTAR ARCHIVO MIDI A TABLATURA -->
+  <div id="modalOpcionesImportarMidiTab" class="modal-tab-overlay">
+    <div class="modal-tab-card" style="max-width:380px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">🎹 Importar MIDI a Tablatura</span>
+        <button type="button" class="btn-mini-m" onclick="cancelarModalImportarMidiTab()">✕</button>
+      </div>
+      <div id="lblNombreArchivoMidiImport" style="font-size:13px; font-weight:800; color:var(--geo-texto); margin-bottom:8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Archivo: --</div>
+      <div style="margin-bottom:8px;">
+        <div style="font-size:13px; color:var(--geo-texto-sub); margin-bottom:3px;">1. ¿Qué instrumento es esta pista MIDI?</div>
+        <select id="selInstrumentoMidiImportTab" class="select-m" style="padding:6px; border-color:var(--geo-acento); font-weight:800;">
+          <option value="bateria" selected>🥁 Batería / Percusión (EZdrummer / GM)</option>
+          <option value="guitarra">🎸 Guitarra (6 cuerdas)</option>
+          <option value="bajo">🎸 Bajo (4 cuerdas)</option>
+          <option value="auto">🤖 Automático (Por canal MIDI)</option>
+        </select>
+      </div>
+      <div style="margin-bottom:10px;">
+        <div style="font-size:13px; color:var(--geo-texto-sub); margin-bottom:3px;">2. Rejilla de cuantización:</div>
+        <select id="selRejillaMidiImportTab" class="select-m" style="padding:6px;">
+          <option value="8">Rejilla 1/8 (Corcheas)</option>
+          <option value="16" selected>Rejilla 1/16 (Semicorcheas)</option>
+          <option value="32">Rejilla 1/32 (Fusas)</option>
+        </select>
+      </div>
+      <div class="grid-2-m">
+        <button type="button" class="btn-m" style="min-height:38px;" onclick="cancelarModalImportarMidiTab()">Cancelar</button>
+        <button type="button" class="btn-m" style="min-height:38px; border-color:var(--geo-acento); font-weight:800;" onclick="confirmarImportacionMidiATablatura()">✅ Convertir</button>
       </div>
     </div>
   </div>
@@ -8808,13 +8840,11 @@
 
       const bytesU8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
       if (/\.midi?$/i.test(nombre || "")) {
-        if (typeof abrirArchivoMidiEnReproductorTab === "function") {
-          await abrirArchivoMidiEnReproductorTab(nombre, bytesU8);
-          if (bFlot && bPlay && !bPlay.disabled) bFlot.disabled = false;
+        if (typeof abrirModalOpcionesImportarMidi === "function") {
+          abrirModalOpcionesImportarMidi(nombre, bytesU8);
         }
         return;
       }
-      tabModoSoloMidiActivo = false;
       elEstado.innerText = "⏳ Abriendo tablatura...";
       await inicializarAlphaTabDiferido();
       if (!alphaTabApi) return;
@@ -8866,17 +8896,13 @@
         `<span style="font-size:14px; font-weight:800; color:var(--geo-acento);">🎸 Pistas y Mezcla</span>` +
         `<button type="button" class="btn-mini-m" onclick="cerrarPanelesFlotantesTab()" style="font-weight:900;">✕</button></div>`;
 
-      const listaRender = pistasTabActuales.length
-        ? pistasTabActuales
-        : (tabModoSoloMidiActivo ? tabMezclaTracks.map((m, i) => ({ name: m.nombreCanal || `Canal MIDI ${i + 1}` })) : []);
-
-      if (!listaRender.length) {
+      if (!pistasTabActuales.length) {
         cont.innerHTML += `<div style="font-size:14px; color:var(--geo-texto-sub); text-align:center; padding:8px;">Carga un archivo .gp o .mid primero.</div>`;
         return;
       }
 
-      listaRender.forEach((tr, idx) => {
-        const esActiva = (!tabModoSoloMidiActivo && idx === pistaVisibleTabIdx);
+      pistasTabActuales.forEach((tr, idx) => {
+        const esActiva = (idx === pistaVisibleTabIdx);
         const cfg = tabMezclaTracks[idx] || { mute: false, solo: false, vol: 1.0 };
         const row = document.createElement("div");
         row.style.cssText = `display:flex; align-items:center; gap:6px; background:${esActiva ? "var(--geo-card)" : "var(--geo-celda)"}; border:1px solid ${esActiva ? "var(--geo-acento)" : "var(--geo-borde-btn)"}; border-radius:7px; padding:6px 8px; margin-bottom:5px;`;
@@ -8886,7 +8912,6 @@
         btnSel.style.cssText = `flex:1; min-width:0; background:transparent; border:none; text-align:left; color:${esActiva ? "var(--geo-acento)" : "var(--geo-texto)"}; font-size:14px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; padding:2px 0;`;
         btnSel.textContent = `${idx + 1}. ${tr.name || "Pista " + (idx + 1)}`;
         btnSel.onclick = () => {
-          if (tabModoSoloMidiActivo) return;
           pistaVisibleTabIdx = idx;
           actualizarTextoPistaActivaTab();
           renderizarMezcladorPistasTab();
@@ -8902,7 +8927,7 @@
         btnS.onclick = () => {
           cfg.solo = !cfg.solo;
           btnS.style.background = cfg.solo ? "#d97706" : "var(--geo-btn)";
-          if (!tabModoSoloMidiActivo) guardarTabRecienteYEstado();
+          guardarTabRecienteYEstado();
         };
 
         const btnM = document.createElement("button");
@@ -8911,7 +8936,7 @@
         btnM.onclick = () => {
           cfg.mute = !cfg.mute;
           btnM.style.background = cfg.mute ? "#dc2626" : "var(--geo-btn)";
-          if (!tabModoSoloMidiActivo) guardarTabRecienteYEstado();
+          guardarTabRecienteYEstado();
         };
 
         const slVol = document.createElement("input");
@@ -8919,7 +8944,7 @@
         slVol.style.cssText = "width:68px; accent-color:var(--geo-acento);";
         slVol.oninput = () => {
           cfg.vol = Number(slVol.value) / 100;
-          if (!tabModoSoloMidiActivo) guardarTabRecienteYEstado();
+          guardarTabRecienteYEstado();
         };
 
         row.appendChild(btnSel); row.appendChild(btnS); row.appendChild(btnM); row.appendChild(slVol);
@@ -9907,7 +9932,8 @@
       const tit = document.getElementById("tituloEditorNotaTab");
       if (tit) tit.innerText = `✏️ Editor (Compás ${idxComp + 1})`;
 
-      const tr = pistasTabActuales[pistaVisibleTabIdx];
+      const hayScore = Boolean(alphaTabApi && alphaTabApi.score && pistasTabActuales.length);
+      const tr = hayScore ? pistasTabActuales[pistaVisibleTabIdx] : null;
       const stf = tr && tr.staves && tr.staves[0];
       const numCuerdas = (stf && Array.isArray(stf.tuning) && stf.tuning.length) ? stf.tuning.length : 6;
       const selC = document.getElementById("selEditCuerdaTab");
@@ -9924,7 +9950,7 @@
         selC.value = String(tabCuerdaActivaEdit);
       }
 
-      const beat = obtenerBeatActualEditor();
+      const beat = hayScore ? obtenerBeatActualEditor() : null;
       const notaEnCuerda = (beat && beat.notes) ? beat.notes.find(n => Number(n.string) === tabCuerdaActivaEdit) : null;
       tabNotaSeleccionadaRef = notaEnCuerda || (beat && beat.notes && beat.notes[0]) || null;
 
@@ -9955,7 +9981,7 @@
         btnBend.innerText = maxVal >= 4 ? "Bend: Full" : (maxVal >= 2 ? "Bend: ½" : "Bend: Off");
       }
 
-      const mb = alphaTabApi.score.masterBars[idxComp];
+      const mb = (hayScore && alphaTabApi.score.masterBars) ? alphaTabApi.score.masterBars[idxComp] : null;
       if (mb) {
         const selMet = document.getElementById("selEditMetricaTab");
         if (selMet) selMet.value = `${mb.timeSignatureNumerator || 4}/${mb.timeSignatureDenominator || 4}`;
@@ -9963,8 +9989,10 @@
     }
 
     function abrirModalEditorNotaTab() {
-      if (!alphaTabApi || !alphaTabApi.score) return;
+      const hayScore = Boolean(alphaTabApi && alphaTabApi.score && pistasTabActuales.length);
+      if (typeof cerrarPanelesFlotantesTab === "function") cerrarPanelesFlotantesTab();
       sincronizarUIEditorTab();
+      cambiarSubtabEditorTab(hayScore ? "notas" : "compas");
       document.getElementById("modalEditorNotaTab").style.display = "flex";
     }
 
@@ -9991,7 +10019,6 @@
       sincronizarUIEditorTab();
       refrezcarEdicionTab();
     }
-
     function alternarPuntilloBeatEdit() {
       const beat = obtenerBeatActualEditor();
       if (!beat) return;
@@ -10205,6 +10232,30 @@
       aplicarPerfilVisualPistasTab(stf.showStandardNotation);
       elEstado.innerText = `✅ Pista "${tr.name}" agregada`;
     }
+
+    let tabMidiPendienteImportar = null;
+
+    function abrirModalOpcionesImportarMidi(nombre, bytesU8) {
+      tabMidiPendienteImportar = { nombre, bytes: bytesU8 };
+      const lbl = document.getElementById("lblNombreArchivoMidiImport");
+      if (lbl) lbl.innerText = `📄 ${nombre}`;
+      const m = document.getElementById("modalOpcionesImportarMidiTab");
+      if (m) m.style.display = "flex";
+    }
+
+    function cancelarModalImportarMidiTab() {
+      tabMidiPendienteImportar = null;
+      cerrarModalTabId("modalOpcionesImportarMidiTab");
+    }
+
+    function normalizarMidiBateriaEzDrummer(m) {
+      const n = Number(m) || 38;
+      if (n >= 27 && n <= 87) return n;
+      if (n < 27) return 36;
+      if (n > 87 && n <= 100) return 49;
+      return 38;
+    }
+
     function asignarCuerdaYTrasteMidi(midi, esBajo) {
       const cuerdas = esBajo ? new Array(43, 38, 33, 28) : new Array(64, 59, 55, 50, 45, 40);
       const maxTraste = 24;
@@ -10225,7 +10276,7 @@
       return { string: mejorC, fret: mejorF };
     }
 
-    function convertirMidiBinarioAMusicXmlEditable(bytes, pasosRejilla) {
+    function convertirMidiBinarioAMusicXmlEditable(bytes, pasosRejilla, modoInst = "auto") {
       let pos = 0;
       const leerU32 = () => ((bytes[pos++] << 24) | (bytes[pos++] << 16) | (bytes[pos++] << 8) | bytes[pos++]) >>> 0;
       const leerU16 = () => ((bytes[pos++] << 8) | bytes[pos++]) >>> 0;
@@ -10282,9 +10333,10 @@
             const cmd = st & 0xF0, ch = st & 0x0F;
             const d1 = bytes[pos++];
             const d2 = (cmd !== 0xC0 && cmd !== 0xD0) ? bytes[pos++] : 0;
-            if (!canalesMap.has(ch)) canalesMap.set(ch, { ch, prog: ch === 9 ? 0 : 25, notas: new Array() });
-            const infoCh = canalesMap.get(ch);
-            if (cmd === 0xC0) infoCh.prog = d1;
+            const claveCh = (modoInst === "bateria") ? 9 : ch;
+            if (!canalesMap.has(claveCh)) canalesMap.set(claveCh, { ch: claveCh, prog: claveCh === 9 ? 0 : 25, notas: new Array() });
+            const infoCh = canalesMap.get(claveCh);
+            if (cmd === 0xC0 && modoInst !== "bateria") infoCh.prog = d1;
             else if (cmd === 0x90 && d2 > 0) {
               infoCh.notas.push({ tick, midi: d1 });
               if (tick > maxTickGlobal) maxTickGlobal = tick;
@@ -10293,7 +10345,6 @@
         }
         pos = finT;
       }
-
       const rejilla = Math.max(8, Math.min(32, Number(pasosRejilla) || 16));
       const divXml = 480;
       const ticksCompasMidi = Math.round(numComp * (4 / denComp) * ppq);
@@ -10310,16 +10361,19 @@
 
       let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://musicxml.org">\n<score-partwise version="3.1">\n  <part-list>\n`;
       canalesActivos.forEach((c, idx) => {
-        const esBat = (c.ch === 9);
-        const esBajo = (!esBat && c.prog >= 32 && c.prog <= 39);
+        const esBat = (modoInst === "bateria") || (modoInst === "auto" && c.ch === 9);
+        const esBajo = (modoInst === "bajo") || (modoInst === "auto" && !esBat && c.prog >= 32 && c.prog <= 39);
         const nom = esBat ? "Batería MIDI" : (esBajo ? `Bajo (C${c.ch + 1})` : `Guitarra (C${c.ch + 1})`);
-        xml += `    <score-part id="P${idx + 1}"><part-name>${nom}</part-name></score-part>\n`;
+        const midiInfo = esBat
+          ? `<midi-instrument id="P${idx + 1}-I1"><midi-channel>10</midi-channel><midi-program>1</midi-program></midi-instrument>`
+          : `<midi-instrument id="P${idx + 1}-I1"><midi-channel>${(idx % 8) + 1}</midi-channel><midi-program>${esBajo ? 34 : 26}</midi-program></midi-instrument>`;
+        xml += `    <score-part id="P${idx + 1}"><part-name>${nom}</part-name>${midiInfo}</score-part>\n`;
       });
       xml += `  </part-list>\n`;
 
       canalesActivos.forEach((c, idx) => {
-        const esBat = (c.ch === 9);
-        const esBajo = (!esBat && c.prog >= 32 && c.prog <= 39);
+        const esBat = (modoInst === "bateria") || (modoInst === "auto" && c.ch === 9);
+        const esBajo = (modoInst === "bajo") || (modoInst === "auto" && !esBat && c.prog >= 32 && c.prog <= 39);
         const numCuerdas = esBajo ? 4 : 6;
         const gridCompases = new Array(totalCompases).fill(null).map(() => new Map());
 
@@ -10329,7 +10383,8 @@
           const tickRelMidi = tickCuant - (bIdx * ticksCompasMidi);
           const stepIdx = Math.floor(tickRelMidi / pasoMidi);
           if (!gridCompases[bIdx].has(stepIdx)) gridCompases[bIdx].set(stepIdx, new Array());
-          gridCompases[bIdx].get(stepIdx).push(nt.midi);
+          const valFinal = esBat ? normalizarMidiBateriaEzDrummer(nt.midi) : nt.midi;
+          gridCompases[bIdx].get(stepIdx).push(valFinal);
         });
 
         xml += `  <part id="P${idx + 1}">\n`;
@@ -10372,26 +10427,43 @@
       return xml;
     }
 
+    async function procesarConversionMidiATab(nombreArchivo, bytesU8, rejilla, modoInst) {
+      elEstado.innerText = "⏳ Convirtiendo MIDI a tablatura...";
+      const xmlStr = convertirMidiBinarioAMusicXmlEditable(bytesU8, rejilla, modoInst);
+      const nomNuevo = nombreArchivo.replace(/\.[^/.]+$/, "") + "_Tab.musicxml";
+      await abrirBytesTablatura(nomNuevo, new TextEncoder().encode(xmlStr));
+      tabTieneCambiosSinExportar = true;
+      elEstado.innerText = `✅ MIDI convertido a tablatura (${nomNuevo})`;
+    }
+
+    async function confirmarImportacionMidiATablatura() {
+      const pend = tabMidiPendienteImportar;
+      cerrarModalTabId("modalOpcionesImportarMidiTab");
+      if (!pend) return;
+      try {
+        const modoInst = document.getElementById("selInstrumentoMidiImportTab")?.value || "bateria";
+        const rejilla = Number(document.getElementById("selRejillaMidiImportTab")?.value || 16);
+        await procesarConversionMidiATab(pend.nombre, pend.bytes, rejilla, modoInst);
+      } catch (e) {
+        elEstado.innerText = "❌ No se pudo convertir este MIDI a tablatura.";
+      } finally {
+        tabMidiPendienteImportar = null;
+      }
+    }
+
     async function importarMidiATablaturaEditable(inp) {
       const f = inp && inp.files && inp.files[0];
       if (!f) return;
       try {
-        elEstado.innerText = "⏳ Convirtiendo MIDI a tablatura...";
-        const rejilla = Number(document.getElementById("selCuantizarMidiTab")?.value || 16);
         const bytes = new Uint8Array(await f.arrayBuffer());
-        const xmlStr = convertirMidiBinarioAMusicXmlEditable(bytes, rejilla);
         cerrarModalTabId("modalEditorNotaTab");
-        const nomNuevo = f.name.replace(/\.[^/.]+$/, "") + "_Tab.musicxml";
-        await abrirBytesTablatura(nomNuevo, new TextEncoder().encode(xmlStr));
-        tabTieneCambiosSinExportar = true;
-        elEstado.innerText = `✅ MIDI convertido a tablatura (${nomNuevo})`;
+        abrirModalOpcionesImportarMidi(f.name, bytes);
       } catch (e) {
-        elEstado.innerText = "❌ No se pudo convertir este MIDI a tablatura.";
+        elEstado.innerText = "❌ No se pudo leer el archivo MIDI.";
       } finally {
         if (inp) inp.value = "";
       }
     }
-
     function clonarNotasDeBeat(beat) {
       return (beat.notes || new Array()).map(n => ({
         fret: Number(n.fret) || 0, string: Number(n.string) || 1,
@@ -11033,208 +11105,10 @@
       sincronizarUIModalAlphaTab();
       aplicarConfigVisualAlphaTab(true);
     }
-
-    let tabModoSoloMidiActivo = false;
-
-    function parsearArchivoMidiBinario(bytes) {
-      let pos = 0;
-      const leerU32 = () => ((bytes[pos++] << 24) | (bytes[pos++] << 16) | (bytes[pos++] << 8) | bytes[pos++]) >>> 0;
-      const leerU16 = () => ((bytes[pos++] << 8) | bytes[pos++]) >>> 0;
-      const leerVar = () => {
-        let v = 0;
-        while (pos < bytes.length) {
-          const b = bytes[pos++];
-          v = (v << 7) | (b & 0x7F);
-          if (!(b & 0x80)) break;
-        }
-        return v;
-      };
-
-      if (leerU32() !== 0x4D546864) throw new Error("MIDI_INVALIDO");
-      const hLen = leerU32();
-      leerU16();
-      const numTracks = leerU16();
-      const division = leerU16();
-      pos = 8 + hLen;
-      const ppq = (division & 0x8000) ? 480 : (division || 480);
-
-      const cambiosTempo = [{ tick: 0, mpqn: 500000 }];
-      const notasRaw = [];
-      const programasCanal = {};
-
-      for (let t = 0; t < numTracks && pos < bytes.length - 8; t++) {
-        const chunkId = leerU32();
-        const chunkLen = leerU32();
-        const finTrack = Math.min(bytes.length, pos + chunkLen);
-        if (chunkId !== 0x4D54726B) { pos = finTrack; continue; }
-
-        let tick = 0, runningStatus = 0;
-        const activas = {};
-
-        while (pos < finTrack) {
-          tick += leerVar();
-          if (pos >= finTrack) break;
-          let st = bytes[pos];
-          if (st >= 0x80) {
-            pos++;
-            if (st < 0xF0) runningStatus = st;
-          } else {
-            st = runningStatus;
-          }
-
-          if (st === 0xFF) {
-            const metaType = bytes[pos++];
-            const mLen = leerVar();
-            if (metaType === 0x51 && mLen === 3 && pos + 3 <= finTrack) {
-              const mpqn = (bytes[pos] << 16) | (bytes[pos + 1] << 8) | bytes[pos + 2];
-              if (mpqn > 0) cambiosTempo.push({ tick, mpqn });
-            }
-            pos += mLen;
-          } else if (st === 0xF0 || st === 0xF7) {
-            pos += leerVar();
-          } else {
-            const cmd = st & 0xF0;
-            const ch = st & 0x0F;
-            const d1 = bytes[pos++];
-            const d2 = (cmd !== 0xC0 && cmd !== 0xD0) ? bytes[pos++] : 0;
-
-            if (cmd === 0xC0) {
-              programasCanal[ch] = d1;
-            } else if (cmd === 0x90 && d2 > 0) {
-              const k = `${ch}_${d1}`;
-              if (!activas[k]) activas[k] = [];
-              activas[k].push({ tick, vel: d2 });
-            } else if (cmd === 0x80 || (cmd === 0x90 && d2 === 0)) {
-              const k = `${ch}_${d1}`;
-              const iniObj = activas[k] && activas[k].shift();
-              if (iniObj) {
-                notasRaw.push({
-                  tIniTick: iniObj.tick,
-                  tFinTick: Math.max(iniObj.tick + 10, tick),
-                  ch, midi: d1, vel: iniObj.vel
-                });
-              }
-            }
-          }
-        }
-        pos = finTrack;
-      }
 // ========== FIN BLOQUE 60 | JS-TABS-CONFIG-MIDI-PLAYER ==========
 
 // ========== INICIO BLOQUE 61 | JS-TABS-MIDI-SEEK-UI ==========
-      cambiosTempo.sort((a, b) => a.tick - b.tick);
-      const tickASeg = (tk) => {
-        let seg = 0, lastTick = 0, curMpqn = 500000;
-        for (let i = 0; i < cambiosTempo.length; i++) {
-          const ct = cambiosTempo[i];
-          if (ct.tick >= tk) break;
-          seg += ((ct.tick - lastTick) / ppq) * (curMpqn / 1000000);
-          lastTick = ct.tick;
-          curMpqn = ct.mpqn;
-        }
-        seg += ((tk - lastTick) / ppq) * (curMpqn / 1000000);
-        return seg;
-      };
-
-      const bpmInicial = Math.round(60000000 / (cambiosTempo[0]?.mpqn || 500000));
-      const canalesUsados = new Set(notasRaw.map(n => n.ch));
-      const mapaCanalTrack = {};
-      const tracksMeta = [];
-      Array.from(canalesUsados).sort((a, b) => a - b).forEach((ch, idx) => {
-        mapaCanalTrack[ch] = idx;
-        tracksMeta.push({
-          name: ch === 9 ? "Batería MIDI" : `Canal ${ch + 1}`,
-          isPercussion: ch === 9,
-          _esBateriaGeo: ch === 9,
-          playbackInfo: { program: programasCanal[ch] || 0, primaryChannel: ch }
-        });
-      });
-
-      const eventos = notasRaw.map(nr => {
-        const t0 = tickASeg(nr.tIniTick);
-        const t1 = tickASeg(nr.tFinTick);
-        return {
-          t: t0,
-          dur: Math.max(0.08, t1 - t0),
-          midi: nr.midi,
-          trackIdx: mapaCanalTrack[nr.ch] || 0,
-          esPerc: nr.ch === 9,
-          velMidi: nr.vel,
-          cuerda: 1, traste: 0, barIdx: 0
-        };
-      }).sort((a, b) => a.t - b.t);
-
-      const durTotal = eventos.length ? Math.max(...eventos.map(e => e.t + e.dur)) : 1;
-      return { bpmInicial, tracksMeta, eventos, durTotal };
-    }
-
-    function actualizarSliderSeekMidiSoloUI(tAct) {
-      if (!tabModoSoloMidiActivo) return;
-      const sl = document.getElementById("sliderSeekSoloMidi");
-      const lbl = document.getElementById("lblTiempoSoloMidi");
-      if (sl && !sl._arrastrando) {
-        sl.value = tabDuracionTotal > 0 ? String(Math.round((tAct / tabDuracionTotal) * 1000)) : "0";
-      }
-      if (lbl) lbl.innerText = `${formatearTiempo(tAct)} / ${formatearTiempo(tabDuracionTotal)}`;
-    }
-
-    const _loopVisualTabOriginal = loopVisualTab;
-    loopVisualTab = function() {
-      _loopVisualTabOriginal();
-      if (tabModoSoloMidiActivo && tabSonando && audioCtx) {
-        const tAct = tabTiempoPausa + (audioCtx.currentTime - tabInicioCtx) * tabVelocidad;
-        actualizarSliderSeekMidiSoloUI(tAct);
-      }
-    };
-
-    async function abrirArchivoMidiEnReproductorTab(nombre, bytesU8) {
-      tabModoSoloMidiActivo = true;
-      pistasTabActuales = [];
-      pistaVisibleTabIdx = 0;
-      tabNombreArchivoActual = nombre;
-      tabBytesArchivoActual = bytesU8;
-
-      elEstado.innerText = "⏳ Leyendo MIDI...";
-
-      try {
-        const parsed = parsearArchivoMidiBinario(bytesU8);
-        tabBpmOriginalArchivo = parsed.bpmInicial || 120;
-        const lblBpm = document.getElementById("lblBpmTabValor");
-        if (lblBpm) lblBpm.innerText = String(tabBpmOriginalArchivo);
-        tabVelocidad = 1.0;
-
-        tabMezclaTracks = parsed.tracksMeta.map((tr) => ({ mute: false, solo: false, vol: 1.0, nombreGM: "", nombreCanal: tr.name }));
-        tabEventosAudio = parsed.eventos;
-        tabDuracionTotal = Math.max(0.5, parsed.durTotal);
-        tabMapaCompases = [{ barIdx: 0, tIni: 0, tFin: tabDuracionTotal, bpm: tabBpmOriginalArchivo, tickIni: 0, ticksCompas: 3840, golpes: [] }];
-
-        const lblPista = document.getElementById("textoPistaActivaTab");
-        if (lblPista) lblPista.innerText = `🎹 MIDI: ${nombre.replace(/\.[^/.]+$/, "")}`;
-
-        const visor = document.getElementById("contenedorAlphaTab");
-        if (visor) {
-          visor.innerHTML = `
-            <div style="background:var(--geo-card); color:var(--geo-texto); border:1.5px solid var(--geo-acento); border-radius:14px; padding:18px 14px; margin:14px 8px;">
-              <div style="font-size:15px; font-weight:900; color:var(--geo-acento); margin-bottom:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">🎹 ${nombre}</div>
-              <div style="font-size:12px; color:var(--geo-texto-sub); opacity:0.85; margin-bottom:14px;">Reproductor MIDI Directo • ${parsed.tracksMeta.length} canales • ${tabBpmOriginalArchivo} BPM</div>
-              <input type="range" id="sliderSeekSoloMidi" min="0" max="1000" value="0" style="width:100%; height:26px; accent-color:var(--geo-acento); cursor:pointer;"
-                onpointerdown="this._arrastrando=true"
-                onpointerup="this._arrastrando=false; saltarATiempoEnTablatura((Number(this.value)/1000)*tabDuracionTotal); actualizarSliderSeekMidiSoloUI(tabTiempoPausa);"
-                oninput="const t=(Number(this.value)/1000)*tabDuracionTotal; document.getElementById('lblTiempoSoloMidi').innerText=formatearTiempo(t)+' / '+formatearTiempo(tabDuracionTotal);" />
-              <div id="lblTiempoSoloMidi" style="text-align:right; font-size:12px; font-weight:800; color:var(--geo-texto); margin-top:4px;">00:00 / ${formatearTiempo(tabDuracionTotal)}</div>
-            </div>
-          `;
-        }
-
-        elEstado.innerText = "⏳ Cargando sonidos...";
-        await prepararInstrumentosGMParaScore({ tracks: parsed.tracksMeta });
-        document.getElementById("btnPlayTab").disabled = false;
-        document.getElementById("btnStopTab").disabled = false;
-        elEstado.innerText = "";
-      } catch (e) {
-        elEstado.innerText = "❌ MIDI no válido";
-      }
-    }
+    // Reproductor heredado de solo audio MIDI eliminado: todo .mid/.midi se importa directo como tablatura editable.
 // ========== FIN BLOQUE 61 | JS-TABS-MIDI-SEEK-UI ==========
 
 // ========== INICIO BLOQUE 62 | JS-LETRAS-ACORDES-BASE ==========
