@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.27.V148";
+    window.APP_BUILD_ID = "2026.12.27.V149";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -8055,11 +8055,11 @@
         }
       } catch (e) {}
 
-      const rv = Number(n.realValue);
-      if (!isNaN(rv) && rv >= 27 && rv <= 87) return rv;
-
       const traste = Number(n.fret);
       if (!isNaN(traste) && traste >= 27 && traste <= 87) return traste;
+
+      const rv = Number(n.realValue);
+      if (!isNaN(rv) && rv >= 27 && rv <= 87) return rv;
 
       if (typeof n.element === "number" && n.element >= 0) {
         const clave = `${n.element}_${Number(n.variation) || 0}`;
@@ -8084,10 +8084,15 @@
     function normalizarPistasBateriaParaTablatura(score) {
       (score.tracks || []).forEach((tr) => {
         const canalPerc = tr.playbackInfo && (tr.playbackInfo.primaryChannel === 9 || tr.playbackInfo.secondaryChannel === 9);
-        const esPerc = Boolean(tr._esBateriaGeo || tr.isPercussion || canalPerc || (tr.staves || []).some(s => s.isPercussion));
+        const nombreEsBat = /bater[ií]a\s*midi|\[bat-gm\]/i.test(String(tr.name || ""));
+        const esPerc = Boolean(tr._esBateriaGeo || tr.isPercussion || canalPerc || nombreEsBat || (tr.staves || []).some(s => s.isPercussion));
         if (!esPerc) return;
         tr._esBateriaGeo = true;
         tr.isPercussion = false;
+        if (tr.playbackInfo) {
+          tr.playbackInfo.primaryChannel = 9;
+          tr.playbackInfo.secondaryChannel = 9;
+        }
         (tr.staves || []).forEach((stf) => {
           const listaArtic = stf.percussionArticulations || [];
           stf.isPercussion = false;
@@ -10142,6 +10147,7 @@
       sincronizarUIEditorTab();
       refrezcarEdicionTab();
     }
+
     function agregarCompasNuevoEdit() {
       if (!alphaTabApi || !alphaTabApi.score || !window.alphaTab) return;
       const score = alphaTabApi.score;
@@ -10276,6 +10282,12 @@
       return { string: mejorC, fret: mejorF };
     }
 
+    function construirXmlStaffTuningMidi(esBajo) {
+      if (esBajo) {
+        return `<staff-lines>4</staff-lines><staff-tuning line="1"><tuning-step>E</tuning-step><tuning-octave>1</tuning-octave></staff-tuning><staff-tuning line="2"><tuning-step>A</tuning-step><tuning-octave>1</tuning-octave></staff-tuning><staff-tuning line="3"><tuning-step>D</tuning-step><tuning-octave>2</tuning-octave></staff-tuning><staff-tuning line="4"><tuning-step>G</tuning-step><tuning-octave>2</tuning-octave></staff-tuning>`;
+      }
+      return `<staff-lines>6</staff-lines><staff-tuning line="1"><tuning-step>E</tuning-step><tuning-octave>2</tuning-octave></staff-tuning><staff-tuning line="2"><tuning-step>A</tuning-step><tuning-octave>2</tuning-octave></staff-tuning><staff-tuning line="3"><tuning-step>D</tuning-step><tuning-octave>3</tuning-octave></staff-tuning><staff-tuning line="4"><tuning-step>G</tuning-step><tuning-octave>3</tuning-octave></staff-tuning><staff-tuning line="5"><tuning-step>B</tuning-step><tuning-octave>3</tuning-octave></staff-tuning><staff-tuning line="6"><tuning-step>E</tuning-step><tuning-octave>4</tuning-octave></staff-tuning>`;
+    }
     function convertirMidiBinarioAMusicXmlEditable(bytes, pasosRejilla, modoInst = "auto") {
       let pos = 0;
       const leerU32 = () => ((bytes[pos++] << 24) | (bytes[pos++] << 16) | (bytes[pos++] << 8) | bytes[pos++]) >>> 0;
@@ -10345,6 +10357,7 @@
         }
         pos = finT;
       }
+
       const rejilla = Math.max(8, Math.min(32, Number(pasosRejilla) || 16));
       const divXml = 480;
       const ticksCompasMidi = Math.round(numComp * (4 / denComp) * ppq);
@@ -10375,6 +10388,7 @@
         const esBat = (modoInst === "bateria") || (modoInst === "auto" && c.ch === 9);
         const esBajo = (modoInst === "bajo") || (modoInst === "auto" && !esBat && c.prog >= 32 && c.prog <= 39);
         const numCuerdas = esBajo ? 4 : 6;
+        const staffTuningXml = construirXmlStaffTuningMidi(esBajo);
         const gridCompases = new Array(totalCompases).fill(null).map(() => new Map());
 
         c.notas.forEach(nt => {
@@ -10391,7 +10405,7 @@
         for (let b = 0; b < totalCompases; b++) {
           xml += `    <measure number="${b + 1}">\n`;
           if (b === 0) {
-            xml += `      <attributes><divisions>${divXml}</divisions><time><beats>${numComp}</beats><beat-type>${denComp}</beat-type></time><clef><sign>TAB</sign><line>5</line></clef><staff-details><staff-lines>${numCuerdas}</staff-lines></staff-details></attributes>\n`;
+            xml += `      <attributes><divisions>${divXml}</divisions><time><beats>${numComp}</beats><beat-type>${denComp}</beat-type></time><clef><sign>TAB</sign><line>5</line></clef><staff-details>${staffTuningXml}</staff-details></attributes>\n`;
             xml += `      <sound tempo="${bpm}"/>\n`;
           }
           const mapaPasos = gridCompases[b];
