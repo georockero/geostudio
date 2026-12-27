@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.27.V160";
+    window.APP_BUILD_ID = "2026.12.27.V161";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -8206,9 +8206,9 @@
           tr.playbackInfo.secondaryChannel = 9;
         }
         (tr.staves || []).forEach((stf) => {
-          const listaArtic = stf.percussionArticulations || [];
+          const listaArtic = stf.percussionArticulations || new Array();
           stf.isPercussion = false;
-          stf.tuning = new Array(6).fill(0);
+          stf.tuning = new Array(64, 59, 55, 50, 45, 40);
           stf.showTablature = true;
           (stf.bars || []).forEach((bar) => {
             (bar.voices || []).forEach((v) => {
@@ -8219,6 +8219,8 @@
                   n.fret = midiReal;
                   n.string = obtenerCuerdaTablaturaBateria(midiReal);
                   n.percussionArticulation = -1;
+                  if ("element" in n) n.element = -1;
+                  if ("variation" in n) n.variation = -1;
                 });
               });
             });
@@ -8237,13 +8239,21 @@
       1: 15, 2: 31, 3: 47, 4: 63, 5: 79, 6: 95, 7: 111, 8: 127
     };
 
-    function obtenerVelocidadMidiNota(n, beat) {
-      if (typeof n._velGeoMidi === "number") return n._velGeoMidi;
-      const dynN = Number(n.dynamics);
-      if (!isNaN(dynN) && MAPA_DINAMICA_ALPHATAB_MIDI[dynN]) return MAPA_DINAMICA_ALPHATAB_MIDI[dynN];
-      const dynB = beat ? Number(beat.dynamics) : NaN;
-      if (!isNaN(dynB) && MAPA_DINAMICA_ALPHATAB_MIDI[dynB]) return MAPA_DINAMICA_ALPHATAB_MIDI[dynB];
-      return 95;
+    function mapearValorDinamicaAlphaTabAMidi(rawDyn) {
+      const d = Number(rawDyn);
+      if (isNaN(d) || d <= 0) return 0;
+      if (MAPA_DINAMICA_ALPHATAB_MIDI[d]) return MAPA_DINAMICA_ALPHATAB_MIDI[d];
+      if (d > 8 && d <= 127) return Math.round(d);
+      return 0;
+    }
+
+    function obtenerVelocidadMidiNota(n, beat, velHeredada = 95) {
+      if (typeof n._velGeoMidi === "number" && n._velGeoMidi > 0) return n._velGeoMidi;
+      const dynN = mapearValorDinamicaAlphaTabAMidi(n.dynamics);
+      if (dynN > 0) return dynN;
+      const dynB = beat ? mapearValorDinamicaAlphaTabAMidi(beat.dynamics) : 0;
+      if (dynB > 0) return dynB;
+      return velHeredada || 95;
     }
 
     function calcularTicksDeBeat(beat) {
@@ -8330,6 +8340,7 @@
         tickVisualAcum = tVis + tComp;
       }
 
+      const velActivaPorTrack = (score.tracks || []).map(() => 95);
       tabMapaCompases = [];
       let segAcumulado = 0;
       for (let s = 0; s < secuenciaReal.length; s++) {
@@ -8353,14 +8364,22 @@
               (voice.beats || []).forEach(beat => {
                 const durTicks = calcularTicksDeBeat(beat);
                 const tIni = segAcumulado + (tickRel / 960) * (60 / tempoActual);
+                const dynBeat = mapearValorDinamicaAlphaTabAMidi(beat.dynamics);
+                if (dynBeat > 0) velActivaPorTrack[trackIdx] = dynBeat;
+
                 if (beat.notes && beat.notes.length && !beat.isRest) {
                   beat.notes.forEach(n => {
                     if (n.isTieDestination) return;
+                    const dynNota = mapearValorDinamicaAlphaTabAMidi(n.dynamics);
+                    if (dynNota > 0) velActivaPorTrack[trackIdx] = dynNota;
+
                     const esLigada = Boolean(n.tieDestination);
                     const ticksConLigadura = esLigada ? calcularTicksTotalesConLigadura(n, durTicks) : durTicks;
                     const durSeg = Math.max(0.09, (ticksConLigadura / 960) * (60 / tempoActual));
                     const midi = esPerc ? obtenerMidiPercusionNota(n) : (typeof n.realValue === "number" ? n.realValue : ((n.fret || 0) + 40));
-                    const velMidi = obtenerVelocidadMidiNota(n, beat);
+                    const velMidi = obtenerVelocidadMidiNota(n, beat, velActivaPorTrack[trackIdx]);
+                    if (typeof n._velGeoMidi !== "number") n._velGeoMidi = velMidi;
+
                     const cuerda = Number(n.string) || 1;
                     const traste = Number(n.fret) || 0;
                     eventos.push({ t: tIni, dur: durSeg, esLigada, midi, trackIdx, esPerc, velMidi, cuerda, traste, barIdx, tickRel, ticksCompas: infoVis.ticksCompas, notaRef: n });
@@ -10756,6 +10775,7 @@
 
 // ========== INICIO BLOQUE 57D | JS-TABS-CONVERSOR-MIDI ==========
     let tabMidiPendienteImportar = null;
+    let tabVelocitiesImportadasMidi = null;
 
     function abrirModalOpcionesImportarMidi(nombre, bytesU8) {
       tabMidiPendienteImportar = { nombre, bytes: bytesU8 };
@@ -10879,7 +10899,7 @@
             const infoCh = canalesMap.get(claveCh);
             if (cmd === 0xC0 && modoInst !== "bateria") infoCh.prog = d1;
             else if (cmd === 0x90 && d2 > 0) {
-              infoCh.notas.push({ tick, midi: d1 });
+              infoCh.notas.push({ tick, midi: d1, vel: d2 });
               if (tick > maxTickGlobal) maxTickGlobal = tick;
             }
           }
@@ -10899,6 +10919,7 @@
 
       const pasosNota = new Array("C", "C", "D", "D", "E", "F", "F", "G", "G", "A", "A", "B");
       const alterNota = new Array(0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0);
+      const mapaVelGuardadas = {};
 
       let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://musicxml.org">\n<score-partwise version="3.1">\n  <part-list>\n`;
       canalesActivos.forEach((c, idx) => {
@@ -10926,7 +10947,7 @@
           const stepIdx = Math.floor(tickRelMidi / pasoMidi);
           if (!gridCompases[bIdx].has(stepIdx)) gridCompases[bIdx].set(stepIdx, new Array());
           const valFinal = esBat ? normalizarMidiBateriaEzDrummer(nt.midi, perfilMapaImport) : nt.midi;
-          gridCompases[bIdx].get(stepIdx).push(valFinal);
+          gridCompases[bIdx].get(stepIdx).push({ midi: valFinal, vel: Math.max(1, Math.min(127, Number(nt.vel) || 95)) });
         });
 
         xml += `  <part id="P${idx + 1}">\n`;
@@ -10938,17 +10959,24 @@
           }
           const mapaPasos = gridCompases[b];
           const pasosEnCompas = Math.max(1, Math.round(ticksCompasXml / pasoXml));
-          let s = 0;
+          let s = 0, beatOrdinal = 0;
           while (s < pasosEnCompas) {
-            const listaMidis = mapaPasos.get(s);
+            const listaItems = mapaPasos.get(s);
             let span = 1;
             while (s + span < pasosEnCompas && !mapaPasos.has(s + span) && span < 4) span++;
             const durXml = span * pasoXml;
-            if (!listaMidis || !listaMidis.length) {
+            if (!listaItems || !listaItems.length) {
               xml += `      <note><rest/><duration>${durXml}</duration></note>\n`;
             } else {
-              const unicos = Array.from(new Set(listaMidis)).slice(0, numCuerdas);
-              unicos.forEach((mVal, nIdx) => {
+              const vistosM = new Set();
+              const unicos = listaItems.filter(it => {
+                if (vistosM.has(it.midi)) return false;
+                vistosM.add(it.midi);
+                return true;
+              }).slice(0, numCuerdas);
+
+              unicos.forEach((it, nIdx) => {
+                const mVal = it.midi;
                 const mClamped = Math.max(12, Math.min(108, mVal));
                 const step = pasosNota[mClamped % 12];
                 const alt = alterNota[mClamped % 12];
@@ -10956,9 +10984,11 @@
                 const posTab = esBat
                   ? { string: (typeof obtenerCuerdaTablaturaBateria === "function" ? obtenerCuerdaTablaturaBateria(mVal) : 4), fret: mVal }
                   : asignarCuerdaYTrasteMidi(mVal, esBajo);
+                mapaVelGuardadas[`${idx}_${b}_${beatOrdinal}_${posTab.fret}`] = it.vel;
                 xml += `      <note>${nIdx > 0 ? "<chord/>" : ""}<pitch><step>${step}</step>${alt ? `<alter>${alt}</alter>` : ""}<octave>${oct}</octave></pitch><duration>${durXml}</duration><notations><technical><string>${posTab.string}</string><fret>${posTab.fret}</fret></technical></notations></note>\n`;
               });
             }
+            beatOrdinal++;
             s += span;
           }
           xml += `    </measure>\n`;
@@ -10966,7 +10996,29 @@
         xml += `  </part>\n`;
       });
       xml += `</score-partwise>`;
+      tabVelocitiesImportadasMidi = mapaVelGuardadas;
       return xml;
+    }
+
+    function aplicarVelocitiesMidiImportadasAScore() {
+      if (!tabVelocitiesImportadasMidi || !alphaTabApi || !alphaTabApi.score) return;
+      const mapa = tabVelocitiesImportadasMidi;
+      tabVelocitiesImportadasMidi = null;
+      (alphaTabApi.score.tracks || new Array()).forEach((tr, tIdx) => {
+        (tr.staves || new Array()).forEach(stf => {
+          (stf.bars || new Array()).forEach((bar, bIdx) => {
+            (bar.voices || new Array()).forEach(v => {
+              (v.beats || new Array()).forEach((beat, beatOrd) => {
+                (beat.notes || new Array()).forEach(n => {
+                  const k = `${tIdx}_${bIdx}_${beatOrd}_${Number(n.fret) || 0}`;
+                  if (typeof mapa[k] === "number") n._velGeoMidi = mapa[k];
+                });
+              });
+            });
+          });
+        });
+      });
+      compilarEventosDesdeScore(alphaTabApi.score);
     }
 
     async function procesarConversionMidiATab(nombreArchivo, bytesU8, rejilla, modoInst, perfilMapaImport = PERFIL_GM_DEFECTO_NOM) {
@@ -10974,8 +11026,9 @@
       const xmlStr = convertirMidiBinarioAMusicXmlEditable(bytesU8, rejilla, modoInst, perfilMapaImport);
       const nomNuevo = nombreArchivo.replace(/\.[^/.]+$/, "") + "_Tab.musicxml";
       await abrirBytesTablatura(nomNuevo, new TextEncoder().encode(xmlStr));
+      setTimeout(() => aplicarVelocitiesMidiImportadasAScore(), 180);
       tabTieneCambiosSinExportar = true;
-      elEstado.innerText = `✅ MIDI convertido a tablatura (${nomNuevo})`;
+      elEstado.innerText = `✅ MIDI convertido con dinámicas (${nomNuevo})`;
     }
 
     async function confirmarImportacionMidiATablatura() {
@@ -11008,6 +11061,7 @@
       }
     }
 // ========== FIN BLOQUE 57D | JS-TABS-CONVERSOR-MIDI ==========
+
 // ========== INICIO BLOQUE 57E | JS-TABS-CLIPBOARD-EDIT ==========
     function clonarNotasDeBeat(beat) {
       return (beat.notes || new Array()).map(n => ({
