@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.27.V169";
+    window.APP_BUILD_ID = "2026.12.27.V170";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -8140,19 +8140,49 @@
 
     let tabMapaArticulacionesGp8Actual = null;
 
+    function detectarIndicesArticulacion41EnStaff(listaArticStf) {
+      const indices41 = new Set();
+      if (!Array.isArray(listaArticStf) || !listaArticStf.length) return indices41;
+      const cands43 = [];
+      listaArticStf.forEach((artObj, idx) => {
+        if (!artObj) return;
+        const mOut = Number(artObj.outputMidiNumber);
+        const nom = String(artObj.name || "").toLowerCase();
+        const sLine = Number(artObj.staffLine);
+        if (mOut === 41) {
+          indices41.add(idx);
+        } else if (mOut === 43) {
+          if (/low\s*floor|floor\s*tom\s*low|tom\s*6|floor\s*tom\s*2|timbal\s*base\s*2|timbal\s*base\s*grave|goliat\s*2|grave/i.test(nom)) {
+            indices41.add(idx);
+          } else {
+            cands43.push({ idx, staffLine: isNaN(sLine) ? 0 : sLine });
+          }
+        }
+      });
+      if (cands43.length >= 2) {
+        cands43.sort((a, b) => a.staffLine - b.staffLine);
+        if (cands43[0].staffLine !== cands43[cands43.length - 1].staffLine) {
+          indices41.add(cands43[0].idx);
+        } else {
+          indices41.add(cands43[0].idx);
+        }
+      }
+      return indices41;
+    }
+
     function ajustarNotasEspecificasGpx(midi, art, el, infoArtObj = null) {
       const m = Number(midi) || 38;
       if (m === 35) return 36;
       if (m === 54) return 53;
       if (m === 43) {
-        const nomArt = String(infoArtObj?.name || infoArtObj?.staffLine || "").toLowerCase();
-        if (/low\s*floor|tom\s*6|floor\s*tom\s*2|grave/i.test(nomArt)) return 41;
+        const nomArt = String(infoArtObj?.name || "").toLowerCase();
+        if (/low\s*floor|floor\s*tom\s*low|tom\s*6|floor\s*tom\s*2|timbal\s*base\s*2|timbal\s*base\s*grave|goliat\s*2|grave/i.test(nomArt)) return 41;
         if (Number(art) === 3 || Number(el) === 3) return 41;
       }
       return m;
     }
 
-    function obtenerMidiPercusionNota(n, listaArticStf, trackIdx = 0, esGpx = false) {
+    function obtenerMidiPercusionNota(n, listaArticStf, trackIdx = 0, esGpx = false, indices41Stf = null) {
       if (typeof n._midiGeoPerc === "number") return n._midiGeoPerc;
 
       const art = Number(n.percussionArticulation);
@@ -8161,6 +8191,7 @@
       let resMidi = 0;
 
       if (!isNaN(art) && art >= 0) {
+        if (indices41Stf && indices41Stf.has(art)) return 41;
         if (tabMapaArticulacionesGp8Actual) {
           const mapaTr = tabMapaArticulacionesGp8Actual[trackIdx] || tabMapaArticulacionesGp8Actual[0];
           if (mapaTr && typeof mapaTr[art] === "number" && mapaTr[art] >= 27 && mapaTr[art] <= 87) {
@@ -8237,6 +8268,7 @@
         }
         (tr.staves || []).forEach((stf) => {
           const listaArtic = stf.percussionArticulations || new Array();
+          const indices41Stf = detectarIndicesArticulacion41EnStaff(listaArtic);
           stf.isPercussion = false;
           if (Array.isArray(stf.tuning)) {
             stf.tuning.length = 6;
@@ -8251,7 +8283,7 @@
             (bar.voices || []).forEach((v) => {
               (v.beats || []).forEach((b) => {
                 (b.notes || []).forEach((n) => {
-                  const midiReal = obtenerMidiPercusionNota(n, listaArtic, trackIdx, esGpx);
+                  const midiReal = obtenerMidiPercusionNota(n, listaArtic, trackIdx, esGpx, indices41Stf);
                   n._midiGeoPerc = midiReal;
                   n.fret = midiReal;
                   n.string = obtenerCuerdaTablaturaBateria(midiReal);
