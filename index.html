@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.27.V157";
+    window.APP_BUILD_ID = "2026.12.27.V158";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -8128,85 +8128,47 @@
       "14_0": 56, "15_0": 54, "16_0": 39
     };
 
-    const MAPA_INVERSO_GP8_RSE_A_GM = {
-      "38_3": 36, "38_4": 36, "38_5": 36, "38_6": 36,
-      "40_3": 37, "40_4": 37, "40_2": 37,
-      "38_2": 38, "38_1": 38,
-      "87_1": 41, "87_2": 41, "87_5": 41, "87_6": 41,
-      "51_1": 42, "51_2": 42,
-      "45_5": 43, "45_6": 43, "45_1": 43, "45_2": 43,
-      "55_1": 44, "55_5": 44, "55_6": 44,
-      "47_4": 45, "47_5": 45, "47_2": 45,
-      "51_5": 46, "51_6": 46,
-      "48_4": 47, "48_3": 47,
-      "50_4": 48, "50_3": 48,
-      "52_1": 49, "52_6": 49,
-      "49_1": 50, "49_3": 50,
-      "54_2": 51, "54_6": 51,
-      "39_3": 52, "39_6": 52,
-      "56_1": 55, "56_6": 55,
-      "57_1": 57, "57_6": 57
-    };
-
-    function traducirSalidaAlphaTabGp8AGeneralMidi(midiAlpha, cuerdaOrig, artIdx) {
-      const m = Number(midiAlpha) || 38;
-      const c = Number(cuerdaOrig) || 0;
-      const clave = `${m}_${c}`;
-      if (typeof MAPA_INVERSO_GP8_RSE_A_GM[clave] === "number") return MAPA_INVERSO_GP8_RSE_A_GM[clave];
-      if (m === 87) return 41;
-      if (m === 40) return 37;
-      if (m === 55) return 44;
-      if (m === 54) return 51;
-      if (m === 39) return 52;
-      if (m === 56) return 55;
-      if (m === 38 && Number(artIdx) >= 14) return 53;
-      return m;
-    }
-
-    function obtenerMidiPercusionNota(n, listaArticStf, esArchivoGp8 = false) {
+    function obtenerMidiPercusionNota(n, listaArticStf) {
       if (typeof n._midiGeoPerc === "number") return n._midiGeoPerc;
 
       const art = Number(n.percussionArticulation);
-      const cuerdaOrig = Number(n.string) || 0;
-      let midiRaw = 0;
-
       if (!isNaN(art) && art >= 0 && Array.isArray(listaArticStf) && listaArticStf[art]) {
         const midiStf = Number(listaArticStf[art].outputMidiNumber);
-        if (!isNaN(midiStf) && midiStf >= 27 && midiStf <= 87) midiRaw = midiStf;
+        if (!isNaN(midiStf) && midiStf >= 27 && midiStf <= 87) return midiStf;
       }
 
-      if (!midiRaw) {
-        try {
-          if (window.alphaTab && window.alphaTab.PercussionMapper) {
-            const pm = window.alphaTab.PercussionMapper;
-            if (!isNaN(art) && art >= 0 && pm.instrumentArticulations) {
-              const infoArt = (typeof pm.instrumentArticulations.get === "function")
-                ? pm.instrumentArticulations.get(art)
-                : pm.instrumentArticulations[art];
-              if (infoArt && typeof infoArt.outputMidiNumber === "number" && infoArt.outputMidiNumber >= 27 && infoArt.outputMidiNumber <= 87) {
-                midiRaw = infoArt.outputMidiNumber;
-              }
-            }
-            if (!midiRaw && typeof pm.getMidiNote === "function") {
-              const m = pm.getMidiNote(n);
-              if (typeof m === "number" && m >= 27 && m <= 87) midiRaw = m;
+      try {
+        if (window.alphaTab && window.alphaTab.PercussionMapper) {
+          const pm = window.alphaTab.PercussionMapper;
+          if (!isNaN(art) && art >= 0 && pm.instrumentArticulations) {
+            const infoArt = (typeof pm.instrumentArticulations.get === "function")
+              ? pm.instrumentArticulations.get(art)
+              : pm.instrumentArticulations[art];
+            if (infoArt && typeof infoArt.outputMidiNumber === "number" && infoArt.outputMidiNumber >= 27 && infoArt.outputMidiNumber <= 87) {
+              return infoArt.outputMidiNumber;
             }
           }
-        } catch (e) {}
-      }
+          if (typeof pm.getMidiNote === "function") {
+            const m = pm.getMidiNote(n);
+            if (typeof m === "number" && m >= 27 && m <= 87) return m;
+          }
+        }
+      } catch (e) {}
 
-      if (!midiRaw) {
-        const traste = Number(n.fret);
-        if (!isNaN(traste) && traste >= 27 && traste <= 87) midiRaw = traste;
-      }
+      const traste = Number(n.fret);
+      if (!isNaN(traste) && traste >= 27 && traste <= 87) return traste;
 
-      if (!midiRaw && typeof n.element === "number" && n.element >= 0) {
+      const rv = Number(n.realValue);
+      if (!isNaN(rv) && rv >= 27 && rv <= 87) return rv;
+
+      if (typeof n.element === "number" && n.element >= 0) {
         const clave = `${n.element}_${Number(n.variation) || 0}`;
-        midiRaw = TABLA_GP_ELEMENT_VAR_MIDI[clave] || TABLA_GP_ELEMENT_VAR_MIDI[`${n.element}_0`] || 0;
+        if (TABLA_GP_ELEMENT_VAR_MIDI[clave]) return TABLA_GP_ELEMENT_VAR_MIDI[clave];
+        const claveBase = `${n.element}_0`;
+        if (TABLA_GP_ELEMENT_VAR_MIDI[claveBase]) return TABLA_GP_ELEMENT_VAR_MIDI[claveBase];
       }
 
-      if (!midiRaw) midiRaw = 38;
-      return esArchivoGp8 ? traducirSalidaAlphaTabGp8AGeneralMidi(midiRaw, cuerdaOrig, art) : midiRaw;
+      return 38;
     }
 
     function obtenerCuerdaTablaturaBateria(midi) {
@@ -8220,7 +8182,6 @@
     }
 
     function normalizarPistasBateriaParaTablatura(score) {
-      const esArchivoGp8 = /\.gpx?$/i.test(String(tabNombreArchivoActual || ""));
       (score.tracks || []).forEach((tr) => {
         const canalPerc = tr.playbackInfo && (tr.playbackInfo.primaryChannel === 9 || tr.playbackInfo.secondaryChannel === 9);
         const nombreEsBat = /bater[ií]a|\[bat-gm\]|drum/i.test(String(tr.name || ""));
@@ -8241,8 +8202,7 @@
             (bar.voices || []).forEach((v) => {
               (v.beats || []).forEach((b) => {
                 (b.notes || []).forEach((n) => {
-                  const midiRaw = obtenerMidiPercusionNota(n, listaArtic, esArchivoGp8);
-                  const midiReal = (typeof aplicarRemapeoMidiImportacion === "function") ? aplicarRemapeoMidiImportacion(midiRaw) : midiRaw;
+                  const midiReal = obtenerMidiPercusionNota(n, listaArtic);
                   n._midiGeoPerc = midiReal;
                   n.fret = midiReal;
                   n.string = obtenerCuerdaTablaturaBateria(midiReal);
