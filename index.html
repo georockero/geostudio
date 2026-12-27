@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.27.V164";
+    window.APP_BUILD_ID = "2026.12.27.V165";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -8130,15 +8130,18 @@
 
     let tabMapaArticulacionesGp8Actual = null;
 
-    function ajustarNotasEspecificasGpx(midi, art, el) {
+    function ajustarNotasEspecificasGpx(midi, art, el, artTom41Gpx = -1) {
       const m = Number(midi) || 38;
       if (m === 35) return 36;
       if (m === 54) return 53;
-      if (m === 43 && (Number(art) === 3 || Number(el) === 3)) return 41;
+      if (m === 43) {
+        if (artTom41Gpx >= 0 && Number(art) === artTom41Gpx) return 41;
+        if (artTom41Gpx < 0 && (Number(art) === 3 || Number(el) === 3)) return 41;
+      }
       return m;
     }
 
-    function obtenerMidiPercusionNota(n, listaArticStf, trackIdx = 0, esGpx = false) {
+    function obtenerMidiPercusionNota(n, listaArticStf, trackIdx = 0, esGpx = false, artTom41Gpx = -1) {
       if (typeof n._midiGeoPerc === "number") return n._midiGeoPerc;
 
       const art = Number(n.percussionArticulation);
@@ -8194,7 +8197,7 @@
       }
 
       if (!resMidi) resMidi = 38;
-      return esGpx ? ajustarNotasEspecificasGpx(resMidi, art, el) : resMidi;
+      return esGpx ? ajustarNotasEspecificasGpx(resMidi, art, el, artTom41Gpx) : resMidi;
     }
 
     function obtenerCuerdaTablaturaBateria(midi) {
@@ -8222,6 +8225,15 @@
         }
         (tr.staves || []).forEach((stf) => {
           const listaArtic = stf.percussionArticulations || new Array();
+          let artTom41Gpx = -1;
+          if (esGpx && Array.isArray(listaArtic)) {
+            const indices43 = new Array();
+            listaArtic.forEach((aObj, aIdx) => {
+              if (aObj && Number(aObj.outputMidiNumber) === 43) indices43.push(aIdx);
+            });
+            if (indices43.length >= 2) artTom41Gpx = indices43[0];
+          }
+
           stf.isPercussion = false;
           if (Array.isArray(stf.tuning)) {
             stf.tuning.length = 6;
@@ -8236,7 +8248,7 @@
             (bar.voices || []).forEach((v) => {
               (v.beats || []).forEach((b) => {
                 (b.notes || []).forEach((n) => {
-                  const midiReal = obtenerMidiPercusionNota(n, listaArtic, trackIdx, esGpx);
+                  const midiReal = obtenerMidiPercusionNota(n, listaArtic, trackIdx, esGpx, artTom41Gpx);
                   n._midiGeoPerc = midiReal;
                   n.fret = midiReal;
                   n.string = obtenerCuerdaTablaturaBateria(midiReal);
