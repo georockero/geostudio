@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.27.V167";
+    window.APP_BUILD_ID = "2026.12.27.V168";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -8140,34 +8140,35 @@
 
     let tabMapaArticulacionesGp8Actual = null;
 
-    function ajustarNotasEspecificasGpx(midi, art, el, strOrig = 0, strTom41Gpx = -1) {
+    function ajustarNotasEspecificasGpx(midi, art, el, infoArtObj = null) {
       const m = Number(midi) || 38;
       if (m === 35) return 36;
       if (m === 54) return 53;
       if (m === 43) {
-        if (strTom41Gpx > 0 && Number(strOrig) === strTom41Gpx) return 41;
+        const nomArt = String(infoArtObj?.name || infoArtObj?.staffLine || "").toLowerCase();
+        if (/low\s*floor|tom\s*6|floor\s*tom\s*2|grave/i.test(nomArt)) return 41;
         if (Number(art) === 3 || Number(el) === 3) return 41;
       }
       return m;
     }
 
-    function obtenerMidiPercusionNota(n, listaArticStf, trackIdx = 0, esGpx = false, strTom41Gpx = -1) {
+    function obtenerMidiPercusionNota(n, listaArticStf, trackIdx = 0, esGpx = false) {
       if (typeof n._midiGeoPerc === "number") return n._midiGeoPerc;
 
       const art = Number(n.percussionArticulation);
       const el = Number(n.element);
-      const strOrig = Number(n.string) || 0;
+      const infoArtStf = (!isNaN(art) && art >= 0 && Array.isArray(listaArticStf)) ? listaArticStf[art] : null;
       let resMidi = 0;
 
       if (!isNaN(art) && art >= 0) {
         if (tabMapaArticulacionesGp8Actual) {
           const mapaTr = tabMapaArticulacionesGp8Actual[trackIdx] || tabMapaArticulacionesGp8Actual[0];
           if (mapaTr && typeof mapaTr[art] === "number" && mapaTr[art] >= 27 && mapaTr[art] <= 87) {
-            resMidi = mapaTr[art];
+            return mapaTr[art];
           }
         }
-        if (!resMidi && Array.isArray(listaArticStf) && listaArticStf[art]) {
-          const midiStf = Number(listaArticStf[art].outputMidiNumber);
+        if (infoArtStf) {
+          const midiStf = Number(infoArtStf.outputMidiNumber);
           if (!isNaN(midiStf) && midiStf >= 27 && midiStf <= 87) resMidi = midiStf;
         }
       }
@@ -8208,7 +8209,7 @@
       }
 
       if (!resMidi) resMidi = 38;
-      return esGpx ? ajustarNotasEspecificasGpx(resMidi, art, el, strOrig, strTom41Gpx) : resMidi;
+      return esGpx ? ajustarNotasEspecificasGpx(resMidi, art, el, infoArtStf) : resMidi;
     }
 
     function obtenerCuerdaTablaturaBateria(midi) {
@@ -8236,26 +8237,6 @@
         }
         (tr.staves || []).forEach((stf) => {
           const listaArtic = stf.percussionArticulations || new Array();
-          let strTom41Gpx = -1;
-
-          if (esGpx) {
-            const setStrings43 = new Set();
-            (stf.bars || []).forEach(bar => {
-              (bar.voices || []).forEach(v => {
-                (v.beats || []).forEach(b => {
-                  (b.notes || []).forEach(n => {
-                    const mRaw = obtenerMidiPercusionNota(n, listaArtic, trackIdx, false, -1);
-                    const sNum = Number(n.string) || 0;
-                    if (mRaw === 43 && sNum > 0) setStrings43.add(sNum);
-                  });
-                });
-              });
-            });
-            if (setStrings43.size >= 2) {
-              strTom41Gpx = Math.min(...Array.from(setStrings43));
-            }
-          }
-
           stf.isPercussion = false;
           if (Array.isArray(stf.tuning)) {
             stf.tuning.length = 6;
@@ -8270,7 +8251,7 @@
             (bar.voices || []).forEach((v) => {
               (v.beats || []).forEach((b) => {
                 (b.notes || []).forEach((n) => {
-                  const midiReal = obtenerMidiPercusionNota(n, listaArtic, trackIdx, esGpx, strTom41Gpx);
+                  const midiReal = obtenerMidiPercusionNota(n, listaArtic, trackIdx, esGpx);
                   n._midiGeoPerc = midiReal;
                   n.fret = midiReal;
                   n.string = obtenerCuerdaTablaturaBateria(midiReal);
@@ -9085,9 +9066,43 @@
       });
     }
 
+    function parsearMapaArticulacionesDesdeXmlGpif(xmlStr) {
+      const doc = new DOMParser().parseFromString(xmlStr, "text/xml");
+      const tracksXml = Array.from(doc.querySelectorAll("Tracks > Track"));
+      const mapaGlobal = {};
+      tracksXml.forEach((trNode, tIdx) => {
+        const arts = Array.from(trNode.querySelectorAll("Articulations > Articulation"));
+        if (!arts.length) return;
+        const mapaTr = {};
+        arts.forEach((artNode, artIdx) => {
+          const nomArt = (artNode.querySelector("Name")?.textContent || "").toLowerCase();
+          const inpStr = artNode.querySelector("InputMidiNumbers")?.textContent?.trim() || "";
+          const outStr = artNode.querySelector("OutputMidiNumber")?.textContent?.trim() || "";
+          const mInp = Number(inpStr.split(/\s+/)[0]);
+          const mOut = Number(outStr);
+          let val = 0;
+          if (!isNaN(mInp) && mInp >= 27 && mInp <= 87) val = mInp;
+          else if (!isNaN(mOut) && mOut >= 27 && mOut <= 87) val = mOut;
+          if (val === 43 && /low\s*floor|tom\s*6|floor\s*tom\s*2|grave/i.test(nomArt)) val = 41;
+          if (val === 35) val = 36;
+          if (val === 54 && /bell|campana/i.test(nomArt)) val = 53;
+          if (val > 0) mapaTr[artIdx] = val;
+        });
+        if (Object.keys(mapaTr).length) mapaGlobal[tIdx] = mapaTr;
+      });
+      return Object.keys(mapaGlobal).length ? mapaGlobal : null;
+    }
+
     async function extraerMapaArticulacionesGp8DesdeZip(bytesU8) {
       tabMapaArticulacionesGp8Actual = null;
       try {
+        const textoCrudo = new TextDecoder("utf-8", { fatal: false }).decode(bytesU8);
+        const iniGpif = textoCrudo.indexOf("<GPIF>");
+        const finGpif = textoCrudo.indexOf("</GPIF>");
+        if (iniGpif !== -1 && finGpif !== -1) {
+          const resDirecto = parsearMapaArticulacionesDesdeXmlGpif(textoCrudo.slice(iniGpif, finGpif + 7));
+          if (resDirecto) { tabMapaArticulacionesGp8Actual = resDirecto; return; }
+        }
         if (typeof window.JSZip === "undefined") {
           const cdnZip = ["https:", "", "cdn.jsdelivr.net", "npm", "jszip@3.10.1/dist/jszip.min.js"].join("/");
           try { await cargarScriptDinamico("libs/jszip.min.js"); }
@@ -9098,24 +9113,7 @@
         const gpifEntry = zip.file("Content/score.gpif") || zip.file("score.gpif");
         if (!gpifEntry) return;
         const xmlStr = await gpifEntry.async("string");
-        const doc = new DOMParser().parseFromString(xmlStr, "text/xml");
-        const tracksXml = Array.from(doc.querySelectorAll("Tracks > Track"));
-        const mapaGlobal = {};
-        tracksXml.forEach((trNode, tIdx) => {
-          const arts = Array.from(trNode.querySelectorAll("Articulations > Articulation"));
-          if (!arts.length) return;
-          const mapaTr = {};
-          arts.forEach((artNode, artIdx) => {
-            const inpStr = artNode.querySelector("InputMidiNumbers")?.textContent?.trim() || "";
-            const outStr = artNode.querySelector("OutputMidiNumber")?.textContent?.trim() || "";
-            const mInp = Number(inpStr.split(/\s+/)[0]);
-            const mOut = Number(outStr);
-            if (!isNaN(mInp) && mInp >= 27 && mInp <= 87) mapaTr[artIdx] = mInp;
-            else if (!isNaN(mOut) && mOut >= 27 && mOut <= 87) mapaTr[artIdx] = mOut;
-          });
-          if (Object.keys(mapaTr).length) mapaGlobal[tIdx] = mapaTr;
-        });
-        if (Object.keys(mapaGlobal).length) tabMapaArticulacionesGp8Actual = mapaGlobal;
+        tabMapaArticulacionesGp8Actual = parsearMapaArticulacionesDesdeXmlGpif(xmlStr);
       } catch (e) {
         tabMapaArticulacionesGp8Actual = null;
       }
@@ -9142,7 +9140,7 @@
       if (!alphaTabApi) return;
       tabNombreArchivoActual = nombre;
       tabBytesArchivoActual = bytesU8;
-      if (/\.gp$/i.test(nombre || "")) {
+      if (/\.gpx?$/i.test(nombre || "")) {
         await extraerMapaArticulacionesGp8DesdeZip(bytesU8);
       } else {
         tabMapaArticulacionesGp8Actual = null;
