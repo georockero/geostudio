@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.27.V168";
+    window.APP_BUILD_ID = "2026.12.27.V169";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -9074,20 +9074,42 @@
         const arts = Array.from(trNode.querySelectorAll("Articulations > Articulation"));
         if (!arts.length) return;
         const mapaTr = {};
+        const candidatos43 = [];
+
         arts.forEach((artNode, artIdx) => {
           const nomArt = (artNode.querySelector("Name")?.textContent || "").toLowerCase();
           const inpStr = artNode.querySelector("InputMidiNumbers")?.textContent?.trim() || "";
           const outStr = artNode.querySelector("OutputMidiNumber")?.textContent?.trim() || "";
+          const staffLine = Number(artNode.querySelector("StaffLine")?.textContent);
           const mInp = Number(inpStr.split(/\s+/)[0]);
           const mOut = Number(outStr);
           let val = 0;
           if (!isNaN(mInp) && mInp >= 27 && mInp <= 87) val = mInp;
           else if (!isNaN(mOut) && mOut >= 27 && mOut <= 87) val = mOut;
-          if (val === 43 && /low\s*floor|tom\s*6|floor\s*tom\s*2|grave/i.test(nomArt)) val = 41;
+
+          if (val === 43) {
+            if (/low\s*floor|floor\s*tom\s*low|tom\s*6|floor\s*tom\s*2|timbal\s*base\s*2|timbal\s*base\s*grave|goliat\s*2|grave/i.test(nomArt)) {
+              val = 41;
+            } else {
+              candidatos43.push({ artIdx, staffLine: isNaN(staffLine) ? 0 : staffLine });
+            }
+          }
           if (val === 35) val = 36;
           if (val === 54 && /bell|campana/i.test(nomArt)) val = 53;
           if (val > 0) mapaTr[artIdx] = val;
         });
+
+        if (candidatos43.length >= 2) {
+          candidatos43.sort((a, b) => a.staffLine - b.staffLine);
+          const masGrave = candidatos43[0];
+          const masAgudo = candidatos43[candidatos43.length - 1];
+          if (masGrave.staffLine !== masAgudo.staffLine) {
+            mapaTr[masGrave.artIdx] = 41;
+          } else {
+            mapaTr[candidatos43[0].artIdx] = 41;
+          }
+        }
+
         if (Object.keys(mapaTr).length) mapaGlobal[tIdx] = mapaTr;
       });
       return Object.keys(mapaGlobal).length ? mapaGlobal : null;
@@ -9118,7 +9140,6 @@
         tabMapaArticulacionesGp8Actual = null;
       }
     }
-
     async function abrirBytesTablatura(nombre, bytes) {
       detenerTablatura();
       const bPlay = document.getElementById("btnPlayTab");
@@ -14657,7 +14678,7 @@
         const v = localStorage.getItem(k);
         if (v !== null) datos[k] = v;
       });
-      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V140", fecha: new Date().toISOString(), datos };
+      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V169", fecha: new Date().toISOString(), datos };
       bajarBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), "respaldo_total_geostudio.json", "", () => {
         elEstado.innerText = "✅ Configuración completa exportada";
       });
