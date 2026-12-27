@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.27.V165";
+    window.APP_BUILD_ID = "2026.12.27.V166";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -1912,6 +1912,7 @@
           <button type="button" class="btn-mini-m btn-ico-real" onclick="abrirModalComunidadTabsMovil()" title="Comunidad de Tablaturas (.GP / .GPX / .MID)">🌍</button>
           <button type="button" id="btnGuardarNativoTab" class="btn-mini-m btn-ico-real solo-apk-nativo" style="display:none;" onclick="guardarArchivoTabNativoApk()" title="Guardar / Sobrescribir en carpeta">💾</button>
           <button type="button" class="btn-mini-m btn-ico-real" onclick="alternarPanelRecientesTab()" title="Archivos Recientes">🕒</button>
+          <button type="button" class="btn-mini-m btn-ico-real" onclick="abrirModalEditorNotaTab()" title="Editar notas, batería y compases">✏️</button>
 
           <div class="grupo-triple-fijo">
             <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarBpmTabDelta(-5)" title="Bajar 5 BPM">-5</button>
@@ -1956,7 +1957,6 @@
           <div class="fila-compacta-izq" style="margin-bottom:6px;">
             <button type="button" class="btn-mini-m btn-texto-real" onclick="abrirModalDinamicaTab()">🎚️ Dinámica</button>
             <button type="button" class="btn-mini-m btn-texto-real" onclick="abrirModalAfinacionTab()">🎛️ Afinación</button>
-            <button type="button" class="btn-mini-m btn-texto-real" onclick="abrirModalEditorNotaTab()">✏️ Editar</button>
             <button type="button" class="btn-mini-m btn-texto-real" onclick="abrirModalSpeedTrainerTab()">🚀 Speed</button>
             <button type="button" class="btn-mini-m btn-texto-real" onclick="abrirModalCompasesGridTab()">🔢 Compases</button>
             <button type="button" class="btn-mini-m btn-ico-real" onclick="abrirModalExportarTab()" title="Exportar">⬇️</button>
@@ -2390,7 +2390,7 @@
         <button type="button" id="btnSubTabEditCompas" class="btn-mini-m" style="font-weight:800;" onclick="cambiarSubtabEditorTab('compas')">🎼 Compás</button>
       </div>
 
-      <!-- SUBPANEL 1: CUERDAS / TABLA PERCUSIÓN GP5, DURACIÓN Y GOLPES -->
+      <!-- SUBPANEL 1: CUERDAS / TABLA PERCUSIÓN GP5, VELOCITY, DURACIÓN Y GOLPES -->
       <div id="subpanelEditTabNotas">
         <!-- BLOQUE A: MODO INSTRUMENTOS DE CUERDA (GUITARRA, BAJO, PIANO...) -->
         <div id="bloqueEditCuerdasMelodico">
@@ -2413,9 +2413,18 @@
         <!-- BLOQUE B: TABLA DE PERCUSIÓN ESTILO GUITAR PRO 5 (SOLO PISTAS DE BATERÍA) -->
         <div id="bloqueEditTablaPercusionGP5" style="display:none; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:7px; padding:6px; margin-bottom:7px;">
           <div style="font-size:12px; font-weight:800; color:var(--geo-acento); margin-bottom:5px;">🥁 Tabla de Percusión (Toca para poner / quitar):</div>
-          <div id="gridBotonesPercusionGP5" style="display:grid; grid-template-columns:1fr 1fr; gap:4px; max-height:24vh; overflow-y:auto;"></div>
+          <div id="gridBotonesPercusionGP5" style="display:grid; grid-template-columns:1fr 1fr; gap:4px; max-height:22vh; overflow-y:auto;"></div>
         </div>
 
+        <!-- CONTROL EN VIVO DE VELOCITY / DINÁMICA DEL GOLPE (1 - 127) -->
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:7px; padding:5px 7px; margin-bottom:7px; font-size:13px;">
+          <span style="font-weight:800; color:var(--geo-acento);">🎚️ Dinámica: <span id="lblSimboloDinBeatEdit" style="color:var(--geo-texto);">f</span></span>
+          <div class="grupo-triple-fijo">
+            <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarVelocityBeatEditDelta(-5)">-5</button>
+            <input type="number" id="inpVelocityBeatEdit" inputmode="numeric" min="1" max="127" value="95" onfocus="this.select()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onchange="aplicarVelocityDirectaBeatEdit(this.value)" style="width:46px; border:none; border-left:1px solid var(--geo-borde-btn); border-right:1px solid var(--geo-borde-btn); background:var(--geo-input); color:var(--geo-texto-input); font-size:13px; font-weight:900; text-align:center; padding:0 2px; outline:none; font-variant-numeric:tabular-nums;" />
+            <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarVelocityBeatEditDelta(5)">+5</button>
+          </div>
+        </div>
         <div style="display:flex; align-items:center; gap:6px; margin-bottom:7px; font-size:13px;">
           <span style="color:var(--geo-texto-sub); font-weight:800;">Duración:</span>
           <select id="selEditDuracionTab" class="select-m" style="flex:1; padding:5px;" onchange="cambiarDuracionBeatEdit(this.value)">
@@ -2440,6 +2449,7 @@
           <button type="button" class="btn-mini-m" onclick="eliminarGolpeEnCompasEdit()">🗑️ Quitar Golpe</button>
         </div>
       </div>
+
       <!-- SUBPANEL 2: TÉCNICAS, BEND, ACORDE Y LETRA -->
       <div id="subpanelEditTabTecnicas" style="display:none;">
         <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:7px;">
@@ -8226,12 +8236,29 @@
         (tr.staves || []).forEach((stf) => {
           const listaArtic = stf.percussionArticulations || new Array();
           let artTom41Gpx = -1;
-          if (esGpx && Array.isArray(listaArtic)) {
-            const indices43 = new Array();
-            listaArtic.forEach((aObj, aIdx) => {
-              if (aObj && Number(aObj.outputMidiNumber) === 43) indices43.push(aIdx);
+
+          if (esGpx) {
+            const setArts43 = new Set();
+            (stf.bars || []).forEach(bar => {
+              (bar.voices || []).forEach(v => {
+                (v.beats || []).forEach(b => {
+                  (b.notes || []).forEach(n => {
+                    const mRaw = obtenerMidiPercusionNota(n, listaArtic, trackIdx, false, -1);
+                    const aNum = Number(n.percussionArticulation);
+                    if (mRaw === 43 && !isNaN(aNum) && aNum >= 0) setArts43.add(aNum);
+                  });
+                });
+              });
             });
-            if (indices43.length >= 2) artTom41Gpx = indices43[0];
+            if (setArts43.size >= 2) {
+              artTom41Gpx = Math.min(...Array.from(setArts43));
+            } else if (Array.isArray(listaArtic)) {
+              const idxList = new Array();
+              listaArtic.forEach((aObj, aIdx) => {
+                if (aObj && Number(aObj.outputMidiNumber) === 43) idxList.push(aIdx);
+              });
+              if (idxList.length >= 2) artTom41Gpx = idxList[0];
+            }
           }
 
           stf.isPercussion = false;
@@ -8794,6 +8821,52 @@
 
 // ========== INICIO BLOQUE 50 | JS-TABS-LOOPS-EVENTOS ==========
     let tabCompasSeleccionadoIdx = 0;
+    let timerBadgeDinamicaTab = null;
+
+    function obtenerSimboloDinamicaDesdeVelocity(vel) {
+      const v = Number(vel) || 95;
+      if (v <= 23) return "ppp";
+      if (v <= 39) return "pp";
+      if (v <= 55) return "p";
+      if (v <= 71) return "mp";
+      if (v <= 87) return "mf";
+      if (v <= 103) return "f";
+      if (v <= 119) return "ff";
+      return "fff";
+    }
+
+    function mostrarBadgeDinamicaBeatVivo(beat) {
+      const visor = document.getElementById("contenedorAlphaTab");
+      if (!visor || !beat) return;
+      let badge = document.getElementById("badgeDinamicaNotaVivoTab");
+      if (!badge) {
+        badge = document.createElement("div");
+        badge.id = "badgeDinamicaNotaVivoTab";
+        badge.style.cssText = "position:fixed; left:10px; bottom:clamp(54px, 14vw, 66px); z-index:745; background:var(--geo-card); border:1.5px solid var(--geo-acento); color:var(--geo-texto); border-radius:9px; padding:5px 9px; font-size:12px; font-weight:800; max-width:74vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; box-shadow:0 3px 10px rgba(0,0,0,0.55); pointer-events:none;";
+        document.body.appendChild(badge);
+      }
+      const barIdx = (beat.voice && beat.voice.bar) ? (beat.voice.bar.index || 0) : tabCompasSeleccionadoIdx;
+      const listaB = (beat.voice && beat.voice.beats) || new Array();
+      const golpeNum = Math.max(1, listaB.indexOf(beat) + 1);
+      const notas = (beat.notes || new Array()).filter(n => !n.isTieDestination);
+
+      if (!notas.length || beat.isRest) {
+        badge.innerText = `🎚️ C${barIdx + 1} · Golpe ${golpeNum}: Silencio`;
+      } else {
+        const partes = notas.slice(0, 3).map(n => {
+          const vel = (typeof obtenerVelocidadMidiNota === "function") ? obtenerVelocidadMidiNota(n, beat, 95) : (n._velGeoMidi || 95);
+          const sym = obtenerSimboloDinamicaDesdeVelocity(vel);
+          const valMostrar = Number(n._midiGeoPerc || n.fret) || 0;
+          return `${valMostrar}→${sym}(${vel})`;
+        });
+        badge.innerText = `🎚️ C${barIdx + 1} G${golpeNum}: ${partes.join(" · ")}`;
+      }
+      badge.style.display = "block";
+      if (timerBadgeDinamicaTab) clearTimeout(timerBadgeDinamicaTab);
+      timerBadgeDinamicaTab = setTimeout(() => {
+        if (badge) badge.style.display = "none";
+      }, 3800);
+    }
 
     function ajustarLatenciaSyncTab(ms) {
       tabLatenciaSyncMs = Math.max(-150, Math.min(150, Number(ms) || 0));
@@ -8885,6 +8958,7 @@
       tabNotaSeleccionadaRef = (beat.notes && beat.notes.length) ? beat.notes[0] : null;
       const barIdx = beat.voice.bar.index || 0;
       tabCompasSeleccionadoIdx = barIdx;
+      mostrarBadgeDinamicaBeatVivo(beat);
       const comp = tabMapaCompases.find(c => c.barIdx === barIdx);
       if (!comp) return;
       const relTicks = Math.max(0, Math.min(comp.ticksCompas - 1, obtenerTickInicioBeatEnCompas(beat)));
@@ -8893,7 +8967,6 @@
       tabAutoScrollPausadoHasta = performance.now() + 1400;
       saltarATiempoEnTablatura(tDestino, beat);
     }
-
     function vincularGestosPinchZoomTab(visor) {
       if (!visor || visor._pinchZoomTabVinculado) return;
       visor._pinchZoomTabVinculado = true;
@@ -8924,6 +8997,7 @@
 
       visor.addEventListener("touchend", () => { distPinchIni = 0; }, { passive: true });
     }
+
     let tabRescateGpxEnCurso = false;
 
     function vincularEventosAlphaTab() {
@@ -10259,6 +10333,28 @@
       refrezcarEdicionTab();
       elEstado.innerText = "↩ Cambio deshecho";
     }
+    function obtenerVelocityActualBeatEdit(beat) {
+      if (!beat || !Array.isArray(beat.notes) || !beat.notes.length) return 95;
+      const nRef = tabNotaSeleccionadaRef && beat.notes.includes(tabNotaSeleccionadaRef) ? tabNotaSeleccionadaRef : beat.notes[0];
+      return (typeof obtenerVelocidadMidiNota === "function") ? obtenerVelocidadMidiNota(nRef, beat, 95) : (nRef._velGeoMidi || 95);
+    }
+
+    function aplicarVelocityDirectaBeatEdit(val) {
+      const beat = obtenerBeatActualEditor();
+      if (!beat || !Array.isArray(beat.notes) || !beat.notes.length) return;
+      guardarSnapshotDeshacerEdit();
+      const vClamped = Math.max(1, Math.min(127, Math.round(Number(val) || 95)));
+      beat.notes.forEach(n => { n._velGeoMidi = vClamped; });
+      sincronizarUIEditorTab();
+      if (alphaTabApi && alphaTabApi.score) compilarEventosDesdeScore(alphaTabApi.score);
+    }
+
+    function ajustarVelocityBeatEditDelta(delta) {
+      const beat = obtenerBeatActualEditor();
+      if (!beat) return;
+      const actual = obtenerVelocityActualBeatEdit(beat);
+      aplicarVelocityDirectaBeatEdit(actual + delta);
+    }
 
     function sincronizarUIEditorTab() {
       const idxComp = tabCompasSeleccionadoIdx || 0;
@@ -10272,8 +10368,16 @@
       const beat = hayScore ? obtenerBeatActualEditor() : null;
       const numGolpe = (beat && listaBeats.length) ? (listaBeats.indexOf(beat) + 1) : 1;
 
+      const velAct = obtenerVelocityActualBeatEdit(beat);
+      const symDyn = (typeof obtenerSimboloDinamicaDesdeVelocity === "function") ? obtenerSimboloDinamicaDesdeVelocity(velAct) : "f";
+
       const tit = document.getElementById("tituloEditorNotaTab");
-      if (tit) tit.innerText = `C${idxComp + 1} · Golpe ${Math.max(1, numGolpe)}/${Math.max(1, listaBeats.length)}`;
+      if (tit) tit.innerText = `C${idxComp + 1} · G${Math.max(1, numGolpe)}/${Math.max(1, listaBeats.length)} · ${symDyn}(${velAct})`;
+
+      const inpVel = document.getElementById("inpVelocityBeatEdit");
+      if (inpVel) inpVel.value = String(velAct);
+      const lblSym = document.getElementById("lblSimboloDinBeatEdit");
+      if (lblSym) lblSym.innerText = symDyn;
 
       const boxMel = document.getElementById("bloqueEditCuerdasMelodico");
       const boxPerc = document.getElementById("bloqueEditTablaPercusionGP5");
