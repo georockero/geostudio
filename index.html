@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.27.V162";
+    window.APP_BUILD_ID = "2026.12.27.V163";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -11478,9 +11478,15 @@
 
       pistasTabActuales.forEach((tr, idx) => {
         const nomEsc = String(tr.name || `Pista ${idx + 1}`).replace(/[<>&]/g, "");
-        xml += `    <score-part id="P${idx + 1}"><part-name>${nomEsc}</part-name></score-part>\n`;
+        const esPerc = Boolean(tr._esBateriaGeo || tr.isPercussion);
+        const midiInfo = esPerc
+          ? `<midi-instrument id="P${idx + 1}-I1"><midi-channel>10</midi-channel><midi-program>1</midi-program></midi-instrument>`
+          : `<midi-instrument id="P${idx + 1}-I1"><midi-channel>${(idx % 8) + 1}</midi-channel><midi-program>${(tr.playbackInfo && tr.playbackInfo.program ? tr.playbackInfo.program : 25) + 1}</midi-program></midi-instrument>`;
+        xml += `    <score-part id="P${idx + 1}"><part-name>${nomEsc}</part-name>${midiInfo}</score-part>\n`;
       });
       xml += `  </part-list>\n`;
+
+      const staffDetails6Xml = `<staff-details><staff-lines>6</staff-lines><staff-tuning line="1"><tuning-step>E</tuning-step><tuning-octave>2</tuning-octave></staff-tuning><staff-tuning line="2"><tuning-step>A</tuning-step><tuning-octave>2</tuning-octave></staff-tuning><staff-tuning line="3"><tuning-step>D</tuning-step><tuning-octave>3</tuning-octave></staff-tuning><staff-tuning line="4"><tuning-step>G</tuning-step><tuning-octave>3</tuning-octave></staff-tuning><staff-tuning line="5"><tuning-step>B</tuning-step><tuning-octave>3</tuning-octave></staff-tuning><staff-tuning line="6"><tuning-step>E</tuning-step><tuning-octave>4</tuning-octave></staff-tuning></staff-details>`;
 
       pistasTabActuales.forEach((tr, idx) => {
         const esPerc = Boolean(tr._esBateriaGeo || tr.isPercussion);
@@ -11489,7 +11495,7 @@
         masterBars.forEach((mb, bIdx) => {
           xml += `    <measure number="${bIdx + 1}">\n`;
           if (bIdx === 0) {
-            xml += `      <attributes><divisions>480</divisions><time><beats>${mb.timeSignatureNumerator || 4}</beats><beat-type>${mb.timeSignatureDenominator || 4}</beat-type></time></attributes>\n`;
+            xml += `      <attributes><divisions>480</divisions><time><beats>${mb.timeSignatureNumerator || 4}</beats><beat-type>${mb.timeSignatureDenominator || 4}</beat-type></time><clef><sign>TAB</sign><line>5</line></clef>${staffDetails6Xml}</attributes>\n`;
             xml += `      <sound tempo="${bpm}"/>\n`;
           }
           const mark = tabColoresMarcadoresMap[bIdx];
@@ -11530,7 +11536,6 @@
       xml += `</score-partwise>`;
       return xml;
     }
-
     function exportarMusicXmlTab() {
       const xml = construirContenidoMusicXmlTab();
       if (!xml) return;
@@ -11542,6 +11547,7 @@
       });
       cerrarModalTabId("modalExportarTab");
     }
+
     const STORAGE_KEY_ALPHATAB_CFG = "geostudio_alphatab_visual_v1";
 
     const ELEMENTOS_ALPHATAB_LISTA = [
