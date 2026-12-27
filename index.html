@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.27.V153";
+    window.APP_BUILD_ID = "2026.12.27.V154";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -8120,47 +8120,52 @@
     }
 
     const TABLA_GP_ELEMENT_VAR_MIDI = {
-      "0_0": 36, "0_1": 35,
-      "1_0": 38, "1_1": 37, "1_2": 40,
+      "0_0": 36, "0_1": 36,
+      "1_0": 38, "1_1": 37, "1_2": 38,
       "2_0": 42, "2_1": 44, "2_2": 46,
       "3_0": 41, "4_0": 43, "5_0": 45, "6_0": 47, "7_0": 48, "8_0": 50,
       "9_0": 49, "10_0": 51, "11_0": 55, "12_0": 57,
-      "13_0": 52, "13_1": 53, "13_2": 59,
-      "14_0": 56, "15_0": 54, "16_0": 39
+      "13_0": 52, "13_1": 53, "13_2": 51,
+      "14_0": 56, "15_0": 55, "16_0": 38
     };
 
+    const MAPA_DIRECTO_GP8_ARTIC_MIDI = {
+      0: 36, 1: 36, 2: 37, 3: 38, 4: 38, 5: 41, 6: 42, 7: 43, 8: 44, 9: 45,
+      10: 46, 11: 47, 12: 48, 13: 49, 14: 50, 15: 51, 16: 52, 17: 53, 18: 55, 19: 57
+    };
+
+    function ajustarMidiAPiezasValidasGM(m) {
+      const v = Number(m) || 38;
+      if (v === 35) return 36;
+      if (v === 39 || v === 40) return 38;
+      if (v === 54 || v === 87) return 42;
+      if (v === 56) return 53;
+      if (v === 59) return 51;
+      return v;
+    }
+
     function obtenerMidiPercusionNota(n, listaArticStf) {
-      if (typeof n._midiGeoPerc === "number") return n._midiGeoPerc;
+      if (typeof n._midiGeoPerc === "number") return ajustarMidiAPiezasValidasGM(n._midiGeoPerc);
 
       const art = Number(n.percussionArticulation);
-      if (!isNaN(art) && art >= 0 && Array.isArray(listaArticStf) && listaArticStf[art]) {
-        const midiStf = Number(listaArticStf[art].outputMidiNumber);
-        if (!isNaN(midiStf) && midiStf >= 27 && midiStf <= 87) return midiStf;
-      }
-
-      try {
-        if (window.alphaTab && window.alphaTab.PercussionMapper) {
-          const pm = window.alphaTab.PercussionMapper;
-          if (!isNaN(art) && art >= 0 && pm.instrumentArticulations) {
+      if (!isNaN(art) && art >= 0) {
+        if (Array.isArray(listaArticStf) && listaArticStf[art]) {
+          const midiStf = Number(listaArticStf[art].outputMidiNumber);
+          if (!isNaN(midiStf) && midiStf >= 27 && midiStf <= 87) return ajustarMidiAPiezasValidasGM(midiStf);
+        }
+        try {
+          if (window.alphaTab && window.alphaTab.PercussionMapper && window.alphaTab.PercussionMapper.instrumentArticulations) {
+            const pm = window.alphaTab.PercussionMapper;
             const infoArt = (typeof pm.instrumentArticulations.get === "function")
               ? pm.instrumentArticulations.get(art)
               : pm.instrumentArticulations[art];
             if (infoArt && typeof infoArt.outputMidiNumber === "number" && infoArt.outputMidiNumber >= 27 && infoArt.outputMidiNumber <= 87) {
-              return infoArt.outputMidiNumber;
+              return ajustarMidiAPiezasValidasGM(infoArt.outputMidiNumber);
             }
           }
-          if (typeof pm.getMidiNote === "function") {
-            const m = pm.getMidiNote(n);
-            if (typeof m === "number" && m >= 27 && m <= 87) return m;
-          }
-        }
-      } catch (e) {}
-
-      const traste = Number(n.fret);
-      if (!isNaN(traste) && traste >= 27 && traste <= 87) return traste;
-
-      const rv = Number(n.realValue);
-      if (!isNaN(rv) && rv >= 27 && rv <= 87) return rv;
+        } catch (e) {}
+        if (typeof MAPA_DIRECTO_GP8_ARTIC_MIDI[art] === "number") return MAPA_DIRECTO_GP8_ARTIC_MIDI[art];
+      }
 
       if (typeof n.element === "number" && n.element >= 0) {
         const clave = `${n.element}_${Number(n.variation) || 0}`;
@@ -8169,16 +8174,22 @@
         if (TABLA_GP_ELEMENT_VAR_MIDI[claveBase]) return TABLA_GP_ELEMENT_VAR_MIDI[claveBase];
       }
 
+      const traste = Number(n.fret);
+      if (!isNaN(traste) && traste >= 27 && traste <= 87) return ajustarMidiAPiezasValidasGM(traste);
+
+      const rv = Number(n.realValue);
+      if (!isNaN(rv) && rv >= 27 && rv <= 87) return ajustarMidiAPiezasValidasGM(rv);
+
       return 38;
     }
 
     function obtenerCuerdaTablaturaBateria(midi) {
       const m = Number(midi) || 38;
-      if (m === 35 || m === 36) return 1;
+      if (m === 36) return 1;
       if (m === 41 || m === 43 || m === 45) return 2;
       if (m === 47 || m === 48 || m === 50) return 3;
-      if (m === 37 || m === 38 || m === 39 || m === 40) return 4;
-      if (m === 42 || m === 44 || m === 46 || m === 54) return 5;
+      if (m === 37 || m === 38) return 4;
+      if (m === 42 || m === 44 || m === 46) return 5;
       return 6;
     }
 
@@ -9955,22 +9966,23 @@
 
     const TABLA_PERCUSION_GP5_BOTONES = new Array(
       { midi: 36, nom: "🥁 Bombo (36)" },
-      { midi: 38, nom: "🥁 Redoblante (38)" },
       { midi: 37, nom: "🥢 Aro / Side Stick (37)" },
+      { midi: 38, nom: "🥁 Redoblante (38)" },
+      { midi: 41, nom: "🥁 Tom 6 Grave (41)" },
       { midi: 42, nom: "🥢 Hi-Hat Cerr. (42)" },
-      { midi: 46, nom: "🥢 Hi-Hat Abier. (46)" },
+      { midi: 43, nom: "🥁 Tom 5 Base (43)" },
       { midi: 44, nom: "🦶 Hi-Hat Pedal (44)" },
+      { midi: 45, nom: "🥁 Tom 4 (45)" },
+      { midi: 46, nom: "🥢 Hi-Hat Abier. (46)" },
+      { midi: 47, nom: "🥁 Tom 3 Medio (47)" },
+      { midi: 48, nom: "🥁 Tom 2 (48)" },
       { midi: 49, nom: "💥 Crash 1 (49)" },
-      { midi: 57, nom: "💥 Crash 2 (57)" },
-      { midi: 55, nom: "💥 Splash (55)" },
+      { midi: 50, nom: "🥁 Tom 1 Agudo (50)" },
       { midi: 51, nom: "🔔 Ride (51)" },
-      { midi: 53, nom: "🔔 Campana Ride (53)" },
       { midi: 52, nom: "🇨🇳 China (52)" },
-      { midi: 48, nom: "🥁 Tom 1 Agudo (48)" },
-      { midi: 47, nom: "🥁 Tom 2 Medio (47)" },
-      { midi: 45, nom: "🥁 Tom 3 (45)" },
-      { midi: 43, nom: "🥁 Tom 4 Base (43)" },
-      { midi: 41, nom: "🥁 Tom 5 Grave (41)" }
+      { midi: 53, nom: "🔔 Campana Ride (53)" },
+      { midi: 55, nom: "💥 Splash (55)" },
+      { midi: 57, nom: "💥 Crash 2 (57)" }
     );
 
     function cambiarSubtabEditorTab(sub) {
@@ -10483,22 +10495,23 @@
 // ========== INICIO BLOQUE 57C | JS-TABS-PERFILES-MAPA-MIDI ==========
     const PIEZAS_GM_DESTINO_REMAP = new Array(
       { midi: 36, nom: "36: Bombo (Kick)" },
-      { midi: 38, nom: "38: Caja / Redoblante (Snare)" },
       { midi: 37, nom: "37: Aro / Side Stick" },
+      { midi: 38, nom: "38: Caja / Redoblante (Snare)" },
+      { midi: 41, nom: "41: Tom 6 Grave" },
       { midi: 42, nom: "42: Hi-Hat Cerrado" },
+      { midi: 43, nom: "43: Tom 5 Base" },
       { midi: 44, nom: "44: Hi-Hat Pedal" },
+      { midi: 45, nom: "45: Tom 4" },
       { midi: 46, nom: "46: Hi-Hat Abierto" },
+      { midi: 47, nom: "47: Tom 3 Medio" },
+      { midi: 48, nom: "48: Tom 2" },
       { midi: 49, nom: "49: Crash 1" },
-      { midi: 57, nom: "57: Crash 2" },
-      { midi: 55, nom: "55: Platillo Splash" },
+      { midi: 50, nom: "50: Tom 1 Agudo" },
       { midi: 51, nom: "51: Ride" },
-      { midi: 53, nom: "53: Campana Ride" },
       { midi: 52, nom: "52: Platillo China" },
-      { midi: 48, nom: "48: Tom 1 Agudo" },
-      { midi: 47, nom: "47: Tom 2 Medio" },
-      { midi: 45, nom: "45: Tom 3" },
-      { midi: 43, nom: "43: Tom 4 Base" },
-      { midi: 41, nom: "41: Tom 5 Grave" }
+      { midi: 53, nom: "53: Campana Ride" },
+      { midi: 55, nom: "55: Platillo Splash" },
+      { midi: 57, nom: "57: Crash 2" }
     );
 
     const PERFIL_GM_DEFECTO_NOM = "General MIDI (Estándar)";
