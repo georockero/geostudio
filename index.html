@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.27.V146";
+    window.APP_BUILD_ID = "2026.12.27.V147";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -2314,7 +2314,6 @@
           <button type="button" class="btn-mini-m" onclick="eliminarGolpeEnCompasEdit()">🗑️ Quitar Golpe</button>
         </div>
       </div>
-
       <!-- SUBPANEL 2: TÉCNICAS, BEND, ACORDE Y LETRA -->
       <div id="subpanelEditTabTecnicas" style="display:none;">
         <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:7px;">
@@ -2343,7 +2342,7 @@
         </div>
       </div>
 
-      <!-- SUBPANEL 3: PORTAPAPELES, COMPASES Y PISTAS -->
+      <!-- SUBPANEL 3: PORTAPAPELES, COMPASES, PISTAS E IMPORTAR MIDI -->
       <div id="subpanelEditTabCompas" style="display:none;">
         <div style="background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:7px; padding:6px; margin-bottom:7px; font-size:13px;">
           <div style="font-weight:800; margin-bottom:4px;">📋 Portapapeles:</div>
@@ -2373,12 +2372,25 @@
           <button type="button" class="btn-mini-m" onclick="eliminarCompasActualEdit()">🗑️ Borrar compás</button>
         </div>
 
-        <div style="border-top:1px solid var(--geo-borde-sutil); padding-top:6px;">
+        <div style="border-top:1px solid var(--geo-borde-sutil); padding-top:6px; margin-bottom:7px;">
           <div style="font-size:12px; color:var(--geo-texto-sub); margin-bottom:4px;">➕ Agregar nueva pista a la canción:</div>
           <div class="grid-3-m">
             <button type="button" class="btn-mini-m" onclick="agregarNuevaPistaScoreEdit('guitarra')">🎸 Guitarra</button>
             <button type="button" class="btn-mini-m" onclick="agregarNuevaPistaScoreEdit('bajo')">🎸 Bajo</button>
             <button type="button" class="btn-mini-m" onclick="agregarNuevaPistaScoreEdit('bateria')">🥁 Batería</button>
+          </div>
+        </div>
+
+        <div style="border-top:1px solid var(--geo-borde-sutil); padding-top:6px;">
+          <div style="font-size:12px; color:var(--geo-texto-sub); margin-bottom:4px;">🎹 Convertir archivo MIDI a Tablatura Editable:</div>
+          <input type="file" id="inpImportarMidiATabEdit" accept=".mid,.midi" style="display:none;" onchange="importarMidiATablaturaEditable(this)" />
+          <div style="display:flex; gap:5px;">
+            <select id="selCuantizarMidiTab" class="select-m" style="width:118px; padding:5px;">
+              <option value="8">Rejilla 1/8</option>
+              <option value="16" selected>Rejilla 1/16</option>
+              <option value="32">Rejilla 1/32</option>
+            </select>
+            <button type="button" class="btn-mini-m" style="flex:1; border-color:var(--geo-acento); font-weight:800;" onclick="document.getElementById('inpImportarMidiATabEdit').click()">🎹 Importar MIDI a Tab</button>
           </div>
         </div>
       </div>
@@ -9807,7 +9819,7 @@
 // ========== INICIO BLOQUE 57 | JS-TABS-EDITOR-NOTAS ==========
     let tabClipboardBeat = null, tabClipboardBar = null;
     let tabCuerdaActivaEdit = 1;
-    let tabHistorialDeshacerEdit = [];
+    let tabHistorialDeshacerEdit = new Array();
 
     function cambiarSubtabEditorTab(sub) {
       const paneles = { notas: "subpanelEditTabNotas", tecnicas: "subpanelEditTabTecnicas", compas: "subpanelEditTabCompas" };
@@ -9835,9 +9847,9 @@
       if (!alphaTabApi || !alphaTabApi.score) return;
       try {
         const snap = pistasTabActuales.map(tr => ({
-          staves: (tr.staves || []).map(stf => ({
-            bars: (stf.bars || []).map(bar => ({
-              beats: ((bar.voices && bar.voices[0] && bar.voices[0].beats) || []).map(b => ({
+          staves: (tr.staves || new Array()).map(stf => ({
+            bars: (stf.bars || new Array()).map(bar => ({
+              beats: ((bar.voices && bar.voices[0] && bar.voices[0].beats) || new Array()).map(b => ({
                 duration: b.duration, dots: b.dots || 0, isRest: Boolean(b.isRest),
                 pickStroke: b.pickStroke || 0, tupletNumerator: b.tupletNumerator || 0,
                 tupletDenominator: b.tupletDenominator || 0, text: b.text || "",
@@ -9868,7 +9880,7 @@
             const bar = stf.bars[bIdx];
             const voice = bar && bar.voices && bar.voices[0];
             if (!voice) return;
-            voice.beats = [];
+            voice.beats = new Array();
             bData.beats.forEach(bd => {
               const nb = new window.alphaTab.model.Beat();
               nb.duration = bd.duration;
@@ -9884,7 +9896,7 @@
           });
         });
       });
-      tabCompasSeleccionadoIdx = Math.min(prev.barIdx, (alphaTabApi.score.masterBars || []).length - 1);
+      tabCompasSeleccionadoIdx = Math.min(prev.barIdx, (alphaTabApi.score.masterBars || new Array()).length - 1);
       tabBeatSeleccionadoRef = null;
       sincronizarUIEditorTab();
       refrezcarEdicionTab();
@@ -9965,7 +9977,7 @@
       const beat = obtenerBeatActualEditor();
       if (!beat || !window.alphaTab) return;
       guardarSnapshotDeshacerEdit();
-      const idxExist = (beat.notes || []).findIndex(n => Number(n.string) === tabCuerdaActivaEdit);
+      const idxExist = (beat.notes || new Array()).findIndex(n => Number(n.string) === tabCuerdaActivaEdit);
       if (idxExist !== -1) {
         beat.notes.splice(idxExist, 1);
         if (!beat.notes.length) beat.isRest = true;
@@ -9979,6 +9991,7 @@
       sincronizarUIEditorTab();
       refrezcarEdicionTab();
     }
+
     function alternarPuntilloBeatEdit() {
       const beat = obtenerBeatActualEditor();
       if (!beat) return;
@@ -10017,12 +10030,12 @@
         refrezcarEdicionTab();
         return;
       }
-      const todosBeats = [];
-      (stf.bars || []).forEach(b => (b.voices && b.voices[0] && b.voices[0].beats || []).forEach(bt => todosBeats.push(bt)));
+      const todosBeats = new Array();
+      (stf.bars || new Array()).forEach(b => (b.voices && b.voices[0] && b.voices[0].beats || new Array()).forEach(bt => todosBeats.push(bt)));
       const idxB = todosBeats.indexOf(nAct.beat);
       if (idxB !== -1 && idxB + 1 < todosBeats.length) {
         const sigBeat = todosBeats[idxB + 1];
-        let sigNota = (sigBeat.notes || []).find(nx => Number(nx.string) === Number(nAct.string));
+        let sigNota = (sigBeat.notes || new Array()).find(nx => Number(nx.string) === Number(nAct.string));
         if (!sigNota && window.alphaTab) {
           sigBeat.isRest = false;
           sigNota = new window.alphaTab.model.Note();
@@ -10044,15 +10057,15 @@
       if (!tabNotaSeleccionadaRef) return;
       guardarSnapshotDeshacerEdit();
       const n = tabNotaSeleccionadaRef;
-      const pts = n.bendPoints || (n.bend && n.bend.points) || [];
+      const pts = n.bendPoints || (n.bend && n.bend.points) || new Array();
       const maxVal = pts.length ? Math.max(...pts.map(p => Number(p.value) || 0)) : 0;
       const nuevoVal = maxVal === 0 ? 2 : (maxVal === 2 ? 4 : 0);
       if (nuevoVal === 0) {
-        n.bendPoints = [];
+        n.bendPoints = new Array();
         n.hasBend = false;
       } else {
         n.hasBend = true;
-        n.bendPoints = [{ offset: 0, value: 0 }, { offset: 30, value: nuevoVal }, { offset: 60, value: nuevoVal }];
+        n.bendPoints = new Array({ offset: 0, value: 0 }, { offset: 30, value: nuevoVal }, { offset: 60, value: nuevoVal });
       }
       sincronizarUIEditorTab();
       refrezcarEdicionTab();
@@ -10071,7 +10084,7 @@
       if (!beat) return;
       guardarSnapshotDeshacerEdit();
       const limpio = String(txt || "").trim();
-      beat.lyrics = limpio ? [limpio] : null;
+      beat.lyrics = limpio ? new Array(limpio) : null;
       refrezcarEdicionTab();
     }
 
@@ -10102,7 +10115,7 @@
       sincronizarUIEditorTab();
       refrezcarEdicionTab();
     }
-        function agregarCompasNuevoEdit() {
+    function agregarCompasNuevoEdit() {
       if (!alphaTabApi || !alphaTabApi.score || !window.alphaTab) return;
       const score = alphaTabApi.score;
       const mbNuevo = new window.alphaTab.model.MasterBar();
@@ -10112,7 +10125,7 @@
       score.addMasterBar(mbNuevo);
 
       pistasTabActuales.forEach(tr => {
-        (tr.staves || []).forEach(stf => {
+        (tr.staves || new Array()).forEach(stf => {
           const bar = new window.alphaTab.model.Bar();
           const voice = new window.alphaTab.model.Voice();
           const beat = new window.alphaTab.model.Beat();
@@ -10135,7 +10148,7 @@
       const idx = Math.max(0, Math.min(score.masterBars.length - 1, tabCompasSeleccionadoIdx));
       score.masterBars.splice(idx, 1);
       pistasTabActuales.forEach(tr => {
-        (tr.staves || []).forEach(stf => {
+        (tr.staves || new Array()).forEach(stf => {
           if (stf.bars && stf.bars.length > idx) stf.bars.splice(idx, 1);
         });
       });
@@ -10170,7 +10183,7 @@
         stf.tuning = new Array(64, 59, 55, 50, 45, 40);
       }
 
-      (score.masterBars || []).forEach(() => {
+      (score.masterBars || new Array()).forEach(() => {
         const bar = new window.alphaTab.model.Bar();
         const voice = new window.alphaTab.model.Voice();
         const beat = new window.alphaTab.model.Beat();
@@ -10183,7 +10196,7 @@
 
       tr.addStaff(stf);
       score.addTrack(tr);
-      pistasTabActuales = score.tracks || [];
+      pistasTabActuales = score.tracks || new Array();
       tabMezclaTracks.push({ mute: false, solo: false, vol: 1.0, nombreGM: "" });
       pistaVisibleTabIdx = pistasTabActuales.length - 1;
       actualizarTextoPistaActivaTab();
@@ -10192,9 +10205,195 @@
       aplicarPerfilVisualPistasTab(stf.showStandardNotation);
       elEstado.innerText = `✅ Pista "${tr.name}" agregada`;
     }
+    function asignarCuerdaYTrasteMidi(midi, esBajo) {
+      const cuerdas = esBajo ? new Array(43, 38, 33, 28) : new Array(64, 59, 55, 50, 45, 40);
+      const maxTraste = 24;
+      let mejorC = cuerdas.length;
+      let mejorF = Math.max(0, Math.min(maxTraste, midi - cuerdas[cuerdas.length - 1]));
+      for (let idx = cuerdas.length - 1; idx >= 0; idx--) {
+        const diff = midi - cuerdas[idx];
+        if (diff >= 0 && diff <= 15) {
+          mejorC = idx + 1;
+          mejorF = diff;
+          break;
+        }
+        if (diff >= 0 && diff <= maxTraste) {
+          mejorC = idx + 1;
+          mejorF = diff;
+        }
+      }
+      return { string: mejorC, fret: mejorF };
+    }
+
+    function convertirMidiBinarioAMusicXmlEditable(bytes, pasosRejilla) {
+      let pos = 0;
+      const leerU32 = () => ((bytes[pos++] << 24) | (bytes[pos++] << 16) | (bytes[pos++] << 8) | bytes[pos++]) >>> 0;
+      const leerU16 = () => ((bytes[pos++] << 8) | bytes[pos++]) >>> 0;
+      const leerVar = () => {
+        let v = 0;
+        while (pos < bytes.length) {
+          const b = bytes[pos++];
+          v = (v << 7) | (b & 0x7F);
+          if (!(b & 0x80)) break;
+        }
+        return v;
+      };
+
+      if (leerU32() !== 0x4D546864) throw new Error("MIDI_INVALIDO");
+      const hLen = leerU32();
+      leerU16();
+      const numTracks = leerU16();
+      const division = leerU16();
+      pos = 8 + hLen;
+      const ppq = (division & 0x8000) ? 480 : (division || 480);
+
+      let bpm = 120;
+      let numComp = 4, denComp = 4;
+      const canalesMap = new Map();
+      let maxTickGlobal = ppq * 4;
+
+      for (let t = 0; t < numTracks && pos < bytes.length - 8; t++) {
+        const cid = leerU32();
+        const clen = leerU32();
+        const finT = Math.min(bytes.length, pos + clen);
+        if (cid !== 0x4D54726B) { pos = finT; continue; }
+        let tick = 0, runSt = 0;
+        while (pos < finT) {
+          tick += leerVar();
+          if (pos >= finT) break;
+          let st = bytes[pos];
+          if (st >= 0x80) { pos++; if (st < 0xF0) runSt = st; }
+          else st = runSt;
+
+          if (st === 0xFF) {
+            const mType = bytes[pos++];
+            const mLen = leerVar();
+            if (mType === 0x51 && mLen === 3 && pos + 3 <= finT) {
+              const mpqn = (bytes[pos] << 16) | (bytes[pos + 1] << 8) | bytes[pos + 2];
+              if (mpqn > 0) bpm = Math.round(60000000 / mpqn);
+            } else if (mType === 0x58 && mLen >= 2 && pos + 2 <= finT) {
+              numComp = bytes[pos] || 4;
+              denComp = Math.pow(2, bytes[pos + 1] || 2);
+            }
+            pos += mLen;
+          } else if (st === 0xF0 || st === 0xF7) {
+            pos += leerVar();
+          } else {
+            const cmd = st & 0xF0, ch = st & 0x0F;
+            const d1 = bytes[pos++];
+            const d2 = (cmd !== 0xC0 && cmd !== 0xD0) ? bytes[pos++] : 0;
+            if (!canalesMap.has(ch)) canalesMap.set(ch, { ch, prog: ch === 9 ? 0 : 25, notas: new Array() });
+            const infoCh = canalesMap.get(ch);
+            if (cmd === 0xC0) infoCh.prog = d1;
+            else if (cmd === 0x90 && d2 > 0) {
+              infoCh.notas.push({ tick, midi: d1 });
+              if (tick > maxTickGlobal) maxTickGlobal = tick;
+            }
+          }
+        }
+        pos = finT;
+      }
+
+      const rejilla = Math.max(8, Math.min(32, Number(pasosRejilla) || 16));
+      const divXml = 480;
+      const ticksCompasMidi = Math.round(numComp * (4 / denComp) * ppq);
+      const ticksCompasXml = Math.round(numComp * (4 / denComp) * divXml);
+      const pasoMidi = Math.max(1, (ppq * 4) / rejilla);
+      const pasoXml = Math.max(15, Math.round((divXml * 4) / rejilla));
+      const totalCompases = Math.max(1, Math.ceil((maxTickGlobal + 1) / ticksCompasMidi));
+
+      const canalesActivos = Array.from(canalesMap.values()).filter(c => c.notas.length > 0);
+      if (!canalesActivos.length) throw new Error("SIN_NOTAS");
+
+      const pasosNota = new Array("C", "C", "D", "D", "E", "F", "F", "G", "G", "A", "A", "B");
+      const alterNota = new Array(0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0);
+
+      let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://musicxml.org">\n<score-partwise version="3.1">\n  <part-list>\n`;
+      canalesActivos.forEach((c, idx) => {
+        const esBat = (c.ch === 9);
+        const esBajo = (!esBat && c.prog >= 32 && c.prog <= 39);
+        const nom = esBat ? "Batería MIDI" : (esBajo ? `Bajo (C${c.ch + 1})` : `Guitarra (C${c.ch + 1})`);
+        xml += `    <score-part id="P${idx + 1}"><part-name>${nom}</part-name></score-part>\n`;
+      });
+      xml += `  </part-list>\n`;
+
+      canalesActivos.forEach((c, idx) => {
+        const esBat = (c.ch === 9);
+        const esBajo = (!esBat && c.prog >= 32 && c.prog <= 39);
+        const numCuerdas = esBajo ? 4 : 6;
+        const gridCompases = new Array(totalCompases).fill(null).map(() => new Map());
+
+        c.notas.forEach(nt => {
+          const tickCuant = Math.round(nt.tick / pasoMidi) * pasoMidi;
+          const bIdx = Math.min(totalCompases - 1, Math.floor(tickCuant / ticksCompasMidi));
+          const tickRelMidi = tickCuant - (bIdx * ticksCompasMidi);
+          const stepIdx = Math.floor(tickRelMidi / pasoMidi);
+          if (!gridCompases[bIdx].has(stepIdx)) gridCompases[bIdx].set(stepIdx, new Array());
+          gridCompases[bIdx].get(stepIdx).push(nt.midi);
+        });
+
+        xml += `  <part id="P${idx + 1}">\n`;
+        for (let b = 0; b < totalCompases; b++) {
+          xml += `    <measure number="${b + 1}">\n`;
+          if (b === 0) {
+            xml += `      <attributes><divisions>${divXml}</divisions><time><beats>${numComp}</beats><beat-type>${denComp}</beat-type></time><clef><sign>TAB</sign><line>5</line></clef><staff-details><staff-lines>${numCuerdas}</staff-lines></staff-details></attributes>\n`;
+            xml += `      <sound tempo="${bpm}"/>\n`;
+          }
+          const mapaPasos = gridCompases[b];
+          const pasosEnCompas = Math.max(1, Math.round(ticksCompasXml / pasoXml));
+          let s = 0;
+          while (s < pasosEnCompas) {
+            const listaMidis = mapaPasos.get(s);
+            let span = 1;
+            while (s + span < pasosEnCompas && !mapaPasos.has(s + span) && span < 4) span++;
+            const durXml = span * pasoXml;
+            if (!listaMidis || !listaMidis.length) {
+              xml += `      <note><rest/><duration>${durXml}</duration></note>\n`;
+            } else {
+              const unicos = Array.from(new Set(listaMidis)).slice(0, numCuerdas);
+              unicos.forEach((mVal, nIdx) => {
+                const mClamped = Math.max(12, Math.min(108, mVal));
+                const step = pasosNota[mClamped % 12];
+                const alt = alterNota[mClamped % 12];
+                const oct = Math.floor(mClamped / 12) - 1;
+                const posTab = esBat
+                  ? { string: (typeof obtenerCuerdaTablaturaBateria === "function" ? obtenerCuerdaTablaturaBateria(mVal) : 4), fret: mVal }
+                  : asignarCuerdaYTrasteMidi(mVal, esBajo);
+                xml += `      <note>${nIdx > 0 ? "<chord/>" : ""}<pitch><step>${step}</step>${alt ? `<alter>${alt}</alter>` : ""}<octave>${oct}</octave></pitch><duration>${durXml}</duration><notations><technical><string>${posTab.string}</string><fret>${posTab.fret}</fret></technical></notations></note>\n`;
+              });
+            }
+            s += span;
+          }
+          xml += `    </measure>\n`;
+        }
+        xml += `  </part>\n`;
+      });
+      xml += `</score-partwise>`;
+      return xml;
+    }
+
+    async function importarMidiATablaturaEditable(inp) {
+      const f = inp && inp.files && inp.files[0];
+      if (!f) return;
+      try {
+        elEstado.innerText = "⏳ Convirtiendo MIDI a tablatura...";
+        const rejilla = Number(document.getElementById("selCuantizarMidiTab")?.value || 16);
+        const bytes = new Uint8Array(await f.arrayBuffer());
+        const xmlStr = convertirMidiBinarioAMusicXmlEditable(bytes, rejilla);
+        cerrarModalTabId("modalEditorNotaTab");
+        const nomNuevo = f.name.replace(/\.[^/.]+$/, "") + "_Tab.musicxml";
+        await abrirBytesTablatura(nomNuevo, new TextEncoder().encode(xmlStr));
+        tabTieneCambiosSinExportar = true;
+        elEstado.innerText = `✅ MIDI convertido a tablatura (${nomNuevo})`;
+      } catch (e) {
+        elEstado.innerText = "❌ No se pudo convertir este MIDI a tablatura.";
+      } finally {
+        if (inp) inp.value = "";
+      }
+    }
 
     function clonarNotasDeBeat(beat) {
-      return (beat.notes || []).map(n => ({
+      return (beat.notes || new Array()).map(n => ({
         fret: Number(n.fret) || 0, string: Number(n.string) || 1,
         _velGeoMidi: n._velGeoMidi, _midiGeoPerc: n._midiGeoPerc,
         isPalmMute: Boolean(n.isPalmMute), isGhost: Boolean(n.isGhost),
@@ -10211,12 +10410,13 @@
       if (!window.alphaTab || !window.alphaTab.model) return;
       beatDestino.notes = new Array();
       beatDestino.isRest = (!notasData || notasData.length === 0);
-      (notasData || []).forEach(d => {
+      (notasData || new Array()).forEach(d => {
         const nn = new window.alphaTab.model.Note();
         Object.assign(nn, d);
         beatDestino.addNote(nn);
       });
     }
+
     function copiarElementoTab(tipo, cortar) {
       if (!alphaTabApi || !alphaTabApi.score) return;
       const tr = pistasTabActuales[pistaVisibleTabIdx];
@@ -10228,15 +10428,15 @@
         const beat = obtenerBeatActualEditor();
         if (!beat) return;
         tabClipboardBeat = { duration: beat.duration, dots: beat.dots || 0, pickStroke: beat.pickStroke || 0, notes: clonarNotasDeBeat(beat) };
-        if (cortar) { guardarSnapshotDeshacerEdit(); beat.notes = []; beat.isRest = true; sincronizarUIEditorTab(); refrezcarEdicionTab(); }
+        if (cortar) { guardarSnapshotDeshacerEdit(); beat.notes = new Array(); beat.isRest = true; sincronizarUIEditorTab(); refrezcarEdicionTab(); }
         elEstado.innerText = cortar ? "✂️ Golpe cortado" : "📄 Golpe copiado";
       } else {
         const voice = bar.voices && bar.voices[0];
         if (!voice) return;
-        tabClipboardBar = (voice.beats || []).map(b => ({ duration: b.duration, dots: b.dots || 0, pickStroke: b.pickStroke || 0, notes: clonarNotasDeBeat(b) }));
+        tabClipboardBar = (voice.beats || new Array()).map(b => ({ duration: b.duration, dots: b.dots || 0, pickStroke: b.pickStroke || 0, notes: clonarNotasDeBeat(b) }));
         if (cortar) {
           guardarSnapshotDeshacerEdit();
-          (voice.beats || []).forEach(b => { b.notes = []; b.isRest = true; });
+          (voice.beats || new Array()).forEach(b => { b.notes = new Array(); b.isRest = true; });
           sincronizarUIEditorTab();
           refrezcarEdicionTab();
         }
@@ -10266,7 +10466,7 @@
         const voice = bar.voices && bar.voices[0];
         if (!voice) return;
         guardarSnapshotDeshacerEdit();
-        voice.beats = [];
+        voice.beats = new Array();
         tabClipboardBar.forEach(bd => {
           const nb = new window.alphaTab.model.Beat();
           nb.duration = bd.duration;
@@ -10324,7 +10524,7 @@
       if (!beat) return;
       guardarSnapshotDeshacerEdit();
       beat.isRest = !beat.isRest;
-      if (beat.isRest) beat.notes = [];
+      if (beat.isRest) beat.notes = new Array();
       sincronizarUIEditorTab();
       refrezcarEdicionTab();
     }
