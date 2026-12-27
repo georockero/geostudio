@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.27.V172";
+    window.APP_BUILD_ID = "2026.12.27.V173";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -8140,22 +8140,6 @@
     };
 
     let tabMapaArticulacionesGp8Actual = null;
-    let diagGpxTomsDetectados = [];
-
-    function mostrarCartelDiagnosticoGpxFijo(texto) {
-      let box = document.getElementById("cartelDiagnosticoGpxFijo");
-      if (!texto) {
-        if (box) box.remove();
-        return;
-      }
-      if (!box) {
-        box = document.createElement("div");
-        box.id = "cartelDiagnosticoGpxFijo";
-        box.style.cssText = "position:fixed; top:54px; left:10px; right:10px; z-index:996; background:#18181b; border:2px solid #f59e0b; color:#fbbf24; border-radius:9px; padding:7px 10px; font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:8px; box-shadow:0 4px 14px rgba(0,0,0,0.7);";
-        document.body.appendChild(box);
-      }
-      box.innerHTML = `<span style="flex:1; word-break:break-word;">🔍 ${texto}</span><button type="button" class="btn-mini-m" onclick="this.parentElement.remove()" style="font-weight:900;">✕</button>`;
-    }
 
     function ajustarNotasEspecificasGpx(midi, art, el, infoArtObj = null) {
       const m = Number(midi) || 38;
@@ -8164,7 +8148,7 @@
       if (m === 43) {
         const nomArt = String(infoArtObj?.name || "").toLowerCase();
         if (/low\s*floor|floor\s*tom\s*low|tom\s*6|floor\s*tom\s*2|timbal\s*base\s*2|timbal\s*base\s*grave|goliat\s*2|grave/i.test(nomArt)) return 41;
-        if (Number(art) === 11 || Number(art) === 3 || Number(el) === 3) return 41;
+        if (Number(el) === 5 || Number(art) === 11 || Number(art) === 3 || Number(el) === 3) return 41;
       }
       return m;
     }
@@ -8227,12 +8211,7 @@
       }
 
       if (!resMidi) resMidi = 38;
-      const finalMidi = esGpx ? ajustarNotasEspecificasGpx(resMidi, art, el, infoArtStf) : resMidi;
-      if (esGpx && (resMidi === 43 || resMidi === 41 || finalMidi === 41)) {
-        const tag = `art=${isNaN(art) ? "-" : art}, el=${isNaN(el) ? "-" : el}, var=${isNaN(vr) ? "-" : vr} => ${finalMidi}`;
-        if (!diagGpxTomsDetectados.includes(tag)) diagGpxTomsDetectados.push(tag);
-      }
-      return finalMidi;
+      return esGpx ? ajustarNotasEspecificasGpx(resMidi, art, el, infoArtStf) : resMidi;
     }
 
     function obtenerCuerdaTablaturaBateria(midi) {
@@ -8247,7 +8226,6 @@
 
     function normalizarPistasBateriaParaTablatura(score) {
       const esGpx = /\.gpx$/i.test(String(tabNombreArchivoActual || ""));
-      if (esGpx && !tabRescateGpxEnCurso) diagGpxTomsDetectados = [];
       (score.tracks || []).forEach((tr, trackIdx) => {
         const canalPerc = tr.playbackInfo && (tr.playbackInfo.primaryChannel === 9 || tr.playbackInfo.secondaryChannel === 9);
         const nombreEsBat = /bater[ií]a|\[bat-gm\]|drum/i.test(String(tr.name || ""));
@@ -8289,9 +8267,6 @@
           stf.percussionArticulations = new Array();
         });
       });
-      if (esGpx && diagGpxTomsDetectados.length) {
-        mostrarCartelDiagnosticoGpxFijo("GPX Tom: " + diagGpxTomsDetectados.join(" | "));
-      }
     }
 // ========== FIN BLOQUE 46 | JS-TABS-RECIENTES-PERC ==========
 
