@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.27.V174";
+    window.APP_BUILD_ID = "2026.12.27.V175";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -8129,7 +8129,6 @@
       } catch (e) {}
     }
 
-
     const TABLA_GP_ELEMENT_VAR_MIDI = {
       "0_0": 36, "0_1": 35,
       "1_0": 38, "1_1": 37, "1_2": 40,
@@ -8141,24 +8140,8 @@
     };
 
     let tabMapaArticulacionesGp8Actual = null;
-    let diagGpxTomsDetectados = [];
 
-    function mostrarCartelDiagnosticoGpxFijo(texto) {
-      let box = document.getElementById("cartelDiagnosticoGpxFijo");
-      if (!texto) {
-        if (box) box.remove();
-        return;
-      }
-      if (!box) {
-        box = document.createElement("div");
-        box.id = "cartelDiagnosticoGpxFijo";
-        box.style.cssText = "position:fixed; top:54px; left:10px; right:10px; z-index:996; background:#18181b; border:2px solid #f59e0b; color:#fbbf24; border-radius:9px; padding:7px 10px; font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:8px; box-shadow:0 4px 14px rgba(0,0,0,0.7);";
-        document.body.appendChild(box);
-      }
-      box.innerHTML = `<span style="flex:1; word-break:break-word;">🔍 ${texto}</span><button type="button" class="btn-mini-m" onclick="this.parentElement.remove()" style="font-weight:900;">✕</button>`;
-    }
-
-    function ajustarNotasEspecificasGpx(midi, art, el, vr, infoArtObj = null) {
+    function ajustarNotasEspecificasGpx(midi, art, el, infoArtObj = null) {
       const m = Number(midi) || 38;
       if (m === 35) return 36;
       if (m === 54) return 53;
@@ -8176,7 +8159,6 @@
       const art = Number(n.percussionArticulation);
       const el = Number(n.element);
       const vr = Number(n.variation);
-      const rv = Number(n.realValue);
       const infoArtStf = (!isNaN(art) && art >= 0 && Array.isArray(listaArticStf)) ? listaArticStf[art] : null;
       let resMidi = 0;
 
@@ -8218,7 +8200,10 @@
         if (!isNaN(traste) && traste >= 27 && traste <= 87) resMidi = traste;
       }
 
-      if (!resMidi && !isNaN(rv) && rv >= 27 && rv <= 87) resMidi = rv;
+      if (!resMidi) {
+        const rv = Number(n.realValue);
+        if (!isNaN(rv) && rv >= 27 && rv <= 87) resMidi = rv;
+      }
 
       if (!resMidi && !isNaN(el) && el >= 0) {
         const clave = `${el}_${vr || 0}`;
@@ -8226,12 +8211,7 @@
       }
 
       if (!resMidi) resMidi = 38;
-      const finalMidi = esGpx ? ajustarNotasEspecificasGpx(resMidi, art, el, vr, infoArtStf) : resMidi;
-      if (esGpx && !isNaN(el) && el >= 0 && (resMidi === 43 || resMidi === 41 || el === 5 || el === 4 || el === 6)) {
-        const tag = `art=${isNaN(art) ? "-" : art},el=${el},var=${isNaN(vr) ? "-" : vr},rv=${isNaN(rv) ? "-" : rv},str=${n.string || "-"}`;
-        if (!diagGpxTomsDetectados.includes(tag)) diagGpxTomsDetectados.push(tag);
-      }
-      return finalMidi;
+      return esGpx ? ajustarNotasEspecificasGpx(resMidi, art, el, infoArtStf) : resMidi;
     }
 
     function obtenerCuerdaTablaturaBateria(midi) {
@@ -8246,7 +8226,6 @@
 
     function normalizarPistasBateriaParaTablatura(score) {
       const esGpx = /\.gpx$/i.test(String(tabNombreArchivoActual || ""));
-      if (esGpx && !tabRescateGpxEnCurso) diagGpxTomsDetectados = [];
       (score.tracks || []).forEach((tr, trackIdx) => {
         const canalPerc = tr.playbackInfo && (tr.playbackInfo.primaryChannel === 9 || tr.playbackInfo.secondaryChannel === 9);
         const nombreEsBat = /bater[ií]a|\[bat-gm\]|drum/i.test(String(tr.name || ""));
@@ -8288,9 +8267,6 @@
           stf.percussionArticulations = new Array();
         });
       });
-      if (esGpx && diagGpxTomsDetectados.length) {
-        mostrarCartelDiagnosticoGpxFijo("GPX Toms: " + diagGpxTomsDetectados.join(" | "));
-      }
     }
 // ========== FIN BLOQUE 46 | JS-TABS-RECIENTES-PERC ==========
 
@@ -14694,7 +14670,7 @@
       "geostudio_fs_letras_v2", "geostudio_tab_sync_ms", "geostudio_tab_expr_v1",
       "georockero_aleatorio_v1", "georockero_repetir_v1", "geostudio_tab_noche_v1", "geostudio_letras_dia_v1",
       "geostudio_drum_ritmos_v1", "geostudio_drum_vols_v1",
-      "geostudio_perfiles_mapa_midi_v1", "geostudio_perfil_mapa_activo_v1"
+      "geostudio_perfiles_mapa_midi_v2", "geostudio_perfil_mapa_activo_v2"
     ];
 
     function exportarConfiguracionCompletaJson() {
@@ -14704,7 +14680,7 @@
         const v = localStorage.getItem(k);
         if (v !== null) datos[k] = v;
       });
-      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V169", fecha: new Date().toISOString(), datos };
+      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V175", fecha: new Date().toISOString(), datos };
       bajarBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), "respaldo_total_geostudio.json", "", () => {
         elEstado.innerText = "✅ Configuración completa exportada";
       });
