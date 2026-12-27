@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.27.V152";
+    window.APP_BUILD_ID = "2026.12.27.V153";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -2304,7 +2304,6 @@
       <button type="button" class="btn-m" style="width:100%; min-height:38px;" onclick="aplicarCambiosAfinacionTab()">✅ Aplicar Afinación y Capo</button>
     </div>
   </div>
-
   <!-- MODAL 6: EXPORTACIÓN COMPLETA (MIDI POR PISTAS / OCTAVAS / MAPA BATERÍA + MUSICXML + PDF) -->
   <div id="modalExportarTab" class="modal-tab-overlay">
     <div class="modal-tab-card">
@@ -2345,15 +2344,19 @@
       <div id="lblNombreArchivoMidiImport" style="font-size:13px; font-weight:800; color:var(--geo-texto); margin-bottom:8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Archivo: --</div>
       <div style="margin-bottom:8px;">
         <div style="font-size:13px; color:var(--geo-texto-sub); margin-bottom:3px;">1. ¿Qué instrumento es esta pista MIDI?</div>
-        <select id="selInstrumentoMidiImportTab" class="select-m" style="padding:6px; border-color:var(--geo-acento); font-weight:800;">
-          <option value="bateria" selected>🥁 Batería / Percusión (Aplica Perfil Mapa)</option>
+        <select id="selInstrumentoMidiImportTab" class="select-m" style="padding:6px; border-color:var(--geo-acento); font-weight:800;" onchange="document.getElementById('boxPerfilMapaImportMidi').style.display = (this.value === 'bateria' || this.value === 'auto') ? 'block' : 'none';">
+          <option value="bateria" selected>🥁 Batería / Percusión</option>
           <option value="guitarra">🎸 Guitarra (6 cuerdas)</option>
           <option value="bajo">🎸 Bajo (4 cuerdas)</option>
           <option value="auto">🤖 Automático (Por canal MIDI)</option>
         </select>
       </div>
+      <div id="boxPerfilMapaImportMidi" style="margin-bottom:8px;">
+        <div style="font-size:13px; color:var(--geo-texto-sub); margin-bottom:3px;">2. Mapa de batería (Por defecto General MIDI):</div>
+        <select id="selPerfilMapaImportMidi" class="select-m" style="padding:6px;"></select>
+      </div>
       <div style="margin-bottom:10px;">
-        <div style="font-size:13px; color:var(--geo-texto-sub); margin-bottom:3px;">2. Rejilla de cuantización:</div>
+        <div style="font-size:13px; color:var(--geo-texto-sub); margin-bottom:3px;">3. Rejilla de cuantización:</div>
         <select id="selRejillaMidiImportTab" class="select-m" style="padding:6px;">
           <option value="8">Rejilla 1/8 (Corcheas)</option>
           <option value="16" selected>Rejilla 1/16 (Semicorcheas)</option>
@@ -10498,21 +10501,25 @@
       { midi: 41, nom: "41: Tom 5 Grave" }
     );
 
-    const STORAGE_KEY_PERFILES_MAPA_MIDI = "geostudio_perfiles_mapa_midi_v1";
-    const STORAGE_KEY_PERFIL_MAPA_ACTIVO = "geostudio_perfil_mapa_activo_v1";
+    const PERFIL_GM_DEFECTO_NOM = "General MIDI (Estándar)";
+    const STORAGE_KEY_PERFILES_MAPA_MIDI = "geostudio_perfiles_mapa_midi_v2";
+    const STORAGE_KEY_PERFIL_MAPA_ACTIVO = "geostudio_perfil_mapa_activo_v2";
 
     let perfilesMapaMidiObj = (() => {
-      const def = {
+      const base = {
+        "General MIDI (Estándar)": {},
         "EZdrummer 3": { "61": 42, "26": 46, "21": 44 }
       };
       try {
         const raw = localStorage.getItem(STORAGE_KEY_PERFILES_MAPA_MIDI);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === "object" && Object.keys(parsed).length) return parsed;
+          if (parsed && typeof parsed === "object") {
+            return { "General MIDI (Estándar)": {}, ...parsed };
+          }
         }
       } catch (e) {}
-      return def;
+      return base;
     })();
 
     let perfilMapaMidiActivoNom = (() => {
@@ -10520,7 +10527,7 @@
         const g = localStorage.getItem(STORAGE_KEY_PERFIL_MAPA_ACTIVO);
         if (g && perfilesMapaMidiObj[g]) return g;
       } catch (e) {}
-      return Object.keys(perfilesMapaMidiObj)[0] || "EZdrummer 3";
+      return PERFIL_GM_DEFECTO_NOM;
     })();
 
     function guardarPerfilesMapaMidiLocal() {
@@ -10533,6 +10540,7 @@
     function aplicarRemapeoMidiImportacion(midiNum, nombrePerfilForzado = null) {
       const m = Number(midiNum) || 38;
       const nomP = nombrePerfilForzado || perfilMapaMidiActivoNom;
+      if (!nomP || nomP === PERFIL_GM_DEFECTO_NOM) return m;
       const mapa = perfilesMapaMidiObj[nomP];
       if (mapa && typeof mapa[String(m)] === "number") return mapa[String(m)];
       return m;
@@ -10540,7 +10548,7 @@
 
     function aplicarRemapeoMidiExportacion(midiGM, nombrePerfilExport) {
       const m = Number(midiGM) || 38;
-      if (!nombrePerfilExport || nombrePerfilExport === "GM_STD") return m;
+      if (!nombrePerfilExport || nombrePerfilExport === "GM_STD" || nombrePerfilExport === PERFIL_GM_DEFECTO_NOM) return m;
       const mapa = perfilesMapaMidiObj[nombrePerfilExport];
       if (!mapa) return m;
       const origKey = Object.keys(mapa).find(k => Number(mapa[k]) === m);
@@ -10576,9 +10584,14 @@
       });
       selP.value = perfilMapaMidiActivoNom;
 
+      cont.innerHTML = "";
+      if (perfilMapaMidiActivoNom === PERFIL_GM_DEFECTO_NOM) {
+        cont.innerHTML = `<div style="font-size:13px; color:var(--geo-texto-sub); text-align:center; padding:8px;">✅ Estándar General MIDI 1:1 activo por defecto (36 Bombo, 38 Caja, 42 Hi-Hat...). Elige <strong>EZdrummer 3</strong> arriba para ver o editar remapeos.</div>`;
+        return;
+      }
+
       const reglas = perfilesMapaMidiObj[perfilMapaMidiActivoNom] || {};
       const keys = Object.keys(reglas).sort((a, b) => Number(a) - Number(b));
-      cont.innerHTML = "";
       if (!keys.length) {
         cont.innerHTML = `<div style="font-size:13px; color:var(--geo-texto-sub); text-align:center; padding:8px;">Este perfil aún no tiene reglas.</div>`;
         return;
@@ -10621,18 +10634,22 @@
     }
 
     function eliminarPerfilMapaMidiActual() {
-      if (Object.keys(perfilesMapaMidiObj).length <= 1) {
-        elEstado.innerText = "⚠️ Debe quedar al menos un perfil.";
+      if (perfilMapaMidiActivoNom === PERFIL_GM_DEFECTO_NOM) {
+        elEstado.innerText = "⚠️ El perfil General MIDI (Estándar) no se puede borrar.";
         return;
       }
       if (!confirm(`¿Borrar el perfil "${perfilMapaMidiActivoNom}"?`)) return;
       delete perfilesMapaMidiObj[perfilMapaMidiActivoNom];
-      perfilMapaMidiActivoNom = Object.keys(perfilesMapaMidiObj)[0];
+      perfilMapaMidiActivoNom = PERFIL_GM_DEFECTO_NOM;
       guardarPerfilesMapaMidiLocal();
       renderizarUIModalMapaMidi();
     }
 
     function agregarReglaAPerfilMapaMidi() {
+      if (perfilMapaMidiActivoNom === PERFIL_GM_DEFECTO_NOM) {
+        elEstado.innerText = "⚠️ Elige EZdrummer 3 o crea un perfil nuevo para agregar reglas.";
+        return;
+      }
       const inp = document.getElementById("inpNotaOrigenMapaMidi");
       const sel = document.getElementById("selNotaDestinoMapaMidiGM");
       const orig = Math.round(Number(inp?.value || 0));
@@ -10660,7 +10677,7 @@
               (v.beats || new Array()).forEach(b => {
                 (b.notes || new Array()).forEach(n => {
                   const viejo = Number(n._midiGeoPerc || n.fret) || 38;
-                  const nuevo = aplicarRemapeoMidiImportacion(viejo);
+                  const nuevo = aplicarRemapeoMidiImportacion(viejo, perfilMapaMidiActivoNom);
                   if (nuevo !== viejo) {
                     n._midiGeoPerc = nuevo;
                     n.fret = nuevo;
@@ -10679,13 +10696,25 @@
       elEstado.innerText = `✅ Perfil "${perfilMapaMidiActivoNom}" aplicado (${cambiadas} golpes convertidos)`;
     }
 // ========== FIN BLOQUE 57C | JS-TABS-PERFILES-MAPA-MIDI ==========
-// ========== INICIO BLOQUE 57D | JS-TABS-CONVERSOR-MIDI-CLIP ==========
+
+// ========== INICIO BLOQUE 57D | JS-TABS-CONVERSOR-MIDI ==========
     let tabMidiPendienteImportar = null;
 
     function abrirModalOpcionesImportarMidi(nombre, bytesU8) {
       tabMidiPendienteImportar = { nombre, bytes: bytesU8 };
       const lbl = document.getElementById("lblNombreArchivoMidiImport");
       if (lbl) lbl.innerText = `📄 ${nombre}`;
+      const selMapa = document.getElementById("selPerfilMapaImportMidi");
+      if (selMapa) {
+        selMapa.innerHTML = "";
+        Object.keys(perfilesMapaMidiObj).forEach(nom => {
+          const o = document.createElement("option");
+          o.value = nom;
+          o.textContent = `🥁 ${nom}`;
+          selMapa.appendChild(o);
+        });
+        selMapa.value = PERFIL_GM_DEFECTO_NOM;
+      }
       const m = document.getElementById("modalOpcionesImportarMidiTab");
       if (m) m.style.display = "flex";
     }
@@ -10695,8 +10724,8 @@
       cerrarModalTabId("modalOpcionesImportarMidiTab");
     }
 
-    function normalizarMidiBateriaEzDrummer(m) {
-      const remapeado = aplicarRemapeoMidiImportacion(m);
+    function normalizarMidiBateriaEzDrummer(m, perfilImport = PERFIL_GM_DEFECTO_NOM) {
+      const remapeado = aplicarRemapeoMidiImportacion(m, perfilImport);
       const n = Number(remapeado) || 38;
       if (n >= 27 && n <= 87) return n;
       if (n < 27) return 36;
@@ -10731,7 +10760,7 @@
       return `<staff-lines>6</staff-lines><staff-tuning line="1"><tuning-step>E</tuning-step><tuning-octave>2</tuning-octave></staff-tuning><staff-tuning line="2"><tuning-step>A</tuning-step><tuning-octave>2</tuning-octave></staff-tuning><staff-tuning line="3"><tuning-step>D</tuning-step><tuning-octave>3</tuning-octave></staff-tuning><staff-tuning line="4"><tuning-step>G</tuning-step><tuning-octave>3</tuning-octave></staff-tuning><staff-tuning line="5"><tuning-step>B</tuning-step><tuning-octave>3</tuning-octave></staff-tuning><staff-tuning line="6"><tuning-step>E</tuning-step><tuning-octave>4</tuning-octave></staff-tuning>`;
     }
 
-    function convertirMidiBinarioAMusicXmlEditable(bytes, pasosRejilla, modoInst = "auto") {
+    function convertirMidiBinarioAMusicXmlEditable(bytes, pasosRejilla, modoInst = "auto", perfilMapaImport = PERFIL_GM_DEFECTO_NOM) {
       let pos = 0;
       const leerU32 = () => ((bytes[pos++] << 24) | (bytes[pos++] << 16) | (bytes[pos++] << 8) | bytes[pos++]) >>> 0;
       const leerU16 = () => ((bytes[pos++] << 8) | bytes[pos++]) >>> 0;
@@ -10839,7 +10868,7 @@
           const tickRelMidi = tickCuant - (bIdx * ticksCompasMidi);
           const stepIdx = Math.floor(tickRelMidi / pasoMidi);
           if (!gridCompases[bIdx].has(stepIdx)) gridCompases[bIdx].set(stepIdx, new Array());
-          const valFinal = esBat ? normalizarMidiBateriaEzDrummer(nt.midi) : nt.midi;
+          const valFinal = esBat ? normalizarMidiBateriaEzDrummer(nt.midi, perfilMapaImport) : nt.midi;
           gridCompases[bIdx].get(stepIdx).push(valFinal);
         });
 
@@ -10883,9 +10912,9 @@
       return xml;
     }
 
-    async function procesarConversionMidiATab(nombreArchivo, bytesU8, rejilla, modoInst) {
+    async function procesarConversionMidiATab(nombreArchivo, bytesU8, rejilla, modoInst, perfilMapaImport = PERFIL_GM_DEFECTO_NOM) {
       elEstado.innerText = "⏳ Convirtiendo MIDI a tablatura...";
-      const xmlStr = convertirMidiBinarioAMusicXmlEditable(bytesU8, rejilla, modoInst);
+      const xmlStr = convertirMidiBinarioAMusicXmlEditable(bytesU8, rejilla, modoInst, perfilMapaImport);
       const nomNuevo = nombreArchivo.replace(/\.[^/.]+$/, "") + "_Tab.musicxml";
       await abrirBytesTablatura(nomNuevo, new TextEncoder().encode(xmlStr));
       tabTieneCambiosSinExportar = true;
@@ -10898,8 +10927,9 @@
       if (!pend) return;
       try {
         const modoInst = document.getElementById("selInstrumentoMidiImportTab")?.value || "bateria";
+        const perfilMapaImport = document.getElementById("selPerfilMapaImportMidi")?.value || PERFIL_GM_DEFECTO_NOM;
         const rejilla = Number(document.getElementById("selRejillaMidiImportTab")?.value || 16);
-        await procesarConversionMidiATab(pend.nombre, pend.bytes, rejilla, modoInst);
+        await procesarConversionMidiATab(pend.nombre, pend.bytes, rejilla, modoInst, perfilMapaImport);
       } catch (e) {
         elEstado.innerText = "❌ No se pudo convertir este MIDI a tablatura.";
       } finally {
@@ -10920,6 +10950,8 @@
         if (inp) inp.value = "";
       }
     }
+// ========== FIN BLOQUE 57D | JS-TABS-CONVERSOR-MIDI ==========
+// ========== INICIO BLOQUE 57E | JS-TABS-CLIPBOARD-EDIT ==========
     function clonarNotasDeBeat(beat) {
       return (beat.notes || new Array()).map(n => ({
         fret: Number(n.fret) || 0, string: Number(n.string) || 1,
@@ -11115,7 +11147,7 @@
       else mb.repeatCount = (mb.repeatCount && mb.repeatCount > 1) ? 0 : 2;
       refrezcarEdicionTab();
     }
-// ========== FIN BLOQUE 57D | JS-TABS-CONVERSOR-MIDI-CLIP ==========
+// ========== FIN BLOQUE 57E | JS-TABS-CLIPBOARD-EDIT ==========
 
 // ========== INICIO BLOQUE 58 | JS-TABS-EXPORT-MIDI ==========
     function abrirModalExportarTab() {
