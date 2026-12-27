@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.27.V158";
+    window.APP_BUILD_ID = "2026.12.27.V159";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -8128,13 +8128,23 @@
       "14_0": 56, "15_0": 54, "16_0": 39
     };
 
-    function obtenerMidiPercusionNota(n, listaArticStf) {
+    let tabMapaArticulacionesGp8Actual = null;
+
+    function obtenerMidiPercusionNota(n, listaArticStf, trackIdx = 0) {
       if (typeof n._midiGeoPerc === "number") return n._midiGeoPerc;
 
       const art = Number(n.percussionArticulation);
-      if (!isNaN(art) && art >= 0 && Array.isArray(listaArticStf) && listaArticStf[art]) {
-        const midiStf = Number(listaArticStf[art].outputMidiNumber);
-        if (!isNaN(midiStf) && midiStf >= 27 && midiStf <= 87) return midiStf;
+      if (!isNaN(art) && art >= 0) {
+        if (tabMapaArticulacionesGp8Actual) {
+          const mapaTr = tabMapaArticulacionesGp8Actual[trackIdx] || tabMapaArticulacionesGp8Actual[0];
+          if (mapaTr && typeof mapaTr[art] === "number" && mapaTr[art] >= 27 && mapaTr[art] <= 87) {
+            return mapaTr[art];
+          }
+        }
+        if (Array.isArray(listaArticStf) && listaArticStf[art]) {
+          const midiStf = Number(listaArticStf[art].outputMidiNumber);
+          if (!isNaN(midiStf) && midiStf >= 27 && midiStf <= 87) return midiStf;
+        }
       }
 
       try {
@@ -8182,7 +8192,7 @@
     }
 
     function normalizarPistasBateriaParaTablatura(score) {
-      (score.tracks || []).forEach((tr) => {
+      (score.tracks || []).forEach((tr, trackIdx) => {
         const canalPerc = tr.playbackInfo && (tr.playbackInfo.primaryChannel === 9 || tr.playbackInfo.secondaryChannel === 9);
         const nombreEsBat = /bater[ií]a|\[bat-gm\]|drum/i.test(String(tr.name || ""));
         const esPerc = Boolean(tr._esBateriaGeo || tr.isPercussion || canalPerc || nombreEsBat || (tr.staves || []).some(s => s.isPercussion));
@@ -8202,14 +8212,16 @@
             (bar.voices || []).forEach((v) => {
               (v.beats || []).forEach((b) => {
                 (b.notes || []).forEach((n) => {
-                  const midiReal = obtenerMidiPercusionNota(n, listaArtic);
+                  const midiReal = obtenerMidiPercusionNota(n, listaArtic, trackIdx);
                   n._midiGeoPerc = midiReal;
                   n.fret = midiReal;
                   n.string = obtenerCuerdaTablaturaBateria(midiReal);
+                  n.percussionArticulation = -1;
                 });
               });
             });
           });
+          stf.percussionArticulations = new Array();
         });
       });
     }
@@ -8934,6 +8946,42 @@
       });
     }
 
+    async function extraerMapaArticulacionesGp8DesdeZip(bytesU8) {
+      tabMapaArticulacionesGp8Actual = null;
+      try {
+        if (typeof window.JSZip === "undefined") {
+          const cdnZip = ["https:", "", "cdn.jsdelivr.net", "npm", "jszip@3.10.1/dist/jszip.min.js"].join("/");
+          try { await cargarScriptDinamico("libs/jszip.min.js"); }
+          catch (e) { await cargarScriptDinamico(cdnZip).catch(() => {}); }
+        }
+        if (typeof window.JSZip === "undefined") return;
+        const zip = await window.JSZip.loadAsync(bytesU8);
+        const gpifEntry = zip.file("Content/score.gpif") || zip.file("score.gpif");
+        if (!gpifEntry) return;
+        const xmlStr = await gpifEntry.async("string");
+        const doc = new DOMParser().parseFromString(xmlStr, "text/xml");
+        const tracksXml = Array.from(doc.querySelectorAll("Tracks > Track"));
+        const mapaGlobal = {};
+        tracksXml.forEach((trNode, tIdx) => {
+          const arts = Array.from(trNode.querySelectorAll("Articulations > Articulation"));
+          if (!arts.length) return;
+          const mapaTr = {};
+          arts.forEach((artNode, artIdx) => {
+            const inpStr = artNode.querySelector("InputMidiNumbers")?.textContent?.trim() || "";
+            const outStr = artNode.querySelector("OutputMidiNumber")?.textContent?.trim() || "";
+            const mInp = Number(inpStr.split(/\s+/)[0]);
+            const mOut = Number(outStr);
+            if (!isNaN(mInp) && mInp >= 27 && mInp <= 87) mapaTr[artIdx] = mInp;
+            else if (!isNaN(mOut) && mOut >= 27 && mOut <= 87) mapaTr[artIdx] = mOut;
+          });
+          if (Object.keys(mapaTr).length) mapaGlobal[tIdx] = mapaTr;
+        });
+        if (Object.keys(mapaGlobal).length) tabMapaArticulacionesGp8Actual = mapaGlobal;
+      } catch (e) {
+        tabMapaArticulacionesGp8Actual = null;
+      }
+    }
+
     async function abrirBytesTablatura(nombre, bytes) {
       detenerTablatura();
       const bPlay = document.getElementById("btnPlayTab");
@@ -8955,6 +9003,11 @@
       if (!alphaTabApi) return;
       tabNombreArchivoActual = nombre;
       tabBytesArchivoActual = bytesU8;
+      if (/\.gp$/i.test(nombre || "")) {
+        await extraerMapaArticulacionesGp8DesdeZip(bytesU8);
+      } else {
+        tabMapaArticulacionesGp8Actual = null;
+      }
       try {
         alphaTabApi.load(tabBytesArchivoActual);
         elEstado.innerText = "";
@@ -8962,7 +9015,6 @@
         elEstado.innerText = "❌ Archivo no compatible";
       }
     }
-
     async function cargarArchivoTablatura(inp) {
       const file = inp.files && inp.files[0];
       if (!file) return;
