@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.27.V151";
+    window.APP_BUILD_ID = "2026.12.27.V152";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -9945,10 +9945,30 @@
     }
 // ========== FIN BLOQUE 56 | JS-TABS-AFINACION-CAPO ==========
 
-// ========== INICIO BLOQUE 57 | JS-TABS-EDITOR-NOTAS ==========
+// ========== INICIO BLOQUE 57A | JS-TABS-EDIT-PERC-GP5 ==========
     let tabClipboardBeat = null, tabClipboardBar = null;
     let tabCuerdaActivaEdit = 1;
     let tabHistorialDeshacerEdit = new Array();
+
+    const TABLA_PERCUSION_GP5_BOTONES = new Array(
+      { midi: 36, nom: "🥁 Bombo (36)" },
+      { midi: 38, nom: "🥁 Redoblante (38)" },
+      { midi: 37, nom: "🥢 Aro / Side Stick (37)" },
+      { midi: 42, nom: "🥢 Hi-Hat Cerr. (42)" },
+      { midi: 46, nom: "🥢 Hi-Hat Abier. (46)" },
+      { midi: 44, nom: "🦶 Hi-Hat Pedal (44)" },
+      { midi: 49, nom: "💥 Crash 1 (49)" },
+      { midi: 57, nom: "💥 Crash 2 (57)" },
+      { midi: 55, nom: "💥 Splash (55)" },
+      { midi: 51, nom: "🔔 Ride (51)" },
+      { midi: 53, nom: "🔔 Campana Ride (53)" },
+      { midi: 52, nom: "🇨🇳 China (52)" },
+      { midi: 48, nom: "🥁 Tom 1 Agudo (48)" },
+      { midi: 47, nom: "🥁 Tom 2 Medio (47)" },
+      { midi: 45, nom: "🥁 Tom 3 (45)" },
+      { midi: 43, nom: "🥁 Tom 4 Base (43)" },
+      { midi: 41, nom: "🥁 Tom 5 Grave (41)" }
+    );
 
     function cambiarSubtabEditorTab(sub) {
       const paneles = { notas: "subpanelEditTabNotas", tecnicas: "subpanelEditTabTecnicas", compas: "subpanelEditTabCompas" };
@@ -9971,84 +9991,6 @@
       tabBeatSeleccionadoRef = bar.voices[0].beats[0] || null;
       return tabBeatSeleccionadoRef;
     }
-
-    function guardarSnapshotDeshacerEdit() {
-      if (!alphaTabApi || !alphaTabApi.score) return;
-      try {
-        const snap = pistasTabActuales.map(tr => ({
-          staves: (tr.staves || new Array()).map(stf => ({
-            bars: (stf.bars || new Array()).map(bar => ({
-              beats: ((bar.voices && bar.voices[0] && bar.voices[0].beats) || new Array()).map(b => ({
-                duration: b.duration, dots: b.dots || 0, isRest: Boolean(b.isRest),
-                pickStroke: b.pickStroke || 0, tupletNumerator: b.tupletNumerator || 0,
-                tupletDenominator: b.tupletDenominator || 0, text: b.text || "",
-                lyrics: Array.isArray(b.lyrics) ? b.lyrics.slice() : null,
-                notes: clonarNotasDeBeat(b)
-              }))
-            }))
-          }))
-        }));
-        tabHistorialDeshacerEdit.push({ tracks: snap, barIdx: tabCompasSeleccionadoIdx });
-        if (tabHistorialDeshacerEdit.length > 12) tabHistorialDeshacerEdit.shift();
-      } catch (e) {}
-    }
-
-    function deshacerCambioEditorTab() {
-      if (!tabHistorialDeshacerEdit.length || !alphaTabApi || !alphaTabApi.score) {
-        elEstado.innerText = "ℹ️ No hay cambios para deshacer";
-        return;
-      }
-      const prev = tabHistorialDeshacerEdit.pop();
-      prev.tracks.forEach((trData, tIdx) => {
-        const tr = pistasTabActuales[tIdx];
-        if (!tr) return;
-        trData.staves.forEach((stfData, sIdx) => {
-          const stf = tr.staves[sIdx];
-          if (!stf) return;
-          stfData.bars.forEach((bData, bIdx) => {
-            const bar = stf.bars[bIdx];
-            const voice = bar && bar.voices && bar.voices[0];
-            if (!voice) return;
-            voice.beats = new Array();
-            bData.beats.forEach(bd => {
-              const nb = new window.alphaTab.model.Beat();
-              nb.duration = bd.duration;
-              nb.dots = bd.dots;
-              nb.isRest = bd.isRest;
-              nb.pickStroke = bd.pickStroke;
-              if (bd.tupletNumerator) { nb.tupletNumerator = bd.tupletNumerator; nb.tupletDenominator = bd.tupletDenominator; }
-              if (bd.text) nb.text = bd.text;
-              if (bd.lyrics) nb.lyrics = bd.lyrics.slice();
-              aplicarNotasClonadasABeat(nb, bd.notes);
-              voice.addBeat(nb);
-            });
-          });
-        });
-      });
-      tabCompasSeleccionadoIdx = Math.min(prev.barIdx, (alphaTabApi.score.masterBars || new Array()).length - 1);
-      tabBeatSeleccionadoRef = null;
-      sincronizarUIEditorTab();
-      refrezcarEdicionTab();
-      elEstado.innerText = "↩ Cambio deshecho";
-    }
-    const TABLA_PERCUSION_GP5_BOTONES = new Array(
-      { midi: 36, nom: "🥁 Bombo (36)" },
-      { midi: 38, nom: "🥁 Caja (38)" },
-      { midi: 40, nom: "💥 Rimshot (40)" },
-      { midi: 37, nom: "🥢 Aro (37)" },
-      { midi: 42, nom: "🥢 Hi-Hat Cerr. (42)" },
-      { midi: 46, nom: "🥢 Hi-Hat Abier. (46)" },
-      { midi: 44, nom: "🦶 Hi-Hat Pedal (44)" },
-      { midi: 49, nom: "💥 Crash 1 (49)" },
-      { midi: 57, nom: "💥 Crash 2 (57)" },
-      { midi: 51, nom: "🔔 Ride (51)" },
-      { midi: 53, nom: "🔔 Campana (53)" },
-      { midi: 52, nom: "🇨🇳 China (52)" },
-      { midi: 50, nom: "🥁 Tom 1 (50)" },
-      { midi: 48, nom: "🥁 Tom 2 (48)" },
-      { midi: 47, nom: "🥁 Tom 3 (47)" },
-      { midi: 43, nom: "🥁 Tom Base (43)" }
-    );
 
     function navegarGolpeEditorTab(dir) {
       if (!alphaTabApi || !alphaTabApi.score || !pistasTabActuales.length) return;
@@ -10131,6 +10073,69 @@
       sincronizarUIEditorTab();
       refrezcarEdicionTab();
     }
+// ========== FIN BLOQUE 57A | JS-TABS-EDIT-PERC-GP5 ==========
+
+// ========== INICIO BLOQUE 57B | JS-TABS-EDIT-NOTAS-PISTAS ==========
+    function guardarSnapshotDeshacerEdit() {
+      if (!alphaTabApi || !alphaTabApi.score) return;
+      try {
+        const snap = pistasTabActuales.map(tr => ({
+          staves: (tr.staves || new Array()).map(stf => ({
+            bars: (stf.bars || new Array()).map(bar => ({
+              beats: ((bar.voices && bar.voices[0] && bar.voices[0].beats) || new Array()).map(b => ({
+                duration: b.duration, dots: b.dots || 0, isRest: Boolean(b.isRest),
+                pickStroke: b.pickStroke || 0, tupletNumerator: b.tupletNumerator || 0,
+                tupletDenominator: b.tupletDenominator || 0, text: b.text || "",
+                lyrics: Array.isArray(b.lyrics) ? b.lyrics.slice() : null,
+                notes: clonarNotasDeBeat(b)
+              }))
+            }))
+          }))
+        }));
+        tabHistorialDeshacerEdit.push({ tracks: snap, barIdx: tabCompasSeleccionadoIdx });
+        if (tabHistorialDeshacerEdit.length > 12) tabHistorialDeshacerEdit.shift();
+      } catch (e) {}
+    }
+
+    function deshacerCambioEditorTab() {
+      if (!tabHistorialDeshacerEdit.length || !alphaTabApi || !alphaTabApi.score) {
+        elEstado.innerText = "ℹ️ No hay cambios para deshacer";
+        return;
+      }
+      const prev = tabHistorialDeshacerEdit.pop();
+      prev.tracks.forEach((trData, tIdx) => {
+        const tr = pistasTabActuales[tIdx];
+        if (!tr) return;
+        trData.staves.forEach((stfData, sIdx) => {
+          const stf = tr.staves[sIdx];
+          if (!stf) return;
+          stfData.bars.forEach((bData, bIdx) => {
+            const bar = stf.bars[bIdx];
+            const voice = bar && bar.voices && bar.voices[0];
+            if (!voice) return;
+            voice.beats = new Array();
+            bData.beats.forEach(bd => {
+              const nb = new window.alphaTab.model.Beat();
+              nb.duration = bd.duration;
+              nb.dots = bd.dots;
+              nb.isRest = bd.isRest;
+              nb.pickStroke = bd.pickStroke;
+              if (bd.tupletNumerator) { nb.tupletNumerator = bd.tupletNumerator; nb.tupletDenominator = bd.tupletDenominator; }
+              if (bd.text) nb.text = bd.text;
+              if (bd.lyrics) nb.lyrics = bd.lyrics.slice();
+              aplicarNotasClonadasABeat(nb, bd.notes);
+              voice.addBeat(nb);
+            });
+          });
+        });
+      });
+      tabCompasSeleccionadoIdx = Math.min(prev.barIdx, (alphaTabApi.score.masterBars || new Array()).length - 1);
+      tabBeatSeleccionadoRef = null;
+      sincronizarUIEditorTab();
+      refrezcarEdicionTab();
+      elEstado.innerText = "↩ Cambio deshecho";
+    }
+
     function sincronizarUIEditorTab() {
       const idxComp = tabCompasSeleccionadoIdx || 0;
       const hayScore = Boolean(alphaTabApi && alphaTabApi.score && pistasTabActuales.length);
@@ -10178,7 +10183,11 @@
         const lblTr = document.getElementById("lblEditTrasteTab");
         if (lblTr) lblTr.innerText = notaEnCuerda ? String(notaEnCuerda.fret || 0) : "-";
       }
-
+    }
+    function sincronizarDetallesBeatCompasUI() {
+      const idxComp = tabCompasSeleccionadoIdx || 0;
+      const hayScore = Boolean(alphaTabApi && alphaTabApi.score && pistasTabActuales.length);
+      const beat = hayScore ? obtenerBeatActualEditor() : null;
       if (beat) {
         const selDur = document.getElementById("selEditDuracionTab");
         if (selDur) selDur.value = String(Math.abs(Number(beat.duration) || 4));
@@ -10194,13 +10203,18 @@
         const inpLet = document.getElementById("inpLetraBeatEdit");
         if (inpLet) inpLet.value = (Array.isArray(beat.lyrics) && beat.lyrics[0]) ? beat.lyrics[0] : "";
       }
-
       const mb = (hayScore && alphaTabApi.score.masterBars) ? alphaTabApi.score.masterBars[idxComp] : null;
       if (mb) {
         const selMet = document.getElementById("selEditMetricaTab");
         if (selMet) selMet.value = `${mb.timeSignatureNumerator || 4}/${mb.timeSignatureDenominator || 4}`;
       }
     }
+
+    const _sincronizarUIEditorTabBase = sincronizarUIEditorTab;
+    sincronizarUIEditorTab = function() {
+      _sincronizarUIEditorTabBase();
+      sincronizarDetallesBeatCompasUI();
+    };
 
     function abrirModalEditorNotaTab() {
       const hayScore = Boolean(alphaTabApi && alphaTabApi.score && pistasTabActuales.length);
@@ -10234,6 +10248,7 @@
       sincronizarUIEditorTab();
       refrezcarEdicionTab();
     }
+
     function alternarPuntilloBeatEdit() {
       const beat = obtenerBeatActualEditor();
       if (!beat) return;
@@ -10358,6 +10373,7 @@
       sincronizarUIEditorTab();
       refrezcarEdicionTab();
     }
+
     const CATALOGO_INSTRUMENTOS_TAB = {
       bateria: { nombre: "Batería", program: 0, esBat: true, tuning: new Array(0, 0, 0, 0, 0, 0) },
       guitarra_acustica: { nombre: "Guitarra Acústica", program: 25, esBat: false, tuning: new Array(64, 59, 55, 50, 45, 40) },
@@ -10459,26 +10475,27 @@
       aplicarPerfilVisualPistasTab(stf.showStandardNotation);
       elEstado.innerText = `✅ Pista "${tr.name}" agregada`;
     }
+// ========== FIN BLOQUE 57B | JS-TABS-EDIT-NOTAS-PISTAS ==========
+
+// ========== INICIO BLOQUE 57C | JS-TABS-PERFILES-MAPA-MIDI ==========
     const PIEZAS_GM_DESTINO_REMAP = new Array(
       { midi: 36, nom: "36: Bombo (Kick)" },
       { midi: 38, nom: "38: Caja / Redoblante (Snare)" },
-      { midi: 40, nom: "40: Caja Rimshot" },
       { midi: 37, nom: "37: Aro / Side Stick" },
       { midi: 42, nom: "42: Hi-Hat Cerrado" },
       { midi: 44, nom: "44: Hi-Hat Pedal" },
       { midi: 46, nom: "46: Hi-Hat Abierto" },
       { midi: 49, nom: "49: Crash 1" },
       { midi: 57, nom: "57: Crash 2" },
+      { midi: 55, nom: "55: Platillo Splash" },
       { midi: 51, nom: "51: Ride" },
       { midi: 53, nom: "53: Campana Ride" },
       { midi: 52, nom: "52: Platillo China" },
-      { midi: 55, nom: "55: Platillo Splash" },
-      { midi: 50, nom: "50: Tom 1 (Agudo)" },
-      { midi: 48, nom: "48: Tom 2" },
-      { midi: 47, nom: "47: Tom 3 (Medio)" },
-      { midi: 45, nom: "45: Tom 4" },
-      { midi: 43, nom: "43: Tom 5 (Base)" },
-      { midi: 41, nom: "41: Tom 6 (Grave)" }
+      { midi: 48, nom: "48: Tom 1 Agudo" },
+      { midi: 47, nom: "47: Tom 2 Medio" },
+      { midi: 45, nom: "45: Tom 3" },
+      { midi: 43, nom: "43: Tom 4 Base" },
+      { midi: 41, nom: "41: Tom 5 Grave" }
     );
 
     const STORAGE_KEY_PERFILES_MAPA_MIDI = "geostudio_perfiles_mapa_midi_v1";
@@ -10661,6 +10678,8 @@
       refrezcarEdicionTab();
       elEstado.innerText = `✅ Perfil "${perfilMapaMidiActivoNom}" aplicado (${cambiadas} golpes convertidos)`;
     }
+// ========== FIN BLOQUE 57C | JS-TABS-PERFILES-MAPA-MIDI ==========
+// ========== INICIO BLOQUE 57D | JS-TABS-CONVERSOR-MIDI-CLIP ==========
     let tabMidiPendienteImportar = null;
 
     function abrirModalOpcionesImportarMidi(nombre, bytesU8) {
@@ -10901,7 +10920,6 @@
         if (inp) inp.value = "";
       }
     }
-
     function clonarNotasDeBeat(beat) {
       return (beat.notes || new Array()).map(n => ({
         fret: Number(n.fret) || 0, string: Number(n.string) || 1,
@@ -11097,7 +11115,7 @@
       else mb.repeatCount = (mb.repeatCount && mb.repeatCount > 1) ? 0 : 2;
       refrezcarEdicionTab();
     }
-// ========== FIN BLOQUE 57 | JS-TABS-EDITOR-NOTAS ==========
+// ========== FIN BLOQUE 57D | JS-TABS-CONVERSOR-MIDI-CLIP ==========
 
 // ========== INICIO BLOQUE 58 | JS-TABS-EXPORT-MIDI ==========
     function abrirModalExportarTab() {
