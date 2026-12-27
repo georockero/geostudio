@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.27.V175";
+    window.APP_BUILD_ID = "2026.12.27.V176";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -8224,6 +8224,20 @@
       return 6;
     }
 
+    function buscarCuerdaAdyacenteLibreBateria(cuerdaIdeal, ocupadas) {
+      if (!ocupadas.has(cuerdaIdeal)) return cuerdaIdeal;
+      const ordenBusqueda = cuerdaIdeal >= 5
+        ? [5, 4, 3, 2, 1, 6]
+        : (cuerdaIdeal <= 2
+          ? [3, 2, 1, 4, 5, 6]
+          : [cuerdaIdeal - 1, cuerdaIdeal + 1, cuerdaIdeal - 2, cuerdaIdeal + 2, 1, 6]);
+      for (let i = 0; i < ordenBusqueda.length; i++) {
+        const cand = ordenBusqueda[i];
+        if (cand >= 1 && cand <= 6 && !ocupadas.has(cand)) return cand;
+      }
+      return cuerdaIdeal;
+    }
+
     function normalizarPistasBateriaParaTablatura(score) {
       const esGpx = /\.gpx$/i.test(String(tabNombreArchivoActual || ""));
       (score.tracks || []).forEach((tr, trackIdx) => {
@@ -8252,14 +8266,22 @@
           (stf.bars || []).forEach((bar) => {
             (bar.voices || []).forEach((v) => {
               (v.beats || []).forEach((b) => {
-                (b.notes || []).forEach((n) => {
+                const notasBeat = b.notes || [];
+                const preparadas = notasBeat.map(n => {
                   const midiReal = obtenerMidiPercusionNota(n, listaArtic, trackIdx, esGpx);
-                  n._midiGeoPerc = midiReal;
-                  n.fret = midiReal;
-                  n.string = obtenerCuerdaTablaturaBateria(midiReal);
-                  n.percussionArticulation = -1;
-                  if ("element" in n) n.element = -1;
-                  if ("variation" in n) n.variation = -1;
+                  return { n, midiReal, cuerdaIdeal: obtenerCuerdaTablaturaBateria(midiReal) };
+                });
+                preparadas.sort((a, z) => (z.cuerdaIdeal - a.cuerdaIdeal) || (z.midiReal - a.midiReal));
+                const cuerdasOcupadas = new Set();
+                preparadas.forEach(item => {
+                  const cuerdaFinal = buscarCuerdaAdyacenteLibreBateria(item.cuerdaIdeal, cuerdasOcupadas);
+                  cuerdasOcupadas.add(cuerdaFinal);
+                  item.n._midiGeoPerc = item.midiReal;
+                  item.n.fret = item.midiReal;
+                  item.n.string = cuerdaFinal;
+                  item.n.percussionArticulation = -1;
+                  if ("element" in item.n) item.n.element = -1;
+                  if ("variation" in item.n) item.n.variation = -1;
                 });
               });
             });
@@ -9076,42 +9098,20 @@
         const arts = Array.from(trNode.querySelectorAll("Articulations > Articulation"));
         if (!arts.length) return;
         const mapaTr = {};
-        const candidatos43 = [];
-
         arts.forEach((artNode, artIdx) => {
           const nomArt = (artNode.querySelector("Name")?.textContent || "").toLowerCase();
           const inpStr = artNode.querySelector("InputMidiNumbers")?.textContent?.trim() || "";
           const outStr = artNode.querySelector("OutputMidiNumber")?.textContent?.trim() || "";
-          const staffLine = Number(artNode.querySelector("StaffLine")?.textContent);
           const mInp = Number(inpStr.split(/\s+/)[0]);
           const mOut = Number(outStr);
           let val = 0;
           if (!isNaN(mInp) && mInp >= 27 && mInp <= 87) val = mInp;
           else if (!isNaN(mOut) && mOut >= 27 && mOut <= 87) val = mOut;
-
-          if (val === 43) {
-            if (/low\s*floor|floor\s*tom\s*low|tom\s*6|floor\s*tom\s*2|timbal\s*base\s*2|timbal\s*base\s*grave|goliat\s*2|grave/i.test(nomArt)) {
-              val = 41;
-            } else {
-              candidatos43.push({ artIdx, staffLine: isNaN(staffLine) ? 0 : staffLine });
-            }
-          }
+          if (val === 43 && /low\s*floor|tom\s*6|floor\s*tom\s*2|grave/i.test(nomArt)) val = 41;
           if (val === 35) val = 36;
           if (val === 54 && /bell|campana/i.test(nomArt)) val = 53;
           if (val > 0) mapaTr[artIdx] = val;
         });
-
-        if (candidatos43.length >= 2) {
-          candidatos43.sort((a, b) => a.staffLine - b.staffLine);
-          const masGrave = candidatos43[0];
-          const masAgudo = candidatos43[candidatos43.length - 1];
-          if (masGrave.staffLine !== masAgudo.staffLine) {
-            mapaTr[masGrave.artIdx] = 41;
-          } else {
-            mapaTr[candidatos43[0].artIdx] = 41;
-          }
-        }
-
         if (Object.keys(mapaTr).length) mapaGlobal[tIdx] = mapaTr;
       });
       return Object.keys(mapaGlobal).length ? mapaGlobal : null;
