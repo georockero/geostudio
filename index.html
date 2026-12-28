@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.28.V187";
+    window.APP_BUILD_ID = "2026.12.28.V188";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -15016,25 +15016,16 @@
           const destino = obtenerSalidaLimpiaTabs(audioCtx) || audioCtx.destination;
 
           if (piezaId === "hh") {
-            if (drumNodoHiHatActivo && drumNodoHiHatActivo.gainNode) {
-              try {
-                const gPrev = drumNodoHiHatActivo.gainNode.gain;
-                gPrev.cancelScheduledValues(t0);
-                gPrev.setValueAtTime(Math.max(0.001, gPrev.value || 0.4), t0);
-                gPrev.exponentialRampToValueAtTime(0.0001, t0 + 0.016);
-                drumNodoHiHatActivo.source.stop(t0 + 0.02);
-              } catch (e) {}
-            }
-                                   const segNegraAct = 60 / Math.max(40, Math.min(245, bpmActualMetronomo || 120));
-                                   const durCola = (m === 46) ? Math.max(0.32, Math.min(0.68, segNegraAct * 1.05)) : 0.18;
-            g.gain.setValueAtTime(volTotal * 0.56, t0);
-            g.gain.setValueAtTime(volTotal * 0.56, t0 + durCola * 0.45);
-            g.gain.exponentialRampToValueAtTime(0.0008, t0 + durCola);
+            const bpmAct = Math.max(40, Math.min(245, bpmActualMetronomo || 120));
+            const factorVel = Math.max(0.42, Math.min(1.35, 120 / bpmAct));
+            const durCola = (m === 46) ? Number((0.40 * factorVel).toFixed(3)) : Number((0.16 * Math.min(1.15, factorVel)).toFixed(3));
+            const nivelHh = volTotal * 0.56;
+            g.gain.setValueAtTime(nivelHh, t0);
+            g.gain.exponentialRampToValueAtTime(Math.max(0.0008, nivelHh * 0.004), t0 + durCola);
             src.connect(g);
             g.connect(destino);
             src.start(t0);
-            src.stop(t0 + durCola + 0.015);
-            drumNodoHiHatActivo = { source: src, gainNode: g };
+            src.stop(t0 + durCola + 0.02);
           } else {
             const factorPieza = (piezaId === "crash") ? 0.52 : 0.72;
             g.gain.setValueAtTime(volTotal * factorPieza, t0);
