@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.28.V188";
+    window.APP_BUILD_ID = "2026.12.28.V189";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -14894,7 +14894,7 @@
     });
 // ========== FIN BLOQUE 73 | JS-RESPALDO-CONFIG-TOTAL ==========
 
-// ========== INICIO BLOQUE 74 | JS-CAJA-RITMOS-BUCLE ==========
+// ========== INICIO BLOQUE 74A | JS-CAJA-RITMOS-ESTADO ==========
     const PIEZAS_CAJA_RITMOS = new Array(
       { id: "crash", nombre: "💥 Crash (49)", midiDef: 49 },
       { id: "hh", nombre: "🥢 Hi-Hat", midiDef: 46 },
@@ -14993,6 +14993,8 @@
         }, 95);
       }, Math.max(0, retrasoMs));
     }
+// ========== FIN BLOQUE 74A | JS-CAJA-RITMOS-ESTADO ==========
+// ========== INICIO BLOQUE 74B | JS-CAJA-RITMOS-AUDIO ==========
     function dispararSonidoPiezaDrum(piezaId, midi, t0, velNorm = 1.0, mostrarLed = true) {
       if (piezaId && drumMutePiezas[piezaId]) return;
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -15017,15 +15019,26 @@
 
           if (piezaId === "hh") {
             const bpmAct = Math.max(40, Math.min(245, bpmActualMetronomo || 120));
-            const factorVel = Math.max(0.42, Math.min(1.35, 120 / bpmAct));
-            const durCola = (m === 46) ? Number((0.40 * factorVel).toFixed(3)) : Number((0.16 * Math.min(1.15, factorVel)).toFixed(3));
-            const nivelHh = volTotal * 0.56;
-            g.gain.setValueAtTime(nivelHh, t0);
-            g.gain.exponentialRampToValueAtTime(Math.max(0.0008, nivelHh * 0.004), t0 + durCola);
-            src.connect(g);
-            g.connect(destino);
-            src.start(t0);
-            src.stop(t0 + durCola + 0.02);
+            const factorVel = Math.max(0.55, Math.min(1.30, 120 / bpmAct));
+            const nivelHh = volTotal * 0.62;
+            if (m === 46) {
+              const durAbierto = Number((0.64 * factorVel).toFixed(3));
+              g.gain.setValueAtTime(nivelHh, t0);
+              g.gain.setValueAtTime(nivelHh * 0.92, t0 + durAbierto * 0.55);
+              g.gain.exponentialRampToValueAtTime(Math.max(0.0008, nivelHh * 0.005), t0 + durAbierto);
+              src.connect(g);
+              g.connect(destino);
+              src.start(t0);
+              src.stop(t0 + durAbierto + 0.02);
+            } else {
+              const durCerrado = 0.14;
+              g.gain.setValueAtTime(nivelHh, t0);
+              g.gain.exponentialRampToValueAtTime(Math.max(0.0008, nivelHh * 0.005), t0 + durCerrado);
+              src.connect(g);
+              g.connect(destino);
+              src.start(t0);
+              src.stop(t0 + durCerrado + 0.02);
+            }
           } else {
             const factorPieza = (piezaId === "crash") ? 0.52 : 0.72;
             g.gain.setValueAtTime(volTotal * factorPieza, t0);
@@ -15083,6 +15096,8 @@
         drumIdxEventoActual++;
       }
     }
+// ========== FIN BLOQUE 74B | JS-CAJA-RITMOS-AUDIO ==========
+// ========== INICIO BLOQUE 74C | JS-CAJA-RITMOS-CONTROLES ==========
     let drumBpmSyncAnterior = 120;
 
     function sincronizarBpmConCajaRitmos(nuevoBpm) {
@@ -15297,7 +15312,9 @@
         cont.appendChild(box);
       });
     }
+// ========== FIN BLOQUE 74C | JS-CAJA-RITMOS-CONTROLES ==========
 
+// ========== INICIO BLOQUE 74D | JS-CAJA-RITMOS-IMPORT ==========
     function actualizarSelectPresetsCajaRitmos() {
       const sel = document.getElementById("selPresetCajaRitmos");
       if (!sel) return;
@@ -15351,6 +15368,7 @@
       renderizarFilasPistasCajaRitmos();
       if (estabaSonando) alternarPlayCajaRitmos();
     }
+
     function guardarRitmoPersonalizadoPrompt() {
       if (!drumEventosBucle.length) {
         elEstado.innerText = "⚠️ Importa primero un archivo MIDI antes de guardar un preset.";
@@ -15394,7 +15412,6 @@
       }
       elEstado.innerText = `🗑️ Preset "${nom}" eliminado`;
     }
-
     async function importarCajaRitmosMidi(inp) {
       const f = inp && inp.files && inp.files[0];
       if (!f) return;
@@ -15542,7 +15559,7 @@
       const m = document.getElementById("modalCajaRitmos");
       if (m) m.style.display = "none";
     }
-// ========== FIN BLOQUE 74 | JS-CAJA-RITMOS-BUCLE ==========
+// ========== FIN BLOQUE 74D | JS-CAJA-RITMOS-IMPORT ==========
 
   </script>
 </body>
