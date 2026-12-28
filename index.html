@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.27.V176";
+    window.APP_BUILD_ID = "2026.12.27.V177";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -8821,52 +8821,6 @@
 
 // ========== INICIO BLOQUE 50 | JS-TABS-LOOPS-EVENTOS ==========
     let tabCompasSeleccionadoIdx = 0;
-    let timerBadgeDinamicaTab = null;
-
-    function obtenerSimboloDinamicaDesdeVelocity(vel) {
-      const v = Number(vel) || 95;
-      if (v <= 23) return "ppp";
-      if (v <= 39) return "pp";
-      if (v <= 55) return "p";
-      if (v <= 71) return "mp";
-      if (v <= 87) return "mf";
-      if (v <= 103) return "f";
-      if (v <= 119) return "ff";
-      return "fff";
-    }
-
-    function mostrarBadgeDinamicaBeatVivo(beat) {
-      const visor = document.getElementById("contenedorAlphaTab");
-      if (!visor || !beat) return;
-      let badge = document.getElementById("badgeDinamicaNotaVivoTab");
-      if (!badge) {
-        badge = document.createElement("div");
-        badge.id = "badgeDinamicaNotaVivoTab";
-        badge.style.cssText = "position:fixed; left:10px; bottom:clamp(54px, 14vw, 66px); z-index:745; background:var(--geo-card); border:1.5px solid var(--geo-acento); color:var(--geo-texto); border-radius:9px; padding:5px 9px; font-size:12px; font-weight:800; max-width:74vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; box-shadow:0 3px 10px rgba(0,0,0,0.55); pointer-events:none;";
-        document.body.appendChild(badge);
-      }
-      const barIdx = (beat.voice && beat.voice.bar) ? (beat.voice.bar.index || 0) : tabCompasSeleccionadoIdx;
-      const listaB = (beat.voice && beat.voice.beats) || new Array();
-      const golpeNum = Math.max(1, listaB.indexOf(beat) + 1);
-      const notas = (beat.notes || new Array()).filter(n => !n.isTieDestination);
-
-      if (!notas.length || beat.isRest) {
-        badge.innerText = `🎚️ C${barIdx + 1} · Golpe ${golpeNum}: Silencio`;
-      } else {
-        const partes = notas.slice(0, 3).map(n => {
-          const vel = (typeof obtenerVelocidadMidiNota === "function") ? obtenerVelocidadMidiNota(n, beat, 95) : (n._velGeoMidi || 95);
-          const sym = obtenerSimboloDinamicaDesdeVelocity(vel);
-          const valMostrar = Number(n._midiGeoPerc || n.fret) || 0;
-          return `${valMostrar}→${sym}(${vel})`;
-        });
-        badge.innerText = `🎚️ C${barIdx + 1} G${golpeNum}: ${partes.join(" · ")}`;
-      }
-      badge.style.display = "block";
-      if (timerBadgeDinamicaTab) clearTimeout(timerBadgeDinamicaTab);
-      timerBadgeDinamicaTab = setTimeout(() => {
-        if (badge) badge.style.display = "none";
-      }, 3800);
-    }
 
     function ajustarLatenciaSyncTab(ms) {
       tabLatenciaSyncMs = Math.max(-150, Math.min(150, Number(ms) || 0));
@@ -8958,7 +8912,6 @@
       tabNotaSeleccionadaRef = (beat.notes && beat.notes.length) ? beat.notes[0] : null;
       const barIdx = beat.voice.bar.index || 0;
       tabCompasSeleccionadoIdx = barIdx;
-      mostrarBadgeDinamicaBeatVivo(beat);
       const comp = tabMapaCompases.find(c => c.barIdx === barIdx);
       if (!comp) return;
       const relTicks = Math.max(0, Math.min(comp.ticksCompas - 1, obtenerTickInicioBeatEnCompas(beat)));
@@ -11003,6 +10956,18 @@
       return `<staff-lines>6</staff-lines><staff-tuning line="1"><tuning-step>E</tuning-step><tuning-octave>2</tuning-octave></staff-tuning><staff-tuning line="2"><tuning-step>A</tuning-step><tuning-octave>2</tuning-octave></staff-tuning><staff-tuning line="3"><tuning-step>D</tuning-step><tuning-octave>3</tuning-octave></staff-tuning><staff-tuning line="4"><tuning-step>G</tuning-step><tuning-octave>3</tuning-octave></staff-tuning><staff-tuning line="5"><tuning-step>B</tuning-step><tuning-octave>3</tuning-octave></staff-tuning><staff-tuning line="6"><tuning-step>E</tuning-step><tuning-octave>4</tuning-octave></staff-tuning>`;
     }
 
+    function obtenerTipoNotaXmlDesdeTicks(durTicks, divXml) {
+      const ratio = durTicks / Math.max(1, divXml);
+      if (ratio >= 3.8) return "<type>whole</type>";
+      if (ratio >= 2.8) return "<type>half</type><dot/>";
+      if (ratio >= 1.9) return "<type>half</type>";
+      if (ratio >= 1.4) return "<type>quarter</type><dot/>";
+      if (ratio >= 0.9) return "<type>quarter</type>";
+      if (ratio >= 0.7) return "<type>eighth</type><dot/>";
+      if (ratio >= 0.45) return "<type>eighth</type>";
+      if (ratio >= 0.22) return "<type>16th</type>";
+      return "<type>32nd</type>";
+    }
     function convertirMidiBinarioAMusicXmlEditable(bytes, pasosRejilla, modoInst = "auto", perfilMapaImport = PERFIL_GM_DEFECTO_NOM) {
       let pos = 0;
       const leerU32 = () => ((bytes[pos++] << 24) | (bytes[pos++] << 16) | (bytes[pos++] << 8) | bytes[pos++]) >>> 0;
@@ -11072,6 +11037,7 @@
         }
         pos = finT;
       }
+
       const rejilla = Math.max(8, Math.min(32, Number(pasosRejilla) || 16));
       const divXml = 480;
       const ticksCompasMidi = Math.round(numComp * (4 / denComp) * ppq);
@@ -11121,7 +11087,7 @@
           xml += `    <measure number="${b + 1}">\n`;
           if (b === 0) {
             xml += `      <attributes><divisions>${divXml}</divisions><time><beats>${numComp}</beats><beat-type>${denComp}</beat-type></time><clef><sign>TAB</sign><line>5</line></clef><staff-details>${staffTuningXml}</staff-details></attributes>\n`;
-            xml += `      <sound tempo="${bpm}"/>\n`;
+            xml += `      <direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>${bpm}</per-minute></metronome></direction-type><sound tempo="${bpm}"/></direction>\n`;
           }
           const mapaPasos = gridCompases[b];
           const pasosEnCompas = Math.max(1, Math.round(ticksCompasXml / pasoXml));
@@ -11129,10 +11095,14 @@
           while (s < pasosEnCompas) {
             const listaItems = mapaPasos.get(s);
             let span = 1;
-            while (s + span < pasosEnCompas && !mapaPasos.has(s + span) && span < 4) span++;
+            const maxSpan = (!listaItems || !listaItems.length) ? 4 : 2;
+            while (s + span < pasosEnCompas && !mapaPasos.has(s + span) && (span * 2) <= maxSpan && ((s % (span * 2)) === 0)) {
+              span *= 2;
+            }
             const durXml = span * pasoXml;
+            const tipoXml = obtenerTipoNotaXmlDesdeTicks(durXml, divXml);
             if (!listaItems || !listaItems.length) {
-              xml += `      <note><rest/><duration>${durXml}</duration></note>\n`;
+              xml += `      <note><rest/><duration>${durXml}</duration>${tipoXml}</note>\n`;
             } else {
               const vistosM = new Set();
               const unicos = listaItems.filter(it => {
@@ -11151,7 +11121,7 @@
                   ? { string: (typeof obtenerCuerdaTablaturaBateria === "function" ? obtenerCuerdaTablaturaBateria(mVal) : 4), fret: mVal }
                   : asignarCuerdaYTrasteMidi(mVal, esBajo);
                 mapaVelGuardadas[`${idx}_${b}_${beatOrdinal}_${posTab.fret}`] = it.vel;
-                xml += `      <note>${nIdx > 0 ? "<chord/>" : ""}<pitch><step>${step}</step>${alt ? `<alter>${alt}</alter>` : ""}<octave>${oct}</octave></pitch><duration>${durXml}</duration><notations><technical><string>${posTab.string}</string><fret>${posTab.fret}</fret></technical></notations></note>\n`;
+                xml += `      <note>${nIdx > 0 ? "<chord/>" : ""}<pitch><step>${step}</step>${alt ? `<alter>${alt}</alter>` : ""}<octave>${oct}</octave></pitch><duration>${durXml}</duration>${tipoXml}<notations><technical><string>${posTab.string}</string><fret>${posTab.fret}</fret></technical></notations></note>\n`;
               });
             }
             beatOrdinal++;
@@ -14680,7 +14650,7 @@
         const v = localStorage.getItem(k);
         if (v !== null) datos[k] = v;
       });
-      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V175", fecha: new Date().toISOString(), datos };
+      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V177", fecha: new Date().toISOString(), datos };
       bajarBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), "respaldo_total_geostudio.json", "", () => {
         elEstado.innerText = "✅ Configuración completa exportada";
       });
