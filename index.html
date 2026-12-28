@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.28.V196";
+    window.APP_BUILD_ID = "2026.12.28.V197";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -8228,12 +8228,47 @@
       }
       return cuerdaIdeal;
     }
+    function leerDynamicEnumGp5AMidi(n, beat, velFallback = 95) {
+      const tablaEnum = { 0: 15, 1: 31, 2: 47, 3: 63, 4: 79, 5: 95, 6: 111, 7: 127, 8: 127 };
+      const rawN = n ? ((n.dynamic !== undefined && n.dynamic !== null) ? n.dynamic : n.dynamics) : null;
+      const rawB = beat ? ((beat.dynamic !== undefined && beat.dynamic !== null) ? beat.dynamic : beat.dynamics) : null;
+      const dynN = (rawN !== null && rawN !== undefined) ? Number(rawN) : -1;
+      const dynB = (rawB !== null && rawB !== undefined) ? Number(rawB) : -1;
+      let vel = velFallback;
+      if (!isNaN(dynN) && tablaEnum[dynN] !== undefined) vel = tablaEnum[dynN];
+      else if (!isNaN(dynB) && tablaEnum[dynB] !== undefined) vel = tablaEnum[dynB];
+
+      if (n && Number(n.accentuated) === 1) vel = Math.min(127, vel + 16);
+      else if (n && Number(n.accentuated) === 2) vel = Math.min(127, vel + 28);
+      if (n && n.isGhost) vel = Math.max(15, Math.round(vel * 0.55));
+      return vel;
+    }
 
     function normalizarPistasBateriaParaTablatura(score) {
       (score.tracks || []).forEach((tr, trackIdx) => {
         const canalPerc = tr.playbackInfo && (tr.playbackInfo.primaryChannel === 9 || tr.playbackInfo.secondaryChannel === 9);
         const nombreEsBat = /bater[ií]a|\[bat-gm\]|drum/i.test(String(tr.name || ""));
         const esPerc = Boolean(tr._esBateriaGeo || tr.isPercussion || canalPerc || nombreEsBat || (tr.staves || []).some(s => s.isPercussion));
+
+        (tr.staves || []).forEach((stf) => {
+          let velArrastre = 95;
+          (stf.bars || []).forEach((bar) => {
+            (bar.voices || []).forEach((v) => {
+              (v.beats || []).forEach((b) => {
+                const rawB = b ? ((b.dynamic !== undefined && b.dynamic !== null) ? b.dynamic : b.dynamics) : null;
+                if (rawB !== null && rawB !== undefined) {
+                  velArrastre = leerDynamicEnumGp5AMidi(null, b, velArrastre);
+                }
+                (b.notes || []).forEach((n) => {
+                  if (typeof n._velGeoMidi !== "number") {
+                    n._velGeoMidi = leerDynamicEnumGp5AMidi(n, b, velArrastre);
+                  }
+                });
+              });
+            });
+          });
+        });
+
         if (!esPerc) return;
         tr._esBateriaGeo = true;
         tr.isPercussion = false;
@@ -8284,7 +8319,7 @@
 
 // ========== INICIO BLOQUE 47 | JS-TABS-COMPILADOR-SCORE ==========
     const MAPA_DINAMICA_ALPHATAB_MIDI = {
-      0: 15, 1: 15, 2: 31, 3: 47, 4: 63, 5: 79, 6: 95, 7: 111, 8: 127
+      0: 15, 1: 31, 2: 47, 3: 63, 4: 79, 5: 95, 6: 111, 7: 127, 8: 127
     };
 
     const MAPA_TEXTO_DINAMICA_MIDI = {
@@ -8365,6 +8400,7 @@
       }
       return totalTicks;
     }
+
     function construirSecuenciaCompasesConRepeticiones(masterBars) {
       const secuencia = new Array();
       let idx = 0, inicioRep = 0, contadorRep = 0;
@@ -15164,7 +15200,7 @@
         const v = localStorage.getItem(k);
         if (v !== null) datos[k] = v;
       });
-      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V196", fecha: new Date().toISOString(), datos };
+      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V197", fecha: new Date().toISOString(), datos };
       bajarBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), "respaldo_total_geostudio.json", "", () => {
         elEstado.innerText = "✅ Configuración completa exportada";
       });
