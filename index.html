@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.28.V190";
+    window.APP_BUILD_ID = "2026.12.28.V191";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -1912,21 +1912,21 @@
 
         <!-- DESPLEGABLE FLOTANTE ARCHIVOS RECIENTES -->
         <div id="panelRecientesTab" class="panel-flotante-tab-drop"></div>
-        <!-- DESPLEGABLE FLOTANTE HERRAMIENTAS DE TABS -->
+        <!-- DESPLEGABLE FLOTANTE HERRAMIENTAS DE TABS (SE CIERRA AUTOMÁTICAMENTE AL ELEGIR UNA OPCIÓN) -->
         <div id="panelHerramientasTab" class="panel-flotante-tab-drop" style="font-size:14px;">
           <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
             <label class="check-box-m" style="flex:1; margin:0; padding:5px 8px;">
               <span>🎼 Mostrar Partitura</span>
-              <input type="checkbox" id="chkMostrarPartituraTab" onchange="alternarPartituraEnTabs(this.checked)" />
+              <input type="checkbox" id="chkMostrarPartituraTab" onchange="cerrarPanelesFlotantesTab(); alternarPartituraEnTabs(this.checked);" />
             </label>
             <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarPanelesFlotantesTab()" title="Cerrar Herramientas" aria-label="Cerrar" style="font-weight:900;">✕</button>
           </div>
 
           <div class="fila-compacta-izq" style="margin-bottom:6px;">
-            <button type="button" class="btn-mini-m btn-texto-real" onclick="abrirModalConfigAlphaTab()" style="border-color:var(--geo-acento); font-weight:800;">⚙️ Ajustes Hoja</button>
-            <button type="button" class="btn-mini-m btn-ico-real" id="btnNocheTab" onclick="alternarNocheTab()" title="Cambiar fondo de hoja entre blanco (Día) y oscuro (Noche)">🌙</button>
-            <button type="button" class="btn-mini-m btn-texto-real" id="btnDiapasonTab" onclick="alternarDiapasonTab()">🎸 Mástil</button>
-            <button type="button" class="btn-mini-m btn-texto-real" onclick="abrirModalMapaMidiTab()" style="border-color:var(--geo-acento); font-weight:800;">🥁 Mapa MIDI</button>
+            <button type="button" class="btn-mini-m btn-texto-real" onclick="cerrarPanelesFlotantesTab(); abrirModalConfigAlphaTab();" style="border-color:var(--geo-acento); font-weight:800;">⚙️ Ajustes Hoja</button>
+            <button type="button" class="btn-mini-m btn-ico-real" id="btnNocheTab" onclick="cerrarPanelesFlotantesTab(); alternarNocheTab();" title="Cambiar fondo de hoja entre blanco (Día) y oscuro (Noche)">🌙</button>
+            <button type="button" class="btn-mini-m btn-texto-real" id="btnDiapasonTab" onclick="cerrarPanelesFlotantesTab(); alternarDiapasonTab();">🎸 Mástil</button>
+            <button type="button" class="btn-mini-m btn-texto-real" onclick="cerrarPanelesFlotantesTab(); abrirModalMapaMidiTab();" style="border-color:var(--geo-acento); font-weight:800;">🥁 Mapa MIDI</button>
           </div>
 
           <div class="fila-compacta-izq" style="margin-bottom:6px;">
@@ -1936,23 +1936,23 @@
               <button type="button" class="btn-mini-m btn-centro-6c" onclick="resetearTransposicionTab()" title="Resetear tono a 0 st" style="font-weight:800; color:var(--geo-acento);"><span id="lblTonoTab">0 st</span></button>
               <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarTransposicionTab(1)" title="Subir 1 semitono">+1</button>
             </div>
-            <button type="button" class="btn-mini-m btn-texto-real" id="btnCountInTab" onclick="alternarCountInTab()">⏳ 1-2-3-4: OFF</button>
-            <button type="button" class="btn-mini-m btn-texto-real" id="btnMetroTab" onclick="alternarMetroOficialTab()">🥁 Metro: OFF</button>
-            <button type="button" class="btn-mini-m btn-texto-real" id="btnExprGuitarraTab" onclick="alternarExpresionesGuitarraTab()">🎸 Expr: ON</button>
+            <button type="button" class="btn-mini-m btn-texto-real" id="btnCountInTab" onclick="cerrarPanelesFlotantesTab(); alternarCountInTab();">⏳ 1-2-3-4: OFF</button>
+            <button type="button" class="btn-mini-m btn-texto-real" id="btnMetroTab" onclick="cerrarPanelesFlotantesTab(); alternarMetroOficialTab();">🥁 Metro: OFF</button>
+            <button type="button" class="btn-mini-m btn-texto-real" id="btnExprGuitarraTab" onclick="cerrarPanelesFlotantesTab(); alternarExpresionesGuitarraTab();">🎸 Expr: ON</button>
           </div>
 
           <div class="fila-compacta-izq" style="margin-bottom:6px;">
-            <button type="button" class="btn-mini-m btn-texto-real" onclick="abrirModalDinamicaTab()">🎚️ Dinámica</button>
-            <button type="button" class="btn-mini-m btn-texto-real" onclick="abrirModalAfinacionTab()">🎛️ Afinación</button>
-            <button type="button" class="btn-mini-m btn-texto-real" onclick="abrirModalSpeedTrainerTab()">🚀 Speed</button>
-            <button type="button" class="btn-mini-m btn-texto-real" onclick="abrirModalCompasesGridTab()">🔢 Compases</button>
+            <button type="button" class="btn-mini-m btn-texto-real" onclick="cerrarPanelesFlotantesTab(); abrirModalDinamicaTab();">🎚️ Dinámica</button>
+            <button type="button" class="btn-mini-m btn-texto-real" onclick="cerrarPanelesFlotantesTab(); abrirModalAfinacionTab();">🎛️ Afinación</button>
+            <button type="button" class="btn-mini-m btn-texto-real" onclick="cerrarPanelesFlotantesTab(); abrirModalSpeedTrainerTab();">🚀 Speed</button>
+            <button type="button" class="btn-mini-m btn-texto-real" onclick="cerrarPanelesFlotantesTab(); abrirModalCompasesGridTab();">🔢 Compases</button>
           </div>
 
           <div style="display:flex; gap:5px; align-items:center; margin-bottom:6px;">
-            <select id="selMarcadoresTab" onchange="irAMarcadorSeccionTab(this.value)" class="select-m" style="flex:1; min-width:0; padding:4px 6px;">
+            <select id="selMarcadoresTab" onchange="cerrarPanelesFlotantesTab(); irAMarcadorSeccionTab(this.value);" class="select-m" style="flex:1; min-width:0; padding:4px 6px;">
               <option value="">📍 Secciones (Intro, Coro, Solo...)</option>
             </select>
-            <button type="button" class="btn-mini-m btn-texto-real" onclick="abrirModalMarcadorTab()">🏷️ Marcador</button>
+            <button type="button" class="btn-mini-m btn-texto-real" onclick="cerrarPanelesFlotantesTab(); abrirModalMarcadorTab();">🏷️ Marcador</button>
           </div>
 
           <div class="fila-compacta-izq" style="background:var(--geo-celda); border:1px solid var(--geo-borde-celda); border-radius:6px; padding:4px 6px;">
@@ -2028,57 +2028,68 @@
 <!-- ========== FIN BLOQUE 15 | HTML-TABS-NAVEGACION ========== -->
 
 <!-- ========== INICIO BLOQUE 16 | HTML-TABS-MODAL-DINAMICA ========== -->
-  <!-- MODAL 1: SELECTOR DE DINÁMICA GP5 (ppp-fff) Y HUMANIZACIÓN POR TIEMPOS -->
+  <!-- MODAL 1: CENTRO UNIFICADO DE DINÁMICA Y VELOCITY (GP5 ppp-fff + VELOCITY 1-127 + AUTO-DETECCIÓN DE TIEMPOS) -->
   <div id="modalDinamicaTab" class="modal-tab-overlay">
     <div class="modal-tab-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">🎚️ Dinámica y Humanización (GP5)</span>
-        <button type="button" class="btn-mini-m" onclick="cerrarModalTabId('modalDinamicaTab')">✕</button>
+        <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">🎚️ Dinámica y Velocity (1 - 127)</span>
+        <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarModalTabId('modalDinamicaTab')" style="font-weight:900;">✕</button>
       </div>
 
       <div class="grid-2-m" style="margin-bottom:8px;">
-        <button type="button" id="btnModoDinFija" class="btn-mini-m" style="border-color:var(--geo-acento); padding:6px;" onclick="cambiarSubmodoDinamicaTab('fija')">🎯 Fija por Cuerda</button>
-        <button type="button" id="btnModoDinGroove" class="btn-mini-m" style="padding:6px;" onclick="cambiarSubmodoDinamicaTab('groove')">🥁 Patrón Tiempos</button>
+        <button type="button" id="btnModoDinFija" class="btn-mini-m" style="border:2px solid var(--geo-acento); padding:6px; font-weight:800;" onclick="cambiarSubmodoDinamicaTab('fija')">🎯 Por Cuerda / Pieza</button>
+        <button type="button" id="btnModoDinGroove" class="btn-mini-m" style="padding:6px; font-weight:800;" onclick="cambiarSubmodoDinamicaTab('groove')">🥁 Patrón Tiempos</button>
       </div>
 
-      <div style="display:flex; align-items:center; gap:5px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:7px; padding:6px; margin-bottom:8px; font-size:14px;">
-        <span>Compás:</span>
-        <input type="number" id="inpDinCompIni" class="input-m" min="1" value="1" style="width:54px; padding:4px; text-align:center;" />
+      <div style="display:flex; align-items:center; gap:5px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:7px; padding:6px; margin-bottom:8px; font-size:13px;">
+        <span style="font-weight:800;">Compás:</span>
+        <input type="number" id="inpDinCompIni" class="input-m" min="1" value="1" onchange="alCambiarRangoCompasesDinamica()" style="width:50px; padding:4px; text-align:center;" />
         <span>a</span>
-        <input type="number" id="inpDinCompFin" class="input-m" min="1" value="1" style="width:54px; padding:4px; text-align:center;" />
+        <input type="number" id="inpDinCompFin" class="input-m" min="1" value="1" onchange="alCambiarRangoCompasesDinamica()" style="width:50px; padding:4px; text-align:center;" />
+        <button type="button" class="btn-mini-m" onclick="fijarRangoDinamicaActual()">Actual</button>
         <button type="button" class="btn-mini-m" onclick="fijarRangoDinamicaTodo()">Todos</button>
         <button type="button" class="btn-mini-m" onclick="fijarRangoDinamicaBucle()">Bucle</button>
       </div>
 
-      <!-- SUBPANEL A: DINÁMICA FIJA POR CUERDA (ppp a fff) -->
+      <!-- SUBPANEL A: DINÁMICA Y VELOCITY EXACTO POR CUERDA / PIEZA -->
       <div id="subpanelDinFija">
-        <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:4px;">Maestro (Todas las cuerdas marcadas):</div>
-        <div id="filaDinMaestro" style="display:flex; gap:3px; flex-wrap:wrap; margin-bottom:8px;"></div>
-        <div id="contenedorCuerdasDinamica" style="display:flex; flex-direction:column; gap:5px; margin-bottom:10px;"></div>
+        <div style="background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:7px; padding:6px; margin-bottom:7px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:5px; margin-bottom:5px; font-size:12px;">
+            <span style="font-weight:800; color:var(--geo-acento);">👑 Maestro (Marcadas):</span>
+            <div class="grupo-triple-fijo">
+              <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarVelocityMaestroDinDelta(-5)">-5</button>
+              <input type="number" id="inpVelMaestroDin" inputmode="numeric" min="1" max="127" value="95" onfocus="this.select()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onchange="aplicarVelocityMaestroDin(this.value)" style="width:44px; border:none; border-left:1px solid var(--geo-borde-btn); border-right:1px solid var(--geo-borde-btn); background:var(--geo-input); color:var(--geo-texto-input); font-size:13px; font-weight:900; text-align:center; padding:0 2px; outline:none;" />
+              <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarVelocityMaestroDinDelta(5)">+5</button>
+            </div>
+          </div>
+          <div id="filaDinMaestro" style="display:flex; gap:3px; flex-wrap:wrap;"></div>
+        </div>
+        <div id="contenedorCuerdasDinamica" style="display:flex; flex-direction:column; gap:5px; max-height:36vh; overflow-y:auto; margin-bottom:10px;"></div>
       </div>
 
-      <!-- SUBPANEL B: HUMANIZACIÓN POR SUBDIVISIÓN (ESTILO REAPER) -->
+      <!-- SUBPANEL B: HUMANIZACIÓN AUTOMÁTICA POR SUBDIVISIÓN DETECTADA -->
       <div id="subpanelDinGroove" style="display:none;">
-        <div class="grid-2-m" style="margin-bottom:8px;">
+        <div class="grid-2-m" style="margin-bottom:6px;">
           <div>
-            <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:2px;">Cuerda / Pieza:</div>
-            <select id="selCuerdaGrooveTab" class="select-m" style="padding:5px;"></select>
+            <div style="font-size:12px; color:var(--geo-texto-sub); margin-bottom:2px;">Cuerda / Pieza:</div>
+            <select id="selCuerdaGrooveTab" class="select-m" style="padding:5px; font-size:13px;" onchange="alCambiarCuerdaGrooveTab()"></select>
           </div>
           <div>
-            <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:2px;">Subdivisión:</div>
-            <select id="selSubdivGrooveTab" class="select-m" style="padding:5px;" onchange="renderizarPasosGrooveTab()">
+            <div style="font-size:12px; color:var(--geo-texto-sub); margin-bottom:2px;">Subdivisión (Auto):</div>
+            <select id="selSubdivGrooveTab" class="select-m" style="padding:5px; font-size:13px;" onchange="renderizarPasosGrooveTab(false)">
               <option value="4">Negras (1/4)</option>
               <option value="8" selected>Corcheas (1/8)</option>
               <option value="16">Semicorcheas (1/16)</option>
             </select>
           </div>
         </div>
+        <div id="lblInfoDeteccionGroove" style="font-size:12px; font-weight:800; color:var(--geo-acento); margin-bottom:5px;"></div>
         <div id="contenedorPasosGrooveTab" style="display:flex; flex-direction:column; gap:5px; max-height:34vh; overflow-y:auto; margin-bottom:10px;"></div>
       </div>
 
       <div class="grid-2-m">
-        <button type="button" class="btn-m" style="min-height:38px;" onclick="restaurarDinamicaOriginalTab()">Restaurar</button>
-        <button type="button" class="btn-m" style="min-height:38px;" onclick="aplicarDinamicaSeleccionadaTab()">✅ Aplicar</button>
+        <button type="button" class="btn-m" style="min-height:38px;" onclick="restaurarDinamicaOriginalTab()">↺ Restaurar</button>
+        <button type="button" class="btn-m" style="min-height:38px; border-color:var(--geo-acento); font-weight:800;" onclick="aplicarDinamicaSeleccionadaTab()">✅ Aplicar</button>
       </div>
     </div>
   </div>
@@ -2378,7 +2389,7 @@
         <button type="button" id="btnSubTabEditCompas" class="btn-mini-m" style="font-weight:800;" onclick="cambiarSubtabEditorTab('compas')">🎼 Compás</button>
       </div>
 
-      <!-- SUBPANEL 1: SELECCIÓN DE NOTA ENCUADRADA, VALOR NUMÉRICO, BATERÍA, VELOCITY Y DURACIÓN -->
+      <!-- SUBPANEL 1: SELECCIÓN DE NOTA ENCUADRADA, VALOR NUMÉRICO, BATERÍA Y DURACIÓN -->
       <div id="subpanelEditTabNotas">
         <!-- SELECTOR DE NOTA INDIVIDUAL DENTRO DEL MISMO GOLPE VERTICAL -->
         <div id="boxSelectorNotaIndividualGolpe" style="background:var(--geo-celda); border:1px solid var(--geo-acento); border-radius:7px; padding:6px; margin-bottom:7px;">
@@ -2398,7 +2409,6 @@
             <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarTrasteNotaEdit(1)">+1</button>
           </div>
         </div>
-
         <!-- BLOQUE A: MODO INSTRUMENTOS DE CUERDA (GUITARRA, BAJO, PIANO...) -->
         <div id="bloqueEditCuerdasMelodico">
           <div style="display:flex; align-items:center; gap:5px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:7px; padding:6px; margin-bottom:7px; font-size:13px;">
@@ -2419,16 +2429,10 @@
           </div>
           <div id="gridBotonesPercusionGP5" style="display:grid; grid-template-columns:1fr 1fr; gap:4px; max-height:22vh; overflow-y:auto;"></div>
         </div>
-        <!-- CONTROL EN VIVO DE VELOCITY / DINÁMICA DE LA NOTA SELECCIONADA (1 - 127) -->
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:5px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:7px; padding:5px 7px; margin-bottom:7px; font-size:13px;">
-          <span style="font-weight:800; color:var(--geo-acento);">🎚️ Din: <span id="lblSimboloDinBeatEdit" style="color:var(--geo-texto);">f</span></span>
-          <div class="grupo-triple-fijo">
-            <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarVelocityBeatEditDelta(-5)">-5</button>
-            <input type="number" id="inpVelocityBeatEdit" inputmode="numeric" min="1" max="127" value="95" onfocus="this.select()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onchange="aplicarVelocityDirectaBeatEdit(this.value)" style="width:44px; border:none; border-left:1px solid var(--geo-borde-btn); border-right:1px solid var(--geo-borde-btn); background:var(--geo-input); color:var(--geo-texto-input); font-size:13px; font-weight:900; text-align:center; padding:0 2px; outline:none; font-variant-numeric:tabular-nums;" />
-            <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarVelocityBeatEditDelta(5)">+5</button>
-          </div>
-          <button type="button" class="btn-mini-m" style="padding:3px 6px; font-size:11px;" onclick="igualarVelocityTodasNotasGolpeEdit()" title="Aplicar esta misma velocity a todas las notas del golpe">Todas</button>
-        </div>
+
+        <!-- ACCESO DIRECTO AL CENTRO UNIFICADO DE DINÁMICA Y VELOCITY -->
+        <button type="button" class="btn-mini-m" style="width:100%; min-height:34px; margin-bottom:7px; border-color:var(--geo-acento); font-weight:800;" onclick="cerrarModalTabId('modalEditorNotaTab'); abrirModalDinamicaTab(true);">🎚️ Dinámica y Velocity (1 - 127)</button>
+
         <div style="display:flex; align-items:center; gap:6px; margin-bottom:7px; font-size:13px;">
           <span style="color:var(--geo-texto-sub); font-weight:800;">Duración:</span>
           <select id="selEditDuracionTab" class="select-m" style="flex:1; padding:5px;" onchange="cambiarDuracionBeatEdit(this.value)">
@@ -2453,7 +2457,6 @@
           <button type="button" class="btn-mini-m" onclick="eliminarGolpeEnCompasEdit()">🗑️ Quitar Golpe</button>
         </div>
       </div>
-
       <!-- SUBPANEL 2: TÉCNICAS, BEND, ACORDE Y LETRA -->
       <div id="subpanelEditTabTecnicas" style="display:none;">
         <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:7px;">
@@ -8971,6 +8974,7 @@
       tabAutoScrollPausadoHasta = performance.now() + 1400;
       saltarATiempoEnTablatura(tDestino, beat);
     }
+
     function vincularGestosPinchZoomTab(visor) {
       if (!visor || visor._pinchZoomTabVinculado) return;
       visor._pinchZoomTabVinculado = true;
@@ -9035,6 +9039,9 @@
         tabBeatSeleccionadoRef = null;
         tabNotaSeleccionadaRef = null;
         normalizarPistasBateriaParaTablatura(score);
+        if (typeof aplicarVelocitiesMidiImportadasAScore === "function") {
+          aplicarVelocitiesMidiImportadasAScore(score);
+        }
         pistasTabActuales = score.tracks || [];
 
         tabBpmOriginalArchivo = Math.round(score.tempo || 120);
@@ -9617,13 +9624,14 @@
 // ========== FIN BLOQUE 53 | JS-TABS-PLAY-BPM-UPDATE ==========
 
 // ========== INICIO BLOQUE 54 | JS-TABS-DINAMICA-GP5 ==========
-    const DINAMICAS_GP5_LISTA = [
+    const DINAMICAS_GP5_LISTA = new Array(
       { sym: "ppp", val: 15 }, { sym: "pp", val: 31 }, { sym: "p", val: 47 }, { sym: "mp", val: 63 },
       { sym: "mf", val: 79 }, { sym: "f", val: 95 }, { sym: "ff", val: 111 }, { sym: "fff", val: 127 }
-    ];
+    );
     let tabSubmodoDinamica = "fija";
     let tabValoresCuerdasDin = { 6: 95, 5: 95, 4: 95, 3: 95, 2: 95, 1: 95 };
-    let tabPasosGrooveDin = [];
+    let tabPasosGrooveDin = new Array();
+    let tabPasosGrooveActivos = new Array();
 
     function cerrarModalTabId(id) {
       const m = document.getElementById(id);
@@ -9645,17 +9653,58 @@
       return `Cuerda ${cuerdaNum}`;
     }
 
-    function abrirModalDinamicaTab() {
+    function leerVelocitiesRealesDesdePartitura(tr, ini, fin, numCuerdas) {
+      for (let c = 1; c <= numCuerdas; c++) {
+        const vals = new Array();
+        (tr.staves || new Array()).forEach(stf => {
+          for (let bIdx = ini; bIdx <= Math.min(fin, (stf.bars || new Array()).length - 1); bIdx++) {
+            const bar = stf.bars[bIdx];
+            (bar.voices || new Array()).forEach(v => {
+              (v.beats || new Array()).forEach(beat => {
+                (beat.notes || new Array()).forEach(n => {
+                  if (Number(n.string) === c) {
+                    const vel = (typeof obtenerVelocidadMidiNota === "function") ? obtenerVelocidadMidiNota(n, beat, 95) : (n._velGeoMidi || 95);
+                    vals.push(vel);
+                  }
+                });
+              });
+            });
+          }
+        });
+        if (vals.length) {
+          tabValoresCuerdasDin[c] = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+        }
+      }
+    }
+
+    function alCambiarRangoCompasesDinamica() {
       if (!alphaTabApi || !alphaTabApi.score || !pistasTabActuales.length) return;
-      const totComp = (alphaTabApi.score.masterBars || []).length || 1;
-      document.getElementById("inpDinCompIni").value = "1";
+      const tr = pistasTabActuales[pistaVisibleTabIdx];
+      const esBat = Boolean(tr._esBateriaGeo || tr.isPercussion);
+      const numCuerdas = esBat ? 6 : Math.max(1, ((tr.staves && tr.staves[0] && tr.staves[0].tuning) ? tr.staves[0].tuning.length : 6));
+      const ini = Math.max(1, Number(document.getElementById("inpDinCompIni")?.value || 1)) - 1;
+      const fin = Math.max(ini, Number(document.getElementById("inpDinCompFin")?.value || 1)) - 1;
+      leerVelocitiesRealesDesdePartitura(tr, ini, fin, numCuerdas);
+      renderizarFilasCuerdasDinamica(numCuerdas, esBat);
+      renderizarPasosGrooveTab(true);
+    }
+
+    function abrirModalDinamicaTab(desdeCompasActual = false) {
+      if (!alphaTabApi || !alphaTabApi.score || !pistasTabActuales.length) return;
+      const totComp = (alphaTabApi.score.masterBars || new Array()).length || 1;
+      const compAct = Math.max(1, Math.min(totComp, (tabCompasSeleccionadoIdx || 0) + 1));
+      document.getElementById("inpDinCompIni").value = desdeCompasActual ? String(compAct) : "1";
       document.getElementById("inpDinCompIni").max = String(totComp);
-      document.getElementById("inpDinCompFin").value = String(totComp);
+      document.getElementById("inpDinCompFin").value = desdeCompasActual ? String(compAct) : String(totComp);
       document.getElementById("inpDinCompFin").max = String(totComp);
 
       const tr = pistasTabActuales[pistaVisibleTabIdx];
       const esBat = Boolean(tr._esBateriaGeo || tr.isPercussion);
       const numCuerdas = esBat ? 6 : Math.max(1, ((tr.staves && tr.staves[0] && tr.staves[0].tuning) ? tr.staves[0].tuning.length : 6));
+
+      const ini = Math.max(0, Number(document.getElementById("inpDinCompIni").value) - 1);
+      const fin = Math.max(ini, Number(document.getElementById("inpDinCompFin").value) - 1);
+      leerVelocitiesRealesDesdePartitura(tr, ini, fin, numCuerdas);
 
       const filaM = document.getElementById("filaDinMaestro");
       filaM.innerHTML = "";
@@ -9664,101 +9713,246 @@
         b.type = "button";
         b.className = "btn-din-gp";
         b.textContent = d.sym;
-        b.onclick = () => {
-          for (let c = 1; c <= numCuerdas; c++) {
-            const chk = document.getElementById(`chkDinCuerda_${c}`);
-            if (chk && chk.checked) tabValoresCuerdasDin[c] = d.val;
-          }
-          renderizarFilasCuerdasDinamica(numCuerdas, esBat);
-        };
+        b.onclick = () => aplicarVelocityMaestroDin(d.val);
         filaM.appendChild(b);
       });
 
       renderizarFilasCuerdasDinamica(numCuerdas, esBat);
 
       const selCG = document.getElementById("selCuerdaGrooveTab");
-      selCG.innerHTML = `<option value="0">Todas las cuerdas</option>`;
+      selCG.innerHTML = "";
       for (let c = numCuerdas; c >= 1; c--) {
         const o = document.createElement("option");
         o.value = String(c);
         o.textContent = obtenerEtiquetaCuerdaTab(c, esBat);
         selCG.appendChild(o);
       }
-      renderizarPasosGrooveTab();
+      const optTodas = document.createElement("option");
+      optTodas.value = "0";
+      optTodas.textContent = "Todas las cuerdas";
+      selCG.appendChild(optTodas);
+
+      const cuerdaInicial = (tabNotaSeleccionadaRef && tabNotaSeleccionadaRef.string)
+        ? Number(tabNotaSeleccionadaRef.string)
+        : (esBat ? 5 : numCuerdas);
+      selCG.value = String(Math.max(1, Math.min(numCuerdas, cuerdaInicial)));
+
+      renderizarPasosGrooveTab(true);
       document.getElementById("modalDinamicaTab").style.display = "flex";
+    }
+
+    function aplicarVelocityMaestroDin(valRaw) {
+      const tr = pistasTabActuales[pistaVisibleTabIdx];
+      if (!tr) return;
+      const esBat = Boolean(tr._esBateriaGeo || tr.isPercussion);
+      const numCuerdas = esBat ? 6 : Math.max(1, ((tr.staves && tr.staves[0] && tr.staves[0].tuning) ? tr.staves[0].tuning.length : 6));
+      const vClamped = Math.max(1, Math.min(127, Math.round(Number(valRaw) || 95)));
+      const inpM = document.getElementById("inpVelMaestroDin");
+      if (inpM) inpM.value = String(vClamped);
+      for (let c = 1; c <= numCuerdas; c++) {
+        const chk = document.getElementById(`chkDinCuerda_${c}`);
+        if (chk && chk.checked) tabValoresCuerdasDin[c] = vClamped;
+      }
+      renderizarFilasCuerdasDinamica(numCuerdas, esBat);
+    }
+
+    function ajustarVelocityMaestroDinDelta(delta) {
+      const inpM = document.getElementById("inpVelMaestroDin");
+      const act = Number(inpM?.value || 95);
+      aplicarVelocityMaestroDin(act + delta);
     }
 
     function cambiarSubmodoDinamicaTab(modo) {
       tabSubmodoDinamica = modo;
       document.getElementById("subpanelDinFija").style.display = (modo === "fija") ? "block" : "none";
       document.getElementById("subpanelDinGroove").style.display = (modo === "groove") ? "block" : "none";
-      document.getElementById("btnModoDinFija").style.borderColor = (modo === "fija") ? "var(--geo-acento)" : "var(--geo-borde-btn)";
-      document.getElementById("btnModoDinGroove").style.borderColor = (modo === "groove") ? "var(--geo-acento)" : "var(--geo-borde-btn)";
+      document.getElementById("btnModoDinFija").style.border = (modo === "fija") ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)";
+      document.getElementById("btnModoDinGroove").style.border = (modo === "groove") ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)";
+      if (modo === "groove") renderizarPasosGrooveTab(true);
+    }
+
+    function fijarRangoDinamicaActual() {
+      const tot = (alphaTabApi && alphaTabApi.score && alphaTabApi.score.masterBars) ? alphaTabApi.score.masterBars.length : 1;
+      const act = Math.max(1, Math.min(tot, (tabCompasSeleccionadoIdx || 0) + 1));
+      document.getElementById("inpDinCompIni").value = String(act);
+      document.getElementById("inpDinCompFin").value = String(act);
+      alCambiarRangoCompasesDinamica();
     }
 
     function fijarRangoDinamicaTodo() {
       const tot = (alphaTabApi && alphaTabApi.score && alphaTabApi.score.masterBars) ? alphaTabApi.score.masterBars.length : 1;
       document.getElementById("inpDinCompIni").value = "1";
       document.getElementById("inpDinCompFin").value = String(tot);
+      alCambiarRangoCompasesDinamica();
     }
 
     function fijarRangoDinamicaBucle() {
       document.getElementById("inpDinCompIni").value = document.getElementById("selCompasIniTab")?.value || "1";
       document.getElementById("inpDinCompFin").value = document.getElementById("selCompasFinTab")?.value || "1";
+      alCambiarRangoCompasesDinamica();
     }
+    function cambiarVelocityCuerdaDin(cuerdaNum, valRaw, numCuerdas, esBat) {
+      const vClamped = Math.max(1, Math.min(127, Math.round(Number(valRaw) || 95)));
+      tabValoresCuerdasDin[cuerdaNum] = vClamped;
+      renderizarFilasCuerdasDinamica(numCuerdas, esBat);
+    }
+
     function renderizarFilasCuerdasDinamica(numCuerdas, esBat) {
       const cont = document.getElementById("contenedorCuerdasDinamica");
+      if (!cont) return;
       cont.innerHTML = "";
       for (let c = numCuerdas; c >= 1; c--) {
         const valAct = tabValoresCuerdasDin[c] || 95;
         const row = document.createElement("div");
-        row.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:4px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); color:var(--geo-texto); border-radius:6px; padding:5px 6px;";
+        row.style.cssText = "display:flex; flex-direction:column; gap:4px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); color:var(--geo-texto); border-radius:7px; padding:6px 7px;";
+
+        const topRow = document.createElement("div");
+        topRow.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:5px;";
+
         const left = document.createElement("label");
-        left.style.cssText = "display:flex; align-items:center; gap:5px; font-size:11px; font-weight:700; flex:1; min-width:0; cursor:pointer;";
+        left.style.cssText = "display:flex; align-items:center; gap:5px; font-size:12px; font-weight:800; flex:1; min-width:0; cursor:pointer;";
         left.innerHTML = `<input type="checkbox" id="chkDinCuerda_${c}" checked style="accent-color:var(--geo-acento);" /><span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${obtenerEtiquetaCuerdaTab(c, esBat)}</span>`;
+
+        const ctrlVel = document.createElement("div");
+        ctrlVel.className = "grupo-triple-fijo";
+        ctrlVel.innerHTML = `
+          <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarVelocityCuerdaDin(${c}, ${valAct - 5}, ${numCuerdas}, ${esBat})">-5</button>
+          <input type="number" inputmode="numeric" min="1" max="127" value="${valAct}" onfocus="this.select()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onchange="cambiarVelocityCuerdaDin(${c}, this.value, ${numCuerdas}, ${esBat})" style="width:42px; border:none; border-left:1px solid var(--geo-borde-btn); border-right:1px solid var(--geo-borde-btn); background:var(--geo-input); color:var(--geo-texto-input); font-size:12px; font-weight:900; text-align:center; padding:0 2px; outline:none;" />
+          <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarVelocityCuerdaDin(${c}, ${valAct + 5}, ${numCuerdas}, ${esBat})">+5</button>
+        `;
+
+        topRow.appendChild(left);
+        topRow.appendChild(ctrlVel);
+
         const btns = document.createElement("div");
-        btns.style.cssText = "display:flex; gap:2px; flex-shrink:0;";
+        btns.style.cssText = "display:flex; gap:2px; flex-wrap:wrap;";
         DINAMICAS_GP5_LISTA.forEach(d => {
           const b = document.createElement("button");
           b.type = "button";
-          b.className = "btn-din-gp" + (valAct === d.val ? " activo" : "");
+          b.className = "btn-din-gp" + (Math.abs(valAct - d.val) <= 7 ? " activo" : "");
+          b.style.cssText = "padding:3px 6px; font-size:11px;";
           b.textContent = d.sym;
-          b.onclick = () => {
-            tabValoresCuerdasDin[c] = d.val;
-            renderizarFilasCuerdasDinamica(numCuerdas, esBat);
-          };
+          b.onclick = () => cambiarVelocityCuerdaDin(c, d.val, numCuerdas, esBat);
           btns.appendChild(b);
         });
-        row.appendChild(left);
+
+        row.appendChild(topRow);
         row.appendChild(btns);
         cont.appendChild(row);
       }
     }
 
-    function renderizarPasosGrooveTab() {
-      const subdiv = Number(document.getElementById("selSubdivGrooveTab")?.value || 8);
-      if (tabPasosGrooveDin.length !== subdiv) {
-        tabPasosGrooveDin = new Array(subdiv).fill(95).map((_, i) => (i % 4 === 0 ? 111 : (i % 2 === 0 ? 95 : 63)));
+    function escanearSubdivisionYNotasCuerda(tr, cFiltro, ini, fin) {
+      const eventosCuerda = new Array();
+      (tr.staves || new Array()).forEach(stf => {
+        for (let bIdx = ini; bIdx <= Math.min(fin, (stf.bars || new Array()).length - 1); bIdx++) {
+          const bar = stf.bars[bIdx];
+          const mb = alphaTabApi.score.masterBars[bIdx];
+          const ticksComp = ((mb?.timeSignatureNumerator || 4) * (4 / (mb?.timeSignatureDenominator || 4))) * 960;
+          (bar.voices || new Array()).forEach(v => {
+            let tickRel = 0;
+            (v.beats || new Array()).forEach(beat => {
+              const durT = calcularTicksDeBeat(beat);
+              if (!beat.isRest && Array.isArray(beat.notes)) {
+                beat.notes.forEach(n => {
+                  const c = Number(n.string) || 1;
+                  if (cFiltro === 0 || cFiltro === c) {
+                    const vel = (typeof obtenerVelocidadMidiNota === "function") ? obtenerVelocidadMidiNota(n, beat, 95) : (n._velGeoMidi || 95);
+                    eventosCuerda.push({ tickRel, ticksComp, vel });
+                  }
+                });
+              }
+              tickRel += durT;
+            });
+          });
+        }
+      });
+
+      let subdivDetectada = 8;
+      if (eventosCuerda.length) {
+        let usa16 = false;
+        let usa8 = false;
+        eventosCuerda.forEach(ev => {
+          const paso16 = Math.round((ev.tickRel / Math.max(1, ev.ticksComp)) * 16);
+          if ((paso16 % 2) !== 0) usa16 = true;
+          else if ((paso16 % 4) !== 0) usa8 = true;
+        });
+        subdivDetectada = usa16 ? 16 : (usa8 ? 8 : 4);
       }
+      return { subdivDetectada, eventosCuerda };
+    }
+
+    function alCambiarCuerdaGrooveTab() {
+      renderizarPasosGrooveTab(true);
+    }
+    function renderizarPasosGrooveTab(autoDetectarSubdiv = false) {
+      if (!alphaTabApi || !alphaTabApi.score || !pistasTabActuales.length) return;
+      const tr = pistasTabActuales[pistaVisibleTabIdx];
+      const cFiltro = Number(document.getElementById("selCuerdaGrooveTab")?.value || 0);
+      const ini = Math.max(1, Number(document.getElementById("inpDinCompIni")?.value || 1)) - 1;
+      const fin = Math.max(ini, Number(document.getElementById("inpDinCompFin")?.value || 1)) - 1;
+
+      const { subdivDetectada, eventosCuerda } = escanearSubdivisionYNotasCuerda(tr, cFiltro, ini, fin);
+      const selSub = document.getElementById("selSubdivGrooveTab");
+      if (autoDetectarSubdiv && selSub) {
+        selSub.value = String(subdivDetectada);
+      }
+      const subdiv = Number(selSub?.value || subdivDetectada || 8);
+
+      const mapaActivos = new Array(subdiv).fill(false);
+      const sumaVels = new Array(subdiv).fill(0);
+      const cuentaVels = new Array(subdiv).fill(0);
+
+      eventosCuerda.forEach(ev => {
+        const pasoTicks = Math.max(1, ev.ticksComp / subdiv);
+        const idxPaso = Math.min(subdiv - 1, Math.floor((ev.tickRel + 12) / pasoTicks));
+        mapaActivos[idxPaso] = true;
+        sumaVels[idxPaso] += ev.vel;
+        cuentaVels[idxPaso]++;
+      });
+
+      tabPasosGrooveActivos = mapaActivos;
+      if (autoDetectarSubdiv || tabPasosGrooveDin.length !== subdiv) {
+        tabPasosGrooveDin = new Array(subdiv).fill(95).map((_, i) => {
+          if (cuentaVels[i] > 0) return Math.round(sumaVels[i] / cuentaVels[i]);
+          return (i % 4 === 0 ? 111 : (i % 2 === 0 ? 95 : 63));
+        });
+      }
+
+      const lblDet = document.getElementById("lblInfoDeteccionGroove");
+      if (lblDet) {
+        const totalAct = mapaActivos.filter(Boolean).length;
+        const nomFig = subdiv === 16 ? "Semicorcheas (1/16)" : (subdiv === 8 ? "Corcheas (1/8)" : "Negras (1/4)");
+        lblDet.innerText = totalAct > 0
+          ? `🔍 Detectado: ${nomFig} · ${totalAct} de ${subdiv} tiempos activos`
+          : `⚠️ Sin notas en este rango para la cuerda seleccionada`;
+      }
+
       const cont = document.getElementById("contenedorPasosGrooveTab");
+      if (!cont) return;
       cont.innerHTML = "";
       for (let i = 0; i < subdiv; i++) {
+        const tieneNota = Boolean(mapaActivos[i]);
         const valAct = tabPasosGrooveDin[i];
         const row = document.createElement("div");
-        row.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:4px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); color:var(--geo-texto); border-radius:6px; padding:4px 6px;";
+        row.style.cssText = `display:flex; align-items:center; justify-content:space-between; gap:4px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); color:var(--geo-texto); border-radius:6px; padding:4px 6px; opacity:${tieneNota ? "1" : "0.35"}; pointer-events:${tieneNota ? "auto" : "none"};`;
+
         const lbl = document.createElement("span");
         lbl.style.cssText = "font-size:11px; font-weight:800; color:var(--geo-acento); min-width:54px;";
-        lbl.textContent = `Golpe ${i + 1}`;
+        lbl.textContent = tieneNota ? `G${i + 1} (${valAct})` : `G${i + 1} (Vacío)`;
+
         const btns = document.createElement("div");
         btns.style.cssText = "display:flex; gap:2px;";
         DINAMICAS_GP5_LISTA.forEach(d => {
           const b = document.createElement("button");
           b.type = "button";
-          b.className = "btn-din-gp" + (valAct === d.val ? " activo" : "");
+          b.disabled = !tieneNota;
+          b.className = "btn-din-gp" + (tieneNota && Math.abs(valAct - d.val) <= 7 ? " activo" : "");
+          b.style.cssText = "padding:3px 5px; font-size:11px;";
           b.textContent = d.sym;
           b.onclick = () => {
             tabPasosGrooveDin[i] = d.val;
-            renderizarPasosGrooveTab();
+            renderizarPasosGrooveTab(false);
           };
           btns.appendChild(b);
         });
@@ -9775,16 +9969,16 @@
       const tr = pistasTabActuales[pistaVisibleTabIdx];
       if (!tr) return;
 
-      (tr.staves || []).forEach(stf => {
-        for (let bIdx = ini; bIdx <= Math.min(fin, (stf.bars || []).length - 1); bIdx++) {
+      (tr.staves || new Array()).forEach(stf => {
+        for (let bIdx = ini; bIdx <= Math.min(fin, (stf.bars || new Array()).length - 1); bIdx++) {
           const bar = stf.bars[bIdx];
           const mb = alphaTabApi.score.masterBars[bIdx];
           const ticksComp = ((mb?.timeSignatureNumerator || 4) * (4 / (mb?.timeSignatureDenominator || 4))) * 960;
-          (bar.voices || []).forEach(v => {
+          (bar.voices || new Array()).forEach(v => {
             let tickRel = 0;
-            (v.beats || []).forEach(beat => {
+            (v.beats || new Array()).forEach(beat => {
               const durT = calcularTicksDeBeat(beat);
-              (beat.notes || []).forEach(n => {
+              (beat.notes || new Array()).forEach(n => {
                 const c = Number(n.string) || 1;
                 if (tabSubmodoDinamica === "fija") {
                   const chk = document.getElementById(`chkDinCuerda_${c}`);
@@ -9794,8 +9988,10 @@
                   if (cFiltro === 0 || cFiltro === c) {
                     const subdiv = tabPasosGrooveDin.length || 8;
                     const pasoTicks = Math.max(1, ticksComp / subdiv);
-                    const idxPaso = Math.min(subdiv - 1, Math.floor((tickRel + 5) / pasoTicks));
-                    n._velGeoMidi = tabPasosGrooveDin[idxPaso] || 95;
+                    const idxPaso = Math.min(subdiv - 1, Math.floor((tickRel + 12) / pasoTicks));
+                    if (tabPasosGrooveActivos[idxPaso]) {
+                      n._velGeoMidi = tabPasosGrooveDin[idxPaso] || 95;
+                    }
                   }
                 }
               });
@@ -9807,18 +10003,18 @@
 
       compilarEventosDesdeScore(alphaTabApi.score);
       cerrarModalTabId("modalDinamicaTab");
-      elEstado.innerText = `✅ Dinámica aplicada (Compases ${ini + 1} a ${fin + 1})`;
+      elEstado.innerText = `✅ Dinámica / Velocity aplicado (Compases ${ini + 1} a ${fin + 1})`;
     }
 
     function restaurarDinamicaOriginalTab() {
       if (!alphaTabApi || !alphaTabApi.score) return;
       const tr = pistasTabActuales[pistaVisibleTabIdx];
       if (!tr) return;
-      (tr.staves || []).forEach(stf => {
-        (stf.bars || []).forEach(bar => {
-          (bar.voices || []).forEach(v => {
-            (v.beats || []).forEach(beat => {
-              (beat.notes || []).forEach(n => { delete n._velGeoMidi; });
+      (tr.staves || new Array()).forEach(stf => {
+        (stf.bars || new Array()).forEach(bar => {
+          (bar.voices || new Array()).forEach(v => {
+            (v.beats || new Array()).forEach(beat => {
+              (beat.notes || new Array()).forEach(n => { delete n._velGeoMidi; });
             });
           });
         });
@@ -11133,6 +11329,7 @@
       if (ratio >= 0.22) return "<type>16th</type>";
       return "<type>32nd</type>";
     }
+
     function convertirMidiBinarioAMusicXmlEditable(bytes, pasosRejilla, modoInst = "auto", perfilMapaImport = PERFIL_GM_DEFECTO_NOM, tituloObra = "") {
       let pos = 0;
       const leerU32 = () => ((bytes[pos++] << 24) | (bytes[pos++] << 16) | (bytes[pos++] << 8) | bytes[pos++]) >>> 0;
@@ -11287,8 +11484,10 @@
                 const posTab = esBat
                   ? { string: (typeof obtenerCuerdaTablaturaBateria === "function" ? obtenerCuerdaTablaturaBateria(mVal) : 4), fret: mVal }
                   : asignarCuerdaYTrasteMidi(mVal, esBajo);
-                mapaVelGuardadas[`${idx}_${b}_${beatOrdinal}_${posTab.fret}`] = it.vel;
-                xml += `      <note>${nIdx > 0 ? "<chord/>" : ""}<pitch><step>${step}</step>${alt ? `<alter>${alt}</alter>` : ""}<octave>${oct}</octave></pitch><duration>${durXml}</duration>${tipoXml}<notations><technical><string>${posTab.string}</string><fret>${posTab.fret}</fret></technical></notations></note>\n`;
+                const dynPct = Number(((it.vel / 90) * 100).toFixed(1));
+                mapaVelGuardadas[`${idx}_${b}_${beatOrdinal}_${mVal}`] = it.vel;
+                mapaVelGuardadas[`${idx}_${b}_${beatOrdinal}_ord_${nIdx}`] = it.vel;
+                xml += `      <note dynamics="${dynPct}">${nIdx > 0 ? "<chord/>" : ""}<pitch><step>${step}</step>${alt ? `<alter>${alt}</alter>` : ""}<octave>${oct}</octave></pitch><duration>${durXml}</duration>${tipoXml}<notations><technical><string>${posTab.string}</string><fret>${posTab.fret}</fret></technical></notations></note>\n`;
               });
             }
             beatOrdinal++;
@@ -11303,25 +11502,31 @@
       return xml;
     }
 
-    function aplicarVelocitiesMidiImportadasAScore() {
-      if (!tabVelocitiesImportadasMidi || !alphaTabApi || !alphaTabApi.score) return;
+    function aplicarVelocitiesMidiImportadasAScore(scoreObj = null) {
+      const sc = scoreObj || (alphaTabApi && alphaTabApi.score);
+      if (!tabVelocitiesImportadasMidi || !sc) return;
       const mapa = tabVelocitiesImportadasMidi;
       tabVelocitiesImportadasMidi = null;
-      (alphaTabApi.score.tracks || new Array()).forEach((tr, tIdx) => {
+      (sc.tracks || new Array()).forEach((tr, tIdx) => {
+        const esBat = Boolean(tr._esBateriaGeo || tr.isPercussion);
         (tr.staves || new Array()).forEach(stf => {
           (stf.bars || new Array()).forEach((bar, bIdx) => {
             (bar.voices || new Array()).forEach(v => {
               (v.beats || new Array()).forEach((beat, beatOrd) => {
-                (beat.notes || new Array()).forEach(n => {
-                  const k = `${tIdx}_${bIdx}_${beatOrd}_${Number(n.fret) || 0}`;
-                  if (typeof mapa[k] === "number") n._velGeoMidi = mapa[k];
+                (beat.notes || new Array()).forEach((n, nIdx) => {
+                  const mReal = esBat
+                    ? Number(n._midiGeoPerc || n.fret || 0)
+                    : (typeof n.realValue === "number" ? n.realValue : Number(n.fret || 0));
+                  const kMidi = `${tIdx}_${bIdx}_${beatOrd}_${mReal}`;
+                  const kOrd = `${tIdx}_${bIdx}_${beatOrd}_ord_${nIdx}`;
+                  if (typeof mapa[kMidi] === "number") n._velGeoMidi = mapa[kMidi];
+                  else if (typeof mapa[kOrd] === "number") n._velGeoMidi = mapa[kOrd];
                 });
               });
             });
           });
         });
       });
-      compilarEventosDesdeScore(alphaTabApi.score);
     }
 
     async function procesarConversionMidiATab(nombreArchivo, bytesU8, rejilla, modoInst, perfilMapaImport = PERFIL_GM_DEFECTO_NOM) {
@@ -11330,9 +11535,8 @@
       const xmlStr = convertirMidiBinarioAMusicXmlEditable(bytesU8, rejilla, modoInst, perfilMapaImport, titSinExt);
       const nomNuevo = titSinExt + "_Tab.musicxml";
       await abrirBytesTablatura(nomNuevo, new TextEncoder().encode(xmlStr));
-      setTimeout(() => aplicarVelocitiesMidiImportadasAScore(), 180);
       tabTieneCambiosSinExportar = true;
-      elEstado.innerText = `✅ MIDI convertido (${nombreArchivo})`;
+      elEstado.innerText = `✅ MIDI convertido con dinámicas originales (${nombreArchivo})`;
     }
 
     async function confirmarImportacionMidiATablatura() {
@@ -11788,7 +11992,7 @@
     function construirContenidoMusicXmlTab() {
       if (!alphaTabApi || !alphaTabApi.score) return "";
       const score = alphaTabApi.score;
-      const masterBars = score.masterBars || [];
+      const masterBars = score.masterBars || new Array();
       const bpm = Math.round(Number(document.getElementById("lblBpmTabValor")?.innerText || tabBpmOriginalArchivo || 120));
       let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://musicxml.org">\n<score-partwise version="3.1">\n  <part-list>\n`;
 
@@ -11834,13 +12038,14 @@
                     xml += `      <direction><direction-type><dynamics><${dynObj.sym}/></dynamics></direction-type></direction>\n`;
                   }
                   const midi = esPerc ? obtenerMidiPercusionNota(n) : (typeof n.realValue === "number" ? n.realValue : ((n.fret || 0) + 40));
-                  const pasos = ["C", "C", "D", "D", "E", "F", "F", "G", "G", "A", "A", "B"];
+                  const pasos = new Array("C", "C", "D", "D", "E", "F", "F", "G", "G", "A", "A", "B");
                   const alter = new Array(0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0);
                   const mClamped = Math.max(12, Math.min(108, midi));
                   const step = pasos[mClamped % 12];
                   const alt = alter[mClamped % 12];
                   const oct = Math.floor(mClamped / 12) - 1;
-                  xml += `      <note>${nIdx > 0 ? "<chord/>" : ""}<pitch><step>${step}</step>${alt ? `<alter>${alt}</alter>` : ""}<octave>${oct}</octave></pitch><duration>${durXml}</duration><notations><technical><string>${n.string || 1}</string><fret>${n.fret || 0}</fret></technical></notations></note>\n`;
+                  const dynPct = Number(((vel / 90) * 100).toFixed(1));
+                  xml += `      <note dynamics="${dynPct}">${nIdx > 0 ? "<chord/>" : ""}<pitch><step>${step}</step>${alt ? `<alter>${alt}</alter>` : ""}<octave>${oct}</octave></pitch><duration>${durXml}</duration><notations><technical><string>${n.string || 1}</string><fret>${n.fret || 0}</fret></technical></notations></note>\n`;
                 });
               }
             });
@@ -11866,7 +12071,7 @@
 
     const STORAGE_KEY_ALPHATAB_CFG = "geostudio_alphatab_visual_v1";
 
-    const ELEMENTOS_ALPHATAB_LISTA = [
+    const ELEMENTOS_ALPHATAB_LISTA = new Array(
       { id: "GuitarTabClef", label: "Clave TAB vertical" },
       { id: "TrackNames", label: "Nombre Pista / Sangría" },
       { id: "ScoreTitle", label: "Título canción" },
@@ -11883,10 +12088,9 @@
       { id: "ChordNames", label: "Nombres acordes" },
       { id: "SectionMarker", label: "Secciones (Intro...)" },
       { id: "Tempo", label: "Marca Tempo (BPM)" },
-      { id: "Dynamics", label: "Dinámicas (f, mf)" },
       { id: "Lyrics", label: "Letra cantada" },
       { id: "PickStroke", label: "Dirección púa" }
-    ];
+    );
 
     function crearConfigAlphaTabDefecto() {
       const elems = {};
@@ -14838,7 +15042,7 @@
         const v = localStorage.getItem(k);
         if (v !== null) datos[k] = v;
       });
-      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V185", fecha: new Date().toISOString(), datos };
+      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V191", fecha: new Date().toISOString(), datos };
       bajarBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), "respaldo_total_geostudio.json", "", () => {
         elEstado.innerText = "✅ Configuración completa exportada";
       });
