@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.28.V185";
+    window.APP_BUILD_ID = "2026.12.28.V186";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -1749,7 +1749,7 @@
 <!-- ========== FIN BLOQUE 11 | HTML-MP3-EXPLORADOR ========== -->
 
 <!-- ========== INICIO BLOQUE 12 | HTML-ENSAYO-CONTROLES ========== -->
-  <!-- PESTAÑA 2: ENSAYO (TARJETA METRÓNOMO ESTILO CABINA + TONO/VELOCIDAD/440HZ + AFINADOR, CAJA RITMOS Y EXPORTAR ABAJO) -->
+  <!-- PESTAÑA 2: ENSAYO (TARJETA METRÓNOMO ESTILO CABINA + CUADRÍCULA 2X2 TONO/VELOCIDAD/CENTS/AFINACIÓN + HERRAMIENTAS ABAJO) -->
   <div class="panel-tab" id="tabTempo">
     <!-- TARJETA 1: METRÓNOMO ESTILO CABINA DE ESTUDIO CON FRANJA DERECHA VERTICAL -->
     <div class="card-m card-metronomo-expand" id="cardMetronomoPrincipal">
@@ -1819,17 +1819,9 @@
       </div>
     </div>
 
-    <!-- TARJETA 2: TONALIDAD + BOTÓN OPCIONAL AUTO 440 HZ + TONO Y VELOCIDAD -->
+    <!-- TARJETA 2: CUADRÍCULA 2X2 MITAD Y MITAD (ARRIBA: SEMITONOS | VELOCIDAD — ABAJO: CENTS | AFINACIÓN GRAVE) -->
     <div class="card-m" style="flex-shrink:0; margin-bottom:7px;">
-      <div style="display:flex; gap:5px; align-items:stretch; margin-bottom:7px;">
-        <div class="chip-m" style="flex:1; min-width:0; flex-direction:row; justify-content:center; gap:5px; padding:5px 6px;">
-          <span>🎹</span>
-          <span id="valorTonalidadActual" style="display:inline; margin-top:0; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">--</span>
-        </div>
-        <button type="button" class="btn-mini-m" id="btnAutoCalibrar440" onclick="alternarCalibracionAuto440()" disabled title="Calibrar automáticamente la afinación de la pista a 440 Hz estándar" style="flex-shrink:0; padding:5px 9px; font-weight:800; white-space:nowrap;">🎯 Auto 440 Hz</button>
-      </div>
-
-      <div class="grid-2-m">
+      <div class="grid-2-m" style="margin-bottom:7px;">
         <div class="grupo-triple-fijo grupo-triple-ensayo-full" title="Cambiar tono por semitonos">
           <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarTono(-1)" title="Bajar 1 semitono">-1</button>
           <button type="button" class="btn-mini-m btn-centro-6c" onclick="reiniciarTono()" title="Resetear tono a 0 st" style="font-weight:800;"><span id="textoSemitonos">0 st</span></button>
@@ -1841,13 +1833,25 @@
           <button type="button" class="btn-mini-m btn-paso-3c" onclick="cambiarVelocidad(5)" title="Subir 5%">+5%</button>
         </div>
       </div>
+
+      <div class="grid-2-m">
+        <div class="grupo-triple-fijo grupo-triple-ensayo-full" title="Microafinación fina en cents (-50 a +50)">
+          <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarCentsMicroAfinacion(-5)" title="Bajar 5 cents">-5</button>
+          <button type="button" class="btn-mini-m btn-centro-6c" onclick="reiniciarCentsMicroAfinacion()" title="Resetear microafinación a 0 cents" style="font-weight:800;"><span id="textoCentsMicro">0 cents</span></button>
+          <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarCentsMicroAfinacion(5)" title="Subir 5 cents">+5</button>
+        </div>
+        <div class="chip-m" style="min-width:0; flex-direction:row; justify-content:center; gap:4px; padding:4px 6px;" title="Afinación grave detectada de la canción">
+          <span>🎸</span>
+          <span id="valorTonalidadActual" style="display:inline; margin-top:0; font-size:13px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">--</span>
+        </div>
+      </div>
     </div>
 
     <!-- FILA INFERIOR: AFINADOR, CAJA DE RITMOS Y EXPORTAR MP3 -->
     <div class="grid-3-m" style="width:100%; flex-shrink:0; margin-bottom:0;">
       <button type="button" class="btn-m" id="btnAbrirAfinadorCromatico" onclick="abrirModalAfinadorCromatico()" title="Afinador Cromático de Precisión (Afinar y Octavar)" style="font-weight:800; padding:6px 4px;">🎸 Afinador</button>
       <button type="button" class="btn-m" id="btnAbrirCajaRitmos" onclick="abrirModalCajaRitmos()" title="Caja de Ritmos en bucle con volúmenes independientes" style="font-weight:800; padding:6px 4px;">🥁 Ritmos</button>
-      <button type="button" class="btn-m" id="btnDescargarOffline" onclick="descargarAudioOfflineTranspuesto()" disabled title="Exportar MP3 con Tono, Velocidad y Calibración 440 Hz" style="font-weight:800; padding:6px 4px;">⬇️ MP3</button>
+      <button type="button" class="btn-m" id="btnDescargarOffline" onclick="descargarAudioOfflineTranspuesto()" disabled title="Exportar MP3 con Tono, Velocidad y Microafinación" style="font-weight:800; padding:6px 4px;">⬇️ MP3</button>
     </div>
   </div>
 <!-- ========== FIN BLOQUE 12 | HTML-ENSAYO-CONTROLES ========== -->
@@ -2877,7 +2881,6 @@
       </div>
     </div>
   </div>
-
   <!-- MODAL EXPLORADOR NATIVO DOCUMENTS/GEOSTUDIO/ (PARA APK) -->
   <div id="modalExploradorNativoApk" class="modal-tab-overlay">
     <div class="modal-tab-card" style="max-width:440px; max-height:84vh; display:flex; flex-direction:column;">
@@ -2958,42 +2961,43 @@
       <button type="button" class="btn-m" style="width:100%; min-height:38px; font-weight:800;" onclick="limpiarLecturaAfinador()">🔄 Limpiar lectura</button>
     </div>
   </div>
-
-  <!-- MODAL CAJA DE RITMOS EN BUCLE (REPRODUCTOR MIDI MULTIPISTA + VOLÚMENES + CRASH CADA 4 COMPASES) -->
+  <!-- MODAL CAJA DE RITMOS EN BUCLE (PLAY Y BPM GRANDES + CUENTA REGRESIVA 1-2-3-4 + VOLÚMENES FIJOS) -->
   <div id="modalCajaRitmos" class="modal-tab-overlay">
     <div class="modal-tab-card" style="max-width:460px; max-height:92vh; padding:10px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px; padding-bottom:4px; border-bottom:1px solid var(--geo-borde-sutil);">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:7px; padding-bottom:4px; border-bottom:1px solid var(--geo-borde-sutil);">
         <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">🥁 Caja de Ritmos (Bucle MIDI)</span>
         <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarModalCajaRitmos()" style="font-weight:900;">✕</button>
       </div>
 
-      <!-- TRANSPORTE + BPM EDITABLE + INDICADOR DE COMPASES DEL BUCLE -->
-      <div style="display:flex; align-items:center; gap:5px; margin-bottom:6px;">
-        <button type="button" id="btnPlayCajaRitmos" class="btn-m btn-play-m btn-ico-real" onclick="alternarPlayCajaRitmos()" title="Play / Stop">▶</button>
-        <div class="grupo-triple-fijo">
-          <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarBpmCajaRitmos(-5)">-5</button>
-          <input type="number" id="inpBpmCajaRitmos" inputmode="numeric" min="40" max="245" value="120" onfocus="this.select()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onblur="confirmarBpmDirectoCajaRitmos()" title="Escribir BPM (40 - 245)" style="width:52px; border:none; border-left:1px solid var(--geo-borde-btn); border-right:1px solid var(--geo-borde-btn); background:var(--geo-input); color:var(--geo-texto-input); font-size:14px; font-weight:900; text-align:center; padding:0 2px; outline:none; font-variant-numeric:tabular-nums;" />
-          <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarBpmCajaRitmos(5)">+5</button>
+      <!-- FILA 1 AMPLIADA: PLAY GRANDE (MITAD IZQUIERDA) + BPM GRANDE (MITAD DERECHA) -->
+      <div class="grid-2-m" style="gap:6px; margin-bottom:6px;">
+        <button type="button" id="btnPlayCajaRitmos" class="btn-m btn-play-m" onclick="alternarPlayCajaRitmos()" title="Play / Stop" style="width:100%; min-height:48px; height:48px; font-size:20px; font-weight:900;">▶</button>
+        <div class="grupo-triple-fijo grupo-triple-ensayo-full" style="height:48px;">
+          <button type="button" class="btn-mini-m" onclick="ajustarBpmCajaRitmos(-5)" style="height:46px !important; font-size:16px; font-weight:900;">-5</button>
+          <input type="number" id="inpBpmCajaRitmos" inputmode="numeric" min="40" max="245" value="120" onfocus="this.select()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onblur="confirmarBpmDirectoCajaRitmos()" title="Escribir BPM (40 - 245)" style="width:100%; height:46px; border:none; border-left:1px solid var(--geo-borde-btn); border-right:1px solid var(--geo-borde-btn); background:var(--geo-input); color:var(--geo-texto-input); font-size:19px; font-weight:900; text-align:center; padding:0 2px; outline:none; font-variant-numeric:tabular-nums;" />
+          <button type="button" class="btn-mini-m" onclick="ajustarBpmCajaRitmos(5)" style="height:46px !important; font-size:16px; font-weight:900;">+5</button>
         </div>
-        <div id="lblInfoBucleDrum" class="chip-m" style="flex:1; min-width:0; padding:4px 6px; font-size:12px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Sin MIDI</div>
       </div>
 
-      <!-- VOLUMEN MASTER DE LA CAJA DE RITMOS (0 A 100%) -->
-      <div style="display:flex; align-items:center; gap:5px; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:7px; padding:4px 7px; margin-bottom:6px; font-size:13px;">
-        <span style="font-weight:800; white-space:nowrap;">🔊 Master:</span>
-        <input type="range" id="sliderVolMasterDrum" min="0" max="100" value="100" style="flex:1; height:20px; accent-color:var(--geo-acento);" oninput="cambiarVolumenMasterDrum(this.value)" />
-        <input type="number" id="inpVolMasterDrum" inputmode="numeric" min="0" max="100" value="100" onfocus="this.select()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onblur="cambiarVolumenMasterDrum(this.value)" title="Volumen Master (0 - 100%)" style="width:44px; height:24px; border:1px solid var(--geo-borde-btn); border-radius:5px; background:var(--geo-input); color:var(--geo-texto-input); font-size:12px; font-weight:800; text-align:center; padding:0 2px; outline:none; font-variant-numeric:tabular-nums;" />
-        <span style="font-weight:800; font-size:12px;">%</span>
+      <!-- FILA 2: VOLUMEN MASTER + BOTÓN CUENTA REGRESIVA 1-2-3-4 (BAQUETAS MIDI 37) -->
+      <div style="display:flex; align-items:center; gap:5px; margin-bottom:6px;">
+        <div style="display:flex; align-items:center; gap:4px; flex:1; min-width:0; background:var(--geo-celda); border:1px solid var(--geo-borde-sutil); border-radius:7px; padding:4px 6px; font-size:13px;">
+          <span style="font-weight:800; white-space:nowrap;">🔊</span>
+          <input type="range" id="sliderVolMasterDrum" min="0" max="100" value="100" style="flex:1; min-width:40px; height:20px; accent-color:var(--geo-acento);" oninput="cambiarVolumenMasterDrum(this.value)" />
+          <input type="number" id="inpVolMasterDrum" inputmode="numeric" min="0" max="100" value="100" onfocus="this.select()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onblur="cambiarVolumenMasterDrum(this.value)" title="Volumen Master (0 - 100%)" style="width:42px; height:24px; border:1px solid var(--geo-borde-btn); border-radius:5px; background:var(--geo-input); color:var(--geo-texto-input); font-size:12px; font-weight:800; text-align:center; padding:0 2px; outline:none; font-variant-numeric:tabular-nums;" />
+          <span style="font-weight:800; font-size:11px;">%</span>
+        </div>
+        <button type="button" id="btnCountInDrum" class="btn-mini-m" onclick="alternarCountInCajaRitmos()" title="Cuenta regresiva de 4 golpes con baquetas antes de iniciar" style="flex-shrink:0; min-height:36px; padding:0 8px; font-size:12px; font-weight:800; white-space:nowrap;">⏳ 1-2-3-4: OFF</button>
       </div>
 
       <!-- SELECTOR DE PRESETS GUARDADOS POR EL USUARIO -->
       <div style="display:flex; gap:4px; margin-bottom:6px;">
         <select id="selPresetCajaRitmos" class="select-m" style="flex:1; min-width:0; padding:5px 6px;" onchange="cargarPresetORitmoGuardado(this.value)"></select>
-        <button type="button" class="btn-mini-m btn-ico-real" onclick="guardarRitmoPersonalizadoPrompt()" title="Guardar preset con volúmenes actuales">💾</button>
+        <button type="button" class="btn-mini-m btn-ico-real" onclick="guardarRitmoPersonalizadoPrompt()" title="Guardar preset">💾</button>
         <button type="button" id="btnBorrarRitmoGuardado" class="btn-mini-m btn-ico-real" style="display:none;" onclick="borrarRitmoPersonalizadoActual()" title="Borrar preset guardado">🗑️</button>
       </div>
 
-      <!-- PISTAS SEPARADAS DE BATERÍA CON VOLUMEN INDIVIDUAL Y BOTÓN CRASH CADA 4 COMPASES -->
+      <!-- PISTAS SEPARADAS DE BATERÍA CON VOLUMEN INDIVIDUAL -->
       <div id="contenedorFilasCajaRitmos" style="display:flex; flex-direction:column; gap:5px; max-height:38vh; overflow-y:auto; margin-bottom:7px;"></div>
 
       <!-- BOTÓN ÚNICO INFERIOR: IMPORTAR ARCHIVO MIDI -->
@@ -3235,7 +3239,7 @@
 
         const sub = Math.max(1, Math.min(4, subdivisionMetro || 1));
         const paso = ((60 / bpmCal) * velF) / sub;
-        const grid = [];
+        const grid = new Array();
         let kNeg = 0;
         for (let t = ancla; t >= 0; t -= paso) {
           grid.unshift({ t, esSub: (Math.abs(kNeg) % sub) !== 0 });
@@ -3269,7 +3273,6 @@
         }
       }
     }
-
     function aplicarNuevoBpmMetronomo(nuevoBpm, origen, dispararYa = false, conservarAncla = true) {
       const clamped = Math.max(40, Math.min(245, Math.round(Number(nuevoBpm) || 120)));
       bpmActualMetronomo = clamped;
@@ -3279,9 +3282,10 @@
       actualizarIndicadorFuenteMetronomoUI();
       construirGridMetronomoConBpm(clamped, dispararYa, conservarAncla);
     }
+
     function registrarTapTempo() {
       const ahora = performance.now();
-      if (tiemposTapTempo.length > 0 && (ahora - tiemposTapTempo[tiemposTapTempo.length - 1]) > 2000) tiemposTapTempo = [];
+      if (tiemposTapTempo.length > 0 && (ahora - tiemposTapTempo[tiemposTapTempo.length - 1]) > 2000) tiemposTapTempo = new Array();
       tiemposTapTempo.push(ahora);
       if (tiemposTapTempo.length > 5) tiemposTapTempo.shift();
 
@@ -3411,10 +3415,80 @@
         return bpmFinal;
       } catch (e) { return 0; }
     }
+    function detectarAfinacionGraveBuffer(audioBuffer) {
+      try {
+        const sr = audioBuffer.sampleRate;
+        const data = audioBuffer.getChannelData(0);
+        const tamV = 4096;
+        const ini = Math.min(Math.max(0, data.length - tamV), Math.floor(sr * 4));
+        const fin = Math.min(data.length - tamV, Math.floor(sr * 52));
+        if (fin - ini < tamV * 2) return 0;
+
+        const paso = Math.max(tamV, Math.floor((fin - ini) / 26));
+        const notasGraves = new Array(
+          { semi: 0, midiBajo: 36, midiGtr: 48 },
+          { semi: -1, midiBajo: 35, midiGtr: 47 },
+          { semi: -2, midiBajo: 34, midiGtr: 46 },
+          { semi: -3, midiBajo: 33, midiGtr: 45 },
+          { semi: -4, midiBajo: 32, midiGtr: 44 },
+          { semi: -5, midiBajo: 31, midiGtr: 43 }
+        );
+        const energiaSemi = new Float32Array(6);
+
+        for (let pos = ini; pos < fin; pos += paso) {
+          let rms = 0;
+          for (let i = 0; i < tamV; i += 8) rms += data[pos + i] * data[pos + i];
+          if (Math.sqrt(rms / (tamV / 8)) < 0.025) continue;
+
+          for (let idx = 0; idx < notasGraves.length; idx++) {
+            const ng = notasGraves[idx];
+            const freqs = new Array(
+              440 * Math.pow(2, (ng.midiBajo - 69) / 12),
+              440 * Math.pow(2, (ng.midiGtr - 69) / 12)
+            );
+            for (let fIdx = 0; fIdx < 2; fIdx++) {
+              const k = Math.round((tamV * freqs[fIdx]) / sr);
+              const cosW = Math.cos((2 * Math.PI * k) / tamV);
+              let q0 = 0, q1 = 0, q2 = 0;
+              for (let n = 0; n < tamV; n += 2) {
+                q0 = 2 * cosW * q1 - q2 + data[pos + n];
+                q2 = q1;
+                q1 = q0;
+              }
+              energiaSemi[idx] += Math.sqrt(Math.max(0, q1 * q1 + q2 * q2 - q1 * q2 * 2 * cosW));
+            }
+          }
+        }
+
+        const maxE = Math.max(...energiaSemi);
+        if (maxE <= 0) return 0;
+
+        let pisoDetectado = 0;
+        for (let idx = notasGraves.length - 1; idx >= 0; idx--) {
+          if (energiaSemi[idx] >= maxE * 0.42) {
+            pisoDetectado = notasGraves[idx].semi;
+            break;
+          }
+        }
+        return pisoDetectado;
+      } catch (e) { return 0; }
+    }
+
+    function formatearEtiquetaAfinacionGrave(semiOffset) {
+      const s = Math.round(Number(semiOffset) || 0);
+      if (s === 0) return "Estándar (E)";
+      if (s === -1) return "½ Tono Abajo (Eb)";
+      if (s === -2) return "1 Tono Abajo (D)";
+      if (s === -3) return "1½ Tonos (C#)";
+      if (s === -4) return "2 Tonos Abajo (C)";
+      if (s === -5) return "2½ Tonos (B)";
+      if (s > 0) return `+${s} st (${ESCALA_NOTAS[(4 + s + 120) % 12]})`;
+      return `${s} st (${ESCALA_NOTAS[(4 + s + 120) % 12]})`;
+    }
 
     function analizarAudioBufferLocal(audioBuffer) {
-      const sr = audioBuffer.sampleRate, data = audioBuffer.getChannelData(0);
-      const pts = 60, tamB = Math.floor(data.length / pts), picos = [];
+      const data = audioBuffer.getChannelData(0);
+      const pts = 60, tamB = Math.floor(data.length / pts), picos = new Array();
       for (let i = 0; i < pts; i++) {
         let maxP = 0, ini = i * tamB, fin = Math.min(data.length, ini + tamB);
         for (let j = ini; j < fin; j += 32) { const v = Math.abs(data[j]); if (v > maxP) maxP = v; }
@@ -3423,29 +3497,9 @@
       const maxG = Math.max(...picos) || 1;
       const barras = picos.map(p => Math.max(6, Math.min(100, Math.round((p / maxG) * 100))));
 
-      const chroma = new Float32Array(12), muestraA = Math.min(data.length, sr * 12), tamV = 2048;
-      for (let pos = 0; pos < muestraA - tamV; pos += tamV * 4) {
-        for (let nota = 0; nota < 12; nota++) {
-          for (let oct = 2; oct <= 4; oct++) {
-            const freq = 440 * Math.pow(2, (12 * (oct + 1) + nota - 69) / 12);
-            const k = Math.round((tamV * freq) / sr), cosW = Math.cos((2 * Math.PI * k) / tamV);
-            let q0 = 0, q1 = 0, q2 = 0;
-            for (let n = 0; n < tamV; n += 4) { q0 = 2 * cosW * q1 - q2 + data[pos + n]; q2 = q1; q1 = q0; }
-            chroma[nota] += Math.sqrt(q1 * q1 + q2 * q2 - q1 * q2 * 2 * cosW);
-          }
-        }
-      }
-      const pMay = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88];
-      const pMen = [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
-      let mSc = -Infinity, tonoDet = "C Mayor";
-      for (let i = 0; i < 12; i++) {
-        let sM = 0, sm = 0;
-        for (let j = 0; j < 12; j++) { const v = chroma[(i + j) % 12]; sM += v * pMay[j]; sm += v * pMen[j]; }
-        if (sM > mSc) { mSc = sM; tonoDet = `${ESCALA_NOTAS[i]} Mayor`; }
-        if (sm > mSc) { mSc = sm; tonoDet = `${ESCALA_NOTAS[i]} Menor`; }
-      }
+      const afinacionBaseSemi = detectarAfinacionGraveBuffer(audioBuffer);
       const bpmEstimado = estimarBpmBaseSinGalopes(audioBuffer);
-      return { tono: tonoDet, barras, bpmEstimado };
+      return { afinacionBaseSemi, barras, bpmEstimado };
     }
 // ========== FIN BLOQUE 25 | JS-AUDIO-TAP-ANALISIS ==========
 
@@ -3568,153 +3622,32 @@
         return false;
       }
     }
-    let centsCalibracion440 = 0;
-    let hzDetectadoPistaActual = 440;
-    let calibracion440Activa = false;
+
+    let centsMicroAfinacionActuales = 0;
+    let afinacionBaseDetectadaSemi = null;
 
     function obtenerSemitonosTotalesCon440() {
-      return semitonosActuales + (calibracion440Activa ? (centsCalibracion440 / 100) : 0);
+      return semitonosActuales + (centsMicroAfinacionActuales / 100);
     }
 
-    function calcularFftRealMagnitud(re, im) {
-      const n = re.length;
-      for (let i = 1, j = 0; i < n; i++) {
-        let bit = n >> 1;
-        for (; j & bit; bit >>= 1) j ^= bit;
-        j ^= bit;
-        if (i < j) {
-          const tr = re[i]; re[i] = re[j]; re[j] = tr;
-          const ti = im[i]; im[i] = im[j]; im[j] = ti;
-        }
+    function cambiarCentsMicroAfinacion(delta) {
+      centsMicroAfinacionActuales = Math.max(-50, Math.min(50, centsMicroAfinacionActuales + delta));
+      const lbl = document.getElementById("textoCentsMicro");
+      if (lbl) {
+        const signo = centsMicroAfinacionActuales > 0 ? "+" : "";
+        lbl.innerText = `${signo}${centsMicroAfinacionActuales} cents`;
       }
-      for (let len = 2; len <= n; len <<= 1) {
-        const ang = (-2 * Math.PI) / len;
-        const wLenR = Math.cos(ang), wLenI = Math.sin(ang);
-        for (let i = 0; i < n; i += len) {
-          let wR = 1, wI = 0;
-          const half = len >> 1;
-          for (let j = 0; j < half; j++) {
-            const uR = re[i + j], uI = im[i + j];
-            const vR = re[i + j + half] * wR - im[i + j + half] * wI;
-            const vI = re[i + j + half] * wI + im[i + j + half] * wR;
-            re[i + j] = uR + vR; im[i + j] = uI + vI;
-            re[i + j + half] = uR - vR; im[i + j + half] = uI - vI;
-            const nxtR = wR * wLenR - wI * wLenI;
-            wI = wR * wLenI + wI * wLenR;
-            wR = nxtR;
-          }
-        }
-      }
-    }
-    function detectarFrecuenciaReferenciaBuffer(audioBuffer) {
-      const sr = audioBuffer.sampleRate;
-      const data = audioBuffer.getChannelData(0);
-      const fftSize = 8192;
-      const hann = new Float32Array(fftSize);
-      for (let i = 0; i < fftSize; i++) hann[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (fftSize - 1)));
-
-      const re = new Float32Array(fftSize);
-      const im = new Float32Array(fftSize);
-      const mag = new Float32Array(fftSize >> 1);
-      const minBin = Math.max(4, Math.floor((80 * fftSize) / sr));
-      const maxBin = Math.min((fftSize >> 1) - 3, Math.ceil((450 * fftSize) / sr));
-
-      const muestrasDesv = [];
-      const ini = Math.min(data.length - fftSize, Math.floor(sr * 5));
-      const fin = Math.min(data.length - fftSize, Math.floor(sr * 55));
-      const paso = Math.max(fftSize, Math.floor((fin - ini) / 28));
-
-      for (let pos = Math.max(0, ini); pos < fin; pos += paso) {
-        let rms = 0;
-        for (let i = 0; i < fftSize; i += 8) rms += data[pos + i] * data[pos + i];
-        if (Math.sqrt(rms / (fftSize / 8)) < 0.025) continue;
-
-        for (let i = 0; i < fftSize; i++) { re[i] = data[pos + i] * hann[i]; im[i] = 0; }
-        calcularFftRealMagnitud(re, im);
-
-        let promMag = 0;
-        for (let b = minBin; b <= maxBin; b++) {
-          mag[b] = Math.hypot(re[b], im[b]);
-          promMag += mag[b];
-        }
-        promMag /= Math.max(1, maxBin - minBin + 1);
-
-        for (let b = minBin + 1; b < maxBin; b++) {
-          if (mag[b] > promMag * 4.5 && mag[b] > mag[b - 1] && mag[b] >= mag[b + 1]) {
-            const denom = mag[b - 1] - 2 * mag[b] + mag[b + 1];
-            const delta = denom !== 0 ? 0.5 * (mag[b - 1] - mag[b + 1]) / denom : 0;
-            const freqPico = ((b + Math.max(-0.5, Math.min(0.5, delta))) * sr) / fftSize;
-            const midiExacto = 69 + 12 * Math.log2(freqPico / 440);
-            const desvCents = (midiExacto - Math.round(midiExacto)) * 100;
-            if (Math.abs(desvCents) <= 45) muestrasDesv.push(desvCents);
-          }
-        }
-      }
-
-      if (muestrasDesv.length < 8) return { desvCents: 0, hzReal: 440 };
-      muestrasDesv.sort((a, b) => a - b);
-      const medianaCents = muestrasDesv[muestrasDesv.length >> 1];
-      const desvRedondeada = Math.abs(medianaCents) <= 4.5 ? 0 : Math.round(medianaCents);
-      const hzReal = Math.round(440 * Math.pow(2, desvRedondeada / 1200));
-      return { desvCents: desvRedondeada, hzReal };
-    }
-    function actualizarBotonAuto440UI() {
-      const btn = document.getElementById("btnAutoCalibrar440");
-      if (!btn) return;
-      btn.disabled = (modoFuenteActual !== "pista" || (!audioBufferActual && !archivoPistaActualPendiente));
-      if (!calibracion440Activa) {
-        btn.innerText = "🎯 Auto 440 Hz";
-        btn.classList.remove("btn-estado-hundido");
-        btn.style.border = "1px solid var(--geo-borde-btn)";
-      } else {
-        btn.innerText = `🎯 ${hzDetectadoPistaActual} → 440 Hz`;
-        btn.classList.add("btn-estado-hundido");
-        btn.style.border = "2px solid var(--geo-acento)";
-      }
-    }
-
-    async function alternarCalibracionAuto440() {
-      if (modoFuenteActual !== "pista") return;
-      if (calibracion440Activa) {
-        calibracion440Activa = false;
-        centsCalibracion440 = 0;
-        actualizarBotonAuto440UI();
-        sincronizarParametrosPitchEnVivo();
-        if (modoReproduccion === "mix") dispararPistaUnica(obtenerTiempoActualReproduccion());
-        elEstado.innerText = "🔄 Afinación original de la pista restaurada";
-        return;
-      }
-
-      const btn = document.getElementById("btnAutoCalibrar440");
-      if (btn) btn.innerText = "⏳ Analizando Hz...";
-      if (!audioBufferActual && typeof analizarPistaActualBajoDemanda === "function") {
-        await analizarPistaActualBajoDemanda();
-      }
-      if (!audioBufferActual) {
-        actualizarBotonAuto440UI();
-        return;
-      }
-
-      const { desvCents, hzReal } = detectarFrecuenciaReferenciaBuffer(audioBufferActual);
-      hzDetectadoPistaActual = hzReal;
-      if (Math.abs(desvCents) <= 4 || hzReal === 440) {
-        calibracion440Activa = false;
-        centsCalibracion440 = 0;
-        if (btn) {
-          btn.innerText = "✅ Ya está en 440 Hz";
-          setTimeout(() => actualizarBotonAuto440UI(), 2200);
-        }
-        elEstado.innerText = "✅ Esta canción ya está afinada en 440 Hz estándar";
-        return;
-      }
-
-      centsCalibracion440 = -desvCents;
-      calibracion440Activa = true;
-      actualizarBotonAuto440UI();
       sincronizarParametrosPitchEnVivo();
-      if (modoReproduccion === "mix") dispararPistaUnica(obtenerTiempoActualReproduccion());
-      elEstado.innerText = `🎯 Calibrada: ${hzReal} Hz → 440 Hz`;
+      if (modoReproduccion === "mix" && (usandoMotorNativoBg || !nodoPitchUnico || !nodoPitchUnico._esWorklet)) {
+        dispararPistaUnica(obtenerTiempoActualReproduccion());
+      }
     }
+
+    function reiniciarCentsMicroAfinacion() {
+      centsMicroAfinacionActuales = 0;
+      cambiarCentsMicroAfinacion(0);
+    }
+
     function codigoCanalSalidaNumerico() {
       if (canalSalidaActual === "left") return 1;
       if (canalSalidaActual === "right") return 2;
@@ -3791,15 +3724,20 @@
       }
     }
 
-    function calcularTonalidadTranspuesta(base, delta) {
-      if (!base || base === "--") return "--";
-      const [nota, modo = "Mayor"] = base.split(" "), idx = ESCALA_NOTAS.indexOf(nota);
-      return idx === -1 ? base : `${ESCALA_NOTAS[(idx + delta + 120) % 12]} ${modo}`;
+    function actualizarTextoAfinacionGraveUI() {
+      const el = document.getElementById("valorTonalidadActual");
+      if (!el) return;
+      if (afinacionBaseDetectadaSemi === null || typeof formatearEtiquetaAfinacionGrave !== "function") {
+        el.innerText = "--";
+        return;
+      }
+      el.innerText = formatearEtiquetaAfinacionGrave(afinacionBaseDetectadaSemi + semitonosActuales);
     }
+
     function cambiarTono(d) {
       semitonosActuales = Math.max(-6, Math.min(6, semitonosActuales + d));
       document.getElementById("textoSemitonos").innerText = `${semitonosActuales > 0 ? "+" : ""}${semitonosActuales} st`;
-      document.getElementById("valorTonalidadActual").innerText = calcularTonalidadTranspuesta(tonalidadOriginal, semitonosActuales);
+      actualizarTextoAfinacionGraveUI();
       sincronizarParametrosPitchEnVivo();
       if (modoReproduccion === "mix" && (usandoMotorNativoBg || !nodoPitchUnico || !nodoPitchUnico._esWorklet)) {
         dispararPistaUnica(obtenerTiempoActualReproduccion());
@@ -5871,7 +5809,7 @@
     }
 
     async function procesarNuevosItemsPlaylist(nuevos) {
-      if (!listasReproduccionMap["General"]) listasReproduccionMap["General"] = [];
+      if (!listasReproduccionMap["General"]) listasReproduccionMap["General"] = new Array();
       const biblio = listasReproduccionMap["General"];
       const mapaExistentes = new Map();
       biblio.forEach(it => {
@@ -5881,7 +5819,7 @@
 
       const yaHabiaCancion = biblio.length > 0 && (audioBufferActual !== null || urlBlobAudioNativo !== null);
       const baseTiempo = Date.now();
-      const soloNuevos = [];
+      const soloNuevos = new Array();
 
       nuevos.forEach((it, idx) => {
         const cl = `${String(it.folder || "").toLowerCase()}||${String(it.name || "").toLowerCase()}`;
@@ -6004,7 +5942,7 @@
         h ^= s.charCodeAt(i);
         h = Math.imul(h, 16777619);
       }
-      const barras = [];
+      const barras = new Array();
       for (let i = 0; i < 60; i++) {
         h = (Math.imul(h, 1664525) + 1013904223) >>> 0;
         const env = Math.sin((i / 59) * Math.PI);
@@ -6013,6 +5951,7 @@
       }
       return barras;
     }
+
     function obtenerDuracionRapidaAudioUrl(url) {
       return new Promise((res) => {
         const elNat = asegurarAudioNativoSegundoPlano();
@@ -6059,14 +5998,13 @@
           }
           cacheAnalisisPistasMap.set(claveCache, an);
         }
-        tonalidadOriginal = an.tono;
+        afinacionBaseDetectadaSemi = an.afinacionBaseSemi;
         pistaActualAnalizadaOk = true;
 
-        document.getElementById("valorTonalidadActual").innerText = calcularTonalidadTranspuesta(tonalidadOriginal, semitonosActuales);
+        if (typeof actualizarTextoAfinacionGraveUI === "function") actualizarTextoAfinacionGraveUI();
         actualizarCeldaBpmEstimadoUI(an.bpmEstimado);
         const bo = document.getElementById("btnDescargarOffline");
         if (bo) bo.disabled = false;
-        if (typeof actualizarBotonAuto440UI === "function") actualizarBotonAuto440UI();
 
         const cv = document.getElementById("canvasOnda_local_full");
         if (cv) {
@@ -6077,7 +6015,6 @@
         sincronizarMediaSessionMovil();
       } catch (e) {}
     }
-
     async function cargarCancionDePlaylist(idx, autoPlay) {
       const cola = obtenerColaActivaActual();
       if (idx < 0 || idx >= cola.length) {
@@ -6126,9 +6063,8 @@
 
       detenerTodo();
       limpiarBucleAB();
-      calibracion440Activa = false;
-      centsCalibracion440 = 0;
-      hzDetectadoPistaActual = 440;
+      if (typeof reiniciarCentsMicroAfinacion === "function") reiniciarCentsMicroAfinacion();
+      afinacionBaseDetectadaSemi = null;
 
       modoFuenteActual = "pista";
       audioBufferActual = null;
@@ -6145,7 +6081,7 @@
       indicePlaylistActual = idx;
       if (modoOrdenPlaylist === "carpeta" && !textoBusquedaCancion) {
         const fRaw = (item.folder && item.folder !== "General") ? item.folder : "";
-        rutaExploradorActual = fRaw ? fRaw.split("/").filter(Boolean) : [];
+        rutaExploradorActual = fRaw ? fRaw.split("/").filter(Boolean) : new Array();
       }
 
       const metaLimpiaInicial = extraerTituloYArtistaDesdeNombre(f.name);
@@ -6172,18 +6108,17 @@
       const cacheHit = cacheAnalisisPistasMap.get(claveCache);
 
       if (cacheHit) {
-        tonalidadOriginal = cacheHit.tono;
-        document.getElementById("valorTonalidadActual").innerText = calcularTonalidadTranspuesta(tonalidadOriginal, semitonosActuales);
+        afinacionBaseDetectadaSemi = cacheHit.afinacionBaseSemi;
+        if (typeof actualizarTextoAfinacionGraveUI === "function") actualizarTextoAfinacionGraveUI();
         actualizarCeldaBpmEstimadoUI(cacheHit.bpmEstimado);
       } else {
-        document.getElementById("valorTonalidadActual").innerText = "--";
+        if (typeof actualizarTextoAfinacionGraveUI === "function") actualizarTextoAfinacionGraveUI();
         actualizarCeldaBpmEstimadoUI(0);
       }
 
       document.getElementById("badgeModoActivo").innerText = `${idx + 1}/${cola.length}`;
       const bo = document.getElementById("btnDescargarOffline");
       if (bo) bo.disabled = false;
-      if (typeof actualizarBotonAuto440UI === "function") actualizarBotonAuto440UI();
 
       const barrasIniciales = cacheHit ? cacheHit.barras : generarOndaInstantaneaVisual(f.name);
       construirPistaUnica(barrasIniciales, durRapida);
@@ -6192,7 +6127,7 @@
       renderizarContenidoModalCanciones(true);
 
       if (autoPlay) reproducirMix();
-      if (tabActivaActualId === "tabTempo" || semitonosActuales !== 0 || velocidadPorcentaje !== 100 || canalSalidaActual !== "stereo") {
+      if (tabActivaActualId === "tabTempo" || semitonosActuales !== 0 || centsMicroAfinacionActuales !== 0 || velocidadPorcentaje !== 100 || canalSalidaActual !== "stereo") {
         analizarPistaActualBajoDemanda();
       }
     }
@@ -6236,7 +6171,7 @@
       const signo = semitonosActuales > 0 ? "+" : "";
       const sTono = semitonosActuales !== 0 ? `_${signo}${semitonosActuales}st` : "";
       const sVel = velocidadPorcentaje !== 100 ? `_${velocidadPorcentaje}pct` : "";
-      const s440 = calibracion440Activa ? "_440Hz" : "";
+                  const s440 = centsMicroAfinacionActuales !== 0 ? `_${centsMicroAfinacionActuales > 0 ? "+" : ""}${centsMicroAfinacionActuales}c` : "";
       return `${sTono}${sVel}${s440}`;
     }
 
@@ -14960,91 +14895,29 @@
 // ========== FIN BLOQUE 73 | JS-RESPALDO-CONFIG-TOTAL ==========
 
 // ========== INICIO BLOQUE 74 | JS-CAJA-RITMOS-BUCLE ==========
-    const PIEZAS_CAJA_RITMOS = [
+    const PIEZAS_CAJA_RITMOS = new Array(
       { id: "crash", nombre: "💥 Crash (49)", midiDef: 49 },
       { id: "hh", nombre: "🥢 Hi-Hat", midiDef: 46 },
       { id: "snare", nombre: "🥁 Redoblante", midiDef: 38 },
       { id: "kick", nombre: "🥁 Bombo", midiDef: 36 },
       { id: "extra", nombre: "🥁 Toms / Ride", midiDef: 47, opcional: true }
-    ];
+    );
 
-    function construirPresetFabrica4Compases(patronCompas) {
-      const eventos = [];
-      for (let c = 0; c < 4; c++) {
-        const baseBeat = c * 4;
-        patronCompas.forEach(p => {
-          const bPos = Number((baseBeat + p.b).toFixed(4));
-          const esKick = (p.m === 36 || p.m === 35);
-          const esSnare = (p.m === 38 || p.m === 40);
-          const pieza = esKick ? "kick" : (esSnare ? "snare" : "hh");
-          eventos.push({
-            beatPos: bPos,
-            pieza,
-            midi: p.m,
-            vel: pieza === "hh" ? 0.62 : 0.87,
-            tieneHiHatMismoGolpe: false,
-            tieneCrashMismoGolpe: false
-          });
-        });
-      }
-      eventos.sort((a, b) => a.beatPos - b.beatPos);
-      return {
-        compases: 4,
-        bpm: 120,
-        crashCada4: false,
-        volMaster: 1.0,
-        volPiezas: { crash: 1, hh: 1, snare: 1, kick: 1, extra: 1 },
-        mutePiezas: { crash: false, hh: false, snare: false, kick: false, extra: false },
-        eventos
-      };
-    }
+    const VOLS_DEFECTO_CAJA_RITMOS = { crash: 0.75, hh: 0.50, snare: 1.0, kick: 1.0, extra: 1.0 };
 
-    function obtenerPresetsFabricaCajaRitmos() {
-      const hh8 = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5].map(b => ({ b, m: 46 }));
-      const sn24 = [1, 3].map(b => ({ b, m: 38 }));
-      const k16 = [];
-      for (let i = 0; i < 16; i++) k16.push({ b: i * 0.25, m: 36 });
-      const kGalope = [0, 0.5, 0.75, 1, 1.5, 1.75, 2, 2.5, 2.75, 3, 3.5, 3.75].map(b => ({ b, m: 36 }));
-
-      const hardRockEvs = [];
-      for (let c = 0; c < 4; c++) {
-        const base = c * 4;
-        [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5].forEach(b => hardRockEvs.push({ beatPos: base + b, pieza: "hh", midi: 46, vel: 0.62, tieneHiHatMismoGolpe: false, tieneCrashMismoGolpe: false }));
-        [1, 3].forEach(b => hardRockEvs.push({ beatPos: base + b, pieza: "snare", midi: 38, vel: 0.87, tieneHiHatMismoGolpe: false, tieneCrashMismoGolpe: false }));
-                       const kicksC = (c === 1 || c === 3) ? new Array(0, 2, 2.5) : new Array(0, 2);
-        kicksC.forEach(b => hardRockEvs.push({ beatPos: base + b, pieza: "kick", midi: 36, vel: 0.87, tieneHiHatMismoGolpe: false, tieneCrashMismoGolpe: false }));
-      }
-      hardRockEvs.sort((a, b) => a.beatPos - b.beatPos);
-
-      return {
-        "Hard Rock 1x8": {
-          compases: 4, bpm: 120, crashCada4: false, volMaster: 1.0,
-          volPiezas: { crash: 1, hh: 1, snare: 1, kick: 1, extra: 1 },
-          mutePiezas: { crash: false, hh: false, snare: false, kick: false, extra: false },
-          eventos: hardRockEvs
-        },
-        "Heavy Metal Galope 1x16": construirPresetFabrica4Compases([...hh8, ...sn24, ...kGalope]),
-        "Pop 1x8": construirPresetFabrica4Compases([...hh8, ...sn24, ...[0, 1.5, 2.5].map(b => ({ b, m: 36 }))]),
-        "Pop_Rock 1x8": construirPresetFabrica4Compases([...hh8, ...sn24, ...[0, 2].map(b => ({ b, m: 36 }))]),
-        "Rock Clasico 1x8": construirPresetFabrica4Compases([...hh8, ...sn24, ...[0, 1.5, 2].map(b => ({ b, m: 36 }))]),
-        "Speed Metal 1x16": construirPresetFabrica4Compases([...hh8, ...sn24, ...k16]),
-        "Thrash Metal 1x8": construirPresetFabrica4Compases([...hh8, ...[0.5, 1.5, 2.5, 3.5].map(b => ({ b, m: 38 })), ...[0, 1, 2, 3].map(b => ({ b, m: 36 }))])
-      };
-    }
-
-    let drumEventosBucle = [];
+    let drumEventosBucle = new Array();
     let drumCompasesBucle = 4;
-    let drumCrashCada4Activo = false;
     let drumVolMaster = 1.0;
-    let drumVolPiezas = { crash: 1.0, hh: 1.0, snare: 1.0, kick: 1.0, extra: 1.0 };
+    let drumVolPiezas = { ...VOLS_DEFECTO_CAJA_RITMOS };
     let drumMutePiezas = { crash: false, hh: false, snare: false, kick: false, extra: false };
 
     let drumSonando = false;
     let drumTimerId = null;
+    let drumTimerCountIn = null;
+    let drumCountInActivo = false;
     let drumInicioCicloCtx = 0;
     let drumIdxEventoActual = 0;
     let drumVueltaBucleNum = 0;
-    let drumUltimoCompasCrashDisparado = -1;
     let drumNodoHiHatActivo = null;
 
     let drumPresetsUsuario = {};
@@ -15053,6 +14926,11 @@
 
     function cargarConfigCajaRitmosLocal() {
       try {
+        if (!localStorage.getItem("geostudio_drum_clean_v186")) {
+          localStorage.removeItem("geostudio_drum_presets_v2");
+          localStorage.removeItem("geostudio_drum_vols_v3");
+          localStorage.setItem("geostudio_drum_clean_v186", "1");
+        }
         const rawVols = localStorage.getItem("geostudio_drum_vols_v3");
         if (rawVols) {
           const parsed = JSON.parse(rawVols);
@@ -15064,15 +14942,19 @@
               }
             });
           }
+        } else {
+          drumVolMaster = 1.0;
+          drumVolPiezas = { ...VOLS_DEFECTO_CAJA_RITMOS };
         }
-        const fab = obtenerPresetsFabricaCajaRitmos();
         const rawPre = localStorage.getItem("geostudio_drum_presets_v2");
-        const usr = rawPre ? (JSON.parse(rawPre) || {}) : {};
-        drumPresetsUsuario = { ...fab, ...usr };
+        drumPresetsUsuario = rawPre ? (JSON.parse(rawPre) || {}) : {};
       } catch (e) {
-        drumPresetsUsuario = obtenerPresetsFabricaCajaRitmos();
+        drumVolMaster = 1.0;
+        drumVolPiezas = { ...VOLS_DEFECTO_CAJA_RITMOS };
+        drumPresetsUsuario = {};
       }
     }
+
     function guardarVolumenesCajaRitmosLocal() {
       try {
         localStorage.setItem("geostudio_drum_vols_v3", JSON.stringify({
@@ -15111,17 +14993,18 @@
         }, 95);
       }, Math.max(0, retrasoMs));
     }
-
-    function dispararSonidoPiezaDrum(piezaId, midi, t0, velNorm = 1.0) {
-      if (drumMutePiezas[piezaId]) return;
+    function dispararSonidoPiezaDrum(piezaId, midi, t0, velNorm = 1.0, mostrarLed = true) {
+      if (piezaId && drumMutePiezas[piezaId]) return;
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const volP = Math.max(0, Math.min(1.0, Number(drumVolPiezas[piezaId] ?? 1)));
+      const volP = piezaId ? Math.max(0, Math.min(1.0, Number(drumVolPiezas[piezaId] ?? 1))) : 1.0;
       const dyn = Math.max(0.1, Math.min(1.0, Number(velNorm) || 1));
       const volTotal = Math.max(0, Math.min(1.5, volP * drumVolMaster * dyn * 1.28));
       if (volTotal <= 0.002) return;
 
-      const retrasoMs = (t0 - audioCtx.currentTime) * 1000;
-      encenderLedPiezaDrum(piezaId, retrasoMs);
+      if (mostrarLed && piezaId) {
+        const retrasoMs = (t0 - audioCtx.currentTime) * 1000;
+        encenderLedPiezaDrum(piezaId, retrasoMs);
+      }
 
       const m = Number(midi) || 38;
       const sampleReal = tabSamplesBateriaReal[m] || (m === 35 ? tabSamplesBateriaReal[36] : null);
@@ -15195,27 +15078,11 @@
         if (tDisparo > horizonte) break;
 
         const tReal = Math.max(tAhora, tDisparo);
-        const compasAbsoluto = (drumVueltaBucleNum * drumCompasesBucle) + Math.floor((ev.beatPos + 0.01) / 4);
-        const esInicioCompas4 = drumCrashCada4Activo && !drumMutePiezas.crash && ((compasAbsoluto % 4) === 0) && ((ev.beatPos % 4) < 0.06);
-
-        if (esInicioCompas4 && drumUltimoCompasCrashDisparado !== compasAbsoluto) {
-          drumUltimoCompasCrashDisparado = compasAbsoluto;
-          dispararSonidoPiezaDrum("crash", 49, tReal, 0.95);
-        }
-
         if (ev.pieza === "crash") {
-          if (!drumCrashCada4Activo) {
-            if (!drumMutePiezas.crash) {
-              dispararSonidoPiezaDrum("crash", ev.midi, tReal, ev.vel);
-            } else if (!ev.tieneHiHatMismoGolpe) {
-              dispararSonidoPiezaDrum("hh", 46, tReal, ev.vel * 0.85);
-            }
-          }
-        } else if (ev.pieza === "hh") {
-          const bloqueadoPorCrashAuto = esInicioCompas4;
-          const bloqueadoPorCrashMidi = (!drumCrashCada4Activo && ev.tieneCrashMismoGolpe && !drumMutePiezas.crash);
-          if (!bloqueadoPorCrashAuto && !bloqueadoPorCrashMidi) {
-            dispararSonidoPiezaDrum("hh", ev.midi, tReal, ev.vel);
+          if (!drumMutePiezas.crash) {
+            dispararSonidoPiezaDrum("crash", ev.midi, tReal, ev.vel);
+          } else if (!ev.tieneHiHatMismoGolpe) {
+            dispararSonidoPiezaDrum("hh", 46, tReal, ev.vel * 0.85);
           }
         } else {
           dispararSonidoPiezaDrum(ev.pieza, ev.midi, tReal, ev.vel);
@@ -15224,7 +15091,6 @@
         drumIdxEventoActual++;
       }
     }
-
     let drumBpmSyncAnterior = 120;
 
     function sincronizarBpmConCajaRitmos(nuevoBpm) {
@@ -15248,19 +15114,49 @@
       aplicarNuevoBpmMetronomo._drumSyncVinculado = true;
     }
 
+    function actualizarBotonCountInDrumUI() {
+      const btn = document.getElementById("btnCountInDrum");
+      if (!btn) return;
+      btn.innerText = drumCountInActivo ? "⏳ 1-2-3-4: ON" : "⏳ 1-2-3-4: OFF";
+      btn.style.border = drumCountInActivo ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)";
+    }
+
+    function alternarCountInCajaRitmos() {
+      drumCountInActivo = !drumCountInActivo;
+      actualizarBotonCountInDrumUI();
+    }
+
     function detenerCajaRitmos() {
+      if (drumTimerCountIn) { clearTimeout(drumTimerCountIn); drumTimerCountIn = null; }
       drumSonando = false;
       if (drumTimerId) { clearInterval(drumTimerId); drumTimerId = null; }
       drumNodoHiHatActivo = null;
       const btn = document.getElementById("btnPlayCajaRitmos");
       if (btn) {
         btn.innerText = "▶";
-        btn.className = "btn-m btn-play-m btn-ico-real";
+        btn.className = "btn-m btn-play-m";
       }
     }
 
+    function arrancarBucleCajaRitmosAhora() {
+      if (!audioCtx) return;
+      drumBpmSyncAnterior = Math.max(40, Math.min(245, bpmActualMetronomo || 120));
+      drumSonando = true;
+      drumIdxEventoActual = 0;
+      drumVueltaBucleNum = 0;
+      drumInicioCicloCtx = audioCtx.currentTime + 0.03;
+
+      const btn = document.getElementById("btnPlayCajaRitmos");
+      if (btn) {
+        btn.innerText = "⏹️";
+        btn.className = "btn-m btn-stop-m btn-estado-hundido";
+      }
+      planificarEventosCajaRitmos();
+      drumTimerId = setInterval(planificarEventosCajaRitmos, 22);
+    }
+
     async function alternarPlayCajaRitmos() {
-      if (drumSonando) {
+      if (drumSonando || drumTimerCountIn) {
         detenerCajaRitmos();
         return;
       }
@@ -15277,20 +15173,25 @@
       if (audioCtx.state === "suspended") await audioCtx.resume();
       await cargarSamplesBateriaFluidR3Real();
 
-      drumBpmSyncAnterior = Math.max(40, Math.min(245, bpmActualMetronomo || 120));
-      drumSonando = true;
-      drumIdxEventoActual = 0;
-      drumVueltaBucleNum = 0;
-      drumUltimoCompasCrashDisparado = -1;
-      drumInicioCicloCtx = audioCtx.currentTime + 0.03;
-
-      const btn = document.getElementById("btnPlayCajaRitmos");
-      if (btn) {
-        btn.innerText = "⏹️";
-        btn.className = "btn-m btn-stop-m btn-ico-real btn-estado-hundido";
+      if (drumCountInActivo) {
+        const bpmAct = Math.max(40, Math.min(245, bpmActualMetronomo || 120));
+        const paso = 60 / bpmAct;
+        const tBase = audioCtx.currentTime + 0.03;
+        for (let i = 0; i < 4; i++) {
+          dispararSonidoPiezaDrum(null, 37, tBase + (i * paso), i === 0 ? 1.0 : 0.85, false);
+        }
+        const btn = document.getElementById("btnPlayCajaRitmos");
+        if (btn) {
+          btn.innerText = "⏳ 1-2-3-4";
+          btn.className = "btn-m btn-stop-m btn-estado-hundido";
+        }
+        drumTimerCountIn = setTimeout(() => {
+          drumTimerCountIn = null;
+          arrancarBucleCajaRitmosAhora();
+        }, Math.round(4 * paso * 1000));
+      } else {
+        arrancarBucleCajaRitmosAhora();
       }
-      planificarEventosCajaRitmos();
-      drumTimerId = setInterval(planificarEventosCajaRitmos, 22);
     }
 
     function ajustarBpmCajaRitmos(delta) {
@@ -15339,26 +15240,7 @@
       renderizarFilasPistasCajaRitmos();
     }
 
-    function alternarCrashCada4Compases() {
-      drumCrashCada4Activo = !drumCrashCada4Activo;
-      drumUltimoCompasCrashDisparado = -1;
-      if (drumCrashCada4Activo && drumMutePiezas.crash) drumMutePiezas.crash = false;
-      renderizarFilasPistasCajaRitmos();
-    }
-
-    function actualizarInfoBucleDrumUI() {
-      const lbl = document.getElementById("lblInfoBucleDrum");
-      if (!lbl) return;
-      if (!drumEventosBucle.length) {
-        lbl.innerText = "Sin MIDI";
-        return;
-      }
-      const cTxt = `${drumCompasesBucle} ${drumCompasesBucle === 1 ? "compás" : "compases"}`;
-      lbl.innerText = drumNombreMidiActual ? `🔁 ${cTxt}` : `🔁 Bucle ${cTxt}`;
-    }
-
     function renderizarFilasPistasCajaRitmos() {
-      actualizarInfoBucleDrumUI();
       const cont = document.getElementById("contenedorFilasCajaRitmos");
       if (!cont) return;
       cont.innerHTML = "";
@@ -15395,17 +15277,6 @@
 
         izq.appendChild(led);
         izq.appendChild(lblNom);
-
-        if (pz.id === "crash") {
-          const btn4c = document.createElement("button");
-          btn4c.type = "button";
-          btn4c.className = "btn-mini-m";
-          btn4c.style.cssText = `min-height:26px; height:26px; padding:0 7px; font-size:11px; font-weight:800; flex-shrink:0; border:${drumCrashCada4Activo ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)"};`;
-          btn4c.textContent = drumCrashCada4Activo ? "💥 4c: ON" : "💥 4c: OFF";
-          btn4c.title = "Activar golpe de Crash automático cada 4 compases";
-          btn4c.onclick = () => alternarCrashCada4Compases();
-          izq.appendChild(btn4c);
-        }
 
         const der = document.createElement("div");
         der.style.cssText = "display:flex; align-items:center; gap:4px; flex-shrink:0;";
@@ -15464,9 +15335,7 @@
 
       sel.value = drumPresetSeleccionadoId;
       const btnDel = document.getElementById("btnBorrarRitmoGuardado");
-      const fab = obtenerPresetsFabricaCajaRitmos();
-      const nomAct = drumPresetSeleccionadoId.startsWith("usr_") ? drumPresetSeleccionadoId.slice(4) : "";
-      if (btnDel) btnDel.style.display = (nomAct && !fab[nomAct]) ? "inline-flex" : "none";
+      if (btnDel) btnDel.style.display = drumPresetSeleccionadoId.startsWith("usr_") ? "inline-flex" : "none";
     }
 
     function cargarPresetORitmoGuardado(id) {
@@ -15476,28 +15345,12 @@
       if (!data || !Array.isArray(data.eventos)) return;
 
       const estabaSonando = drumSonando;
-      if (estabaSonando) detenerCajaRitmos();
+      if (estabaSonando || drumTimerCountIn) detenerCajaRitmos();
 
       drumPresetSeleccionadoId = id;
       drumNombreMidiActual = nom;
       drumEventosBucle = JSON.parse(JSON.stringify(data.eventos));
       drumCompasesBucle = Math.max(1, Number(data.compases) || 4);
-      drumCrashCada4Activo = Boolean(data.crashCada4);
-
-      if (typeof data.volMaster === "number") cambiarVolumenMasterDrum(Math.round(data.volMaster * 100));
-      if (data.volPiezas && typeof data.volPiezas === "object") {
-        ["crash", "hh", "snare", "kick", "extra"].forEach(k => {
-          if (typeof data.volPiezas[k] === "number") drumVolPiezas[k] = data.volPiezas[k];
-        });
-        guardarVolumenesCajaRitmosLocal();
-      }
-      drumMutePiezas = {
-        crash: Boolean(data.mutePiezas && data.mutePiezas.crash),
-        hh: Boolean(data.mutePiezas && data.mutePiezas.hh),
-        snare: Boolean(data.mutePiezas && data.mutePiezas.snare),
-        kick: Boolean(data.mutePiezas && data.mutePiezas.kick),
-        extra: Boolean(data.mutePiezas && data.mutePiezas.extra)
-      };
 
       const bpmEstable = Math.max(40, Math.min(245, Number(document.getElementById("inpBpmCajaRitmos")?.value) || bpmActualMetronomo || 120));
       sincronizarBpmConCajaRitmos(bpmEstable);
@@ -15512,17 +15365,13 @@
         return;
       }
       const sugerido = drumPresetSeleccionadoId.startsWith("usr_") ? drumPresetSeleccionadoId.slice(4) : (drumNombreMidiActual || "");
-      const nomRaw = prompt("Nombre del preset (guarda ritmo, Master y volúmenes de cada pista):", sugerido);
+      const nomRaw = prompt("Nombre del preset:", sugerido);
       if (!nomRaw || !nomRaw.trim()) return;
       const nom = nomRaw.trim().slice(0, 30);
 
       drumPresetsUsuario[nom] = {
         compases: drumCompasesBucle,
         bpm: bpmActualMetronomo || 120,
-        crashCada4: drumCrashCada4Activo,
-        volMaster: drumVolMaster,
-        volPiezas: { ...drumVolPiezas },
-        mutePiezas: { ...drumMutePiezas },
         eventos: JSON.parse(JSON.stringify(drumEventosBucle))
       };
 
@@ -15530,17 +15379,12 @@
       drumNombreMidiActual = nom;
       guardarPresetsCajaRitmosLocal();
       actualizarSelectPresetsCajaRitmos();
-      elEstado.innerText = `💾 Preset "${nom}" guardado con sus volúmenes`;
+      elEstado.innerText = `💾 Preset "${nom}" guardado`;
     }
 
     function borrarRitmoPersonalizadoActual() {
       if (!drumPresetSeleccionadoId.startsWith("usr_")) return;
       const nom = drumPresetSeleccionadoId.slice(4);
-      const fab = obtenerPresetsFabricaCajaRitmos();
-      if (fab[nom]) {
-        elEstado.innerText = "ℹ️ Los ritmos de fábrica no se eliminan.";
-        return;
-      }
       if (!confirm(`¿Eliminar el preset "${nom}"?`)) return;
       detenerCajaRitmos();
       delete drumPresetsUsuario[nom];
@@ -15552,7 +15396,7 @@
       } else {
         drumPresetSeleccionadoId = "";
         drumNombreMidiActual = "";
-        drumEventosBucle = [];
+        drumEventosBucle = new Array();
         actualizarSelectPresetsCajaRitmos();
         renderizarFilasPistasCajaRitmos();
       }
@@ -15584,7 +15428,7 @@
         const ticksCompas44 = ppq * 4;
 
         let bpmDetectado = 0;
-        const golpesPerc = [], golpesTodos = [];
+        const golpesPerc = new Array(), golpesTodos = new Array();
         for (let t = 0; t < numTracks && pos < bytes.length - 8; t++) {
           const cid = leerU32(), clen = leerU32();
           const finT = Math.min(bytes.length, pos + clen);
@@ -15626,7 +15470,7 @@
         const maxTickRel = Math.max(...golpes.map(g => Math.max(0, g.tick - offsetCompases)));
         const compasesDetectados = Math.max(1, Math.min(16, Math.ceil((maxTickRel + tol) / ticksCompas44)));
 
-        const listaEventos = [];
+        const listaEventos = new Array();
         const vistos = new Set();
         golpes.forEach(g => {
           const tickRel = Math.max(0, g.tick - offsetCompases);
@@ -15641,8 +15485,7 @@
             pieza,
             midi: g.midi,
             vel: Number(Math.max(0.15, Math.min(1.0, g.vel / 127)).toFixed(2)),
-            tieneHiHatMismoGolpe: false,
-            tieneCrashMismoGolpe: false
+            tieneHiHatMismoGolpe: false
           });
         });
 
@@ -15650,19 +15493,16 @@
         listaEventos.forEach(ev => {
           if (ev.pieza === "crash") {
             ev.tieneHiHatMismoGolpe = listaEventos.some(o => o.pieza === "hh" && Math.abs(o.beatPos - ev.beatPos) < 0.05);
-          } else if (ev.pieza === "hh") {
-            ev.tieneCrashMismoGolpe = listaEventos.some(o => o.pieza === "crash" && Math.abs(o.beatPos - ev.beatPos) < 0.05);
           }
         });
 
         const estabaSonando = drumSonando;
-        if (estabaSonando) detenerCajaRitmos();
+        if (estabaSonando || drumTimerCountIn) detenerCajaRitmos();
 
         drumEventosBucle = listaEventos;
         drumCompasesBucle = compasesDetectados;
         drumPresetSeleccionadoId = "__midi__";
         drumNombreMidiActual = f.name.replace(/\.[^/.]+$/, "").slice(0, 26);
-        drumMutePiezas = { crash: false, hh: false, snare: false, kick: false, extra: false };
 
         if (bpmDetectado > 0) {
           aplicarNuevoBpmMetronomo(bpmDetectado, "manual", false, true);
@@ -15687,17 +15527,18 @@
       const bpmSync = Math.max(40, Math.min(245, Number(document.getElementById("inputBpmMetro")?.value) || bpmActualMetronomo || 120));
       bpmActualMetronomo = bpmSync;
       sincronizarBpmConCajaRitmos(bpmSync);
+      actualizarBotonCountInDrumUI();
+
+      const slM = document.getElementById("sliderVolMasterDrum");
+      const inpM = document.getElementById("inpVolMasterDrum");
+      const pctM = Math.round(Math.min(1.0, drumVolMaster) * 100);
+      if (slM) slM.value = String(pctM);
+      if (inpM) inpM.value = String(pctM);
 
       const keysUsr = Object.keys(drumPresetsUsuario);
       if (!drumEventosBucle.length && keysUsr.length) {
         cargarPresetORitmoGuardado(`usr_${keysUsr[0]}`);
       } else {
-        const slM = document.getElementById("sliderVolMasterDrum");
-        const inpM = document.getElementById("inpVolMasterDrum");
-        const pctM = Math.round(Math.min(1.0, drumVolMaster) * 100);
-        if (slM) slM.value = String(pctM);
-        if (inpM) inpM.value = String(pctM);
-
         actualizarSelectPresetsCajaRitmos();
         renderizarFilasPistasCajaRitmos();
       }
