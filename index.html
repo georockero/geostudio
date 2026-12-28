@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.28.V186";
+    window.APP_BUILD_ID = "2026.12.28.V187";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -15025,7 +15025,8 @@
                 drumNodoHiHatActivo.source.stop(t0 + 0.02);
               } catch (e) {}
             }
-            const durCola = (m === 46) ? 0.34 : 0.14;
+                                   const segNegraAct = 60 / Math.max(40, Math.min(245, bpmActualMetronomo || 120));
+                                   const durCola = (m === 46) ? Math.max(0.32, Math.min(0.68, segNegraAct * 1.05)) : 0.18;
             g.gain.setValueAtTime(volTotal * 0.56, t0);
             g.gain.setValueAtTime(volTotal * 0.56, t0 + durCola * 0.45);
             g.gain.exponentialRampToValueAtTime(0.0008, t0 + durCola);
