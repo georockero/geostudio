@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.28.V195";
+    window.APP_BUILD_ID = "2026.12.28.V196";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -8284,7 +8284,7 @@
 
 // ========== INICIO BLOQUE 47 | JS-TABS-COMPILADOR-SCORE ==========
     const MAPA_DINAMICA_ALPHATAB_MIDI = {
-      0: 15, 1: 31, 2: 47, 3: 63, 4: 79, 5: 95, 6: 111, 7: 127
+      0: 15, 1: 15, 2: 31, 3: 47, 4: 63, 5: 79, 6: 95, 7: 111, 8: 127
     };
 
     const MAPA_TEXTO_DINAMICA_MIDI = {
@@ -8300,7 +8300,7 @@
       const d = Number(rawDyn);
       if (isNaN(d) || d < 0) return 0;
       if (MAPA_DINAMICA_ALPHATAB_MIDI[d] !== undefined) return MAPA_DINAMICA_ALPHATAB_MIDI[d];
-      if (d > 7 && d <= 127) return Math.round(d);
+      if (d > 8 && d <= 127) return Math.round(d);
       return 0;
     }
 
@@ -8328,18 +8328,16 @@
         const midiFile = new window.alphaTab.midi.MidiFile();
         const gen = new window.alphaTab.midi.MidiFileGenerator(score, null, new window.alphaTab.midi.AlphaSynthMidiFileHandler(midiFile));
         gen.generate();
-        const mapa = new Map();
+        const porTrack = new Map();
         (midiFile.events || new Array()).forEach(ev => {
           if (ev && ev.command === 0x90 && ev.data2 > 0) {
             const trIdx = Number(ev.track ?? 0);
-            const tick = Number(ev.tick ?? 0);
-            const nota = Number(ev.data1 ?? 0);
             const vel = Math.max(1, Math.min(127, Number(ev.data2)));
-            mapa.set(`${trIdx}_${tick}_${nota}`, vel);
-            mapa.set(`${trIdx}_${tick}`, vel);
+            if (!porTrack.has(trIdx)) porTrack.set(trIdx, new Array());
+            porTrack.get(trIdx).push(vel);
           }
         });
-        return mapa.size > 0 ? mapa : null;
+        return porTrack.size > 0 ? porTrack : null;
       } catch (e) {
         return null;
       }
@@ -8416,6 +8414,7 @@
       const masterBars = score.masterBars || new Array();
       const secuenciaReal = construirSecuenciaCompasesConRepeticiones(masterBars);
       const mapaMidiNativo = extraerVelocitiesNativasAlphaTabMidi(score);
+      const cursorNativoPorTrack = new Map();
 
       const ticksVisualesBase = new Array();
       let tickVisualAcum = 0;
@@ -8471,11 +8470,12 @@
                       }
                     }
 
-                    if (typeof n._velGeoMidi !== "number" && mapaMidiNativo) {
-                      const tickAbs = Math.round(infoVis.tickIni + tickRel);
-                      const vNativoExacto = mapaMidiNativo.get(`${trackIdx}_${tickAbs}_${midi}`) || mapaMidiNativo.get(`${trackIdx}_${tickAbs}`);
-                      if (typeof vNativoExacto === "number" && vNativoExacto > 0) {
-                        n._velGeoMidi = vNativoExacto;
+                    if (typeof n._velGeoMidi !== "number" && mapaMidiNativo && mapaMidiNativo.has(trackIdx)) {
+                      const listaVels = mapaMidiNativo.get(trackIdx);
+                      const posV = cursorNativoPorTrack.get(trackIdx) || 0;
+                      cursorNativoPorTrack.set(trackIdx, posV + 1);
+                      if (posV < listaVels.length && listaVels[posV] > 0) {
+                        n._velGeoMidi = listaVels[posV];
                       }
                     }
 
@@ -15164,7 +15164,7 @@
         const v = localStorage.getItem(k);
         if (v !== null) datos[k] = v;
       });
-      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V194", fecha: new Date().toISOString(), datos };
+      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V196", fecha: new Date().toISOString(), datos };
       bajarBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), "respaldo_total_geostudio.json", "", () => {
         elEstado.innerText = "✅ Configuración completa exportada";
       });
