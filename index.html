@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.28.V194";
+    window.APP_BUILD_ID = "2026.12.28.V195";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -8284,7 +8284,7 @@
 
 // ========== INICIO BLOQUE 47 | JS-TABS-COMPILADOR-SCORE ==========
     const MAPA_DINAMICA_ALPHATAB_MIDI = {
-      0: 15, 1: 15, 2: 31, 3: 47, 4: 63, 5: 79, 6: 95, 7: 111, 8: 127
+      0: 15, 1: 31, 2: 47, 3: 63, 4: 79, 5: 95, 6: 111, 7: 127
     };
 
     const MAPA_TEXTO_DINAMICA_MIDI = {
@@ -8300,7 +8300,7 @@
       const d = Number(rawDyn);
       if (isNaN(d) || d < 0) return 0;
       if (MAPA_DINAMICA_ALPHATAB_MIDI[d] !== undefined) return MAPA_DINAMICA_ALPHATAB_MIDI[d];
-      if (d > 8 && d <= 127) return Math.round(d);
+      if (d > 7 && d <= 127) return Math.round(d);
       return 0;
     }
 
@@ -8308,16 +8308,41 @@
       if (typeof n._velGeoMidi === "number" && n._velGeoMidi > 0) return n._velGeoMidi;
       const velNotaGp = Number(n.realVelocity ?? n.velocity ?? 0);
       if (!isNaN(velNotaGp) && velNotaGp > 0 && velNotaGp <= 127) return Math.round(velNotaGp);
-      const dynN = mapearValorDinamicaAlphaTabAMidi(n.dynamics);
+      const rawN = (n.dynamic !== undefined && n.dynamic !== null) ? n.dynamic : n.dynamics;
+      const dynN = mapearValorDinamicaAlphaTabAMidi(rawN);
       const velBeatGp = beat ? Number(beat.velocity ?? 0) : 0;
       if (!isNaN(velBeatGp) && velBeatGp > 0 && velBeatGp <= 127) return Math.round(velBeatGp);
-      const dynB = beat ? mapearValorDinamicaAlphaTabAMidi(beat.dynamics) : 0;
+      const rawB = beat ? ((beat.dynamic !== undefined && beat.dynamic !== null) ? beat.dynamic : beat.dynamics) : null;
+      const dynB = mapearValorDinamicaAlphaTabAMidi(rawB);
       if (dynN > 0 && dynN !== 95) return dynN;
       if (dynB > 0 && dynB !== 95) return dynB;
       if (velHeredada && velHeredada !== 95) return velHeredada;
       if (dynN > 0) return dynN;
       if (dynB > 0) return dynB;
       return velHeredada || 95;
+    }
+
+    function extraerVelocitiesNativasAlphaTabMidi(score) {
+      try {
+        if (!window.alphaTab || !window.alphaTab.midi || !window.alphaTab.midi.MidiFileGenerator || !window.alphaTab.midi.MidiFile) return null;
+        const midiFile = new window.alphaTab.midi.MidiFile();
+        const gen = new window.alphaTab.midi.MidiFileGenerator(score, null, new window.alphaTab.midi.AlphaSynthMidiFileHandler(midiFile));
+        gen.generate();
+        const mapa = new Map();
+        (midiFile.events || new Array()).forEach(ev => {
+          if (ev && ev.command === 0x90 && ev.data2 > 0) {
+            const trIdx = Number(ev.track ?? 0);
+            const tick = Number(ev.tick ?? 0);
+            const nota = Number(ev.data1 ?? 0);
+            const vel = Math.max(1, Math.min(127, Number(ev.data2)));
+            mapa.set(`${trIdx}_${tick}_${nota}`, vel);
+            mapa.set(`${trIdx}_${tick}`, vel);
+          }
+        });
+        return mapa.size > 0 ? mapa : null;
+      } catch (e) {
+        return null;
+      }
     }
 
     function calcularTicksDeBeat(beat) {
@@ -8342,7 +8367,6 @@
       }
       return totalTicks;
     }
-
     function construirSecuenciaCompasesConRepeticiones(masterBars) {
       const secuencia = new Array();
       let idx = 0, inicioRep = 0, contadorRep = 0;
@@ -8391,6 +8415,7 @@
       let tempoActual = tabBpmOriginalArchivo;
       const masterBars = score.masterBars || new Array();
       const secuenciaReal = construirSecuenciaCompasesConRepeticiones(masterBars);
+      const mapaMidiNativo = extraerVelocitiesNativasAlphaTabMidi(score);
 
       const ticksVisualesBase = new Array();
       let tickVisualAcum = 0;
@@ -8428,7 +8453,8 @@
               (voice.beats || new Array()).forEach((beat, beatOrd) => {
                 const durTicks = calcularTicksDeBeat(beat);
                 const tIni = segAcumulado + (tickRel / 960) * (60 / tempoActual);
-                const dynBeat = mapearValorDinamicaAlphaTabAMidi(beat.dynamics);
+                const rawBeatDyn = (beat.dynamic !== undefined && beat.dynamic !== null) ? beat.dynamic : beat.dynamics;
+                const dynBeat = mapearValorDinamicaAlphaTabAMidi(rawBeatDyn);
                 if (dynBeat > 0 && (dynBeat !== 95 || velActivaPorTrack[trackIdx] === 95)) {
                   velActivaPorTrack[trackIdx] = dynBeat;
                 }
@@ -8436,19 +8462,30 @@
                 if (beat.notes && beat.notes.length && !beat.isRest) {
                   beat.notes.forEach((n, nIdx) => {
                     if (n.isTieDestination) return;
+                    const midi = esPerc ? obtenerMidiPercusionNota(n) : (typeof n.realValue === "number" ? n.realValue : ((n.fret || 0) + 40));
+
                     if (typeof n._velGeoMidi !== "number" && typeof tabMapaDinamicasGp8Actual === "object" && tabMapaDinamicasGp8Actual) {
                       const claveGp = `${trackIdx}_${barIdx}_${beatOrd}_${nIdx}`;
                       if (typeof tabMapaDinamicasGp8Actual[claveGp] === "number") {
                         n._velGeoMidi = tabMapaDinamicasGp8Actual[claveGp];
                       }
                     }
-                    const dynNota = mapearValorDinamicaAlphaTabAMidi(n.dynamics);
+
+                    if (typeof n._velGeoMidi !== "number" && mapaMidiNativo) {
+                      const tickAbs = Math.round(infoVis.tickIni + tickRel);
+                      const vNativoExacto = mapaMidiNativo.get(`${trackIdx}_${tickAbs}_${midi}`) || mapaMidiNativo.get(`${trackIdx}_${tickAbs}`);
+                      if (typeof vNativoExacto === "number" && vNativoExacto > 0) {
+                        n._velGeoMidi = vNativoExacto;
+                      }
+                    }
+
+                    const rawNotaDyn = (n.dynamic !== undefined && n.dynamic !== null) ? n.dynamic : n.dynamics;
+                    const dynNota = mapearValorDinamicaAlphaTabAMidi(rawNotaDyn);
                     if (dynNota > 0 && dynNota !== 95) velActivaPorTrack[trackIdx] = dynNota;
 
                     const esLigada = Boolean(n.tieDestination);
                     const ticksConLigadura = esLigada ? calcularTicksTotalesConLigadura(n, durTicks) : durTicks;
                     const durSeg = Math.max(0.09, (ticksConLigadura / 960) * (60 / tempoActual));
-                    const midi = esPerc ? obtenerMidiPercusionNota(n) : (typeof n.realValue === "number" ? n.realValue : ((n.fret || 0) + 40));
                     let velMidi = obtenerVelocidadMidiNota(n, beat, velActivaPorTrack[trackIdx]);
                     if (Number(n.accentuated) > 0 && typeof n._velGeoMidi !== "number") {
                       velMidi = Math.min(127, velMidi + 16);
