@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.28.V192";
+    window.APP_BUILD_ID = "2026.12.28.V193";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -8284,13 +8284,22 @@
 
 // ========== INICIO BLOQUE 47 | JS-TABS-COMPILADOR-SCORE ==========
     const MAPA_DINAMICA_ALPHATAB_MIDI = {
-      1: 15, 2: 31, 3: 47, 4: 63, 5: 79, 6: 95, 7: 111, 8: 127
+      0: 15, 1: 15, 2: 31, 3: 47, 4: 63, 5: 79, 6: 95, 7: 111, 8: 127
+    };
+
+    const MAPA_TEXTO_DINAMICA_MIDI = {
+      ppp: 15, pp: 31, p: 47, mp: 63, mf: 79, f: 95, ff: 111, fff: 127
     };
 
     function mapearValorDinamicaAlphaTabAMidi(rawDyn) {
+      if (rawDyn === null || rawDyn === undefined) return 0;
+      if (typeof rawDyn === "string") {
+        const k = rawDyn.trim().toLowerCase();
+        if (MAPA_TEXTO_DINAMICA_MIDI[k]) return MAPA_TEXTO_DINAMICA_MIDI[k];
+      }
       const d = Number(rawDyn);
-      if (isNaN(d) || d <= 0) return 0;
-      if (MAPA_DINAMICA_ALPHATAB_MIDI[d]) return MAPA_DINAMICA_ALPHATAB_MIDI[d];
+      if (isNaN(d) || d < 0) return 0;
+      if (MAPA_DINAMICA_ALPHATAB_MIDI[d] !== undefined) return MAPA_DINAMICA_ALPHATAB_MIDI[d];
       if (d > 8 && d <= 127) return Math.round(d);
       return 0;
     }
@@ -8332,7 +8341,7 @@
     }
 
     function construirSecuenciaCompasesConRepeticiones(masterBars) {
-      const secuencia = [];
+      const secuencia = new Array();
       let idx = 0, inicioRep = 0, contadorRep = 0;
       const visitas = new Array(masterBars.length).fill(0);
       while (idx < masterBars.length && secuencia.length < 2500) {
@@ -8364,7 +8373,7 @@
     function obtenerTickVisualCompasScore(score, barIdx, fallbackTick) {
       const mb = score.masterBars && score.masterBars[barIdx];
       if (mb && typeof mb.start === "number" && mb.start >= 0) return mb.start;
-      for (let t = 0; t < (score.tracks || []).length; t++) {
+      for (let t = 0; t < (score.tracks || new Array()).length; t++) {
         const stf = score.tracks[t].staves && score.tracks[t].staves[0];
         const bar = stf && stf.bars && stf.bars[barIdx];
         const b0 = bar && bar.voices && bar.voices[0] && bar.voices[0].beats && bar.voices[0].beats[0];
@@ -8374,13 +8383,13 @@
     }
 
     function compilarEventosDesdeScore(score) {
-      const eventos = [];
+      const eventos = new Array();
       tabBpmOriginalArchivo = Math.round(score.tempo || 120);
       let tempoActual = tabBpmOriginalArchivo;
-      const masterBars = score.masterBars || [];
+      const masterBars = score.masterBars || new Array();
       const secuenciaReal = construirSecuenciaCompasesConRepeticiones(masterBars);
 
-      const ticksVisualesBase = [];
+      const ticksVisualesBase = new Array();
       let tickVisualAcum = 0;
       for (let i = 0; i < masterBars.length; i++) {
         const mb = masterBars[i];
@@ -8392,8 +8401,8 @@
         tickVisualAcum = tVis + tComp;
       }
 
-      const velActivaPorTrack = (score.tracks || []).map(() => 95);
-      tabMapaCompases = [];
+      const velActivaPorTrack = (score.tracks || new Array()).map(() => 95);
+      tabMapaCompases = new Array();
       let segAcumulado = 0;
       for (let s = 0; s < secuenciaReal.length; s++) {
         const barIdx = secuenciaReal[s];
@@ -8406,22 +8415,28 @@
           bpm: tempoActual, tickIni: infoVis.tickIni, ticksCompas: infoVis.ticksCompas
         });
 
-        (score.tracks || []).forEach((tr, trackIdx) => {
+        (score.tracks || new Array()).forEach((tr, trackIdx) => {
           const esPerc = Boolean(tr._esBateriaGeo || tr.isPercussion);
-          (tr.staves || []).forEach(stf => {
-            const bar = (stf.bars || [])[barIdx];
+          (tr.staves || new Array()).forEach(stf => {
+            const bar = (stf.bars || new Array())[barIdx];
             if (!bar) return;
-            (bar.voices || []).forEach(voice => {
+            (bar.voices || new Array()).forEach(voice => {
               let tickRel = 0;
-              (voice.beats || []).forEach(beat => {
+              (voice.beats || new Array()).forEach((beat, beatOrd) => {
                 const durTicks = calcularTicksDeBeat(beat);
                 const tIni = segAcumulado + (tickRel / 960) * (60 / tempoActual);
                 const dynBeat = mapearValorDinamicaAlphaTabAMidi(beat.dynamics);
                 if (dynBeat > 0) velActivaPorTrack[trackIdx] = dynBeat;
 
                 if (beat.notes && beat.notes.length && !beat.isRest) {
-                  beat.notes.forEach(n => {
+                  beat.notes.forEach((n, nIdx) => {
                     if (n.isTieDestination) return;
+                    if (typeof n._velGeoMidi !== "number" && typeof tabMapaDinamicasGp8Actual === "object" && tabMapaDinamicasGp8Actual) {
+                      const claveGp = `${trackIdx}_${barIdx}_${beatOrd}_${nIdx}`;
+                      if (typeof tabMapaDinamicasGp8Actual[claveGp] === "number") {
+                        n._velGeoMidi = tabMapaDinamicasGp8Actual[claveGp];
+                      }
+                    }
                     const dynNota = mapearValorDinamicaAlphaTabAMidi(n.dynamics);
                     if (dynNota > 0) velActivaPorTrack[trackIdx] = dynNota;
 
@@ -8429,7 +8444,10 @@
                     const ticksConLigadura = esLigada ? calcularTicksTotalesConLigadura(n, durTicks) : durTicks;
                     const durSeg = Math.max(0.09, (ticksConLigadura / 960) * (60 / tempoActual));
                     const midi = esPerc ? obtenerMidiPercusionNota(n) : (typeof n.realValue === "number" ? n.realValue : ((n.fret || 0) + 40));
-                    const velMidi = obtenerVelocidadMidiNota(n, beat, velActivaPorTrack[trackIdx]);
+                    let velMidi = obtenerVelocidadMidiNota(n, beat, velActivaPorTrack[trackIdx]);
+                    if (Number(n.accentuated) > 0 && typeof n._velGeoMidi !== "number") {
+                      velMidi = Math.min(127, velMidi + 16);
+                    }
                     if (typeof n._velGeoMidi !== "number") n._velGeoMidi = velMidi;
 
                     const cuerda = Number(n.string) || 1;
@@ -9099,6 +9117,8 @@
       });
     }
 
+    let tabMapaDinamicasGp8Actual = null;
+
     function parsearMapaArticulacionesDesdeXmlGpif(xmlStr) {
       const doc = new DOMParser().parseFromString(xmlStr, "text/xml");
       const tracksXml = Array.from(doc.querySelectorAll("Tracks > Track"));
@@ -9126,15 +9146,84 @@
       return Object.keys(mapaGlobal).length ? mapaGlobal : null;
     }
 
+    function parsearDinamicasDesdeXmlGpif(xmlStr) {
+      try {
+        const doc = new DOMParser().parseFromString(xmlStr, "text/xml");
+        const valDynMap = { PPP: 15, PP: 31, P: 47, MP: 63, MF: 79, F: 95, FF: 111, FFF: 127 };
+        const notesById = new Map();
+        doc.querySelectorAll("Notes > Note").forEach(nNode => {
+          const id = nNode.getAttribute("id");
+          if (id) notesById.set(id, nNode);
+        });
+        const beatsById = new Map();
+        doc.querySelectorAll("Beats > Beat").forEach(bNode => {
+          const id = bNode.getAttribute("id");
+          if (id) beatsById.set(id, bNode);
+        });
+        const voicesById = new Map();
+        doc.querySelectorAll("Voices > Voice").forEach(vNode => {
+          const id = vNode.getAttribute("id");
+          if (id) voicesById.set(id, vNode);
+        });
+        const barsById = new Map();
+        doc.querySelectorAll("Bars > Bar").forEach(barNode => {
+          const id = barNode.getAttribute("id");
+          if (id) barsById.set(id, barNode);
+        });
+
+        const mapaDyn = {};
+        let encontradas = 0;
+        const masterBars = Array.from(doc.querySelectorAll("MasterBars > MasterBar"));
+        masterBars.forEach((mbNode, barIdx) => {
+          const barsList = (mbNode.querySelector("Bars")?.textContent || "").trim().split(/\s+/).filter(Boolean);
+          barsList.forEach((barId, tIdx) => {
+            const barNode = barsById.get(barId);
+            if (!barNode) return;
+            const voiceId = (barNode.querySelector("Voices")?.textContent || "").trim().split(/\s+/)[0];
+            const vNode = voiceId ? voicesById.get(voiceId) : null;
+            if (!vNode) return;
+            const beatIds = (vNode.querySelector("Beats")?.textContent || "").trim().split(/\s+/).filter(Boolean);
+            beatIds.forEach((bId, beatOrd) => {
+              const bNode = beatsById.get(bId);
+              if (!bNode) return;
+              const dynBeatTxt = (bNode.querySelector("Dynamic")?.textContent || "").trim().toUpperCase();
+              const velBeat = valDynMap[dynBeatTxt] || 0;
+              const noteIds = (bNode.querySelector("Notes")?.textContent || "").trim().split(/\s+/).filter(Boolean);
+              noteIds.forEach((nId, nIdx) => {
+                const nNode = notesById.get(nId);
+                let velFinal = velBeat;
+                if (nNode) {
+                  const dynNotaTxt = (nNode.querySelector("Dynamic")?.textContent || "").trim().toUpperCase();
+                  if (valDynMap[dynNotaTxt]) velFinal = valDynMap[dynNotaTxt];
+                  const acc = Number(nNode.querySelector("Accent")?.textContent || 0);
+                  if (acc > 0 && velFinal > 0) velFinal = Math.min(127, velFinal + 16);
+                }
+                if (velFinal > 0) {
+                  mapaDyn[`${tIdx}_${barIdx}_${beatOrd}_${nIdx}`] = velFinal;
+                  encontradas++;
+                }
+              });
+            });
+          });
+        });
+        return encontradas > 0 ? mapaDyn : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
     async function extraerMapaArticulacionesGp8DesdeZip(bytesU8) {
       tabMapaArticulacionesGp8Actual = null;
+      tabMapaDinamicasGp8Actual = null;
       try {
         const textoCrudo = new TextDecoder("utf-8", { fatal: false }).decode(bytesU8);
         const iniGpif = textoCrudo.indexOf("<GPIF>");
         const finGpif = textoCrudo.indexOf("</GPIF>");
         if (iniGpif !== -1 && finGpif !== -1) {
-          const resDirecto = parsearMapaArticulacionesDesdeXmlGpif(textoCrudo.slice(iniGpif, finGpif + 7));
-          if (resDirecto) { tabMapaArticulacionesGp8Actual = resDirecto; return; }
+          const sliceXml = textoCrudo.slice(iniGpif, finGpif + 7);
+          tabMapaArticulacionesGp8Actual = parsearMapaArticulacionesDesdeXmlGpif(sliceXml);
+          tabMapaDinamicasGp8Actual = parsearDinamicasDesdeXmlGpif(sliceXml);
+          if (tabMapaArticulacionesGp8Actual || tabMapaDinamicasGp8Actual) return;
         }
         if (typeof window.JSZip === "undefined") {
           const cdnZip = ["https:", "", "cdn.jsdelivr.net", "npm", "jszip@3.10.1/dist/jszip.min.js"].join("/");
@@ -9147,11 +9236,12 @@
         if (!gpifEntry) return;
         const xmlStr = await gpifEntry.async("string");
         tabMapaArticulacionesGp8Actual = parsearMapaArticulacionesDesdeXmlGpif(xmlStr);
+        tabMapaDinamicasGp8Actual = parsearDinamicasDesdeXmlGpif(xmlStr);
       } catch (e) {
         tabMapaArticulacionesGp8Actual = null;
+        tabMapaDinamicasGp8Actual = null;
       }
     }
-
     async function abrirBytesTablatura(nombre, bytes) {
       detenerTablatura();
       const bPlay = document.getElementById("btnPlayTab");
@@ -9177,6 +9267,7 @@
         await extraerMapaArticulacionesGp8DesdeZip(bytesU8);
       } else {
         tabMapaArticulacionesGp8Actual = null;
+        tabMapaDinamicasGp8Actual = null;
       }
       try {
         alphaTabApi.load(tabBytesArchivoActual);
@@ -15045,7 +15136,7 @@
         const v = localStorage.getItem(k);
         if (v !== null) datos[k] = v;
       });
-      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V192", fecha: new Date().toISOString(), datos };
+      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V193", fecha: new Date().toISOString(), datos };
       bajarBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), "respaldo_total_geostudio.json", "", () => {
         elEstado.innerText = "✅ Configuración completa exportada";
       });
