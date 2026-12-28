@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.28.V193";
+    window.APP_BUILD_ID = "2026.12.28.V194";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -8309,10 +8309,13 @@
       const velNotaGp = Number(n.realVelocity ?? n.velocity ?? 0);
       if (!isNaN(velNotaGp) && velNotaGp > 0 && velNotaGp <= 127) return Math.round(velNotaGp);
       const dynN = mapearValorDinamicaAlphaTabAMidi(n.dynamics);
-      if (dynN > 0) return dynN;
       const velBeatGp = beat ? Number(beat.velocity ?? 0) : 0;
       if (!isNaN(velBeatGp) && velBeatGp > 0 && velBeatGp <= 127) return Math.round(velBeatGp);
       const dynB = beat ? mapearValorDinamicaAlphaTabAMidi(beat.dynamics) : 0;
+      if (dynN > 0 && dynN !== 95) return dynN;
+      if (dynB > 0 && dynB !== 95) return dynB;
+      if (velHeredada && velHeredada !== 95) return velHeredada;
+      if (dynN > 0) return dynN;
       if (dynB > 0) return dynB;
       return velHeredada || 95;
     }
@@ -8426,7 +8429,9 @@
                 const durTicks = calcularTicksDeBeat(beat);
                 const tIni = segAcumulado + (tickRel / 960) * (60 / tempoActual);
                 const dynBeat = mapearValorDinamicaAlphaTabAMidi(beat.dynamics);
-                if (dynBeat > 0) velActivaPorTrack[trackIdx] = dynBeat;
+                if (dynBeat > 0 && (dynBeat !== 95 || velActivaPorTrack[trackIdx] === 95)) {
+                  velActivaPorTrack[trackIdx] = dynBeat;
+                }
 
                 if (beat.notes && beat.notes.length && !beat.isRest) {
                   beat.notes.forEach((n, nIdx) => {
@@ -8438,7 +8443,7 @@
                       }
                     }
                     const dynNota = mapearValorDinamicaAlphaTabAMidi(n.dynamics);
-                    if (dynNota > 0) velActivaPorTrack[trackIdx] = dynNota;
+                    if (dynNota > 0 && dynNota !== 95) velActivaPorTrack[trackIdx] = dynNota;
 
                     const esLigada = Boolean(n.tieDestination);
                     const ticksConLigadura = esLigada ? calcularTicksTotalesConLigadura(n, durTicks) : durTicks;
@@ -9651,39 +9656,26 @@
       cambiarBpmDirectoTab(tabBpmOriginalArchivo);
     }
 
-    let regSwGlobal = null, recargandoPorUpdate = false, ultimoChequeoUpdate = 0, avisoUpdateDescartado = false;
+    let regSwGlobal = null, recargandoPorUpdate = false;
 
     async function aplicarActualizacionPendiente() {
       if (recargandoPorUpdate) return;
       recargandoPorUpdate = true;
-      if ("caches" in window) {
-        const nombres = await caches.keys().catch(() => []);
-        await Promise.all(nombres.filter(k => k.startsWith("geostudio-core")).map(k => caches.delete(k)));
-      }
+      try {
+        if ("caches" in window) {
+          const nombres = await caches.keys().catch(() => new Array());
+          await Promise.all(nombres.filter(k => k.startsWith("geostudio-core")).map(k => caches.delete(k)));
+        }
+        if (regSwGlobal) await regSwGlobal.update().catch(() => {});
+      } catch (e) {}
       window.location.reload();
     }
 
-    function mostrarAvisoActualizacionDiscreto() {
-      if (avisoUpdateDescartado) return;
-      const ban = document.getElementById("bannerUpdateM");
-      if (ban && ban.style.display !== "flex") {
-        ban.style.display = "flex";
-        const btnLuego = ban.querySelector("button:last-child");
-        if (btnLuego && !btnLuego._descarteVinculado) {
-          btnLuego._descarteVinculado = true;
-          btnLuego.addEventListener("click", () => { avisoUpdateDescartado = true; });
-        }
-      }
-    }
-
-    async function verificarActualizacionRemotaMovil(forzar = false) {
+    async function verificarActualizacionAlArranqueUnicamente() {
       if (window.Capacitor || window.location.protocol === "file:") return;
-      const ahora = Date.now();
-      if (!forzar && (ahora - ultimoChequeoUpdate) < 20000) return;
       if (!navigator.onLine || recargandoPorUpdate) return;
-      ultimoChequeoUpdate = ahora;
       try {
-        if (regSwGlobal) regSwGlobal.update().catch(() => {});
+        const ahora = Date.now();
         const ctrl = new AbortController();
         const tOut = setTimeout(() => ctrl.abort(), 3500);
         const res = await fetch(`./index.html?_v=${ahora}`, {
@@ -9697,7 +9689,11 @@
         const m = txt.match(/APP_BUILD_ID\s*=\s*"([^"]+)"/);
         const buildRemoto = m ? m[1] : "";
         if (buildRemoto && buildRemoto !== window.APP_BUILD_ID) {
-          mostrarAvisoActualizacionDiscreto();
+          const claveCandado = `geostudio_auto_upd_${buildRemoto}`;
+          if (!sessionStorage.getItem(claveCandado)) {
+            sessionStorage.setItem(claveCandado, "1");
+            await aplicarActualizacionPendiente();
+          }
         }
       } catch (e) {}
     }
@@ -9707,15 +9703,10 @@
         try {
           regSwGlobal = await navigator.serviceWorker.register("sw.js", { updateViaCache: "none" });
           regSwGlobal.update().catch(() => {});
-          navigator.serviceWorker.addEventListener("controllerchange", () => {
-            if (!recargandoPorUpdate) mostrarAvisoActualizacionDiscreto();
-          });
         } catch (e) {}
+        verificarActualizacionAlArranqueUnicamente();
       });
     }
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") verificarActualizacionRemotaMovil(false);
-    });
 // ========== FIN BLOQUE 53 | JS-TABS-PLAY-BPM-UPDATE ==========
 
 // ========== INICIO BLOQUE 54 | JS-TABS-DINAMICA-GP5 ==========
@@ -15119,7 +15110,7 @@
 // ========== FIN BLOQUE 72 | JS-DISENO-VISUAL-GUARDAR ==========
 
 // ========== INICIO BLOQUE 73 | JS-RESPALDO-CONFIG-TOTAL ==========
-    const CLAVES_RESPALDO_COMPLETO_GEO = [
+    const CLAVES_RESPALDO_COMPLETO_GEO = new Array(
       "georockero_skin_v2", "georockero_temas_lista_v1", "georockero_tema_activo_nom_v1",
       "georockero_fs_v2", "georockero_wl_v2", "georockero_btn_sz_v1", "geostudio_layout_actual_v2",
       "georockero_radios_v1", "geostudio_afinaciones_custom_v1", "geostudio_alphatab_visual_v1",
@@ -15127,7 +15118,7 @@
       "georockero_aleatorio_v1", "georockero_repetir_v1", "geostudio_tab_noche_v1", "geostudio_letras_dia_v1",
       "geostudio_drum_presets_v2", "geostudio_drum_vols_v3",
       "geostudio_perfiles_mapa_midi_v2", "geostudio_perfil_mapa_activo_v2"
-    ];
+    );
 
     function exportarConfiguracionCompletaJson() {
       cerrarModalAjustesSkin();
@@ -15136,7 +15127,7 @@
         const v = localStorage.getItem(k);
         if (v !== null) datos[k] = v;
       });
-      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V193", fecha: new Date().toISOString(), datos };
+      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V194", fecha: new Date().toISOString(), datos };
       bajarBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), "respaldo_total_geostudio.json", "", () => {
         elEstado.innerText = "✅ Configuración completa exportada";
       });
@@ -15171,7 +15162,17 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       try {
-        ["geostudio_layout_actual_v1", "georockero_skin_v1", "georockero_fs_v1", "georockero_wl_v1", "geostudio_fs_letras_v1", "geostudio_layouts_lista_v2", "geostudio_layout_activo_nom_v2", "geostudio_drum_ritmos_v1"].forEach(k => localStorage.removeItem(k));
+        const buildActual = window.APP_BUILD_ID || "V194";
+        const buildPrevio = localStorage.getItem("geostudio_last_applied_build");
+        if (buildPrevio !== buildActual) {
+          localStorage.setItem("geostudio_last_applied_build", buildActual);
+          if ("caches" in window) {
+            caches.keys().then(keys => {
+              keys.filter(k => k.startsWith("geostudio-core") && !k.includes(buildActual)).forEach(k => caches.delete(k));
+            }).catch(() => {});
+          }
+        }
+        new Array("geostudio_layout_actual_v1", "georockero_skin_v1", "georockero_fs_v1", "georockero_wl_v1", "geostudio_fs_letras_v1", "geostudio_layouts_lista_v2", "geostudio_layout_activo_nom_v2", "geostudio_drum_ritmos_v1").forEach(k => localStorage.removeItem(k));
         if (typeof restaurarNocheTabGuardada === "function") restaurarNocheTabGuardada();
         if (typeof restaurarHojaDiaNocheLetraGuardada === "function") restaurarHojaDiaNocheLetraGuardada();
         const btnSz = localStorage.getItem("georockero_btn_sz_v1") || "normal";
