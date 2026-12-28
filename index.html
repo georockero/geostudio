@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.27.V178";
+    window.APP_BUILD_ID = "2026.12.27.V179";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -14859,7 +14859,7 @@
         const v = localStorage.getItem(k);
         if (v !== null) datos[k] = v;
       });
-      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V178", fecha: new Date().toISOString(), datos };
+      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V179", fecha: new Date().toISOString(), datos };
       bajarBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), "respaldo_total_geostudio.json", "", () => {
         elEstado.innerText = "✅ Configuración completa exportada";
       });
@@ -15001,7 +15001,6 @@
         }
       }
     };
-
     let drumCompasesActivos = 1;
     let drumGridEstado = JSON.parse(JSON.stringify(PRESETS_CAJA_RITMOS.pop_rock.grid));
     let drumVolMaster = 1.0;
@@ -15012,6 +15011,7 @@
     let drumProximoTiempoCtx = 0;
     let drumRitmosGuardados = {};
     let drumPresetSeleccionadoId = "pop_rock";
+
     function cargarConfigCajaRitmosLocal() {
       try {
         const rawVols = localStorage.getItem("geostudio_drum_vols_v2");
@@ -15117,7 +15117,6 @@
         btn.className = "btn-m btn-play-m btn-ico-real";
       }
     }
-
     async function alternarPlayCajaRitmos() {
       if (drumSonando) {
         detenerCajaRitmos();
@@ -15143,6 +15142,7 @@
       planificarPasoCajaRitmos();
       drumTimerId = setInterval(planificarPasoCajaRitmos, 25);
     }
+
     function ajustarBpmCajaRitmos(delta) {
       const nuevo = Math.max(40, Math.min(245, (bpmActualMetronomo || 120) + delta));
       aplicarNuevoBpmMetronomo(nuevo, "manual", false, true);
@@ -15342,11 +15342,6 @@
       if (!f) return;
       try {
         const bytes = new Uint8Array(await f.arrayBuffer());
-        if (bytes.length < 14 || bytes[0] !== 0x4D || bytes[1] !== 0x54 || bytes[2] !== 0x68 || bytes[3] !== 0x64) {
-          elEstado.innerText = "❌ Archivo MIDI no válido.";
-          return;
-        }
-        let pos = 8;
         const leerU32 = () => ((bytes[pos++] << 24) | (bytes[pos++] << 16) | (bytes[pos++] << 8) | bytes[pos++]) >>> 0;
         const leerU16 = () => ((bytes[pos++] << 8) | bytes[pos++]) >>> 0;
         const leerVar = () => {
@@ -15358,17 +15353,23 @@
           }
           return v;
         };
-
+        let pos = 0;
+        if (bytes.length < 14 || leerU32() !== 0x4D546864) {
+          elEstado.innerText = "❌ Archivo MIDI no válido.";
+          return;
+        }
+        const hLen = leerU32();
         leerU16();
         const numTracks = leerU16();
         const division = leerU16();
+        pos = 8 + hLen;
         const ppq = (division & 0x8000) ? 480 : (division || 480);
         const ticksCompas44 = ppq * 4;
 
-        const golpes = [];
+        let bpmDetectado = 0;
+        const golpesPerc = [], golpesTodos = [];
         for (let t = 0; t < numTracks && pos < bytes.length - 8; t++) {
-          const cid = leerU32();
-          const clen = leerU32();
+          const cid = leerU32(), clen = leerU32();
           const finT = Math.min(bytes.length, pos + clen);
           if (cid !== 0x4D54726B) { pos = finT; continue; }
           let tick = 0, runSt = 0;
@@ -15378,55 +15379,67 @@
             let st = bytes[pos];
             if (st >= 0x80) { pos++; if (st < 0xF0) runSt = st; }
             else st = runSt;
-            if (st === 0xFF) { pos++; pos += leerVar(); }
-            else if (st === 0xF0 || st === 0xF7) { pos += leerVar(); }
-            else {
+            if (st === 0xFF) {
+              const mType = bytes[pos++], mLen = leerVar();
+              if (mType === 0x51 && mLen === 3 && pos + 3 <= finT) {
+                const mpqn = (bytes[pos] << 16) | (bytes[pos + 1] << 8) | bytes[pos + 2];
+                if (mpqn > 0) bpmDetectado = Math.max(40, Math.min(245, Math.round(60000000 / mpqn)));
+              }
+              pos += mLen;
+            } else if (st === 0xF0 || st === 0xF7) {
+              pos += leerVar();
+            } else {
               const cmd = st & 0xF0, ch = st & 0x0F;
               const d1 = bytes[pos++];
               const d2 = (cmd !== 0xC0 && cmd !== 0xD0) ? bytes[pos++] : 0;
-              if (cmd === 0x90 && d2 > 0 && (ch === 9 || numTracks <= 2)) {
-                golpes.push({ tick, midi: d1, vel: d2 });
+              if (cmd === 0x90 && d2 > 0) {
+                const midiNorm = (typeof aplicarRemapeoMidiImportacion === "function") ? aplicarRemapeoMidiImportacion(d1) : d1;
+                golpesTodos.push({ tick, midi: midiNorm, vel: d2 });
+                if (ch === 9) golpesPerc.push({ tick, midi: midiNorm, vel: d2 });
               }
             }
           }
           pos = finT;
         }
 
+        const golpes = golpesPerc.length ? golpesPerc : golpesTodos;
         if (!golpes.length) {
           elEstado.innerText = "⚠️ No se detectaron notas de batería en el MIDI.";
           return;
         }
 
-        const maxTick = Math.max(...golpes.map(g => g.tick));
-        const usa2Compases = maxTick >= ticksCompas44;
-        const nuevoCompases = usa2Compases ? 2 : 1;
+        const tolCompas = Math.round(ppq * 0.25);
+        const minTick = Math.min(...golpes.map(g => g.tick));
+        const offsetCompases = Math.max(0, Math.floor((minTick + tolCompas) / ticksCompas44)) * ticksCompas44;
+        const maxTickRel = Math.max(...golpes.map(g => Math.max(0, g.tick - offsetCompases)));
+        const nuevoCompases = maxTickRel >= (ticksCompas44 - tolCompas) ? 2 : 1;
         const ticksPorPaso = (ticksCompas44 * nuevoCompases) / 16;
 
-        const nuevaGrid = {
-          hh_open: new Array(16).fill(0),
-          snare: new Array(16).fill(0),
-          kick: new Array(16).fill(0)
-        };
-
+        const nuevaGrid = { hh_open: new Array(16).fill(0), snare: new Array(16).fill(0), kick: new Array(16).fill(0) };
         golpes.forEach(g => {
-          const paso = Math.round(g.tick / ticksPorPaso);
+          const tickRel = Math.max(0, g.tick - offsetCompases);
+          let paso = Math.round(tickRel / ticksPorPaso);
+          if (paso === 16 && (tickRel - 15 * ticksPorPaso) <= ticksPorPaso * 0.65) paso = 15;
           if (paso < 0 || paso >= 16) return;
           const din = Number(Math.max(0.15, Math.min(1.0, g.vel / 127)).toFixed(2));
           let pieza = null;
           if (g.midi === 35 || g.midi === 36) pieza = "kick";
           else if (g.midi === 37 || g.midi === 38 || g.midi === 39 || g.midi === 40) pieza = "snare";
           else if ([42, 44, 46, 49, 51, 52, 53, 55, 57, 59].includes(g.midi)) pieza = "hh_open";
-          if (pieza && din > nuevaGrid[pieza][paso]) {
-            nuevaGrid[pieza][paso] = din;
-          }
+          if (pieza && din > nuevaGrid[pieza][paso]) nuevaGrid[pieza][paso] = din;
         });
 
         drumCompasesActivos = nuevoCompases;
         drumGridEstado = nuevaGrid;
+        if (bpmDetectado > 0) {
+          aplicarNuevoBpmMetronomo(bpmDetectado, "manual", false, true);
+          const inpB = document.getElementById("inpBpmCajaRitmos");
+          if (inpB) inpB.value = String(bpmDetectado);
+        }
         const selC = document.getElementById("selCompasesCajaRitmos");
         if (selC) selC.value = String(drumCompasesActivos);
         renderizarCuadriculaCajaRitmos();
-        elEstado.innerText = `✅ MIDI importado con dinámicas (${nuevoCompases === 2 ? "2 Compases 1/8" : "1 Compás 1/16"})`;
+        elEstado.innerText = `✅ MIDI humanizado importado (${nuevoCompases === 2 ? "2 Compases 1/8" : "1 Compás 1/16"})`;
       } catch (e) {
         elEstado.innerText = "❌ Error al leer el archivo MIDI.";
       } finally {
