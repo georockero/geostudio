@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.28.V191";
+    window.APP_BUILD_ID = "2026.12.28.V192";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -8297,8 +8297,12 @@
 
     function obtenerVelocidadMidiNota(n, beat, velHeredada = 95) {
       if (typeof n._velGeoMidi === "number" && n._velGeoMidi > 0) return n._velGeoMidi;
+      const velNotaGp = Number(n.realVelocity ?? n.velocity ?? 0);
+      if (!isNaN(velNotaGp) && velNotaGp > 0 && velNotaGp <= 127) return Math.round(velNotaGp);
       const dynN = mapearValorDinamicaAlphaTabAMidi(n.dynamics);
       if (dynN > 0) return dynN;
+      const velBeatGp = beat ? Number(beat.velocity ?? 0) : 0;
+      if (!isNaN(velBeatGp) && velBeatGp > 0 && velBeatGp <= 127) return Math.round(velBeatGp);
       const dynB = beat ? mapearValorDinamicaAlphaTabAMidi(beat.dynamics) : 0;
       if (dynB > 0) return dynB;
       return velHeredada || 95;
@@ -11329,7 +11333,6 @@
       if (ratio >= 0.22) return "<type>16th</type>";
       return "<type>32nd</type>";
     }
-
     function convertirMidiBinarioAMusicXmlEditable(bytes, pasosRejilla, modoInst = "auto", perfilMapaImport = PERFIL_GM_DEFECTO_NOM, tituloObra = "") {
       let pos = 0;
       const leerU32 = () => ((bytes[pos++] << 24) | (bytes[pos++] << 16) | (bytes[pos++] << 8) | bytes[pos++]) >>> 0;
@@ -11459,7 +11462,7 @@
           while (s < pasosEnCompas) {
             const listaItems = mapaPasos.get(s);
             let span = 1;
-            const maxSpan = (!listaItems || !listaItems.length) ? 4 : 2;
+            const maxSpan = (!listaItems || !listaItems.length) ? 4 : 1;
             while (s + span < pasosEnCompas && !mapaPasos.has(s + span) && (span * 2) <= maxSpan && ((s % (span * 2)) === 0)) {
               span *= 2;
             }
@@ -15042,7 +15045,7 @@
         const v = localStorage.getItem(k);
         if (v !== null) datos[k] = v;
       });
-      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V191", fecha: new Date().toISOString(), datos };
+      const payload = { app: "GeoStudio", tipo: "config_completa", version: window.APP_BUILD_ID || "V192", fecha: new Date().toISOString(), datos };
       bajarBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), "respaldo_total_geostudio.json", "", () => {
         elEstado.innerText = "✅ Configuración completa exportada";
       });
