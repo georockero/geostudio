@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.28.V189";
+    window.APP_BUILD_ID = "2026.12.28.V190";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -14994,8 +14994,9 @@
       }, Math.max(0, retrasoMs));
     }
 // ========== FIN BLOQUE 74A | JS-CAJA-RITMOS-ESTADO ==========
+
 // ========== INICIO BLOQUE 74B | JS-CAJA-RITMOS-AUDIO ==========
-    function dispararSonidoPiezaDrum(piezaId, midi, t0, velNorm = 1.0, mostrarLed = true) {
+    function dispararSonidoPiezaDrum(piezaId, midi, t0, velNorm = 1.0, mostrarLed = true, durBeats = 0.5) {
       if (piezaId && drumMutePiezas[piezaId]) return;
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       const volP = piezaId ? Math.max(0, Math.min(1.0, Number(drumVolPiezas[piezaId] ?? 1))) : 1.0;
@@ -15019,19 +15020,20 @@
 
           if (piezaId === "hh") {
             const bpmAct = Math.max(40, Math.min(245, bpmActualMetronomo || 120));
-            const factorVel = Math.max(0.55, Math.min(1.30, 120 / bpmAct));
+            const segPorBeat = 60 / bpmAct;
+            const espacioGolpeSeg = Math.max(0.12, (Number(durBeats) || 0.5) * segPorBeat);
             const nivelHh = volTotal * 0.62;
             if (m === 46) {
-              const durAbierto = Number((0.64 * factorVel).toFixed(3));
+              const durAbierto = Math.max(0.15, Math.min(1.65, espacioGolpeSeg * 1.02));
               g.gain.setValueAtTime(nivelHh, t0);
-              g.gain.setValueAtTime(nivelHh * 0.92, t0 + durAbierto * 0.55);
+              g.gain.setValueAtTime(nivelHh * 0.90, t0 + durAbierto * 0.72);
               g.gain.exponentialRampToValueAtTime(Math.max(0.0008, nivelHh * 0.005), t0 + durAbierto);
               src.connect(g);
               g.connect(destino);
               src.start(t0);
               src.stop(t0 + durAbierto + 0.02);
             } else {
-              const durCerrado = 0.14;
+              const durCerrado = Math.max(0.10, Math.min(0.24, espacioGolpeSeg * 0.65));
               g.gain.setValueAtTime(nivelHh, t0);
               g.gain.exponentialRampToValueAtTime(Math.max(0.0008, nivelHh * 0.005), t0 + durCerrado);
               src.connect(g);
@@ -15087,16 +15089,17 @@
           if (!drumMutePiezas.crash) {
             dispararSonidoPiezaDrum("crash", ev.midi, tReal, ev.vel);
           } else if (!ev.tieneHiHatMismoGolpe) {
-            dispararSonidoPiezaDrum("hh", 46, tReal, ev.vel * 0.85);
+            dispararSonidoPiezaDrum("hh", 46, tReal, ev.vel * 0.85, true, ev.durBeats || 0.5);
           }
         } else {
-          dispararSonidoPiezaDrum(ev.pieza, ev.midi, tReal, ev.vel);
+          dispararSonidoPiezaDrum(ev.pieza, ev.midi, tReal, ev.vel, true, ev.durBeats || 0.5);
         }
 
         drumIdxEventoActual++;
       }
     }
 // ========== FIN BLOQUE 74B | JS-CAJA-RITMOS-AUDIO ==========
+
 // ========== INICIO BLOQUE 74C | JS-CAJA-RITMOS-CONTROLES ==========
     let drumBpmSyncAnterior = 120;
 
@@ -15315,6 +15318,24 @@
 // ========== FIN BLOQUE 74C | JS-CAJA-RITMOS-CONTROLES ==========
 
 // ========== INICIO BLOQUE 74D | JS-CAJA-RITMOS-IMPORT ==========
+    function calcularEspaciosHiHatBucle(eventos, compases) {
+      if (!Array.isArray(eventos) || !eventos.length) return;
+      const totalBeats = Math.max(4, (Number(compases) || 4) * 4);
+      const pulsosPlatillo = eventos.filter(e => e.pieza === "hh" || e.pieza === "crash");
+      eventos.forEach(ev => {
+        if (ev.pieza !== "hh" && ev.pieza !== "crash") return;
+        let minDiff = totalBeats;
+        for (let i = 0; i < pulsosPlatillo.length; i++) {
+          const otro = pulsosPlatillo[i];
+          if (otro === ev) continue;
+          let diff = otro.beatPos - ev.beatPos;
+          if (diff <= 0.02) diff += totalBeats;
+          if (diff > 0.02 && diff < minDiff) minDiff = diff;
+        }
+        ev.durBeats = Number(Math.max(0.125, Math.min(2.0, minDiff)).toFixed(4));
+      });
+    }
+
     function actualizarSelectPresetsCajaRitmos() {
       const sel = document.getElementById("selPresetCajaRitmos");
       if (!sel) return;
@@ -15360,6 +15381,7 @@
       drumNombreMidiActual = nom;
       drumEventosBucle = JSON.parse(JSON.stringify(data.eventos));
       drumCompasesBucle = Math.max(1, Number(data.compases) || 4);
+      calcularEspaciosHiHatBucle(drumEventosBucle, drumCompasesBucle);
 
       const bpmEstable = Math.max(40, Math.min(245, Number(document.getElementById("inpBpmCajaRitmos")?.value) || bpmActualMetronomo || 120));
       sincronizarBpmConCajaRitmos(bpmEstable);
@@ -15504,6 +15526,7 @@
             ev.tieneHiHatMismoGolpe = listaEventos.some(o => o.pieza === "hh" && Math.abs(o.beatPos - ev.beatPos) < 0.05);
           }
         });
+        calcularEspaciosHiHatBucle(listaEventos, compasesDetectados);
 
         const estabaSonando = drumSonando;
         if (estabaSonando || drumTimerCountIn) detenerCajaRitmos();
