@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.28.V198";
+    window.APP_BUILD_ID = "2026.12.28.V199";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -9041,7 +9041,6 @@
       alphaTabApi.renderTracks([pistasTabActuales[pistaVisibleTabIdx]]);
       if (typeof renderizarDiapasonTrackTab === "function") renderizarDiapasonTrackTab();
     }
-
     function detectarNotaExactaPorToqueY(beat) {
       const notas = (beat && Array.isArray(beat.notes)) ? beat.notes : [];
       if (!notas.length) return null;
@@ -9168,7 +9167,16 @@
 
         compilarEventosDesdeScore(score);
         inicializarSelectoresCompasesTab((score.masterBars || []).length);
+        tabColoresMarcadoresMap = {};
+        (score.masterBars || []).forEach((mb, bIdx) => {
+          if (mb.section && mb.section.text) {
+            tabColoresMarcadoresMap[bIdx] = { texto: mb.section.text, color: "#ef4444" };
+          }
+        });
         if (typeof actualizarListaMarcadoresTab === "function") actualizarListaMarcadoresTab(score);
+        if (typeof restaurarMarcadoresGuardadosScore === "function" && tabMarcadoresGp5Binario) {
+          restaurarMarcadoresGuardadosScore(score, tabMarcadoresGp5Binario);
+        }
         if (typeof restaurarMarcadoresGuardadosScore === "function" && previo && previo.marcadores) {
           restaurarMarcadoresGuardadosScore(score, previo.marcadores);
         }
@@ -9196,7 +9204,7 @@
     }
 // ========== FIN BLOQUE 50 | JS-TABS-LOOPS-EVENTOS ==========
 
-// ========== INICIO BLOQUE 51 | JS-TABS-MEZCLA-MARCADORES ==========
+// ========== INICIO BLOQUE 51A | JS-TABS-GP8-XML-PARSER ==========
     function cerrarPanelesFlotantesTab() {
       ["panelRecientesTab", "panelHerramientasTab", "panelMezclaTab"].forEach(id => {
         const el = document.getElementById(id);
@@ -9205,6 +9213,7 @@
     }
 
     let tabMapaDinamicasGp8Actual = null;
+    let tabMarcadoresGp5Binario = null;
 
     function parsearMapaArticulacionesDesdeXmlGpif(xmlStr) {
       const doc = new DOMParser().parseFromString(xmlStr, "text/xml");
@@ -9298,7 +9307,10 @@
         return null;
       }
     }
+// ========== FIN BLOQUE 51A | JS-TABS-GP8-XML-PARSER ==========
+// ========== INICIO BLOQUE 51B | JS-TABS-GP5-BINARIO-PARSER ==========
     function extraerDinamicasGp5DesdeBinario(bytesU8) {
+      tabMarcadoresGp5Binario = null;
       try {
         if (!bytesU8 || bytesU8.length < 64) return null;
         const dv = new DataView(bytesU8.buffer, bytesU8.byteOffset, bytesU8.byteLength);
@@ -9315,6 +9327,15 @@
         const leerI32 = () => { const v = dv.getInt32(pos, true); pos += 4; return v; };
         const leerU8 = () => bytesU8[pos++];
         const leerI8 = () => dv.getInt8(pos++);
+        const leerStrIntByte = () => {
+          const bLen = leerI32();
+          const sLen = leerU8();
+          const maxB = Math.max(0, bLen - 1);
+          const realLen = Math.min(sLen, maxB);
+          const txt = realLen > 0 ? new TextDecoder("latin1").decode(bytesU8.subarray(pos, pos + realLen)) : "";
+          pos += maxB;
+          return txt;
+        };
         const saltarStrIntByte = () => {
           const bLen = leerI32();
           if (bLen > 0) pos += bLen;
@@ -9324,15 +9345,11 @@
         for (let i = 0; i < 9; i++) saltarStrIntByte();
         if (vMajor >= 5) saltarStrIntByte();
 
-        if (vMajor <= 4) {
-          pos += 1;
-        }
+        if (vMajor <= 4) pos += 1;
         const noticeLines = leerI32();
         for (let i = 0; i < noticeLines; i++) saltarStrIntByte();
 
-        if (vMajor <= 4) {
-          pos += 1;
-        }
+        if (vMajor <= 4) pos += 1;
         if (vMajor >= 4) {
           pos += 4;
           for (let i = 0; i < 5; i++) {
@@ -9362,13 +9379,24 @@
         const numTracks = leerI32();
         if (numBars <= 0 || numBars > 2000 || numTracks <= 0 || numTracks > 64) return null;
 
+        const marcadoresMap = {};
+        let hayMarcadores = false;
         for (let b = 0; b < numBars; b++) {
           const flags = leerU8();
           if (flags & 0x01) pos += 1;
           if (flags & 0x02) pos += 1;
           if (flags & 0x08) pos += 1;
           if (flags & 0x10) pos += 1;
-          if (flags & 0x20) { saltarStrIntByte(); pos += 1; }
+          if (flags & 0x20) {
+            const textoMark = leerStrIntByte().trim();
+            const r = leerU8(), g = leerU8(), bl = leerU8();
+            pos += 1;
+            if (textoMark) {
+              const hexCol = "#" + [r, g, bl].map(x => Math.max(0, Math.min(255, x)).toString(16).padStart(2, "0")).join("");
+              marcadoresMap[b] = { texto: textoMark, color: hexCol };
+              hayMarcadores = true;
+            }
+          }
           if (flags & 0x40) pos += 2;
           if (vMajor >= 5) {
             if (flags & 0x03) pos += 4;
@@ -9376,29 +9404,25 @@
             pos += 1;
           }
         }
+        if (hayMarcadores) tabMarcadoresGp5Binario = marcadoresMap;
 
         for (let t = 0; t < numTracks; t++) {
-          const tFlags = leerU8();
-          const nameLen = leerU8();
+          leerU8();
+          leerU8();
           pos += 40;
-          const strCount = leerI32();
+          leerI32();
           pos += 7 * 4;
-          pos += 4;
-          pos += 4;
-          pos += 4;
-          pos += 4;
-          pos += 4;
+          pos += 4 * 5;
           if (vMajor >= 5) {
             pos += 2;
             if (esGp510) {
-              pos += 4;
+              pos += 43;
               saltarStrIntByte();
               saltarStrIntByte();
             }
           }
         }
         if (vMajor >= 5) pos += (esGp510 ? 1 : 2);
-
         const valDynGp5 = { 1: 15, 2: 31, 3: 47, 4: 63, 5: 79, 6: 95, 7: 111, 8: 127 };
         const mapaDyn = {};
         let encontradas = 0;
@@ -9416,23 +9440,13 @@
                 if (bFlags & 0x20) pos += 4;
                 if (bFlags & 0x02) {
                   saltarStrIntByte();
-                  pos += 1;
-                  pos += 1;
-                  pos += 1;
-                  pos += 1;
-                  pos += 1;
+                  pos += 5;
                   if (vMajor >= 4) {
-                    pos += 1;
-                    pos += 21;
+                    pos += 22;
                     saltarStrIntByte();
-                    pos += 3;
-                    pos += 7;
-                    pos += 7;
-                    pos += 7;
-                    pos += 1;
-                    if (vMajor >= 4) pos += 1;
+                    pos += 26;
                   } else {
-                    pos += 6 * 4;
+                    pos += 24;
                   }
                 }
                 if (bFlags & 0x04) saltarStrIntByte();
@@ -9458,7 +9472,6 @@
                 }
                 if (bFlags & 0x10) {
                   const mFlags = (vMajor >= 5) ? leerU8() : 0;
-                  const oldMask = (vMajor < 5) ? 0xFF : 0;
                   const cambios = [
                     { bit: 0, sz: 1 }, { bit: 1, sz: 1 }, { bit: 2, sz: 1 }, { bit: 3, sz: 1 },
                     { bit: 4, sz: 1 }, { bit: 5, sz: 1 }, { bit: 6, sz: 1 }, { bit: 7, sz: 4 }
@@ -9484,7 +9497,8 @@
                   if (!(strBits & (1 << sBit))) continue;
                   const cuerdaNum = sBit + 1;
                   const nFlags = leerU8();
-                  if (nFlags & 0x20) pos += 1;
+                  let noteType = 1;
+                  if (nFlags & 0x20) noteType = leerU8();
                   if (vMajor < 5 && (nFlags & 0x10)) pos += 1;
                   if (nFlags & 0x01) pos += 2;
                   let velLeido = 95;
@@ -9495,8 +9509,13 @@
                   if (nFlags & 0x20) pos += 1;
                   if (vMajor >= 5) {
                     if (nFlags & 0x80) pos += 2;
-                    pos += 1;
+                    const nFlags2 = leerU8();
+                    if (nFlags2 & 0x02) velLeido = Math.min(127, velLeido + 26);
                   }
+                  if (nFlags & 0x40) velLeido = Math.min(127, velLeido + 15);
+                  if (nFlags & 0x04) velLeido = Math.max(15, Math.round(velLeido * 0.45));
+                  if (noteType === 3) velLeido = Math.max(15, Math.round(velLeido * 0.55));
+
                   if (nFlags & 0x08) {
                     const nFx1 = leerU8();
                     const nFx2 = (vMajor >= 4) ? leerU8() : 0;
@@ -9507,7 +9526,7 @@
                     }
                     if (nFx1 & 0x10) {
                       if (vMajor >= 4) {
-                        const gFret = leerU8(), gDyn = leerU8(), gTrans = leerU8(), gDur = leerU8();
+                        pos += 4;
                         if (vMajor >= 5) pos += 1;
                       } else {
                         pos += 4;
@@ -9546,6 +9565,9 @@
         return null;
       }
     }
+// ========== FIN BLOQUE 51B | JS-TABS-GP5-BINARIO-PARSER ==========
+
+// ========== INICIO BLOQUE 51C | JS-TABS-APERTURA-MEZCLA-MARC ==========
     async function extraerMapaArticulacionesGp8DesdeZip(bytesU8) {
       tabMapaArticulacionesGp8Actual = null;
       tabMapaDinamicasGp8Actual = null;
@@ -9576,6 +9598,7 @@
         tabMapaDinamicasGp8Actual = null;
       }
     }
+
     async function abrirBytesTablatura(nombre, bytes) {
       detenerTablatura();
       const bPlay = document.getElementById("btnPlayTab");
@@ -9597,6 +9620,7 @@
       if (!alphaTabApi) return;
       tabNombreArchivoActual = nombre;
       tabBytesArchivoActual = bytesU8;
+      tabMarcadoresGp5Binario = null;
       if (/\.gp$/i.test(nombre || "")) {
         await extraerMapaArticulacionesGp8DesdeZip(bytesU8);
       } else if (/\.gp[345]$/i.test(nombre || "")) {
@@ -9613,6 +9637,7 @@
         elEstado.innerText = "❌ Archivo no compatible";
       }
     }
+
     async function cargarArchivoTablatura(inp) {
       const file = inp.files && inp.files[0];
       if (!file) return;
@@ -9620,7 +9645,6 @@
       await abrirBytesTablatura(file.name, new Uint8Array(buf));
       inp.value = "";
     }
-
     function alternarPanelMezclaTab() {
       const p = document.getElementById("panelMezclaTab");
       if (!p) return;
@@ -9760,7 +9784,7 @@
         }
       });
     }
-// ========== FIN BLOQUE 51 | JS-TABS-MEZCLA-MARCADORES ==========
+// ========== FIN BLOQUE 51C | JS-TABS-APERTURA-MEZCLA-MARC ==========
 
 // ========== INICIO BLOQUE 52 | JS-TABS-MARCADORES-TONO ==========
     function irAMarcadorSeccionTab(barIdxStr) {
@@ -11671,7 +11695,7 @@
     }
 // ========== FIN BLOQUE 57C | JS-TABS-PERFILES-MAPA-MIDI ==========
 
-// ========== INICIO BLOQUE 57D | JS-TABS-CONVERSOR-MIDI ==========
+// ========== INICIO BLOQUE 57D-1 | JS-TABS-MIDI-MODAL-HELPERS ==========
     let tabMidiPendienteImportar = null;
     let tabVelocitiesImportadasMidi = null;
 
@@ -11747,6 +11771,9 @@
       if (ratio >= 0.22) return "<type>16th</type>";
       return "<type>32nd</type>";
     }
+// ========== FIN BLOQUE 57D-1 | JS-TABS-MIDI-MODAL-HELPERS ==========
+
+// ========== INICIO BLOQUE 57D-2 | JS-TABS-MIDI-A-MUSICXML ==========
     function convertirMidiBinarioAMusicXmlEditable(bytes, pasosRejilla, modoInst = "auto", perfilMapaImport = PERFIL_GM_DEFECTO_NOM, tituloObra = "") {
       let pos = 0;
       const leerU32 = () => ((bytes[pos++] << 24) | (bytes[pos++] << 16) | (bytes[pos++] << 8) | bytes[pos++]) >>> 0;
@@ -11772,6 +11799,7 @@
       let bpm = 120;
       let numComp = 4, denComp = 4;
       const canalesMap = new Map();
+      const marcadoresCrudos = new Array();
       let maxTickGlobal = ppq * 4;
 
       for (let t = 0; t < numTracks && pos < bytes.length - 8; t++) {
@@ -11796,6 +11824,9 @@
             } else if (mType === 0x58 && mLen >= 2 && pos + 2 <= finT) {
               numComp = bytes[pos] || 4;
               denComp = Math.pow(2, bytes[pos + 1] || 2);
+            } else if (mType === 0x06 && mLen > 0 && pos + mLen <= finT) {
+              const txtMark = new TextDecoder("utf-8", { fatal: false }).decode(bytes.subarray(pos, pos + mLen)).trim();
+              if (txtMark) marcadoresCrudos.push({ tick, texto: txtMark });
             }
             pos += mLen;
           } else if (st === 0xF0 || st === 0xF7) {
@@ -11816,7 +11847,6 @@
         }
         pos = finT;
       }
-
       const rejilla = Math.max(8, Math.min(32, Number(pasosRejilla) || 16));
       const divXml = 480;
       const ticksCompasMidi = Math.round(numComp * (4 / denComp) * ppq);
@@ -11824,6 +11854,16 @@
       const pasoMidi = Math.max(1, (ppq * 4) / rejilla);
       const pasoXml = Math.max(15, Math.round((divXml * 4) / rejilla));
       const totalCompases = Math.max(1, Math.ceil((maxTickGlobal + 1) / ticksCompasMidi));
+
+      const mapaMarcadoresMidi = {};
+      let hayMarcadoresMidi = false;
+      marcadoresCrudos.forEach(mk => {
+        const barIdx = Math.min(totalCompases - 1, Math.floor((mk.tick + Math.round(pasoMidi * 0.5)) / ticksCompasMidi));
+        if (!mapaMarcadoresMidi[barIdx]) {
+          mapaMarcadoresMidi[barIdx] = { texto: mk.texto, color: "#0284c7" };
+          hayMarcadoresMidi = true;
+        }
+      });
 
       const canalesActivos = Array.from(canalesMap.values()).filter(c => c.notas.length > 0);
       if (!canalesActivos.length) throw new Error("SIN_NOTAS");
@@ -11869,6 +11909,10 @@
           if (b === 0) {
             xml += `      <attributes><divisions>${divXml}</divisions><time><beats>${numComp}</beats><beat-type>${denComp}</beat-type></time><clef><sign>TAB</sign><line>5</line></clef><staff-details>${staffTuningXml}</staff-details></attributes>\n`;
             xml += `      <direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>${bpm}</per-minute></metronome></direction-type><sound tempo="${bpm}"/></direction>\n`;
+          }
+          if (mapaMarcadoresMidi[b] && mapaMarcadoresMidi[b].texto) {
+            const secEsc = String(mapaMarcadoresMidi[b].texto).replace(/[<>&]/g, "");
+            xml += `      <direction placement="above"><direction-type><rehearsal>${secEsc}</rehearsal></direction-type></direction>\n`;
           }
           const mapaPasos = gridCompases[b];
           const pasosEnCompas = Math.max(1, Math.round(ticksCompasXml / pasoXml));
@@ -11916,9 +11960,11 @@
       });
       xml += `</score-partwise>`;
       tabVelocitiesImportadasMidi = mapaVelGuardadas;
+      tabMarcadoresGp5Binario = hayMarcadoresMidi ? mapaMarcadoresMidi : null;
       return xml;
     }
-
+// ========== FIN BLOQUE 57D-2 | JS-TABS-MIDI-A-MUSICXML ==========
+// ========== INICIO BLOQUE 57D-3 | JS-TABS-MIDI-APLICAR-VEL ==========
     function aplicarVelocitiesMidiImportadasAScore(scoreObj = null) {
       const sc = scoreObj || (alphaTabApi && alphaTabApi.score);
       if (!tabVelocitiesImportadasMidi || !sc) return;
@@ -11951,9 +11997,13 @@
       const titSinExt = nombreArchivo.replace(/\.[^/.]+$/, "");
       const xmlStr = convertirMidiBinarioAMusicXmlEditable(bytesU8, rejilla, modoInst, perfilMapaImport, titSinExt);
       const nomNuevo = titSinExt + "_Tab.musicxml";
+      const marcadoresPend = tabMarcadoresGp5Binario;
       await abrirBytesTablatura(nomNuevo, new TextEncoder().encode(xmlStr));
+      if (marcadoresPend && alphaTabApi && alphaTabApi.score && typeof restaurarMarcadoresGuardadosScore === "function") {
+        restaurarMarcadoresGuardadosScore(alphaTabApi.score, marcadoresPend);
+      }
       tabTieneCambiosSinExportar = true;
-      elEstado.innerText = `✅ MIDI convertido con dinámicas originales (${nombreArchivo})`;
+      elEstado.innerText = `✅ MIDI convertido con dinámicas y marcadores (${nombreArchivo})`;
     }
 
     async function confirmarImportacionMidiATablatura() {
@@ -11985,7 +12035,7 @@
         if (inp) inp.value = "";
       }
     }
-// ========== FIN BLOQUE 57D | JS-TABS-CONVERSOR-MIDI ==========
+// ========== FIN BLOQUE 57D-3 | JS-TABS-MIDI-APLICAR-VEL ==========
 
 // ========== INICIO BLOQUE 57E | JS-TABS-CLIPBOARD-EDIT ==========
     function clonarNotasDeBeat(beat) {
