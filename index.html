@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.28.V202";
+    window.APP_BUILD_ID = "2026.12.28.V203";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -9313,192 +9313,77 @@
     function extraerDinamicasGp5DesdeBinario(bytesU8) {
       tabMarcadoresGp5Binario = null;
       try {
-        if (!bytesU8 || bytesU8.length < 64) return null;
-        const dv = new DataView(bytesU8.buffer, bytesU8.byteOffset, bytesU8.byteLength);
-        const verLen = bytesU8[0];
-        if (verLen < 10 || verLen > 30) return null;
-        const verStr = new TextDecoder("latin1").decode(bytesU8.subarray(1, 1 + verLen));
-        const mVer = verStr.match(/v(\d+)\.(\d+)/i);
-        if (!mVer) return null;
-        const vMajor = Number(mVer[1]), vMinor = Number(mVer[2]);
-        const esGp510 = (vMajor > 5) || (vMajor === 5 && vMinor >= 10);
-
-        const valDynGp5 = { 1: 15, 2: 31, 3: 47, 4: 63, 5: 79, 6: 95, 7: 111, 8: 127 };
-
-        const intentarLeerCompasesDesde = (offsetInicio, numBars, numTracks) => {
-          let pos = offsetInicio;
-          const leerI32 = () => { const v = dv.getInt32(pos, true); pos += 4; return v; };
-          const leerU8 = () => bytesU8[pos++];
-          const leerI8 = () => dv.getInt8(pos++);
-          const saltarStrIntByte = () => {
-            const bLen = leerI32();
-            if (bLen < 0 || pos + Math.max(1, bLen) > bytesU8.length) throw new Error("BAD_STR");
-            pos += (bLen > 0 ? bLen : 1);
-          };
-
-          const mapaDyn = {};
-          let encontradas = 0;
-
-          for (let b = 0; b < numBars; b++) {
-            for (let t = 0; t < numTracks; t++) {
-              const voicesToRead = (vMajor >= 5) ? 2 : 1;
-              for (let v = 0; v < voicesToRead; v++) {
-                const numBeats = leerI32();
-                if (numBeats < 0 || numBeats > 128) throw new Error("BAD_BEATS");
-                for (let bt = 0; bt < numBeats; bt++) {
-                  const bFlags = leerU8();
-                  if (bFlags & 0x40) pos += 1;
-                  const dur = leerI8();
-                  if (dur < -2 || dur > 6) throw new Error("BAD_DUR");
-                  if (bFlags & 0x20) pos += 4;
-                  if (bFlags & 0x02) {
-                    saltarStrIntByte();
-                    pos += 5;
-                    if (vMajor >= 4) { pos += 22; saltarStrIntByte(); pos += 26; }
-                    else pos += 24;
-                  }
-                  if (bFlags & 0x04) saltarStrIntByte();
-                  if (bFlags & 0x08) {
-                    const fx1 = leerU8();
-                    const fx2 = (vMajor >= 4) ? leerU8() : 0;
-                    if (fx1 & 0x20) {
-                      const tremType = leerU8();
-                      if (vMajor >= 4) { pos += 4; pos += leerI32() * 9; }
-                      else if (tremType !== 0) pos += 4;
-                    }
-                    if (fx1 & 0x04) pos += (vMajor >= 4 ? 2 : 1);
-                    if (fx2 & 0x04) { pos += 4; pos += leerI32() * 9; }
-                  }
-                  if (bFlags & 0x10) {
-                    const mFlags = (vMajor >= 5) ? leerU8() : 0;
-                    const tamanosCambio = new Array(1, 1, 1, 1, 1, 1, 1, 4);
-                    for (let bit = 0; bit < 8; bit++) {
-                      const hay = (vMajor >= 5) ? (mFlags & (1 << bit)) : true;
-                      const val = hay ? (tamanosCambio[bit] === 4 ? leerI32() : leerI8()) : -1;
-                      if (val !== -1 && hay) {
-                        if (vMajor >= 5 && bit === 7) saltarStrIntByte();
-                        pos += (vMajor >= 5 && bit === 7) ? 1 : (vMajor >= 5 ? 1 : 0);
-                        if (vMajor >= 5 && bit === 6) pos += 1;
-                      }
-                    }
-                    if (vMajor >= 5 && (leerU8() & 0x01)) saltarStrIntByte();
-                  }
-
-                  const strBits = leerU8();
-                  if (strBits & 0x80) throw new Error("BAD_STRBITS");
-                  let nOrd = 0;
-                  for (let sBit = 6; sBit >= 0; sBit--) {
-                    if (!(strBits & (1 << sBit))) continue;
-                    const cuerdaNum = sBit + 1;
-                    const nFlags = leerU8();
-                    let noteType = 1;
-                    if (nFlags & 0x20) noteType = leerU8();
-                    if (vMajor < 5 && (nFlags & 0x10)) pos += 1;
-                    if (nFlags & 0x01) pos += 2;
-                    let velLeido = 95;
-                    if (nFlags & 0x10) {
-                      const dynCode = leerI8();
-                      if (valDynGp5[dynCode]) velLeido = valDynGp5[dynCode];
-                    }
-                    if (nFlags & 0x20) pos += 1;
-                    if (vMajor >= 5) {
-                      if (nFlags & 0x80) pos += 2;
-                      const nFlags2 = leerU8();
-                      if (nFlags2 & 0x02) velLeido = Math.min(127, velLeido + 26);
-                    }
-                    if (nFlags & 0x40) velLeido = Math.min(127, velLeido + 15);
-                    if (nFlags & 0x04) velLeido = Math.max(15, Math.round(velLeido * 0.45));
-                    if (noteType === 3) velLeido = Math.max(15, Math.round(velLeido * 0.55));
-
-                    if (nFlags & 0x08) {
-                      const nFx1 = leerU8();
-                      const nFx2 = (vMajor >= 4) ? leerU8() : 0;
-                      if (nFx1 & 0x01) { pos += 5; pos += leerI32() * 9; }
-                      if (nFx1 & 0x10) pos += (vMajor >= 5) ? 5 : 4;
-                      if (nFx2 & 0x04) pos += 1;
-                      if (nFx2 & 0x08) {
-                        const hType = leerU8();
-                        if (vMajor >= 5) pos += (hType === 2 ? 3 : (hType === 3 ? 1 : 0));
-                      }
-                      if (nFx2 & 0x10) pos += 2;
-                    }
-
-                    if (v === 0) {
-                      mapaDyn[`${t}_${b}_${bt}_str_${cuerdaNum}`] = velLeido;
-                      mapaDyn[`${t}_${b}_${bt}_${nOrd}`] = velLeido;
-                      encontradas++;
-                    }
-                    nOrd++;
-                  }
-                  if (vMajor >= 5 && (leerU8() & 0x08)) pos += 1;
-                }
-              }
-              if (vMajor >= 5) pos += 1;
-            }
-          }
-          if (pos > bytesU8.length || encontradas === 0) throw new Error("NOT_END");
-          mapaDyn._totalEncontradas = encontradas;
-          return mapaDyn;
-        };
-        let pos = 31;
-        const leerI32 = () => { const v = dv.getInt32(pos, true); pos += 4; return v; };
-        const leerU8 = () => bytesU8[pos++];
-        const leerStrIntByte = () => {
-          const bLen = leerI32();
-          const sLen = leerU8();
-          const maxB = Math.max(0, bLen - 1);
-          const txt = Math.min(sLen, maxB) > 0 ? new TextDecoder("latin1").decode(bytesU8.subarray(pos, pos + Math.min(sLen, maxB))) : "";
-          pos += maxB;
-          return txt;
-        };
-        const saltarStrIntByte = () => { const bLen = leerI32(); pos += (bLen > 0 ? bLen : 1); };
-
-        for (let i = 0; i < 9; i++) saltarStrIntByte();
-        if (vMajor >= 5) saltarStrIntByte();
-        if (vMajor <= 4) pos += 1;
-        const noticeLines = leerI32();
-        for (let i = 0; i < noticeLines; i++) saltarStrIntByte();
-        if (vMajor <= 4) pos += 1;
-        if (vMajor >= 4) { pos += 4; for (let i = 0; i < 5; i++) { pos += 4; saltarStrIntByte(); } }
-        if (vMajor >= 5) { pos += 19; for (let i = 0; i < 11; i++) saltarStrIntByte(); pos += 12; }
-        pos += 4 + (vMajor >= 5 ? 1 : 0) + 8 + (64 * 12) + (vMajor >= 5 ? (42 + (esGp510 ? 4 : 0)) : 0);
-
-        const numBars = leerI32();
-        const numTracks = leerI32();
-        if (numBars <= 0 || numBars > 2000 || numTracks <= 0 || numTracks > 64) return null;
+        if (!bytesU8 || bytesU8.length < 32 || !window.alphaTab || !window.alphaTab.importer || !window.alphaTab.importer.ScoreLoader) return null;
+        const scoreVirgen = window.alphaTab.importer.ScoreLoader.loadScoreFromBytes(bytesU8);
+        if (!scoreVirgen || !Array.isArray(scoreVirgen.tracks)) return null;
 
         const marcadoresMap = {};
         let hayMarcadores = false;
-        for (let b = 0; b < numBars; b++) {
-          const flags = leerU8();
-          if (flags & 0x01) pos += 1;
-          if (flags & 0x02) pos += 1;
-          if (flags & 0x08) pos += 1;
-          if (flags & 0x10) pos += 1;
-          if (flags & 0x20) {
-            const textoMark = leerStrIntByte().trim();
-            const r = leerU8(), g = leerU8(), bl = leerU8();
-            pos += 1;
-            if (textoMark) {
-              marcadoresMap[b] = { texto: textoMark, color: "#" + [r, g, bl].map(x => Math.max(0, Math.min(255, x)).toString(16).padStart(2, "0")).join("") };
-              hayMarcadores = true;
-            }
+        (scoreVirgen.masterBars || new Array()).forEach((mb, bIdx) => {
+          if (mb && mb.section && mb.section.text) {
+            marcadoresMap[bIdx] = { texto: String(mb.section.text).trim(), color: "#ef4444" };
+            hayMarcadores = true;
           }
-          if (flags & 0x40) pos += 2;
-          if (vMajor >= 5) { if (flags & 0x03) pos += 4; pos += 2; }
-        }
+        });
         if (hayMarcadores) tabMarcadoresGp5Binario = marcadoresMap;
 
-        for (let candPos = pos + numTracks * 75; candPos < bytesU8.length - 12; candPos++) {
-          try {
-            const res = intentarLeerCompasesDesde(candPos, numBars, numTracks);
-            if (res) return res;
-          } catch (e) {}
-        }
+        const mapaMidiNativo = (typeof extraerVelocitiesNativasAlphaTabMidi === "function")
+          ? extraerVelocitiesNativasAlphaTabMidi(scoreVirgen)
+          : null;
+
+        const tablaDyn = { 0: 15, 1: 31, 2: 47, 3: 63, 4: 79, 5: 95, 6: 111, 7: 127, 8: 127 };
+        const mapaDyn = {};
+        let encontradas = 0;
+
+        scoreVirgen.tracks.forEach((tr, tIdx) => {
+          let cursorMidi = 0;
+          const listaVelsNativas = (mapaMidiNativo && mapaMidiNativo.has(tIdx)) ? mapaMidiNativo.get(tIdx) : null;
+
+          (tr.staves || new Array()).forEach((stf) => {
+            let velArrastre = 95;
+            (stf.bars || new Array()).forEach((bar, barIdx) => {
+              (bar.voices || new Array()).forEach((v, vIdx) => {
+                if (vIdx > 0) return;
+                (v.beats || new Array()).forEach((b, beatOrd) => {
+                  const rawB = (b && b.dynamic !== undefined && b.dynamic !== null) ? b.dynamic : (b ? b.dynamics : null);
+                  if (rawB !== null && rawB !== undefined && tablaDyn[Number(rawB)] !== undefined) {
+                    velArrastre = tablaDyn[Number(rawB)];
+                  }
+                  (b.notes || new Array()).forEach((n, nIdx) => {
+                    if (n.isTieDestination) return;
+                    let velFinal = velArrastre;
+                    const rawN = (n.dynamic !== undefined && n.dynamic !== null) ? n.dynamic : n.dynamics;
+                    if (rawN !== null && rawN !== undefined && tablaDyn[Number(rawN)] !== undefined) {
+                      velFinal = tablaDyn[Number(rawN)];
+                    }
+                    if (listaVelsNativas && cursorMidi < listaVelsNativas.length) {
+                      const vNat = listaVelsNativas[cursorMidi++];
+                      if (typeof vNat === "number" && vNat > 0) velFinal = vNat;
+                    }
+                    if (Number(n.accentuated) === 1) velFinal = Math.min(127, velFinal + 16);
+                    else if (Number(n.accentuated) === 2) velFinal = Math.min(127, velFinal + 28);
+                    if (n.isGhost) velFinal = Math.max(15, Math.round(velFinal * 0.45));
+
+                    const cOrig = Number(n.string) || 0;
+                    mapaDyn[`${tIdx}_${barIdx}_${beatOrd}_str_${cOrig}`] = velFinal;
+                    mapaDyn[`${tIdx}_${barIdx}_${beatOrd}_${nIdx}`] = velFinal;
+                    encontradas++;
+                  });
+                });
+              });
+            });
+          });
+        });
+
+        if (encontradas === 0) return null;
+        mapaDyn._totalEncontradas = encontradas;
+        return mapaDyn;
+      } catch (e) {
         return null;
-      } catch (e) { return null; }
+      }
     }
 // ========== FIN BLOQUE 51B | JS-TABS-GP5-BINARIO-PARSER ==========
+
 
 // ========== INICIO BLOQUE 51C | JS-TABS-APERTURA-MEZCLA-MARC ==========
     async function extraerMapaArticulacionesGp8DesdeZip(bytesU8) {
