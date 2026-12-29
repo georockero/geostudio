@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.28.V200";
+    window.APP_BUILD_ID = "2026.12.28.V201";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -9353,13 +9353,8 @@
                   if (bFlags & 0x02) {
                     saltarStrIntByte();
                     pos += 5;
-                    if (vMajor >= 4) {
-                      pos += 22;
-                      saltarStrIntByte();
-                      pos += 26;
-                    } else {
-                      pos += 24;
-                    }
+                    if (vMajor >= 4) { pos += 22; saltarStrIntByte(); pos += 26; }
+                    else pos += 24;
                   }
                   if (bFlags & 0x04) saltarStrIntByte();
                   if (bFlags & 0x08) {
@@ -9367,40 +9362,25 @@
                     const fx2 = (vMajor >= 4) ? leerU8() : 0;
                     if (fx1 & 0x20) {
                       const tremType = leerU8();
-                      if (vMajor >= 4) {
-                        pos += 4;
-                        const nPts = leerI32();
-                        pos += nPts * 9;
-                      } else if (tremType !== 0) {
-                        pos += 4;
-                      }
+                      if (vMajor >= 4) { pos += 4; pos += leerI32() * 9; }
+                      else if (tremType !== 0) pos += 4;
                     }
                     if (fx1 & 0x04) pos += (vMajor >= 4 ? 2 : 1);
-                    if (fx2 & 0x04) {
-                      pos += 4;
-                      const nPts = leerI32();
-                      pos += nPts * 9;
-                    }
+                    if (fx2 & 0x04) { pos += 4; pos += leerI32() * 9; }
                   }
                   if (bFlags & 0x10) {
                     const mFlags = (vMajor >= 5) ? leerU8() : 0;
-                    const cambios = [
-                      { bit: 0, sz: 1 }, { bit: 1, sz: 1 }, { bit: 2, sz: 1 }, { bit: 3, sz: 1 },
-                      { bit: 4, sz: 1 }, { bit: 5, sz: 1 }, { bit: 6, sz: 1 }, { bit: 7, sz: 4 }
-                    ];
-                    cambios.forEach(c => {
-                      const hay = (vMajor >= 5) ? (mFlags & (1 << c.bit)) : true;
-                      const val = hay ? (c.sz === 4 ? leerI32() : leerI8()) : -1;
+                    const tamanosCambio = new Array(1, 1, 1, 1, 1, 1, 1, 4);
+                    for (let bit = 0; bit < 8; bit++) {
+                      const hay = (vMajor >= 5) ? (mFlags & (1 << bit)) : true;
+                      const val = hay ? (tamanosCambio[bit] === 4 ? leerI32() : leerI8()) : -1;
                       if (val !== -1 && hay) {
-                        if (vMajor >= 5 && c.bit === 7) saltarStrIntByte();
-                        pos += (vMajor >= 5 && c.bit === 7) ? 1 : (vMajor >= 5 ? 1 : 0);
-                        if (vMajor >= 5 && c.bit === 6) pos += 1;
+                        if (vMajor >= 5 && bit === 7) saltarStrIntByte();
+                        pos += (vMajor >= 5 && bit === 7) ? 1 : (vMajor >= 5 ? 1 : 0);
+                        if (vMajor >= 5 && bit === 6) pos += 1;
                       }
-                    });
-                    if (vMajor >= 5) {
-                      const extraM = leerU8();
-                      if (extraM & 0x01) saltarStrIntByte();
                     }
+                    if (vMajor >= 5 && (leerU8() & 0x01)) saltarStrIntByte();
                   }
 
                   const strBits = leerU8();
@@ -9432,21 +9412,12 @@
                     if (nFlags & 0x08) {
                       const nFx1 = leerU8();
                       const nFx2 = (vMajor >= 4) ? leerU8() : 0;
-                      if (nFx1 & 0x01) {
-                        pos += 5;
-                        const nPts = leerI32();
-                        pos += nPts * 9;
-                      }
-                      if (nFx1 & 0x10) {
-                        pos += (vMajor >= 5) ? 5 : 4;
-                      }
+                      if (nFx1 & 0x01) { pos += 5; pos += leerI32() * 9; }
+                      if (nFx1 & 0x10) pos += (vMajor >= 5) ? 5 : 4;
                       if (nFx2 & 0x04) pos += 1;
                       if (nFx2 & 0x08) {
                         const hType = leerU8();
-                        if (vMajor >= 5) {
-                          if (hType === 2) pos += 3;
-                          else if (hType === 3) pos += 1;
-                        }
+                        if (vMajor >= 5) pos += (hType === 2 ? 3 : (hType === 3 ? 1 : 0));
                       }
                       if (nFx2 & 0x10) pos += 2;
                     }
@@ -9458,17 +9429,13 @@
                     }
                     nOrd++;
                   }
-
-                  if (vMajor >= 5) {
-                    const bFlags2 = leerU8();
-                    if (bFlags2 & 0x08) pos += 1;
-                  }
+                  if (vMajor >= 5 && (leerU8() & 0x08)) pos += 1;
                 }
               }
               if (vMajor >= 5) pos += 1;
             }
           }
-          if (pos > bytesU8.length + 4 || encontradas === 0) throw new Error("INCOMPLETE");
+          if (Math.abs(pos - bytesU8.length) > 16 || encontradas === 0) throw new Error("NOT_END");
           return mapaDyn;
         };
         let pos = 31;
@@ -9478,16 +9445,11 @@
           const bLen = leerI32();
           const sLen = leerU8();
           const maxB = Math.max(0, bLen - 1);
-          const realLen = Math.min(sLen, maxB);
-          const txt = realLen > 0 ? new TextDecoder("latin1").decode(bytesU8.subarray(pos, pos + realLen)) : "";
+          const txt = Math.min(sLen, maxB) > 0 ? new TextDecoder("latin1").decode(bytesU8.subarray(pos, pos + Math.min(sLen, maxB))) : "";
           pos += maxB;
           return txt;
         };
-        const saltarStrIntByte = () => {
-          const bLen = leerI32();
-          if (bLen > 0) pos += bLen;
-          else pos += 1;
-        };
+        const saltarStrIntByte = () => { const bLen = leerI32(); pos += (bLen > 0 ? bLen : 1); };
 
         for (let i = 0; i < 9; i++) saltarStrIntByte();
         if (vMajor >= 5) saltarStrIntByte();
@@ -9495,21 +9457,9 @@
         const noticeLines = leerI32();
         for (let i = 0; i < noticeLines; i++) saltarStrIntByte();
         if (vMajor <= 4) pos += 1;
-        if (vMajor >= 4) {
-          pos += 4;
-          for (let i = 0; i < 5; i++) { pos += 4; saltarStrIntByte(); }
-        }
-        if (vMajor >= 5) {
-          pos += 19;
-          for (let i = 0; i < 11; i++) saltarStrIntByte();
-          pos += 12;
-        }
-        pos += 4;
-        if (vMajor >= 5) pos += 1;
-        pos += 8 + (64 * 12);
-        if (vMajor >= 5) {
-          pos += 38 + 4 + (esGp510 ? 4 : 0);
-        }
+        if (vMajor >= 4) { pos += 4; for (let i = 0; i < 5; i++) { pos += 4; saltarStrIntByte(); } }
+        if (vMajor >= 5) { pos += 19; for (let i = 0; i < 11; i++) saltarStrIntByte(); pos += 12; }
+        pos += 4 + (vMajor >= 5 ? 1 : 0) + 8 + (64 * 12) + (vMajor >= 5 ? (42 + (esGp510 ? 4 : 0)) : 0);
 
         const numBars = leerI32();
         const numTracks = leerI32();
@@ -9528,30 +9478,23 @@
             const r = leerU8(), g = leerU8(), bl = leerU8();
             pos += 1;
             if (textoMark) {
-              const hexCol = "#" + [r, g, bl].map(x => Math.max(0, Math.min(255, x)).toString(16).padStart(2, "0")).join("");
-              marcadoresMap[b] = { texto: textoMark, color: hexCol };
+              marcadoresMap[b] = { texto: textoMark, color: "#" + [r, g, bl].map(x => Math.max(0, Math.min(255, x)).toString(16).padStart(2, "0")).join("") };
               hayMarcadores = true;
             }
           }
           if (flags & 0x40) pos += 2;
-          if (vMajor >= 5) {
-            if (flags & 0x03) pos += 4;
-            pos += 2;
-          }
+          if (vMajor >= 5) { if (flags & 0x03) pos += 4; pos += 2; }
         }
         if (hayMarcadores) tabMarcadoresGp5Binario = marcadoresMap;
 
-        const finTracksAprox = Math.min(bytesU8.length - 12, pos + numTracks * 320);
-        for (let candPos = pos + numTracks * 75; candPos <= finTracksAprox; candPos++) {
+        for (let candPos = pos + numTracks * 75; candPos < bytesU8.length - 12; candPos++) {
           try {
             const res = intentarLeerCompasesDesde(candPos, numBars, numTracks);
             if (res) return res;
           } catch (e) {}
         }
         return null;
-      } catch (e) {
-        return null;
-      }
+      } catch (e) { return null; }
     }
 // ========== FIN BLOQUE 51B | JS-TABS-GP5-BINARIO-PARSER ==========
 
