@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.28.V199";
+    window.APP_BUILD_ID = "2026.12.28.V200";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -9314,7 +9314,6 @@
       try {
         if (!bytesU8 || bytesU8.length < 64) return null;
         const dv = new DataView(bytesU8.buffer, bytesU8.byteOffset, bytesU8.byteLength);
-        let pos = 0;
         const verLen = bytesU8[0];
         if (verLen < 10 || verLen > 30) return null;
         const verStr = new TextDecoder("latin1").decode(bytesU8.subarray(1, 1 + verLen));
@@ -9322,11 +9321,159 @@
         if (!mVer) return null;
         const vMajor = Number(mVer[1]), vMinor = Number(mVer[2]);
         const esGp510 = (vMajor > 5) || (vMajor === 5 && vMinor >= 10);
-        pos = 31;
 
+        const valDynGp5 = { 1: 15, 2: 31, 3: 47, 4: 63, 5: 79, 6: 95, 7: 111, 8: 127 };
+
+        const intentarLeerCompasesDesde = (offsetInicio, numBars, numTracks) => {
+          let pos = offsetInicio;
+          const leerI32 = () => { const v = dv.getInt32(pos, true); pos += 4; return v; };
+          const leerU8 = () => bytesU8[pos++];
+          const leerI8 = () => dv.getInt8(pos++);
+          const saltarStrIntByte = () => {
+            const bLen = leerI32();
+            if (bLen < 0 || pos + Math.max(1, bLen) > bytesU8.length) throw new Error("BAD_STR");
+            pos += (bLen > 0 ? bLen : 1);
+          };
+
+          const mapaDyn = {};
+          let encontradas = 0;
+
+          for (let b = 0; b < numBars; b++) {
+            for (let t = 0; t < numTracks; t++) {
+              const voicesToRead = (vMajor >= 5) ? 2 : 1;
+              for (let v = 0; v < voicesToRead; v++) {
+                const numBeats = leerI32();
+                if (numBeats < 0 || numBeats > 128) throw new Error("BAD_BEATS");
+                for (let bt = 0; bt < numBeats; bt++) {
+                  const bFlags = leerU8();
+                  if (bFlags & 0x40) pos += 1;
+                  const dur = leerI8();
+                  if (dur < -2 || dur > 6) throw new Error("BAD_DUR");
+                  if (bFlags & 0x20) pos += 4;
+                  if (bFlags & 0x02) {
+                    saltarStrIntByte();
+                    pos += 5;
+                    if (vMajor >= 4) {
+                      pos += 22;
+                      saltarStrIntByte();
+                      pos += 26;
+                    } else {
+                      pos += 24;
+                    }
+                  }
+                  if (bFlags & 0x04) saltarStrIntByte();
+                  if (bFlags & 0x08) {
+                    const fx1 = leerU8();
+                    const fx2 = (vMajor >= 4) ? leerU8() : 0;
+                    if (fx1 & 0x20) {
+                      const tremType = leerU8();
+                      if (vMajor >= 4) {
+                        pos += 4;
+                        const nPts = leerI32();
+                        pos += nPts * 9;
+                      } else if (tremType !== 0) {
+                        pos += 4;
+                      }
+                    }
+                    if (fx1 & 0x04) pos += (vMajor >= 4 ? 2 : 1);
+                    if (fx2 & 0x04) {
+                      pos += 4;
+                      const nPts = leerI32();
+                      pos += nPts * 9;
+                    }
+                  }
+                  if (bFlags & 0x10) {
+                    const mFlags = (vMajor >= 5) ? leerU8() : 0;
+                    const cambios = [
+                      { bit: 0, sz: 1 }, { bit: 1, sz: 1 }, { bit: 2, sz: 1 }, { bit: 3, sz: 1 },
+                      { bit: 4, sz: 1 }, { bit: 5, sz: 1 }, { bit: 6, sz: 1 }, { bit: 7, sz: 4 }
+                    ];
+                    cambios.forEach(c => {
+                      const hay = (vMajor >= 5) ? (mFlags & (1 << c.bit)) : true;
+                      const val = hay ? (c.sz === 4 ? leerI32() : leerI8()) : -1;
+                      if (val !== -1 && hay) {
+                        if (vMajor >= 5 && c.bit === 7) saltarStrIntByte();
+                        pos += (vMajor >= 5 && c.bit === 7) ? 1 : (vMajor >= 5 ? 1 : 0);
+                        if (vMajor >= 5 && c.bit === 6) pos += 1;
+                      }
+                    });
+                    if (vMajor >= 5) {
+                      const extraM = leerU8();
+                      if (extraM & 0x01) saltarStrIntByte();
+                    }
+                  }
+
+                  const strBits = leerU8();
+                  if (strBits & 0x80) throw new Error("BAD_STRBITS");
+                  let nOrd = 0;
+                  for (let sBit = 6; sBit >= 0; sBit--) {
+                    if (!(strBits & (1 << sBit))) continue;
+                    const cuerdaNum = sBit + 1;
+                    const nFlags = leerU8();
+                    let noteType = 1;
+                    if (nFlags & 0x20) noteType = leerU8();
+                    if (vMajor < 5 && (nFlags & 0x10)) pos += 1;
+                    if (nFlags & 0x01) pos += 2;
+                    let velLeido = 95;
+                    if (nFlags & 0x10) {
+                      const dynCode = leerI8();
+                      if (valDynGp5[dynCode]) velLeido = valDynGp5[dynCode];
+                    }
+                    if (nFlags & 0x20) pos += 1;
+                    if (vMajor >= 5) {
+                      if (nFlags & 0x80) pos += 2;
+                      const nFlags2 = leerU8();
+                      if (nFlags2 & 0x02) velLeido = Math.min(127, velLeido + 26);
+                    }
+                    if (nFlags & 0x40) velLeido = Math.min(127, velLeido + 15);
+                    if (nFlags & 0x04) velLeido = Math.max(15, Math.round(velLeido * 0.45));
+                    if (noteType === 3) velLeido = Math.max(15, Math.round(velLeido * 0.55));
+
+                    if (nFlags & 0x08) {
+                      const nFx1 = leerU8();
+                      const nFx2 = (vMajor >= 4) ? leerU8() : 0;
+                      if (nFx1 & 0x01) {
+                        pos += 5;
+                        const nPts = leerI32();
+                        pos += nPts * 9;
+                      }
+                      if (nFx1 & 0x10) {
+                        pos += (vMajor >= 5) ? 5 : 4;
+                      }
+                      if (nFx2 & 0x04) pos += 1;
+                      if (nFx2 & 0x08) {
+                        const hType = leerU8();
+                        if (vMajor >= 5) {
+                          if (hType === 2) pos += 3;
+                          else if (hType === 3) pos += 1;
+                        }
+                      }
+                      if (nFx2 & 0x10) pos += 2;
+                    }
+
+                    if (v === 0) {
+                      mapaDyn[`${t}_${b}_${bt}_str_${cuerdaNum}`] = velLeido;
+                      mapaDyn[`${t}_${b}_${bt}_${nOrd}`] = velLeido;
+                      encontradas++;
+                    }
+                    nOrd++;
+                  }
+
+                  if (vMajor >= 5) {
+                    const bFlags2 = leerU8();
+                    if (bFlags2 & 0x08) pos += 1;
+                  }
+                }
+              }
+              if (vMajor >= 5) pos += 1;
+            }
+          }
+          if (pos > bytesU8.length + 4 || encontradas === 0) throw new Error("INCOMPLETE");
+          return mapaDyn;
+        };
+        let pos = 31;
         const leerI32 = () => { const v = dv.getInt32(pos, true); pos += 4; return v; };
         const leerU8 = () => bytesU8[pos++];
-        const leerI8 = () => dv.getInt8(pos++);
         const leerStrIntByte = () => {
           const bLen = leerI32();
           const sLen = leerU8();
@@ -9344,35 +9491,24 @@
 
         for (let i = 0; i < 9; i++) saltarStrIntByte();
         if (vMajor >= 5) saltarStrIntByte();
-
         if (vMajor <= 4) pos += 1;
         const noticeLines = leerI32();
         for (let i = 0; i < noticeLines; i++) saltarStrIntByte();
-
         if (vMajor <= 4) pos += 1;
         if (vMajor >= 4) {
           pos += 4;
-          for (let i = 0; i < 5; i++) {
-            pos += 4;
-            saltarStrIntByte();
-          }
+          for (let i = 0; i < 5; i++) { pos += 4; saltarStrIntByte(); }
         }
         if (vMajor >= 5) {
           pos += 19;
           for (let i = 0; i < 11; i++) saltarStrIntByte();
-          pos += 4;
-          pos += 8;
+          pos += 12;
         }
-
         pos += 4;
         if (vMajor >= 5) pos += 1;
-        pos += 8;
-        pos += 64 * 12;
-
+        pos += 8 + (64 * 12);
         if (vMajor >= 5) {
-          pos += 38;
-          pos += 4;
-          if (esGp510) pos += 4;
+          pos += 38 + 4 + (esGp510 ? 4 : 0);
         }
 
         const numBars = leerI32();
@@ -9400,167 +9536,19 @@
           if (flags & 0x40) pos += 2;
           if (vMajor >= 5) {
             if (flags & 0x03) pos += 4;
-            pos += 1;
-            pos += 1;
+            pos += 2;
           }
         }
         if (hayMarcadores) tabMarcadoresGp5Binario = marcadoresMap;
 
-        for (let t = 0; t < numTracks; t++) {
-          leerU8();
-          leerU8();
-          pos += 40;
-          leerI32();
-          pos += 7 * 4;
-          pos += 4 * 5;
-          if (vMajor >= 5) {
-            pos += 2;
-            if (esGp510) {
-              pos += 43;
-              saltarStrIntByte();
-              saltarStrIntByte();
-            }
-          }
+        const finTracksAprox = Math.min(bytesU8.length - 12, pos + numTracks * 320);
+        for (let candPos = pos + numTracks * 75; candPos <= finTracksAprox; candPos++) {
+          try {
+            const res = intentarLeerCompasesDesde(candPos, numBars, numTracks);
+            if (res) return res;
+          } catch (e) {}
         }
-        if (vMajor >= 5) pos += (esGp510 ? 1 : 2);
-        const valDynGp5 = { 1: 15, 2: 31, 3: 47, 4: 63, 5: 79, 6: 95, 7: 111, 8: 127 };
-        const mapaDyn = {};
-        let encontradas = 0;
-
-        for (let b = 0; b < numBars; b++) {
-          for (let t = 0; t < numTracks; t++) {
-            const voicesToRead = (vMajor >= 5) ? 2 : 1;
-            for (let v = 0; v < voicesToRead; v++) {
-              const numBeats = leerI32();
-              if (numBeats < 0 || numBeats > 256) return encontradas > 0 ? mapaDyn : null;
-              for (let bt = 0; bt < numBeats; bt++) {
-                const bFlags = leerU8();
-                if (bFlags & 0x40) pos += 1;
-                pos += 1;
-                if (bFlags & 0x20) pos += 4;
-                if (bFlags & 0x02) {
-                  saltarStrIntByte();
-                  pos += 5;
-                  if (vMajor >= 4) {
-                    pos += 22;
-                    saltarStrIntByte();
-                    pos += 26;
-                  } else {
-                    pos += 24;
-                  }
-                }
-                if (bFlags & 0x04) saltarStrIntByte();
-                if (bFlags & 0x08) {
-                  const fx1 = leerU8();
-                  const fx2 = (vMajor >= 4) ? leerU8() : 0;
-                  if (fx1 & 0x20) {
-                    const tremType = leerU8();
-                    if (vMajor >= 4) {
-                      pos += 4;
-                      const nPts = leerI32();
-                      pos += nPts * 9;
-                    } else if (tremType !== 0) {
-                      pos += 4;
-                    }
-                  }
-                  if (fx1 & 0x04) pos += (vMajor >= 4 ? 2 : 1);
-                  if (fx2 & 0x04) {
-                    pos += 4;
-                    const nPts = leerI32();
-                    pos += nPts * 9;
-                  }
-                }
-                if (bFlags & 0x10) {
-                  const mFlags = (vMajor >= 5) ? leerU8() : 0;
-                  const cambios = [
-                    { bit: 0, sz: 1 }, { bit: 1, sz: 1 }, { bit: 2, sz: 1 }, { bit: 3, sz: 1 },
-                    { bit: 4, sz: 1 }, { bit: 5, sz: 1 }, { bit: 6, sz: 1 }, { bit: 7, sz: 4 }
-                  ];
-                  cambios.forEach(c => {
-                    const hay = (vMajor >= 5) ? (mFlags & (1 << c.bit)) : true;
-                    const val = hay ? (c.sz === 4 ? leerI32() : leerI8()) : -1;
-                    if (val !== -1 && hay) {
-                      if (vMajor >= 5 && c.bit === 7) saltarStrIntByte();
-                      pos += (vMajor >= 5 && c.bit === 7) ? 1 : (vMajor >= 5 ? 1 : 0);
-                      if (vMajor >= 5 && c.bit === 6) pos += 1;
-                    }
-                  });
-                  if (vMajor >= 5) {
-                    const extraM = leerU8();
-                    if (extraM & 0x01) saltarStrIntByte();
-                  }
-                }
-
-                const strBits = leerU8();
-                let nOrd = 0;
-                for (let sBit = 6; sBit >= 0; sBit--) {
-                  if (!(strBits & (1 << sBit))) continue;
-                  const cuerdaNum = sBit + 1;
-                  const nFlags = leerU8();
-                  let noteType = 1;
-                  if (nFlags & 0x20) noteType = leerU8();
-                  if (vMajor < 5 && (nFlags & 0x10)) pos += 1;
-                  if (nFlags & 0x01) pos += 2;
-                  let velLeido = 95;
-                  if (nFlags & 0x10) {
-                    const dynCode = leerI8();
-                    if (valDynGp5[dynCode]) velLeido = valDynGp5[dynCode];
-                  }
-                  if (nFlags & 0x20) pos += 1;
-                  if (vMajor >= 5) {
-                    if (nFlags & 0x80) pos += 2;
-                    const nFlags2 = leerU8();
-                    if (nFlags2 & 0x02) velLeido = Math.min(127, velLeido + 26);
-                  }
-                  if (nFlags & 0x40) velLeido = Math.min(127, velLeido + 15);
-                  if (nFlags & 0x04) velLeido = Math.max(15, Math.round(velLeido * 0.45));
-                  if (noteType === 3) velLeido = Math.max(15, Math.round(velLeido * 0.55));
-
-                  if (nFlags & 0x08) {
-                    const nFx1 = leerU8();
-                    const nFx2 = (vMajor >= 4) ? leerU8() : 0;
-                    if (nFx1 & 0x01) {
-                      pos += 5;
-                      const nPts = leerI32();
-                      pos += nPts * 9;
-                    }
-                    if (nFx1 & 0x10) {
-                      if (vMajor >= 4) {
-                        pos += 4;
-                        if (vMajor >= 5) pos += 1;
-                      } else {
-                        pos += 4;
-                      }
-                    }
-                    if (nFx2 & 0x04) pos += 1;
-                    if (nFx2 & 0x08) {
-                      const hType = leerU8();
-                      if (vMajor >= 5) {
-                        if (hType === 2) pos += 3;
-                        else if (hType === 3) pos += 1;
-                      }
-                    }
-                    if (nFx2 & 0x10) pos += 2;
-                  }
-
-                  if (v === 0) {
-                    mapaDyn[`${t}_${b}_${bt}_str_${cuerdaNum}`] = velLeido;
-                    mapaDyn[`${t}_${b}_${bt}_${nOrd}`] = velLeido;
-                    encontradas++;
-                  }
-                  nOrd++;
-                }
-
-                if (vMajor >= 5) {
-                  const bFlags2 = leerU8();
-                  if (bFlags2 & 0x08) pos += 1;
-                }
-              }
-            }
-            if (vMajor >= 5) pos += 1;
-          }
-        }
-        return encontradas > 0 ? mapaDyn : null;
+        return null;
       } catch (e) {
         return null;
       }
