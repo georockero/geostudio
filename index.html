@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.28.V201";
+    window.APP_BUILD_ID = "2026.12.28.V202";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -9308,6 +9308,7 @@
       }
     }
 // ========== FIN BLOQUE 51A | JS-TABS-GP8-XML-PARSER ==========
+
 // ========== INICIO BLOQUE 51B | JS-TABS-GP5-BINARIO-PARSER ==========
     function extraerDinamicasGp5DesdeBinario(bytesU8) {
       tabMarcadoresGp5Binario = null;
@@ -9435,7 +9436,8 @@
               if (vMajor >= 5) pos += 1;
             }
           }
-          if (Math.abs(pos - bytesU8.length) > 16 || encontradas === 0) throw new Error("NOT_END");
+          if (pos > bytesU8.length || encontradas === 0) throw new Error("NOT_END");
+          mapaDyn._totalEncontradas = encontradas;
           return mapaDyn;
         };
         let pos = 31;
@@ -9552,18 +9554,21 @@
       tabNombreArchivoActual = nombre;
       tabBytesArchivoActual = bytesU8;
       tabMarcadoresGp5Binario = null;
+      let avisoGp5 = "";
       if (/\.gp$/i.test(nombre || "")) {
         await extraerMapaArticulacionesGp8DesdeZip(bytesU8);
       } else if (/\.gp[345]$/i.test(nombre || "")) {
         tabMapaArticulacionesGp8Actual = null;
         tabMapaDinamicasGp8Actual = extraerDinamicasGp5DesdeBinario(bytesU8);
+        const totDyn = tabMapaDinamicasGp8Actual ? (tabMapaDinamicasGp8Actual._totalEncontradas || Object.keys(tabMapaDinamicasGp8Actual).length) : 0;
+        avisoGp5 = totDyn > 0 ? `✅ GP5: ${totDyn} dinámicas individuales leídas` : "⚠️ GP5: usando dinámicas por defecto";
       } else {
         tabMapaArticulacionesGp8Actual = null;
         tabMapaDinamicasGp8Actual = null;
       }
       try {
         alphaTabApi.load(tabBytesArchivoActual);
-        elEstado.innerText = "";
+        elEstado.innerText = avisoGp5;
       } catch (e) {
         elEstado.innerText = "❌ Archivo no compatible";
       }
